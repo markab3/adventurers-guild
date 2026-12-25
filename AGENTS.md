@@ -1,0 +1,91 @@
+# Adventurer's Guild
+
+Mobile management sim for a small Thieves Guild in a medieval fantasy city. Godot 4 (C#) app for Android and iOS. The owner premise is recorded verbatim in `docs/spec/overview.md`; game design beyond it is not yet decided.
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Client | Godot 4 (C#), mobile app for Android and iOS (ADR-001) |
+| Backend | TBD (see docs/notes/open-questions.md) |
+| Persistence | TBD (see docs/notes/open-questions.md) |
+| Real-time / networking | TBD (see docs/notes/open-questions.md) |
+
+## Key Decisions
+
+- **Godot mobile client for Android and iOS.** (ADR-001) This is the only recorded architectural decision. Everything else is undecided; do not invent a backend, persistence model or game rule. Unknowns live in `docs/notes/open-questions.md`.
+- **Spec-first.** Docs lead the code. Content not stated by the owner is marked TBD, and anything chosen by a worker is marked "chosen, owner may change".
+- **iOS builds cannot be produced or verified on the Linux dev host.**
+
+## ADR Rules
+
+ADR files in `docs/adr/` are **append-only**. Never delete or edit existing body content.
+
+- **To amend:** append a `## Amendment — YYYY-MM-DD` section at the bottom of the existing file.
+- **To supersede:** create a new ADR with the next number; update the old file's `Status:` line to `Superseded by ADR-XXX`. The `Status:` line is the only in-place edit permitted.
+- **New decisions:** create a new file (`002-`, `003-`, etc.) and add it to the index in `docs/adr/README.md`.
+
+## Authority Hierarchy
+
+When sources conflict, this is the order of authority:
+
+1. `docs/spec/requirements.md` — the contract; defines what the system must do
+2. `docs/features/<name>.md` — defines how each feature behaves
+3. `docs/design/` — defines how it is built
+4. `docs/notes/` — background context only; never authoritative
+
+## Workflow
+
+At the start of any session, check `docs/spec/status.md` (active work) and `docs/spec/status-completed.md` (archive) to confirm the current milestone and what work is in scope.
+
+Before implementing any feature, read the relevant `docs/features/` file and the REQ entries it satisfies in `docs/spec/requirements.md`.
+
+Before changing any existing feature, update the `docs/features/` file first. The spec is always ahead of or equal to the code.
+
+When completing a Foundation item or Milestone task, mark it done in `docs/spec/status.md`, then move completed items to `docs/spec/status-completed.md`.
+
+When making a significant architectural decision, create a new ADR in `docs/adr/`. See ADR Rules above.
+
+## Documentation Map
+
+```
+docs/
+├── adr/
+│   ├── README.md                       # Index and append-only rules
+│   └── 001-godot-mobile-client.md
+├── spec/
+│   ├── overview.md                     # Owner premise, platforms
+│   ├── requirements.md                 # REQ-xxx with testability criteria
+│   ├── status.md                       # Active work
+│   └── status-completed.md             # Archive
+├── design/
+│   ├── architecture.md
+│   ├── data-model.md
+│   ├── frontend.md                     # Godot client architecture
+│   └── mobile.md                       # Touch input, screen sizes, lifecycle, store release
+├── features/                           # One file per game system (skeletons)
+│   ├── README.md
+│   ├── _template.md
+│   ├── guild-roster.md
+│   ├── characters.md
+│   ├── city-map.md
+│   ├── section-types-and-yields.md
+│   ├── missions.md
+│   ├── guild-assets.md
+│   ├── monthly-cycle.md
+│   └── main-ui.md
+├── notes/
+│   └── open-questions.md               # Undecided items; not authoritative
+└── CHANGELOG.md
+```
+
+## Where to Look
+
+| Task | Start here |
+|---|---|
+| Current milestone and work in scope | `docs/spec/status.md` (archive: `status-completed.md`) |
+| Understanding a game system | `docs/features/<system>.md` |
+| Understanding the tech shape | `docs/design/architecture.md` |
+| Understanding why a decision was made | `docs/adr/` |
+| What is and isn't required | `docs/spec/requirements.md` |
+| What the owner has not decided | `docs/notes/open-questions.md` |
