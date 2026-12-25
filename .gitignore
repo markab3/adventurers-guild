@@ -1,1 +1,32 @@
 .worktrees/
+
+# Godot 4
+.godot/
+.import/
+*.translation
+export_credentials.cfg
+
+# Godot C# / .NET
+.mono/
+data_*/
+mono_crash.*.json
+bin/
+obj/
+*.csproj.user
+.vs/
+.idea/
+.vscode/
+
+# Mobile build outputs and secrets
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+android/build/
+
+# OS
+.DS_Store
+Thumbs.db

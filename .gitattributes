@@ -1,0 +1,17 @@
+# Normalize line endings for text files
+* text=auto eol=lf
+
+# Godot text files
+*.gd text
+*.cs text
+*.tscn text
+*.tres text
+*.godot text
+*.gdshader text
+*.gdshaderinc text
+*.import text
+*.cfg text
+*.md text
+*.json text
+*.yml text
+*.yaml text
