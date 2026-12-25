@@ -2,11 +2,24 @@
 
 Decisions the owner has not made. Notes are never authoritative. Record resolved decisions as ADRs.
 
-Known so far (owner-stated): the game is named Adventurer's Guild and is a Godot mobile app for Android and iOS.
+Known so far: the game is named Adventurer's Guild, is a Godot mobile app for Android and iOS, and has the owner premise recorded in [overview.md](../spec/overview.md).
 
-## 1. Game premise and genre
+## 1. Game design beyond the owner premise
 
-Nothing beyond the name is defined: premise, genre, core loop, session length, single or multiplayer.
+The owner premise (thieves guild management sim) is in `overview.md`. Not decided:
+
+- How control level rises and falls
+- The control threshold value
+- Rival guilds or city watch
+- Mission resolution and risk
+- Skill level range and stat values
+- The full list of section types and their yields beyond market, docks and slums
+- Pay amounts
+- How a month passes (real time or turn based)
+- Win/lose conditions
+- Number of characters
+- Whether the map is vector polygons or painted art with regions
+- Session length
 
 ## 2. Monetisation
 
@@ -35,3 +48,7 @@ iOS export and signing require macOS tooling that is not available on the Linux 
 ## 8. Godot and .NET version pinning
 
 The exact Godot 4.x and .NET versions are not chosen. Support for C# in mobile exports should be verified against the chosen version (separate tooling card).
+
+## 9. Save model
+
+How game progress is saved (local only, cloud, account). Depends on items 3 and 4.

@@ -2,7 +2,20 @@
 
 One file per game system. Each file defines how that system behaves and is the authority below `docs/spec/requirements.md` and above `docs/design/`.
 
-No game systems are defined yet. Do not create feature files for systems the owner has not specified.
+## Files
+
+| File | System |
+|---|---|
+| [guild-roster.md](guild-roster.md) | The guild's roster of characters |
+| [characters.md](characters.md) | Stats, skills, portraits |
+| [city-map.md](city-map.md) | Sections, control, territory |
+| [section-types-and-yields.md](section-types-and-yields.md) | Section types and monthly yields |
+| [missions.md](missions.md) | Assigning characters to work in sections |
+| [guild-assets.md](guild-assets.md) | HQ, storehouses, items |
+| [monthly-cycle.md](monthly-cycle.md) | Month-end income and pay |
+| [main-ui.md](main-ui.md) | Map left, control panel right |
+
+These are skeletons: owner statements plus TBD. Do not create feature files for systems the owner has not specified.
 
 ## Conventions
 
