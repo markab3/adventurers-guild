@@ -19,4 +19,14 @@ TBD. Milestones are defined once the owner specifies the game.
 
 ## REQ Implementation Status
 
-No requirements defined yet.
+Specified from owner statements (2026-12-25), none implemented. Numeric values are TBD.
+
+| REQ | Summary | Status |
+|---|---|---|
+| REQ-001 | Pickpocket in the market needs no minimum control | Specified, not implemented |
+| REQ-002 | Shakedown needs high control (value TBD) | Specified, not implemented |
+| REQ-003 | Higher control and intel improve success and detection | Specified, not implemented |
+| REQ-004 | Win: destroy all other guilds or control all districts; lose: no characters or no holdings | Specified, not implemented |
+| REQ-005 | Infamy makes missions harder, draws authorities | Specified, not implemented |
+| REQ-006 | Other guilds exist, computer plays them | Specified, not implemented |
+| REQ-007 | Unpaid characters might leave at month end | Specified, not implemented |
