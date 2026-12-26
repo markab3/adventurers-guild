@@ -9,6 +9,7 @@ Prerequisites before feature work can begin. Driven by `docs/design/` rather tha
 - [ ] Godot 4 (C#) project scaffolded
 - [ ] Android export builds
 - [ ] iOS build path decided (see `../notes/open-questions.md`)
+- [x] CI present: `.github/workflows/ci.yml` (job `build-and-test`: restore, build, `dotnet test` with hang timeout, Godot 4.3 mono headless import). Runs on pull requests into and pushes to `hermes`. No APK export, device or iOS in CI. See [`../testing.md`](../testing.md)
 
 The items above are placeholders that follow from ADR-001 (chosen, owner may change).
 
