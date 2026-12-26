@@ -37,3 +37,16 @@ No new feature was covered in pass #3: nothing testable is defined for any uncov
 - No code exists for them: `src/AdventurersGuild.Core` holds only `Greeter.cs`, and `game/` only the main scene and `Main.cs`. A search of `src`, `game` and `tests` for pickpocket, roster, mission and storehouse found nothing.
 - main-ui and city-map are covered with no open findings, so there is no fix to re-test. `dotnet test AdventurersGuildCore.sln` was re-run for the audit: 1 passed, 0 failed.
 - PR #5 (`agmissionsspec`, mission and district intel design) was still OPEN and unmerged. Missions, monthly-cycle, section-types-and-yields and city-map would become testable once it merges and the owner confirms the rules; the next pass should start with those.
+
+## Pass 2026-12-26 #1 audit (on `hermes` at `9499c22`)
+
+No new feature was covered: nothing testable is defined for any uncovered feature. Nothing has changed since the pass #3 audit.
+
+- `docs/spec/requirements.md` still defines no REQ entries (Functional, Non-Functional and Platform are all TBD).
+- The six uncovered feature files (guild-roster, characters, section-types-and-yields, missions, guild-assets, monthly-cycle) were re-read: each has owner statements only; Behaviour, Data and Edge Cases are TBD, and every rule is listed under Open Questions as not decided. Testing them would mean inventing rules, which the card forbids.
+- `hermes` has had no commit since the pass #3 merge (`9499c22`). PR #5 (`agmissionsspec`) is still OPEN, so the mission and district intel design is not on `hermes`.
+- No findings are open, so there is no fix to re-test on main-ui or city-map.
+- Run: `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none`: 1 passed, 0 failed, 0 skipped (the greeter placeholder test only). Godot headless and the `tests/integration/*.gd` scripts were not re-run: no production change since they last passed.
+- Not executed, blocked by environment: anything on a phone or emulator, touch, performance, iOS.
+
+Next pass: wait until PR #5 or another spec PR merges and the owner confirms the rules; then start with missions, monthly-cycle, section-types-and-yields.
