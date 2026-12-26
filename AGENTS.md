@@ -73,6 +73,8 @@ docs/
 │   ├── missions.md
 │   ├── guild-assets.md
 │   ├── monthly-cycle.md
+│   ├── infamy.md
+│   ├── victory-and-rivals.md
 │   └── main-ui.md
 ├── notes/
 │   └── open-questions.md               # Undecided items; not authoritative
