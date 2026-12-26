@@ -1,0 +1,69 @@
+# Testing
+
+How tests run for Adventurer's Guild, locally and in CI, and what a worker can and cannot verify. Based on `docs/notes/tooling-gaps.md` (background, not authoritative). Choices marked "chosen" can be changed by the owner.
+
+## Test layers
+
+| Layer | What | Where | Runs in CI |
+|---|---|---|---|
+| Unit tests (chosen) | Plain `dotnet test` (xUnit) on a Godot-free logic assembly | `tests/AdventurersGuild.Core.Tests`, testing `src/AdventurersGuild.Core` | Yes |
+| Godot build and headless import | `dotnet build` of the Godot C# project, then `godot --headless --import` | `game/` | Yes |
+| Integration tests | A worker (`lexmechanic` profile) exercises one feature at a time and records the result | `docs/integration-tests/` | No (manual / board driven) |
+| Device tests | Running the app on an Android phone or emulator, touch input, performance | none | No, blocked by environment |
+| iOS | Anything iOS | none | No, cannot run on the Linux host |
+
+### Game rules are pure logic
+
+Game rules (guild control of sections, monthly income and pay, mission eligibility by skill level, and so on) are plain logic. Put them in `src/AdventurersGuild.Core` (no Godot types) so they are unit tested with `dotnet test` without the Godot editor. Godot scenes and scripts in `game/` stay thin glue that call into Core. The rules themselves are not yet specified; see `docs/features/` and `docs/spec/requirements.md`.
+
+## Running locally
+
+Requires the .NET 8 SDK. Godot 4.3 mono is needed only for the Godot steps.
+
+```bash
+# Unit tests (the same command CI runs, plus the same hang protection)
+dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+
+# Godot C# build and headless import
+dotnet build game
+godot --headless --path game --import
+```
+
+Godot prints an `EditorSettings` error during headless `--import` on a host with no editor settings; it is harmless to the import (seen with 4.3.stable.mono).
+
+## CI
+
+Workflow `.github/workflows/ci.yml`, name `CI`, single job `build-and-test` on `ubuntu-latest`. Runs on pull requests into `hermes` and pushes to `hermes`.
+
+- Job timeout: 15 minutes. The Godot step has its own 8 minute timeout.
+- Hang timeout: `dotnet test --blame-hang --blame-hang-timeout 5m` names the stuck test and aborts it.
+- Steps are gated on what exists. Without `project.godot` anywhere in the repo, the Godot steps are skipped with the message `SKIPPED Godot install, C# build and headless import`. Without a root `.sln`, restore/build/test are skipped with `SKIPPED restore/build/test`. Once the files exist they run for real, with no workflow change.
+- Godot version: 4.3 stable mono (ADR-001 and the tooling note), downloaded from the official `godot-builds` GitHub releases.
+- CI does not export an APK (no export templates, Android SDK or keystore on the runner), does not render, and does not run on any device. No secrets are used.
+- Tests that are flaky, stall or hang and cannot be made reliable simply may be removed; unattended runs matter more than complete coverage. The PR must say which tests were removed.
+
+## What a worker can and cannot verify
+
+| Can | Cannot |
+|---|---|
+| `dotnet build` / `dotnet test` on logic code | Run the app on a phone or emulator (none attached; blocked by environment) |
+| `godot --headless --import`, run scripts/scenes headless (dummy renderer, no frames) | Touch input, real performance, battery, store behaviour |
+| Inspect an exported APK's contents and signature | Anything iOS: no Xcode, signing or simulator on Linux |
+| Check the Android export when the SDK, JDK 17 and templates are installed on the host (not in CI) | Screenshots or video, unless Xvfb is installed and the Compatibility renderer works under software GL (unverified) |
+
+Report only what was actually run, with commands and results. Anything needing a phone, emulator or iOS is reported "not executed, blocked by environment", never "passed".
+
+## Integration test records
+
+Layout:
+
+```
+docs/integration-tests/
+├── COVERAGE.md        # one table: a row per feature tested
+└── <feature>.md       # one file per feature, named after docs/features/<feature>.md
+```
+
+- `COVERAGE.md` has a row per feature: feature, link to its record, date last tested, result, and what was not executed because of the environment.
+- Each `<feature>.md` records: what was tested and how (commands, build or commit tested), results per check, failures with evidence, and what was not executed and why.
+- One feature per pass. Test and report only. A trivial failure may get a small fix card; anything touching wider behaviour waits for the owner.
+- Files are created when a feature is first tested. `COVERAGE.md` is currently empty: no features have been integration tested.
