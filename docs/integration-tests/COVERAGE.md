@@ -27,3 +27,13 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 Open findings: none.
 
 No remaining feature has anything testable defined: the other six (guild-roster, characters, section-types-and-yields, missions, guild-assets, monthly-cycle) have owner statements only and no code beyond the spike. Further passes need the owner to define REQ entries or Behaviour sections (PR #5 `agmissionsspec`, open when this pass ran, adds mission design to the spec).
+
+## Pass #3 audit (2026-12-25, on `hermes` at `843f6fc`)
+
+No new feature was covered in pass #3: nothing testable is defined for any uncovered feature.
+
+- `docs/spec/requirements.md` still defines no REQ entries.
+- The six uncovered feature files (guild-roster, characters, section-types-and-yields, missions, guild-assets, monthly-cycle) hold owner statements only; their Behaviour, Data and Edge Cases sections are TBD.
+- No code exists for them: `src/AdventurersGuild.Core` holds only `Greeter.cs`, and `game/` only the main scene and `Main.cs`. A search of `src`, `game` and `tests` for pickpocket, roster, mission and storehouse found nothing.
+- main-ui and city-map are covered with no open findings, so there is no fix to re-test. `dotnet test AdventurersGuildCore.sln` was re-run for the audit: 1 passed, 0 failed.
+- PR #5 (`agmissionsspec`, mission and district intel design) was still OPEN and unmerged. Missions, monthly-cycle, section-types-and-yields and city-map would become testable once it merges and the owner confirms the rules; the next pass should start with those.
