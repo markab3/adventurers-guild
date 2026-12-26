@@ -66,4 +66,4 @@ docs/integration-tests/
 - `COVERAGE.md` has a row per feature: feature, link to its record, date last tested, result, and what was not executed because of the environment.
 - Each `<feature>.md` records: what was tested and how (commands, build or commit tested), results per check, failures with evidence, and what was not executed and why.
 - One feature per pass. Test and report only. A trivial failure may get a small fix card; anything touching wider behaviour waits for the owner.
-- Files are created when a feature is first tested. `COVERAGE.md` is currently empty: no features have been integration tested.
+- Files are created when a feature is first tested. `COVERAGE.md` also lists every feature with its status. Automated integration scripts live in `tests/integration/` (headless Godot, run by hand, not in CI).
