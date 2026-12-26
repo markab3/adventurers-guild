@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventurersGuild", "AdventurersGuild.csproj", "{3ABB51FF-1E0A-45A5-9CA4-C9FAA4F7A43F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventurersGuild.Core", "..\src\AdventurersGuild.Core\AdventurersGuild.Core.csproj", "{3E17F084-427F-43D8-8BFA-A6FD6C98FDC9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3ABB51FF-1E0A-45A5-9CA4-C9FAA4F7A43F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3ABB51FF-1E0A-45A5-9CA4-C9FAA4F7A43F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3ABB51FF-1E0A-45A5-9CA4-C9FAA4F7A43F}.Release|Any CPU.ActiveCfg = Debug|Any CPU
+		{3ABB51FF-1E0A-45A5-9CA4-C9FAA4F7A43F}.Release|Any CPU.Build.0 = Debug|Any CPU
+		{3E17F084-427F-43D8-8BFA-A6FD6C98FDC9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3E17F084-427F-43D8-8BFA-A6FD6C98FDC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3E17F084-427F-43D8-8BFA-A6FD6C98FDC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3E17F084-427F-43D8-8BFA-A6FD6C98FDC9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
