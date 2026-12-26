@@ -6,6 +6,7 @@ One row per feature that has been integration tested. Each row links to that fea
 
 | Feature | Record | Last tested | Result | Not executed (blocked by environment) |
 |---|---|---|---|---|
+| city-map | [city-map.md](city-map.md) | 2026-12-25 (pass #2, PR into `hermes`) | Passed: the 4 placeholder sections are several, distinct, non-grid, non-overlapping, inside the map; no findings | Shading by control threshold (no rules defined), real map art, touch, rendering: spec undefined or no device/emulator/Xvfb. iOS: impossible on this host |
 | main-ui | [main-ui.md](main-ui.md) | 2026-12-25 (pass #1, PR into `hermes`) | Passed: map left / panel right, no overlap, on screen at design size and two other sizes; no findings | Real phone layout, touch, rendering and performance: no device, emulator or Xvfb. iOS: impossible on this host |
 
 ## All features and status
@@ -17,10 +18,12 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 | main-ui | Covered 2026-12-25, no findings open | Only the left map / right panel statement is specified |
 | guild-roster | Not covered | Spec TBD: no rules to test; no roster code yet |
 | characters | Not covered | Spec TBD (stats, skills, portraits) |
-| city-map | Not covered | Spec TBD (control threshold, shading); the scene has placeholder polygons only |
+| city-map | Covered 2026-12-25 (partial), no findings open | Only the section-shape statements are testable, against the spike's placeholder polygons. Control threshold and shading rule are undefined (CMP-07) |
 | section-types-and-yields | Not covered | Spec TBD (month-end yields per type) |
 | missions | Not covered | Spec TBD (only an example: Pickpocketing level 1+ can be assigned to the market); no mission code yet |
 | guild-assets | Not covered | Spec TBD (HQ, storehouses) |
 | monthly-cycle | Not covered | Spec TBD (income, pay) |
 
 Open findings: none.
+
+No remaining feature has anything testable defined: the other six (guild-roster, characters, section-types-and-yields, missions, guild-assets, monthly-cycle) have owner statements only and no code beyond the spike. Further passes need the owner to define REQ entries or Behaviour sections (PR #5 `agmissionsspec`, open when this pass ran, adds mission design to the spec).
