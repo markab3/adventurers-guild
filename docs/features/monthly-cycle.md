@@ -10,10 +10,11 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 - At the end of each month each controlled section grants something appropriate to its type (see [section-types-and-yields.md](section-types-and-yields.md)).
 - Characters must be paid at the end of each month.
+- Verbatim (2026-12-25): "If you can't pay your characters they might leave at the end of the month." Recorded meaning: unpaid characters might leave at month end. The chance, which characters, and any warning: TBD.
 
 ## Requirements Satisfied
 
-TBD (no requirements defined yet)
+REQ-007
 
 ## Behaviour
 
@@ -33,6 +34,6 @@ Not decided by the owner; do not invent answers:
 
 - How a month passes (real time or turn based)
 - Pay amounts
-- Consequence of non-payment
-- Win/lose conditions
+- Chance that an unpaid character leaves, which characters, and any warning (the owner said only "might leave at the end of the month")
+- Win/lose conditions: see [victory-and-rivals.md](victory-and-rivals.md)
 - Order of end-of-month processing

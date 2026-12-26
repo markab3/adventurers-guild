@@ -1,5 +1,9 @@
 # Changelog
 
+## Missions, intel, infamy, rivals (2026-12-25)
+
+Recorded the owner's mission list, district intel and control, infamy, rival guilds, win/lose conditions and unpaid-character statements verbatim. Added `docs/features/infamy.md` and `docs/features/victory-and-rivals.md`, updated missions, city-map, section-types-and-yields and monthly-cycle, added REQ-001 to REQ-007, extended open questions. Government control is deferred. No design was invented.
+
 ## CI and test process (2026-12-25)
 
 Added `.github/workflows/ci.yml` (job `build-and-test`), `docs/testing.md` and `docs/integration-tests/COVERAGE.md` (empty table). Marked CI present in `docs/spec/status.md`.

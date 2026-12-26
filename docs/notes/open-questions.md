@@ -10,16 +10,46 @@ The owner premise (thieves guild management sim) is in `overview.md`. Not decide
 
 - How control level rises and falls
 - The control threshold value
-- Rival guilds or city watch
-- Mission resolution and risk
+- City watch (see item 1b for rival guilds)
+- Mission resolution and risk (see item 1a)
 - Skill level range and stat values
 - The full list of section types and their yields beyond market, docks and slums
 - Pay amounts
 - How a month passes (real time or turn based)
-- Win/lose conditions
 - Number of characters
 - Whether the map is vector polygons or painted art with regions
 - Session length
+
+## 1a. Missions, intel, control and infamy
+
+Raised by the owner statements in [missions.md](../features/missions.md), [city-map.md](../features/city-map.md) and [infamy.md](../features/infamy.md). Not decided:
+
+- What "high" and "very high" (control or intel) mean numerically
+- How intel rises and decays; whether intel is per district only
+- Whether "district" and "section" are the same thing
+- Whether the owner's "infiltration" (pickpocket sentence) means intel
+- A mission's success chance and failure consequences (jail, injury, death, infamy)
+- Whether Assassinate Official raises control (the owner's own question mark: "Increase control?")
+- What contraband items exist and what Make Contact with Supplier unlocks
+- Whether missions take time, and how many missions per month
+- Per mission: single agent or team, team size, whether extra characters are allowed and their effect on success rate or yield
+- What Scry needs (a magic skill?)
+- How Tail Agent notifications work
+- Infamy: how it rises and falls, scale, how much harder missions get, what the authorities do
+
+## 1b. Rival guilds, win and lose
+
+Owner has stated (see [victory-and-rivals.md](../features/victory-and-rivals.md)): other guilds exist, the computer plays them, win by destroying all other guilds or controlling all districts, lose with no characters or no holdings. Not decided:
+
+- Number and names of rival guilds
+- How the computer plays them (AI behaviour)
+- What "destroy" a guild means; what counts as a holding
+- Grace period or warning before losing
+- Month-end departure of unpaid characters: the chance, which characters, any warning ([monthly-cycle.md](../features/monthly-cycle.md))
+
+## Deferred
+
+Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).
 
 ## 2. Monetisation
 
