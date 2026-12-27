@@ -20,7 +20,9 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 | characters | Not covered | Spec TBD (stats, skills, portraits) |
 | city-map | Covered 2026-12-25 (partial), no findings open | Only the section-shape statements are testable, against the spike's placeholder polygons. Control threshold and shading rule are undefined (CMP-07) |
 | section-types-and-yields | Not covered | Spec TBD (month-end yields per type) |
-| missions | Not covered | Spec TBD (only an example: Pickpocketing level 1+ can be assigned to the market); no mission code yet |
+| missions | Not covered (cases written 2026-12-27, none executed) | REQ-001 testable in principle; no mission code yet. See [missions.md](missions.md) |
+| infamy | Not covered | REQ-005 scale and effects TBD; no code |
+| victory-and-rivals | Not covered | REQ-004 and REQ-006 stated; no game state model or code |
 | guild-assets | Not covered | Spec TBD (HQ, storehouses) |
 | monthly-cycle | Not covered | Spec TBD (income, pay) |
 
@@ -50,3 +52,14 @@ No new feature was covered: nothing testable is defined for any uncovered featur
 - Not executed, blocked by environment: anything on a phone or emulator, touch, performance, iOS.
 
 Next pass: wait until PR #5 or another spec PR merges and the owner confirms the rules; then start with missions, monthly-cycle, section-types-and-yields.
+
+## Pass 2026-12-27 #1 (on `hermes` at `a63c08e`)
+
+PR #5 (`agmissionsspec`) has merged, so `docs/spec/requirements.md` now defines REQ-001 to REQ-007 and missions, infamy and victory-and-rivals have owner statements.
+
+- Testable in principle: REQ-001 (Pickpocket eligibility, no control minimum). REQ-002, REQ-003, REQ-005 and REQ-007 depend on TBD values or formulas. REQ-004 (win/lose) and REQ-006 (rival guilds) need a game state model.
+- No implementation exists for any of them (`src/AdventurersGuild.Core` has only `Greeter.cs`; `game/` only `Main.cs`). Automated tests would have to invent the API.
+- Cases MI-01 to MI-07 are written in [missions.md](missions.md), all **not executed**. Missions stays "Not covered" because nothing was run. No findings.
+- Baseline: `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none`: 1 passed, 0 failed.
+
+Next pass: when Core gets mission eligibility code, automate MI-01 to MI-03 and mark missions covered.
