@@ -1,0 +1,96 @@
+{
+  "mock": true,
+  "note": "MOCK DATA. Placeholder district geometry copied from the owner-approved UI mockups (docs/mockups/gen.py, seed 11). Layout only; not a real city, not a game rule.",
+  "width": 360,
+  "height": 340,
+  "districts": [
+    {
+      "id": "noble_quarter",
+      "name": "Noble Quarter",
+      "shortName": "Noble Qtr",
+      "type": "Noble",
+      "label": [59, 56],
+      "polygon": [[70.4, 0.0], [0.0, 0.0], [0.0, 68.3], [0.0, 142.6], [56.4, 152.4], [75.0, 57.3], [144.4, 72.4], [146.0, 0.0]]
+    },
+    {
+      "id": "temple_district",
+      "name": "Temple District",
+      "shortName": "Temple",
+      "type": "Temple",
+      "label": [210, 52],
+      "polygon": [[146.0, 0.0], [230.4, 0.0], [286.8, 0.0], [281.3, 54.1], [226.0, 54.2], [219.9, 124.4], [159.8, 141.2], [144.4, 72.4]]
+    },
+    {
+      "id": "museum_quarter",
+      "name": "Museum Quarter",
+      "shortName": "Museum",
+      "type": "Museum",
+      "label": [320, 65],
+      "polygon": [[286.8, 0.0], [360.0, 0.0], [360.0, 78.5], [360.0, 121.0], [271.5, 137.0], [281.3, 54.1]]
+    },
+    {
+      "id": "graveyard",
+      "name": "Graveyard",
+      "shortName": "Graveyard",
+      "type": "Graveyard",
+      "label": [107, 138],
+      "polygon": [[75.0, 57.3], [144.4, 72.4], [159.8, 141.2], [142.8, 202.0], [63.2, 188.0], [56.4, 152.4]]
+    },
+    {
+      "id": "market_square",
+      "name": "Market Square",
+      "shortName": "Market",
+      "type": "Market",
+      "label": [230, 143],
+      "polygon": [[226.0, 54.2], [281.3, 54.1], [271.5, 137.0], [292.8, 204.0], [227.6, 204.7], [142.8, 202.0], [159.8, 141.2], [219.9, 124.4]]
+    },
+    {
+      "id": "tanneries",
+      "name": "Tanneries",
+      "shortName": "Tanneries",
+      "type": "Tanneries",
+      "label": [31, 202],
+      "polygon": [[0.0, 142.6], [56.4, 152.4], [63.2, 188.0], [64.5, 288.9], [0.0, 270.5], [0.0, 193.5]]
+    },
+    {
+      "id": "barracks",
+      "name": "Barracks",
+      "shortName": "Barracks",
+      "type": "Barracks",
+      "label": [322, 201],
+      "polygon": [[271.5, 137.0], [360.0, 121.0], [360.0, 209.5], [360.0, 257.4], [278.8, 264.8], [292.8, 204.0]]
+    },
+    {
+      "id": "slums",
+      "name": "Slums",
+      "shortName": "Slums",
+      "type": "Slums",
+      "label": [111, 293],
+      "polygon": [[63.2, 188.0], [142.8, 202.0], [160.9, 283.6], [223.1, 265.7], [227.8, 340.0], [140.6, 340.0], [81.1, 340.0], [0.0, 340.0], [0.0, 270.5], [64.5, 288.9]]
+    },
+    {
+      "id": "thieves_warren",
+      "name": "Thieves' Warren",
+      "shortName": "Warren",
+      "type": "Slums",
+      "label": [189, 239],
+      "polygon": [[142.8, 202.0], [227.6, 204.7], [223.1, 265.7], [160.9, 283.6]]
+    },
+    {
+      "id": "warehouse_row",
+      "name": "Warehouse Row",
+      "shortName": "Warehouses",
+      "type": "Warehouses",
+      "label": [256, 235],
+      "polygon": [[227.6, 204.7], [292.8, 204.0], [278.8, 264.8], [223.1, 265.7]]
+    },
+    {
+      "id": "docks",
+      "name": "Docks",
+      "shortName": "Docks",
+      "type": "Docks",
+      "label": [287, 302],
+      "polygon": [[278.8, 264.8], [223.1, 265.7], [227.8, 340.0], [284.1, 340.0], [360.0, 340.0], [360.0, 257.4]]
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## City map screen (2026-12-27)
+
+The Map tab now shows the 11 mockup districts from a MOCK data file (`game/data/mock_city_districts.json`, format documented in `docs/design/data-model.md`) instead of the spike's placeholder polygons. Added `CityMap`, `District` (even-odd point-in-polygon hit test, concave shapes and shared borders handled) and `MapFit` in `src/AdventurersGuild.Core` with xUnit tests. Added `game/scripts/map/`: `MapView` (fit-to-area, tap to select), `IMapRenderer` with the placeholder `FlatMapRenderer` (owner colours, control saturation, territory border, hatching and "last known" labels for rivals, selection ring), a legend strip, and `ActionPaneView` (name, type tag, control bar with threshold tick, intel pips, bonus line, mission list with locked entries greyed and reasons shown). All control, intel, threshold, mission and rival values are MOCK placeholders in `MockData.cs`. No pan or zoom (open question). Added the `data/*.json` export include filter so the file ships in the APK. Rewrote `tests/integration/city_map_sections.gd` to read the district file and added `tests/integration/map_select.gd`.
+
 ## UI shell and stone theme (2026-12-27)
 
 Replaced the spike scene with the portrait UI shell: thin status bar (MOCK gold, wages due, infamy pips, month from `game/scripts/mock/MockData.cs`), a content area switching between Map, Guild, Hires and Holdings placeholder screens, and a bottom tab bar. Added a procedural stone theme (`StoneTheme.cs`), safe-area handling (`SafeArea.cs` with unit tests) and a 390x844 base viewport. Rewrote `tests/integration/main_ui_layout.gd` and `docs/integration-tests/main-ui.md` for the new layout; the old left/right test is obsolete (the owner changed the layout). Pointed `city_map_sections.gd` at the new map node. Documented scene structure and theme in `docs/design/frontend.md`.

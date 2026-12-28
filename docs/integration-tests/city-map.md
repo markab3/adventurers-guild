@@ -46,3 +46,29 @@ Headless uses the dummy renderer: geometry and node data are real, nothing is dr
 ## Findings
 
 None.
+
+## Map screen pass (card 3 of 5, 2026-12-27, run by implementer)
+
+The placeholder polygons above were replaced by the MOCK district data file (`game/data/mock_city_districts.json`, 11 districts, format in `docs/design/data-model.md`). `tests/integration/city_map_sections.gd` was rewritten to read that file: CMP-01..CMP-06 now check the 11 districts (CMP-02 also checks the temple district; CMP-03 adds "triangulates"; CMP-06 checks distinct ids and names, because fill colour now depends on owner state, not on the section). The table above records the earlier pass on the spike scene.
+
+New script `tests/integration/map_select.gd` (real mouse-press events pushed into a SubViewport):
+
+```bash
+godot --headless --path game --script "$PWD/tests/integration/city_map_sections.gd"
+godot --headless --path game --script "$PWD/tests/integration/map_select.gd"
+```
+
+| ID | Check | Result |
+|---|---|---|
+| MAP-01 | Nothing selected at start; pane shows the overview (390x844, 360x640) | Passed |
+| MAP-02 | Tapping each district's label point selects that district and the pane shows its name (11 per size) | Passed |
+| MAP-03 | A tap in the letterbox strip hits no district and keeps the selection | Passed |
+| MAP-04 | The C# hit test agrees with Godot's `Geometry2D.is_point_in_polygon` on a 2548-point grid (concave shapes included) | Passed, 0 mismatches |
+| MAP-05 | Legend strip directly under the map, full width, entries You / rivals / hatched | Passed |
+| MAP-06 | Market Square pane: name, type tag, control bar value and threshold tick, 2 of 6 intel pips, bonus line, 6 missions, 2 locked (disabled, reason text shown) | Passed (MOCK values) |
+| MAP-07 | Rival district (Docks) shows "last known Month 2" | Passed |
+| MAP-08 | Unknown district shows "No information"; `Select(id)` rejects unknown ids | Passed |
+
+Unit tests for the hit test (concave L and U shapes, border and vertex points, shared borders, JSON loading and validation, the fit maths, the MOCK file loads and every label lies in its own district) are in `tests/AdventurersGuild.Core.Tests/CityMapTests.cs`.
+
+Not executed, blocked by environment: how the map and pane look (hatching, saturation, selection ring, legend wrap), touch on a device, anything iOS. Headless uses the dummy renderer, so draw calls run but nothing is rasterised.

@@ -34,12 +34,12 @@ godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
 | MUI-11 | Pressed look, stone appearance, engraved headings | Look at the screen | Looks like pressed-in carved stone | Not executed: needs rendering (dummy renderer headless, no Xvfb, no device) | Not executed, blocked by environment |
 | MUI-12 | Safe area on a notched phone | Run on a device with a cutout | UI clear of the cutout | Margin maths covered by unit tests (`SafeAreaTests`, `dotnet test`); on-device behaviour not executed | Not executed, blocked by environment (maths unit tested only) |
 | MUI-13 | Touch input, real text heights, performance on a phone or emulator | Run app | Layout as MUI-02..07 | Not executed: no device or emulator. iOS: impossible on this host | Not executed, blocked by environment |
-| MUI-14 | Map selection, mission dialog, other screen contents | n/a | Undefined / not built (placeholder screens) | n/a | Not executed: not built yet |
+| MUI-14 | Map selection | Tap a district (see `city-map.md` MAP-01..MAP-08) | The action pane fills | Pane fills for the tapped district | Passed (card 3). Mission dialog and the other screens are not built: not executed |
 
 ## Notes
 
 - Debug APK export (`godot --headless --export-debug Android`) completed and the APK verifies with `apksigner`; it was never installed or run on a device.
-- The map area holds the spike's placeholder polygons (see `city-map.md`); real map art is a later card.
+- The map area now draws the MOCK district file through `MapView` (see `city-map.md`, section "Map screen pass"); real map art is a later card.
 
 ## Findings
 
