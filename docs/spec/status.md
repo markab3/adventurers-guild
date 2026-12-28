@@ -13,6 +13,11 @@ Prerequisites before feature work can begin. Driven by `docs/design/` rather tha
 
 The items above are placeholders that follow from ADR-001 (chosen, owner may change).
 
+## UI Design
+
+- [x] Owner UI design notes (2026-12-26) recorded in [`../features/main-ui.md`](../features/main-ui.md); approved mockups committed in [`../mockups/README.md`](../mockups/README.md). Design only: no UI is implemented, and the spike scene in `game/` still uses the superseded left/right layout
+- [ ] Owner answers the open UI questions (see [`../notes/open-questions.md`](../notes/open-questions.md) item 1c)
+
 ## Milestones
 
 TBD. Milestones are defined once the owner specifies the game.

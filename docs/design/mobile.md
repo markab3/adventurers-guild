@@ -8,7 +8,9 @@ TBD
 
 ## Screen Sizes and Orientation
 
-TBD
+Orientation: portrait (chosen, owner may change). The owner's notes of 2026-12-26 put the map on top and the action pane at the bottom, with a thin status bar at the top (see [main-ui.md](../features/main-ui.md)). Landscape is not designed.
+
+Screen sizes, safe areas and small-phone behaviour: TBD.
 
 ## Application Lifecycle
 

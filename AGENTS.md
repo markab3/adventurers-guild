@@ -76,6 +76,13 @@ docs/
 │   ├── infamy.md
 │   ├── victory-and-rivals.md
 │   └── main-ui.md
+├── mockups/                            # Owner-approved UI mockups (placeholder values)
+│   ├── README.md                       # Purpose, how to open, routes
+│   ├── index.html                      # Mockup pages (hash routes)
+│   ├── template.html
+│   ├── gen.py                          # Generates map.svg.html
+│   ├── map.svg.html
+│   └── *.png                           # Screenshots per route and two contact sheets
 ├── notes/
 │   └── open-questions.md               # Undecided items; not authoritative
 └── CHANGELOG.md
@@ -91,3 +98,4 @@ docs/
 | Understanding why a decision was made | `docs/adr/` |
 | What is and isn't required | `docs/spec/requirements.md` |
 | What the owner has not decided | `docs/notes/open-questions.md` |
+| What the UI should look like | `docs/mockups/README.md`, `docs/features/main-ui.md` |
