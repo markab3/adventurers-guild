@@ -1,25 +1,43 @@
 # Integration tests: missions
 
-Pass 2026-12-27 #1, on `hermes` at `a63c08e`. Spec: [missions.md](../features/missions.md), REQ-001, REQ-002, REQ-003 in [requirements.md](../spec/requirements.md).
+Pass 2026-12-28 #1, on `hermes` at `9779f22`. Spec: [missions.md](../features/missions.md), REQ-001, REQ-002, REQ-003 in [requirements.md](../spec/requirements.md). The earlier pass (2026-12-27 #1) wrote the cases with nothing to run; PRs #13 to #15 have since added the mission dialog, `MissionEligibility` (Core) and `tests/integration/mission_dialog.gd` (MD-01..MD-10, the implementer's own check). That is why missions was picked: it was not covered and is now executable.
 
-**Status: cases written, none executed.** The spec now defines REQ-001 to REQ-003 (PR #5 merged), but the repo has no implementation to drive: `src/AdventurersGuild.Core` holds only `Greeter.cs`, `game/` only `Main.cs` and the main scene, and a search of `src`, `game` and `tests` for mission, pickpocket, control, intel and assignment code finds nothing. An automated test would have to invent the API (class and method names, how control and skill are stored), which the card forbids. No finding is raised: unimplemented code is not a defect.
+**Status: covered for the owner-stated rules that exist in code (Pickpocket skill rule, away or injured refusal, no control minimum for Pickpocket, locked Shakedown). No findings.** District control values, mission lock flags, team sizes and characters are MOCK data (`game/scripts/mock/MockData.cs`). The lock flag is a hard-coded MOCK boolean, not computed from control, so REQ-002 and REQ-003 cannot be tested as rules yet.
 
-Baseline run: `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none`: 1 passed, 0 failed, 0 skipped (the Greeter placeholder only).
+## Commands run (this pass)
+
+| Command | Result |
+|---|---|
+| `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none` | 54 passed, 0 failed, 0 skipped |
+| `dotnet build game` | 0 warnings, 0 errors |
+| `godot --headless --path game --import` | Ran (the known harmless EditorSettings error printed) |
+| `godot --headless --path game --script "$PWD/tests/integration/mission_dialog.gd"` | RESULT: PASS, 0 failures (existing implementer script, MD-01..MD-10, not modified) |
+| `godot --headless --path game --script "$PWD/tests/integration/map_select.gd"` | RESULT: PASS, 0 failures |
+| `godot --headless --path game --script "$PWD/tests/integration/missions_reqs.gd"` (new) | RESULT: PASS, 0 failures; run 3 times, same result each time |
 
 ## Cases
 
+Automated cases are in `tests/integration/missions_reqs.gd` (new). They tap the real scene in a 390x844 SubViewport: pick a district on the map, tap a mission row, tap character rows, Send and Cancel. The MOCK roster has Doran with Pickpocketing 1 (the boundary), Brakk with 0 and Mira with 3.
+
 | ID | Purpose | Preconditions | Steps | Expected (source) | Observed / Status |
 |---|---|---|---|---|---|
-| MI-01 | A Pickpocketing-1 character can be assigned to Pickpocket in the market at the lowest control | A guild with a character with Pickpocketing level 1; market district at its lowest control value | Assign the character to the Pickpocket mission in the market | Assignment is accepted (REQ-001) | Not executed: no mission/assignment code exists |
-| MI-02 | Pickpocketing level 0 is not eligible | Same, character has Pickpocketing level 0 | Try to assign to Pickpocket in the market | Rejected (missions.md: "level 1 or more"; the level-0 boundary follows from that wording) | Not executed: no code |
-| MI-03 | Pickpocket needs no minimum control, also at higher control | Pickpocketing-1 character; market at several control values | Assign at each value | Accepted at every control value (REQ-001) | Not executed: no code |
-| MI-04 | Pickpocket is offered in the market only | Pickpocketing-1 character | Try to assign to Pickpocket in another district type | TBD: the spec names the market only as the example and does not say other districts are barred | Not executed: spec undefined and no code |
-| MI-05 | Shakedown gated by high control | Control values below, at and above "high" | Try to start Shakedown at each value | Refused below, allowed at or above (REQ-002) | Blocked: the value of "high" is TBD in the spec, and no code |
-| MI-06 | Success chance is monotonic in control and intel | Two districts equal except control (then intel) | Compare success chance | Higher control (or intel) is not lower (REQ-003) | Blocked: formulas TBD, and no code |
-| MI-07 | Phone UI to assign a character to a mission | App on a phone | Open the roster, pick a character and a mission | Not specified (no UI spec) | Not executed, blocked by environment (no device or emulator) and spec undefined |
+| MI-01 | A Pickpocketing-1 character can be assigned to Pickpocket in the market | App loaded; Doran has Pickpocketing 1 | Tap Market Square, tap Pickpocket, tap Doran, tap Send | Row enabled, Send enabled, dialog closes (REQ-001) | Passed. Caveat: the market's MOCK control is 18, not the lowest value |
+| MI-01b | A character sent away is refused for other missions | MI-01 done | Tap Gather Intel, look at Doran, tap his row | Greyed with reason "Away on a mission: Pickpocket, Market Square"; tapping selects nothing; Send stays disabled (main-ui.md: ineligible characters) | Passed |
+| MI-02 | Pickpocketing level 0 is refused | Brakk has no Pickpocketing | Open Pickpocket, look at Brakk, tap the row | Disabled with reason "Needs Pickpocketing 1+ (has 0)"; no selection; Send disabled (missions.md "level 1 or more") | Passed. Brakk is enabled for Gather Intel (no stated rule, none invented): passed |
+| MI-03 | Pickpocket needs no minimum control | Districts at control 0 (graveyard), 18 (market), 72 (slums) in the MOCK file | Select each, check the Pickpocket row; open the dialog in the graveyard | Unlocked at every value; dialog opens (REQ-001) | Passed at 0, 18, 72. The values are MOCK and nothing computes the lock from control, so this shows only that the UI does not gate Pickpocket |
+| MI-04 | Pickpocket is offered in the market only | none | List the districts that show Pickpocket | TBD: the spec names the market only as the example | Informational, no pass/fail: MOCK offers it in 9 of 11 districts (not docks, not thieves_warren). Spec undefined |
+| MI-05 | Shakedown is gated by high control | Market at MOCK control 18 | Tap Shakedown | Locked, opens nothing (REQ-002) | Passed for the one MOCK case. Below/at/above "high" not executed: value TBD, lock is a hard-coded MOCK flag |
+| MI-06 | Success chance rises with control and intel | Two districts equal except control | Compare chance | Not lower at higher control or intel (REQ-003) | Not executed: formulas TBD and no resolution code (Send only marks Away) |
+| MI-07 | Phone UI to assign a character | App on a phone | Open a district and assign | Layout and touch beyond the mockups not specified | Not executed, blocked by environment: no device or emulator; headless uses a dummy renderer so nothing is drawn and touch feel cannot be judged. iOS impossible on this host |
 
-MI-01 to MI-03 become automatable as plain xUnit tests in `tests/AdventurersGuild.Core.Tests` as soon as Core has an eligibility rule (docs/testing.md, "Game rules are pure logic").
+`mission_dialog.gd` (MD-01..MD-10: locked mission does nothing, dialog content, reasons for level 0, away and injured, selection, Send and Cancel, team sizes) was re-run and passed; it is not duplicated here. The Core rules are covered by `MissionEligibilityTests` (inside the 54 passed).
+
+## Not executed
+
+- Phone, emulator, touch, performance, rendering, iOS: blocked by environment (no device, emulator or renderer; iOS impossible on Linux).
+- REQ-002 threshold behaviour and REQ-003 monotonicity: spec values TBD, no resolution code.
+- Mission outcomes, duration, rewards: undecided by the owner; Send only marks Away in MOCK state.
 
 ## Findings
 
-None.
+None. Observation, not a defect: mission lock flags and control values are MOCK, so a later pass must re-test REQ-002 and REQ-003 once the owner defines "high" and the formulas and code computes them.
