@@ -10,11 +10,14 @@ namespace AdventurersGuild.Map;
 /// then: name, type tag, control bar with threshold tick, intel pips, controlled-bonus line and the
 /// mission list (locked entries greyed, with the reason text). All values come from the
 /// <see cref="MockData.DistrictState"/> passed in (MOCK); this class holds no rules.
-/// Mission rows are not wired to anything yet (the mission dialog is a later card).
+/// Tapping an unlocked mission row raises <see cref="MissionChosen"/>.
 /// </summary>
 public partial class ActionPaneView : VBoxContainer
 {
     public const string MissionRowGroup = "mission_row";
+
+    /// <summary>Raised when an unlocked mission row is tapped: mission name, district name.</summary>
+    public event System.Action<string, string>? MissionChosen;
 
     public override void _Ready()
     {
@@ -116,7 +119,12 @@ public partial class ActionPaneView : VBoxContainer
         // Missions.
         AddChild(new Label { Name = "MissionsHeading", Text = "Missions", ThemeTypeVariation = "HeadingLabel" });
         foreach (var m in state.Missions)
-            AddChild(MakeMissionRow(m));
+        {
+            var row = MakeMissionRow(m);
+            string mission = m.Name;
+            row.Pressed += () => MissionChosen?.Invoke(mission, district.Name);
+            AddChild(row);
+        }
     }
 
     void Clear()

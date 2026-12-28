@@ -56,6 +56,8 @@ Raised by the owner statements of 2026-12-26 in [main-ui.md](../features/main-ui
 - Control saturation scale (how control level maps to colour saturation)
 - How stale information about rival-controlled zones is aged
 - Fantasy city map art direction (owner remark: medieval fantasy city map look; see [../mockups/README.md](../mockups/README.md))
+- Per-mission team size, which missions accept extras, and which skills each mission uses (the mission dialog shows MOCK values; only Pickpocketing for Pickpocket is owner-stated)
+- Whether the mission dialog should preselect a character, and whether a team mission may be sent below its required size (chosen: Send is disabled until the required number is ticked)
 - Map navigation: pan and zoom. The map screen only fits the whole map into its area (no pan, no zoom); whether the owner wants either is not stated
 - Whether a tap on empty space (outside every district) should clear the selection (currently it keeps it)
 

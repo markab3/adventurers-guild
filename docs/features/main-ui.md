@@ -45,6 +45,13 @@ Map screen (implemented with MOCK data, card 3 of 5; choices are chosen, owner m
 - A legend strip sits under the map.
 - Everything shown (control levels, threshold, intel, missions, bonuses, rival names and colours, ages) is a placeholder from the mockups, kept in one MOCK file. None of it is a rule.
 
+Mission dialog (implemented with MOCK data, card 4 of 5; layout per `mockups/mission.png`, chosen, owner may change; see [frontend.md](../design/frontend.md) "Mission Dialog"):
+
+- Tapping an unlocked mission in the action pane opens a modal dialog: mission title, district, a team-size line, a scrollable list of characters (portrait, name, role, the relevant skill, a selection tick), and Cancel and Send buttons. Locked missions do nothing.
+- Ineligible characters are greyed out with the reason laid over the row. Real rules (owner-stated): a Pickpocket mission needs Pickpocketing skill level 1 or more; characters away on a mission or injured are ineligible. Everything else (which skills other missions use, injuries, who is away, names, roles) is MOCK.
+- Team-size line comes from MOCK data. Only the owner statement is real: some missions are single agent, others need a team, extras may be added to some. Single-agent missions without extras move the selection to the last tapped row; where extras are allowed more rows can be ticked; Send is enabled once the required number is selected.
+- Send closes the dialog and marks the selected characters Away in mock state (a later dialog shows them as away). Nothing is resolved: no success chance, outcome, duration or reward (undecided by the owner). Cancel closes with no change.
+
 Everything else: TBD.
 
 ## Data

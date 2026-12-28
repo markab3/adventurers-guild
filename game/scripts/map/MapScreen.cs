@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AdventurersGuild.Core;
+using AdventurersGuild.Missions;
 using AdventurersGuild.Mock;
 using Godot;
 
@@ -40,12 +41,28 @@ public partial class MapScreen : Control
 
         _view.Configure(map, BuildDisplay(map));
         _view.DistrictSelected += OnDistrictSelected;
+        _pane.MissionChosen += OnMissionChosen;
         BuildLegend(GetNode<Container>("%LegendRow"));
     }
 
     public override void _ExitTree()
     {
         if (_view != null) _view.DistrictSelected -= OnDistrictSelected;
+        if (_pane != null) _pane.MissionChosen -= OnMissionChosen;
+    }
+
+    /// <summary>Opens the agent-selection dialog over the safe-area container (or the topmost control).</summary>
+    void OnMissionChosen(string mission, string districtName)
+    {
+        Control host = Owner?.GetNodeOrNull<Control>("%Safe") ?? TopControl();
+        MissionDialog.Open(host, mission, districtName);
+    }
+
+    Control TopControl()
+    {
+        Control top = this;
+        while (top.GetParent() is Control p) top = p;
+        return top;
     }
 
     void OnDistrictSelected(string id)

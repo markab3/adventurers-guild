@@ -53,8 +53,29 @@ MapScreen (MapScreen.cs: loads the district file, builds display data from MOCK 
 - **Look (FlatMapRenderer).** Yours: player colour overlay whose opacity grows with control (`0.1 + 0.78 * control / max`, a placeholder scale; the saturation scale is an owner open question), solid light border at or above the mock threshold, thin dashed border below it. Other guilds: their colour plus diagonal hatching and the label `last known: M<n>`. Unknown: dark base, hatching, `no information`. Neutral: plain stone. Selected district: gold ring. Headquarters: star by the label.
 - **Fit.** Uniform scale, centred (`MapFit` in Core, unit tested), letterboxed. No pan or zoom (open question, see [../notes/open-questions.md](../notes/open-questions.md) item 1c).
 - **Tap.** A left mouse press (a phone tap, via the default touch-to-mouse emulation) is converted to map space and run through `CityMap.HitTest`. A tap outside every district (letterbox) changes nothing. `MapView.DistrictSelected` fires with the id; `MapScreen` fills the pane.
-- **Action pane.** Overview hint until a district is selected. Then: name, type tag, control text and bar with a gold threshold tick, intel pips, rival note ("Held by X, last known Month N. Information may be out of date.") for rival districts, "If controlled" bonus line, and the mission list. Locked missions are disabled, dimmed, and show their reason text. Mission rows are not wired to anything yet (the mission dialog is a later card). The pane scrolls.
+- **Action pane.** Overview hint until a district is selected. Then: name, type tag, control text and bar with a gold threshold tick, intel pips, rival note ("Held by X, last known Month N. Information may be out of date.") for rival districts, "If controlled" bonus line, and the mission list. Locked missions are disabled, dimmed, and show their reason text. Tapping an unlocked mission row opens the mission dialog (see "Mission Dialog" below). The pane scrolls.
 - Mission availability, requirement texts, bonus text, control values, threshold (50) and rival names are mock placeholders; the code applies no rules to them.
+
+### Mission Dialog
+
+Chosen (owner may change). Code in `game/scripts/missions/`; rules in `src/AdventurersGuild.Core/MissionEligibility.cs`.
+
+```
+MissionDialog (full-rect Control, added under Main/Safe)
+├── Scrim                      # dims, swallows taps (modal)
+└── Margin > Frame > Layout (VBox)
+    ├── Header (MissionTitle, DistrictLabel)
+    ├── TeamLabel              # TeamSize.Describe()
+    ├── CharacterScroll > CharacterList > Row_<id> ...   # toggle Buttons: PortraitView, name, role and skill, TickBox, ReasonBand when ineligible
+    └── Footer (CancelButton, SendButton)
+```
+
+- `ActionPaneView.MissionChosen(mission, district)` fires for unlocked rows; `MapScreen` opens `MissionDialog` over `%Safe`.
+- **Eligibility** is `MissionEligibility.Check(AgentState, mission)` in Core, unit tested. Real rules only: Pickpocket needs Pickpocketing 1+, away or injured is ineligible. Reason order: away, injured, skill. Detail text appended to the away and injured reasons comes from MOCK data.
+- **Team size** is `TeamSize` in Core (required count, extras allowed, `Describe()`, `IsSatisfiedBy`). Per-mission values are MOCK (`MockData.TeamFor`).
+- **Send** calls `MockData.SendAway`, which marks the character Away in the MOCK roster; no mission resolution exists. The MOCK roster, mission skills and team sizes live in `MockData.cs`.
+- Portraits are drawn in code (`PortraitView`), the tick in `TickBox`; no image files.
+- Not verified: look on a device, touch scrolling of the character list (buttons inside a `ScrollContainer`).
 
 ### Stone Theme
 
