@@ -1,5 +1,9 @@
 # Changelog
 
+## Mission agent-selection dialog (2026-12-27)
+
+Tapping an unlocked mission in the map action pane opens a modal dialog (title, district, team-size line, scrollable character rows with portrait, name, role, skill and a tick, Cancel and Send). Ineligible characters are greyed out with the reason laid over the row. Added `MissionEligibility`, `AgentState`, `Eligibility` and `TeamSize` to `src/AdventurersGuild.Core` with xUnit tests: only the owner-stated rules are real (Pickpocket needs Pickpocketing 1+; away or injured characters are ineligible). The MOCK roster, per-mission team sizes and skill labels live in `MockData.cs`. Send marks the characters Away in mock state and closes; nothing is resolved (undecided by the owner). Added `game/scripts/missions/` and `tests/integration/mission_dialog.gd`.
+
 ## City map screen (2026-12-27)
 
 The Map tab now shows the 11 mockup districts from a MOCK data file (`game/data/mock_city_districts.json`, format documented in `docs/design/data-model.md`) instead of the spike's placeholder polygons. Added `CityMap`, `District` (even-odd point-in-polygon hit test, concave shapes and shared borders handled) and `MapFit` in `src/AdventurersGuild.Core` with xUnit tests. Added `game/scripts/map/`: `MapView` (fit-to-area, tap to select), `IMapRenderer` with the placeholder `FlatMapRenderer` (owner colours, control saturation, territory border, hatching and "last known" labels for rivals, selection ring), a legend strip, and `ActionPaneView` (name, type tag, control bar with threshold tick, intel pips, bonus line, mission list with locked entries greyed and reasons shown). All control, intel, threshold, mission and rival values are MOCK placeholders in `MockData.cs`. No pan or zoom (open question). Added the `data/*.json` export include filter so the file ships in the APK. Rewrote `tests/integration/city_map_sections.gd` to read the district file and added `tests/integration/map_select.gd`.

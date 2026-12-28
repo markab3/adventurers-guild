@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AdventurersGuild.Core;
 namespace AdventurersGuild.Mock;
 
 /// <summary>
@@ -115,4 +116,98 @@ public static class MockData
         Districts.TryGetValue(id, out var s)
             ? s
             : new DistrictState(Owner.Neutral, 0, 0, null, null, PlaceholderBonus, false, BasicMissions());
+
+    // ---- Characters and mission teams (MOCK) ----
+    // Names, roles, skill levels, injuries and team sizes below are placeholders from the mockups.
+    // Only two eligibility rules are real (Pickpocket needs Pickpocketing 1+, away or injured characters
+    // are ineligible) and those live in AdventurersGuild.Core.MissionEligibility, not here.
+
+    /// <summary>MOCK character with mutable status so Send can mark it Away. Not the game's character model.</summary>
+    public sealed class Character
+    {
+        public required string Id { get; init; }
+        public required string Name { get; init; }
+        public required string Role { get; init; }
+        /// <summary>Picks the portrait colours.</summary>
+        public required int PortraitIndex { get; init; }
+        public required IReadOnlyDictionary<string, int> Skills { get; init; }
+        public bool IsAway { get; set; }
+        public string? AwayDetail { get; set; }
+        public bool IsInjured { get; init; }
+        public string? InjuryDetail { get; init; }
+
+        public AgentState ToAgentState() => new(IsAway, AwayDetail, IsInjured, InjuryDetail, Skills);
+    }
+
+    static List<Character> MakeCharacters() => new()
+    {
+        new() { Id = "mira", Name = "Mira Quickfingers", Role = "Pickpocket", PortraitIndex = 0,
+                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 3, ["Stealth"] = 2 } },
+        new() { Id = "doran", Name = "Doran Vale", Role = "Burglar", PortraitIndex = 1,
+                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 1, ["Lock Picking"] = 3, ["Stealth"] = 2 } },
+        new() { Id = "brakk", Name = "Brakk", Role = "Strong-arm", PortraitIndex = 2,
+                Skills = new Dictionary<string, int> { ["Intimidation"] = 3, ["Brawling"] = 2 } },
+        new() { Id = "sela", Name = "Sela Thorn", Role = "Burglar", PortraitIndex = 3,
+                Skills = new Dictionary<string, int> { ["Lock Picking"] = 2, ["Stealth"] = 3 },
+                IsAway = true, AwayDetail = "Burglary, Noble Qtr" },
+        new() { Id = "pim", Name = "Old Pim", Role = "Fence", PortraitIndex = 4,
+                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2, ["Appraisal"] = 3, ["Haggling"] = 3 } },
+        new() { Id = "jory", Name = "Jory Ashe", Role = "Pickpocket", PortraitIndex = 5,
+                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2 },
+                IsInjured = true, InjuryDetail = "recovers next month" },
+    };
+
+    /// <summary>MOCK roster, in mockup order. Send mutates it (see <see cref="SendAway"/>).</summary>
+    public static List<Character> Characters { get; private set; } = MakeCharacters();
+
+    /// <summary>Restores the initial MOCK roster (used by tests).</summary>
+    public static void ResetCharacters() => Characters = MakeCharacters();
+
+    /// <summary>
+    /// MOCK Send: marks the character Away. No mission is resolved; there is no outcome, duration or reward
+    /// (undecided by the owner).
+    /// </summary>
+    public static void SendAway(string characterId, string mission, string districtName)
+    {
+        var c = Characters.FirstOrDefault(x => x.Id == characterId);
+        if (c == null) return;
+        c.IsAway = true;
+        c.AwayDetail = $"{mission}, {districtName}";
+    }
+
+    static readonly TeamSize DefaultTeam = new(1, true);
+
+    /// <summary>
+    /// MOCK team size per mission. The owner only said some missions are single agent, others need a team and
+    /// extras may be added to some; which is which is undecided. These picks are layout examples only.
+    /// </summary>
+    static readonly IReadOnlyDictionary<string, TeamSize> MissionTeams = new Dictionary<string, TeamSize>
+    {
+        ["Pickpocket"] = new(1, true),
+        ["Gather Intel"] = new(1, false),
+        ["Patrol"] = new(1, false),
+        ["Bribe Guards"] = new(2, true),
+        ["Root Out Enemy Holding"] = new(3, false),
+        ["Fence Items"] = new(1, false),
+    };
+
+    /// <summary>MOCK team size for a mission name; a single agent with extras when the mission has no entry.</summary>
+    public static TeamSize TeamFor(string mission) =>
+        MissionTeams.TryGetValue(mission, out var t) ? t : DefaultTeam;
+
+    /// <summary>
+    /// MOCK: the skill shown on each character row for a mission. Which skills a mission uses is undecided
+    /// except Pickpocket (see <see cref="MissionEligibility.SkillRequirement"/>).
+    /// </summary>
+    static readonly IReadOnlyDictionary<string, string> MissionSkills = new Dictionary<string, string>
+    {
+        ["Burglary"] = "Lock Picking",
+        ["Shakedown"] = "Intimidation",
+        ["Fence Items"] = "Haggling",
+    };
+
+    /// <summary>Skill to show for a mission: the real owner-stated one, else a MOCK pick, else null.</summary>
+    public static string? SkillToShow(string mission) =>
+        MissionEligibility.SkillRequirement(mission)?.Skill
+        ?? (MissionSkills.TryGetValue(mission, out var s) ? s : null);
 }

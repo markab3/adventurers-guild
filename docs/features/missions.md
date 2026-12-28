@@ -82,6 +82,8 @@ Only what the owner stated:
 
 Numbers, thresholds, durations, costs, risk and outcomes: TBD.
 
+Implemented so far (UI card 4): only the owner-stated eligibility rules (Pickpocket needs Pickpocketing 1+; away or injured characters cannot be sent) in `MissionEligibility` (Core). Team sizes shown in the mission dialog are MOCK placeholders, not the TBD values above.
+
 ## Data
 
 TBD (see [data-model.md](../design/data-model.md))
