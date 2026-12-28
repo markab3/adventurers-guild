@@ -2,7 +2,7 @@
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/city_map_sections.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
-# Reads the section polygons the main scene actually draws (Polygon2D children of Split/MapArea).
+# Reads the section polygons the main scene actually draws (Polygon2D children of the MapArea node, %MapArea).
 extends SceneTree
 
 var failures := 0
@@ -24,13 +24,13 @@ func is_axis_aligned_rect(poly: PackedVector2Array) -> bool:
 
 func _initialize() -> void:
 	var vpc := SubViewport.new()
-	vpc.size = Vector2i(720, 1280)
+	vpc.size = Vector2i(390, 844)
 	root.add_child(vpc)
 	var scene: Control = load("res://scenes/main.tscn").instantiate()
 	vpc.add_child(scene)
 	await process_frame
 	await process_frame
-	var map: Control = scene.get_node_or_null("Split/MapArea")
+	var map: Control = scene.get_node_or_null("%MapArea")
 	check("CMP-01", map != null, "map area exists")
 	if map == null:
 		quit(1)

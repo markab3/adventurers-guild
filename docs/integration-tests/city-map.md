@@ -27,11 +27,11 @@ Headless uses the dummy renderer: geometry and node data are real, nothing is dr
 
 | ID | Purpose | Preconditions | Steps | Expected (from spec) | Observed | Status |
 |---|---|---|---|---|---|---|
-| CMP-01 | Map is divided into several sections | Project built and imported | Load main scene at 720x1280; count `Polygon2D` children of `Split/MapArea` | More than one section (statement 1; "many" has no number) | 4 polygons: Market, Docks, Slums, GuildTerritory | Passed |
+| CMP-01 | Map is divided into several sections | Project built and imported | Load main scene at 390x844; count `Polygon2D` children of the map area (`%MapArea`; was `Split/MapArea` at 720x1280 before the UI shell card) | More than one section (statement 1; "many" has no number) | 4 polygons: Market, Docks, Slums, GuildTerritory | Passed |
 | CMP-02 | Owner-named section types are present | as above | Look up Market, Docks, Slums nodes | Market, docks, slums exist (statement 3) | All three exist as `Polygon2D` | Passed (temple district is named by the owner but has no section: see CMP-08) |
 | CMP-03 | Sections follow shapes, not a grid | as above | For each polygon: >=3 vertices, non-zero area, not an axis-aligned rectangle | Irregular polygons (statement 2) | All 4 are 5-vertex irregular polygons, areas 36050 to 47400 | Passed |
 | CMP-04 | Sections do not overlap | as above | `Geometry2D.intersect_polygons` for every pair | No overlap (derived from "divided into sections"; not stated outright) | 0 intersections in all 6 pairs | Passed |
-| CMP-05 | Sections lie inside the map area | as above | Check every vertex is inside the MapArea rect (443x1280 at 720x1280) | On the map (derived, not stated) | All vertices inside | Passed |
+| CMP-05 | Sections lie inside the map area | as above | Check every vertex is inside the MapArea rect (395x424 at 390x844, headless) | On the map (derived, not stated) | All vertices inside | Passed |
 | CMP-06 | Sections are visually distinct | as above | Compare section colours | Each section is different (statement 3) | 4 distinct colours | Passed |
 | CMP-07 | A section at or above the control threshold is shaded with the guild colour; below it, not | Control level and threshold exist | Raise control across the threshold, observe shading | Statement 4 | n/a | Not executed: spec undefined (no threshold, no control rules) and no control code. The scene's "GuildTerritory" polygon is a hard-coded placeholder, not a rule |
 | CMP-08 | Temple district and other section types | n/a | n/a | Owner lists "a temple district, etc." | n/a | Not executed: no temple section in the scene; the full type list is an open question |

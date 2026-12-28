@@ -14,7 +14,35 @@ TBD
 
 ### Scene Structure
 
-TBD
+Chosen (owner may change). Portrait, base viewport 390x844, `canvas_items` stretch, `expand` aspect, Compatibility renderer. Implemented in `game/scenes/main.tscn` and `game/scripts/Main.cs`.
+
+```
+Main (Control, Main.cs; applies the stone Theme)
+├── Background (ColorRect)
+├── Safe (MarginContainer)            # margins = OS safe area (notch, system bars), phones only
+│   └── VBox
+│       ├── StatusBar                 # thin: gold, wages due, infamy pips, month
+│       ├── Content                   # exactly one screen visible at a time
+│       │   ├── MapScreen             # map area on top, action pane below
+│       │   ├── GuildScreen           # placeholder
+│       │   ├── HiresScreen           # placeholder
+│       │   └── HoldingsScreen        # placeholder
+│       └── TabBar                    # four toggle buttons in one ButtonGroup: Map, Guild, Hires, Holdings
+└── StoneGrain (TextureRect)          # generated noise overlay, ignores input
+```
+
+- Selecting a tab shows its screen and hides the others (`Main.ShowScreen`). Screens other than Map are placeholders.
+- Status bar values come from `game/scripts/mock/MockData.cs`, the only place for MOCK values. All values are placeholders from the mockups, not game rules.
+- Touch targets: tab buttons are at least 44 px high (`StoneTheme.MinTouchHeight`). Safe-area maths is plain logic in `src/AdventurersGuild.Core/SafeArea.cs` (unit tested); `Main.cs` feeds it the OS values on Android and iOS only.
+- The map area still holds the spike's placeholder polygons (Market, Docks, Slums, guild territory), rescaled to fit; real map art is a later card.
+
+### Stone Theme
+
+Chosen (owner may change). `game/scripts/ui/StoneTheme.cs` builds one `Theme` resource in code from procedural parts only: `StyleBoxFlat` borders and shadows, and a generated noise texture (`FastNoiseLite`) used as a low-opacity grain overlay. No imported art, no Baldur's Gate assets, default Godot font (no font files or licences added).
+
+- Panels and buttons: raised stone (dark outline, drop shadow). Pressed or toggled buttons: darker face, thick top-left edge, no shadow, content nudged down, so they look pressed in.
+- Type variations: `HeadingLabel` (gold, dark outline, light lip: engraved), `StatusLabel`, `StatusWarnLabel`, `HintLabel`, `StatusBarPanel`, `TabBarPanel`, `TabButton`.
+- Colours follow the approved mockups; they are look-and-feel choices.
 
 ### Autoloads / Singletons
 

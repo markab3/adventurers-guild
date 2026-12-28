@@ -1,8 +1,14 @@
-# Integration check for docs/integration-tests/main-ui.md (cases MUI-01..MUI-04).
+# Integration check for docs/integration-tests/main-ui.md (cases MUI-01..MUI-10).
+# Layout: thin status bar on top, content area, four-button tab bar at the bottom (portrait).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
+# This replaces the old left-map / right-panel test, which the owner superseded (2026-12-26).
 extends SceneTree
+
+const MIN_TOUCH := 44.0
+const SCREENS := ["%MapScreen", "%GuildScreen", "%HiresScreen", "%HoldingsScreen"]
+const TABS := ["%MapTab", "%GuildTab", "%HiresTab", "%HoldingsTab"]
 
 var failures := 0
 
@@ -11,9 +17,8 @@ func check(id: String, ok: bool, detail: String) -> void:
 	if not ok:
 		failures += 1
 
-func run_at(size: Vector2i, tag: String, informational := false) -> void:
-	# Instantiate in a SubViewport of exact size so the project's window stretch settings
-	# (720x1280, canvas_items) do not change the size under test.
+func run_at(size: Vector2i, tag: String) -> void:
+	# SubViewport of exact size so the project's window stretch does not change the size under test.
 	var vpc := SubViewport.new()
 	vpc.size = size
 	root.add_child(vpc)
@@ -21,31 +26,84 @@ func run_at(size: Vector2i, tag: String, informational := false) -> void:
 	vpc.add_child(scene)
 	await process_frame
 	await process_frame
-	var map: Control = scene.get_node_or_null("Split/MapArea")
-	var panel: Control = scene.get_node_or_null("Split/ControlPanel")
-	check("MUI-01 " + tag, map != null and panel != null, "map area and control panel nodes exist")
-	if map == null or panel == null:
+	var status: Control = scene.get_node_or_null("%StatusBar")
+	var content: Control = scene.get_node_or_null("%Content")
+	var tabbar: Control = scene.get_node_or_null("%TabBar")
+	var ok := status != null and content != null and tabbar != null
+	check("MUI-01 " + tag, ok, "status bar, content area and tab bar nodes exist")
+	if not ok:
 		vpc.queue_free()
 		return
-	var mr := map.get_global_rect()
-	var pr := panel.get_global_rect()
-	check("MUI-02 " + tag, mr.position.x < pr.position.x, "map x=%s < panel x=%s" % [mr.position.x, pr.position.x])
-	check("MUI-03 " + tag, mr.end.x <= pr.position.x + 0.5, "map right edge %s <= panel left edge %s (no overlap)" % [mr.end.x, pr.position.x])
+	var sr := status.get_global_rect()
+	var cr := content.get_global_rect()
+	var tr := tabbar.get_global_rect()
+	check("MUI-02 " + tag, sr.position.y < cr.position.y and cr.position.y < tr.position.y,
+		"order top to bottom: status y=%s, content y=%s, tabs y=%s" % [sr.position.y, cr.position.y, tr.position.y])
+	check("MUI-03 " + tag, sr.end.y <= cr.position.y + 0.5 and cr.end.y <= tr.position.y + 0.5,
+		"no overlap: status end %s <= content y %s, content end %s <= tabs y %s" % [sr.end.y, cr.position.y, cr.end.y, tr.position.y])
 	var vp := Rect2(Vector2.ZERO, Vector2(size))
-	var inside := vp.encloses(mr) and vp.encloses(pr)
-	if informational:
-		# Behaviour on small screens is an open question in docs/features/main-ui.md: record, do not judge.
-		print("INFO MUI-04 %s: map %s panel %s viewport %s -> both inside viewport: %s" % [tag, mr, pr, vp, inside])
-	else:
-		check("MUI-04 " + tag, inside, "map %s and panel %s inside viewport %s" % [mr, pr, vp])
+	check("MUI-04 " + tag, vp.encloses(sr) and vp.encloses(cr) and vp.encloses(tr),
+		"all three inside viewport %s (status %s, content %s, tabs %s)" % [vp, sr, cr, tr])
+	check("MUI-05 " + tag, sr.size.y <= 50.0 and sr.size.x >= size.x - 0.5,
+		"status bar is thin (height %s <= 50; headless text metrics are inflated, see docs) and full width (%s)" % [sr.size.y, sr.size.x])
+
+	# MUI-06: four tab buttons, each at least 44 px high, side by side.
+	var tab_ok := true
+	var heights := []
+	var last_x := -1.0
+	for t in TABS:
+		var b: Button = scene.get_node_or_null(t)
+		if b == null or b.size.y < MIN_TOUCH or b.global_position.x <= last_x:
+			tab_ok = false
+		else:
+			last_x = b.global_position.x
+			heights.append(b.size.y)
+	check("MUI-06 " + tag, tab_ok, "4 tab buttons, left to right, heights %s (>= %s)" % [heights, MIN_TOUCH])
+
+	# MUI-07: selecting a tab shows exactly that screen. Setting button_pressed drives the same toggle path as a tap.
+	var switch_ok := true
+	var detail := []
+	for i in TABS.size():
+		var b: Button = scene.get_node(TABS[i])
+		b.button_pressed = true
+		var visible_names := []
+		for j in SCREENS.size():
+			var s: Control = scene.get_node(SCREENS[j])
+			if s.visible:
+				visible_names.append(s.name)
+			if s.visible != (i == j):
+				switch_ok = false
+		detail.append("%s -> %s" % [b.name, visible_names])
+	check("MUI-07 " + tag, switch_ok, "one screen visible per tab: %s" % [detail])
+	scene.get_node("%MapTab").button_pressed = true
 	vpc.queue_free()
 	await process_frame
 
 func _initialize() -> void:
-	check("MUI-05", ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main.tscn", "project main scene is res://scenes/main.tscn")
-	await run_at(Vector2i(720, 1280), "portrait 720x1280 (project design size)")
-	await run_at(Vector2i(1080, 1920), "portrait 1080x1920")
-	await run_at(Vector2i(1920, 1080), "landscape 1920x1080")
-	await run_at(Vector2i(360, 640), "raw 360x640 viewport, no stretch", true)
+	check("MUI-08", ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main.tscn", "project main scene is res://scenes/main.tscn")
+	check("MUI-09", ProjectSettings.get_setting("display/window/size/viewport_width") == 390
+		and ProjectSettings.get_setting("display/window/size/viewport_height") == 844
+		and ProjectSettings.get_setting("display/window/handheld/orientation") == 1
+		and ProjectSettings.get_setting("display/window/stretch/mode") == "canvas_items"
+		and ProjectSettings.get_setting("display/window/stretch/aspect") == "expand"
+		and ProjectSettings.get_setting("rendering/renderer/rendering_method") == "gl_compatibility",
+		"portrait, 390x844, canvas_items, expand, Compatibility renderer")
+	await run_at(Vector2i(390, 844), "390x844 (design size)")
+	await run_at(Vector2i(360, 640), "360x640 (small phone)")
+	await run_at(Vector2i(1080, 2340), "1080x2340 (tall phone)")
+
+	# MUI-10: status bar shows the MOCK values (labels are filled from MockData).
+	var vpc := SubViewport.new()
+	vpc.size = Vector2i(390, 844)
+	root.add_child(vpc)
+	var scene: Control = load("res://scenes/main.tscn").instantiate()
+	vpc.add_child(scene)
+	await process_frame
+	var gold: Label = scene.get_node("%GoldLabel")
+	var wages: Label = scene.get_node("%WagesLabel")
+	var month: Label = scene.get_node("%MonthLabel")
+	var pips: Control = scene.get_node("%Pips")
+	check("MUI-10", gold.text.contains("1,240") and wages.text.contains("380") and month.text.contains("4") and pips.get_child_count() == 6,
+		"status bar text: '%s' '%s' '%s', %d pips (MOCK values)" % [gold.text, wages.text, month.text, pips.get_child_count()])
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)

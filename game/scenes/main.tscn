@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1"]
+
+[sub_resource type="ButtonGroup" id="TabGroup"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -9,98 +11,345 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
 
-[node name="Split" type="HBoxContainer" parent="."]
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.2, 0.18, 0.15, 1)
+
+[node name="Safe" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="StatusBar" type="PanelContainer" parent="Safe/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"StatusBarPanel"
+
+[node name="Row" type="HBoxContainer" parent="Safe/VBox/StatusBar"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="GoldLabel" type="Label" parent="Safe/VBox/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatusLabel"
+text = "GOLD"
+
+[node name="WagesLabel" type="Label" parent="Safe/VBox/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatusWarnLabel"
+text = "(due)"
+
+[node name="Sep" type="VSeparator" parent="Safe/VBox/StatusBar/Row"]
+layout_mode = 2
+
+[node name="InfamyLabel" type="Label" parent="Safe/VBox/StatusBar/Row"]
+layout_mode = 2
+theme_type_variation = &"StatusLabel"
+text = "INFAMY"
+
+[node name="Pips" type="HBoxContainer" parent="Safe/VBox/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 1
+
+[node name="Spacer" type="Control" parent="Safe/VBox/StatusBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MonthLabel" type="Label" parent="Safe/VBox/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatusLabel"
+text = "MONTH"
+
+[node name="Content" type="Control" parent="Safe/VBox"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MapScreen" type="Control" parent="Safe/VBox/Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Layout" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 theme_override_constants/separation = 0
 
-[node name="MapArea" type="Control" parent="Split"]
-custom_minimum_size = Vector2(440, 0)
+[node name="MapArea" type="Control" parent="Safe/VBox/Content/MapScreen/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 400)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.6
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.4
 clip_contents = true
 
-[node name="Background" type="ColorRect" parent="Split/MapArea"]
+[node name="Backdrop" type="ColorRect" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0.16, 0.16, 0.18, 1)
 
-[node name="Market" type="Polygon2D" parent="Split/MapArea"]
+[node name="Market" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 color = Color(0.55, 0.45, 0.3, 1)
-polygon = PackedVector2Array(20, 40, 210, 20, 250, 150, 140, 230, 30, 190)
+polygon = PackedVector2Array(16, 18, 168, 9, 200, 67.5, 112, 103.5, 24, 85.5)
 
-[node name="MarketLabel" type="Label" parent="Split/MapArea"]
+[node name="MarketLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 layout_mode = 0
-offset_left = 70.0
-offset_top = 110.0
-offset_right = 200.0
-offset_bottom = 140.0
+offset_left = 56.0
+offset_top = 49.5
+offset_right = 160.0
+offset_bottom = 63.0
 text = "Market"
 
-[node name="Docks" type="Polygon2D" parent="Split/MapArea"]
+[node name="Docks" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 color = Color(0.25, 0.4, 0.6, 1)
-polygon = PackedVector2Array(230, 300, 420, 280, 430, 520, 300, 560, 220, 440)
+polygon = PackedVector2Array(184, 135, 336, 126, 344, 234, 240, 252, 176, 198)
 
-[node name="DocksLabel" type="Label" parent="Split/MapArea"]
+[node name="DocksLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 400.0
-offset_right = 420.0
-offset_bottom = 430.0
+offset_left = 240.0
+offset_top = 180.0
+offset_right = 336.0
+offset_bottom = 193.5
 text = "Docks"
 
-[node name="Slums" type="Polygon2D" parent="Split/MapArea"]
+[node name="Slums" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 color = Color(0.4, 0.3, 0.3, 1)
-polygon = PackedVector2Array(30, 330, 200, 310, 190, 520, 100, 600, 20, 480)
+polygon = PackedVector2Array(24, 148.5, 160, 139.5, 152, 234, 80, 270, 16, 216)
 
-[node name="SlumsLabel" type="Label" parent="Split/MapArea"]
+[node name="SlumsLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 layout_mode = 0
-offset_left = 70.0
-offset_top = 430.0
-offset_right = 190.0
-offset_bottom = 460.0
+offset_left = 56.0
+offset_top = 193.5
+offset_right = 152.0
+offset_bottom = 207.0
 text = "Slums"
 
-[node name="GuildTerritory" type="Polygon2D" parent="Split/MapArea"]
+[node name="GuildTerritory" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 color = Color(0.75, 0.15, 0.55, 0.85)
-polygon = PackedVector2Array(60, 650, 260, 630, 300, 780, 180, 860, 50, 800)
+polygon = PackedVector2Array(48, 292.5, 208, 283.5, 240, 351, 144, 387, 40, 360)
 
-[node name="GuildLabel" type="Label" parent="Split/MapArea"]
+[node name="GuildLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 layout_mode = 0
-offset_left = 90.0
-offset_top = 730.0
-offset_right = 280.0
-offset_bottom = 760.0
+offset_left = 72.0
+offset_top = 328.5
+offset_right = 224.0
+offset_bottom = 342.0
 text = "Guild (shaded)"
 
-[node name="ControlPanel" type="PanelContainer" parent="Split"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.0
+[node name="MapNote" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -24.0
+offset_right = -6.0
+offset_bottom = -4.0
+theme_type_variation = &"HintLabel"
+text = "placeholder map"
+horizontal_alignment = 2
 
-[node name="Margin" type="MarginContainer" parent="Split/ControlPanel"]
+[node name="ActionPane" type="PanelContainer" parent="Safe/VBox/Content/MapScreen/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane"]
 layout_mode = 2
 theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_bottom = 10
 
-[node name="VBox" type="VBoxContainer" parent="Split/ControlPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin"]
 layout_mode = 2
 
-[node name="PanelLabel" type="Label" parent="Split/ControlPanel/Margin/VBox"]
-unique_name_in_owner = true
+[node name="Heading" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/VBox"]
 layout_mode = 2
-text = "Panel"
+theme_type_variation = &"HeadingLabel"
+text = "Overview"
+
+[node name="Body" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/VBox"]
+layout_mode = 2
+text = "Action pane placeholder. District selection and missions are not built yet."
 autowrap_mode = 3
 
-[node name="PanelButton" type="Button" parent="Split/ControlPanel/Margin/VBox"]
+[node name="GuildScreen" type="Control" parent="Safe/VBox/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/GuildScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Panel" type="PanelContainer" parent="Safe/VBox/Content/GuildScreen/Margin"]
 layout_mode = 2
-text = "Press"
+size_flags_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/GuildScreen/Margin/Panel"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="Safe/VBox/Content/GuildScreen/Margin/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Your Guild"
+
+[node name="Body" type="Label" parent="Safe/VBox/Content/GuildScreen/Margin/Panel/VBox"]
+layout_mode = 2
+text = "Placeholder: list of all characters."
+autowrap_mode = 3
+
+[node name="HiresScreen" type="Control" parent="Safe/VBox/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/HiresScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Panel" type="PanelContainer" parent="Safe/VBox/Content/HiresScreen/Margin"]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/HiresScreen/Margin/Panel"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="Safe/VBox/Content/HiresScreen/Margin/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Available Hires"
+
+[node name="Body" type="Label" parent="Safe/VBox/Content/HiresScreen/Margin/Panel/VBox"]
+layout_mode = 2
+text = "Placeholder: this month's candidates."
+autowrap_mode = 3
+
+[node name="HoldingsScreen" type="Control" parent="Safe/VBox/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/HoldingsScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Panel" type="PanelContainer" parent="Safe/VBox/Content/HoldingsScreen/Margin"]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/HoldingsScreen/Margin/Panel"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="Safe/VBox/Content/HoldingsScreen/Margin/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Holdings"
+
+[node name="Body" type="Label" parent="Safe/VBox/Content/HoldingsScreen/Margin/Panel/VBox"]
+layout_mode = 2
+text = "Placeholder: buildings, with drill down into storehouses."
+autowrap_mode = 3
+
+[node name="TabBar" type="PanelContainer" parent="Safe/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TabBarPanel"
+
+[node name="Row" type="HBoxContainer" parent="Safe/VBox/TabBar"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MapTab" type="Button" parent="Safe/VBox/TabBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("TabGroup")
+text = "Map"
+
+[node name="GuildTab" type="Button" parent="Safe/VBox/TabBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("TabGroup")
+text = "Guild"
+
+[node name="HiresTab" type="Button" parent="Safe/VBox/TabBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("TabGroup")
+text = "Hires"
+
+[node name="HoldingsTab" type="Button" parent="Safe/VBox/TabBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("TabGroup")
+text = "Holdings"

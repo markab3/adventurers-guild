@@ -7,7 +7,7 @@ One row per feature that has been integration tested. Each row links to that fea
 | Feature | Record | Last tested | Result | Not executed (blocked by environment) |
 |---|---|---|---|---|
 | city-map | [city-map.md](city-map.md) | 2026-12-25 (pass #2, PR into `hermes`) | Passed: the 4 placeholder sections are several, distinct, non-grid, non-overlapping, inside the map; no findings | Shading by control threshold (no rules defined), real map art, touch, rendering: spec undefined or no device/emulator/Xvfb. iOS: impossible on this host |
-| main-ui | [main-ui.md](main-ui.md) | 2026-12-25 (pass #1, PR into `hermes`) | Passed: map left / panel right, no overlap, on screen at design size and two other sizes; no findings | Real phone layout, touch, rendering and performance: no device, emulator or Xvfb. iOS: impossible on this host |
+| main-ui | [main-ui.md](main-ui.md) | 2026-12-27 (UI shell card, run by implementer) | Passed: status bar top, tab bar bottom, 4 tabs >= 44 px, tab switching, MOCK status values, portrait settings; old left/right test obsolete (owner change); no findings | Pressed-stone look, safe area on a device, touch, real text heights: no device, emulator, renderer or Xvfb. iOS: impossible on this host |
 
 ## All features and status
 
@@ -15,7 +15,7 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 
 | Feature | Status | Note |
 |---|---|---|
-| main-ui | Covered 2026-12-25, no findings open | Only the left map / right panel statement is specified |
+| main-ui | [main-ui.md](main-ui.md) | 2026-12-27 (UI shell card, run by implementer) | Passed: status bar top, tab bar bottom, 4 tabs >= 44 px, tab switching, MOCK status values, portrait settings; old left/right test obsolete (owner change); no findings | Pressed-stone look, safe area on a device, touch, real text heights: no device, emulator, renderer or Xvfb. iOS: impossible on this host |
 | guild-roster | Not covered | Spec TBD: no rules to test; no roster code yet |
 | characters | Not covered | Spec TBD (stats, skills, portraits) |
 | city-map | Covered 2026-12-25 (partial), no findings open | Only the section-shape statements are testable, against the spike's placeholder polygons. Control threshold and shading rule are undefined (CMP-07) |
