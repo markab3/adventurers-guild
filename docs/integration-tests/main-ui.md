@@ -1,11 +1,11 @@
 # Integration tests: Main UI
 
-Feature spec: [`docs/features/main-ui.md`](../features/main-ui.md) (Draft). Requirements: none defined (`docs/spec/requirements.md` is empty), so expected results come from the owner statement only.
+Feature spec: [`docs/features/main-ui.md`](../features/main-ui.md) (Draft). Requirements: none defined (`docs/spec/requirements.md` has no UI REQ entries), so expected results come from the owner statements of 2026-12-26 and the mockup choices marked "chosen, owner may change".
 
-**Spec basis (the only defined behaviour):** "Main UI: overhead map view of the city on the left, a panel on the right for controls." Everything else (panel contents, orientation, small screens, map navigation) is listed under Open Questions in the feature file and is **not tested**.
+**Spec basis:** map on top, action pane at the bottom, thin status bar at the top (owner, 2026-12-26); four tabs Map / Guild / Hires / Holdings, portrait (mockup choices, owner approved the mockups). The old statement "map on the left, panel on the right" is **superseded**: the owner changed the layout, so the old left/right test (MUI-02..04 of the 2026-12-25 pass) is obsolete and was replaced, not adapted. All values shown (gold, wages, infamy, month) are MOCK placeholders.
 
-**Tested:** commit `568fff1` of `hermes` (plus this PR's test script), 2026-12-25, host Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8.
-**Result: passed (automated headless layout checks), nothing failed. No findings.**
+**Tested:** the UI shell card branch `aguishell` (based on `hermes` 9af8543), 2026-12-27, host Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8. Run by the implementer.
+**Result: passed (automated headless layout checks), nothing failed.**
 
 ## How to run
 
@@ -15,28 +15,31 @@ godot --headless --path game --import
 godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"   # exit 0 = pass, 1 = fail
 ```
 
-`godot --headless` uses the dummy renderer: it computes real Control layout but draws nothing. The script instantiates `res://scenes/main.tscn` in a `SubViewport` of an exact size (so the project's window stretch does not alter the size under test) and checks rectangles. It is not part of CI; run it by hand. (The `EditorSettings` error printed by `--import` is harmless, see `docs/testing.md`.)
+`godot --headless` uses the dummy renderer: it computes real Control layout but draws nothing. **Its text metrics are inflated** (a 13 px label measures about 39 px high), so the status bar measures 43 px instead of its real thin height; the thin-bar check therefore allows up to 50 px. Real device heights are unverified. The script instantiates `res://scenes/main.tscn` in a `SubViewport` of an exact size (so the project's window stretch does not alter the size under test) and checks rectangles. It is not part of CI; run it by hand. (The `EditorSettings` error printed by `--import` is harmless, see `docs/testing.md`.)
 
 ## Cases
 
-| ID | Purpose | Preconditions | Steps | Expected (from spec) | Observed | Status |
-|---|---|---|---|---|---|---|
-| MUI-01 | Main screen has a map area and a control panel | Project built and imported | Load main scene at 720x1280, 1080x1920, 1920x1080 | Nodes `Split/MapArea` and `Split/ControlPanel` exist | Both exist at every size | Passed |
-| MUI-02 | Map is on the left, panel on the right | as above | Compare left x of map and panel | map.x < panel.x | 720x1280: 0 < 443; 1080x1920: 0 < 664; 1920x1080: 0 < 1181 | Passed |
-| MUI-03 | Map and panel do not overlap | as above | Compare map right edge with panel left edge | map right edge <= panel left edge | Equal at all three sizes (443, 664, 1181) | Passed |
-| MUI-04 | Both areas are fully on screen at supported sizes | as above | Check both rects lie inside the viewport | Inside viewport | Inside at 720x1280 (the project design size), 1080x1920 and 1920x1080 | Passed |
-| MUI-05 | Game starts on the main UI | `game/project.godot` | Read `application/run/main_scene` | `res://scenes/main.tscn` | `res://scenes/main.tscn` | Passed |
-| MUI-06 | Map shows the city, split into differently shaped sections | Main scene | Not testable yet: the scene's Market/Docks/Slums polygons are a spike placeholder and the spec defines no sections, control or shading rules (`city-map.md` is TBD) | n/a | n/a | Not executed: spec undefined (belongs to the city-map feature) |
-| MUI-07 | Phone screen sizes smaller than the design size | Raw 360x640 viewport, no stretch | Same rect checks | **Spec undefined** (open question "Behaviour on small phone screens") | Informational only: map has a minimum width of 440, so the map starts at x=-77 and the panel (x=363, width 74) is mostly off-screen. Not judged, not a failure. With the project's `canvas_items` stretch a real 360x640 screen is scaled to the 720x1280 design size, which this host cannot confirm (no window/device) | Not executed as a pass/fail case: spec undefined; informational output recorded |
-| MUI-08 | Orientation lock, portrait vs landscape | n/a | `project.godot` sets `window/handheld/orientation=1` (portrait), but the spec leaves orientation open | n/a | n/a | Not executed: spec undefined |
-| MUI-09 | Map navigation (pan, zoom, select a section) and panel controls by touch | Phone | Touch input | Undefined in spec | n/a | Not executed: spec undefined, and touch needs a device (blocked by environment) |
-| MUI-10 | Layout on a real phone / emulator, touch target size, rendering, performance | Android device or emulator | Run app | Layout as MUI-02..04 | n/a | Not executed, blocked by environment: no device or emulator, no Xvfb (see `docs/testing.md`, `docs/notes/tooling-gaps.md`). iOS: impossible on this host |
+| ID | Purpose | Steps | Expected | Observed | Status |
+|---|---|---|---|---|---|
+| MUI-01 | Status bar, content area and tab bar exist | Load main scene at 390x844, 360x640, 1080x2340 | Nodes `%StatusBar`, `%Content`, `%TabBar` exist | All exist at every size | Passed |
+| MUI-02 | Status bar on top, tab bar at the bottom, content between | Compare y of the three | status.y < content.y < tabs.y | 390x844: 0 < 43 < 770 (other sizes also ordered) | Passed |
+| MUI-03 | No overlap | Compare edges | Each ends at or before the next starts | Equal edges at all sizes | Passed |
+| MUI-04 | Everything inside the viewport | Check rects | Inside viewport | Inside at all three sizes | Passed |
+| MUI-05 | Status bar is thin and full width | Height <= 50 (headless metrics, see above), width = viewport | Thin, full width | 43 px high, full width | Passed |
+| MUI-06 | Four tab buttons, each at least 44 px high, side by side | Check button sizes and x order | 4 buttons, height >= 44 | 4 buttons, 64 px high (headless metrics) | Passed |
+| MUI-07 | Selecting a tab shows exactly that screen | Set each tab pressed, read screen visibility | One screen visible, the selected one | Map, Guild, Hires, Holdings each show alone | Passed |
+| MUI-08 | Game starts on the main UI | Read `application/run/main_scene` | `res://scenes/main.tscn` | as expected | Passed |
+| MUI-09 | Project display settings | Read project settings | Portrait, 390x844, `canvas_items`, `expand`, `gl_compatibility` | as expected | Passed |
+| MUI-10 | Status bar shows the MOCK values | Read the labels | Text from `MockData` (1,240 gold, 380 due, month 4, 6 pips) | `GOLD 1,240`, `(-380 due)`, `MONTH 4`, 6 pips | Passed |
+| MUI-11 | Pressed look, stone appearance, engraved headings | Look at the screen | Looks like pressed-in carved stone | Not executed: needs rendering (dummy renderer headless, no Xvfb, no device) | Not executed, blocked by environment |
+| MUI-12 | Safe area on a notched phone | Run on a device with a cutout | UI clear of the cutout | Margin maths covered by unit tests (`SafeAreaTests`, `dotnet test`); on-device behaviour not executed | Not executed, blocked by environment (maths unit tested only) |
+| MUI-13 | Touch input, real text heights, performance on a phone or emulator | Run app | Layout as MUI-02..07 | Not executed: no device or emulator. iOS: impossible on this host | Not executed, blocked by environment |
+| MUI-14 | Map selection, mission dialog, other screen contents | n/a | Undefined / not built (placeholder screens) | n/a | Not executed: not built yet |
 
 ## Notes
 
-- The panel currently holds only a spike label and button ("Hello, Guild!" / "Press"). Nothing about their behaviour is specified, so they are not tested.
-- Only one tested layout assumption goes beyond the spec text: "left/right" is checked by x position at both portrait and landscape sizes (the spec does not fix the orientation).
-- Existing unit tests (`dotnet test AdventurersGuildCore.sln`): 1 passed, 0 failed (the placeholder `Greeter` test). Not game rules.
+- Debug APK export (`godot --headless --export-debug Android`) completed and the APK verifies with `apksigner`; it was never installed or run on a device.
+- The map area holds the spike's placeholder polygons (see `city-map.md`); real map art is a later card.
 
 ## Findings
 

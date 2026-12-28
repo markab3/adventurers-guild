@@ -1,5 +1,9 @@
 # Changelog
 
+## UI shell and stone theme (2026-12-27)
+
+Replaced the spike scene with the portrait UI shell: thin status bar (MOCK gold, wages due, infamy pips, month from `game/scripts/mock/MockData.cs`), a content area switching between Map, Guild, Hires and Holdings placeholder screens, and a bottom tab bar. Added a procedural stone theme (`StoneTheme.cs`), safe-area handling (`SafeArea.cs` with unit tests) and a 390x844 base viewport. Rewrote `tests/integration/main_ui_layout.gd` and `docs/integration-tests/main-ui.md` for the new layout; the old left/right test is obsolete (the owner changed the layout). Pointed `city_map_sections.gd` at the new map node. Documented scene structure and theme in `docs/design/frontend.md`.
+
 ## UI mockups and owner UI design (2026-12-27)
 
 Committed the owner-approved (2026-12-26) UI mockups to `docs/mockups/` with a README (placeholder values, hash routes, owner remark on a medieval fantasy city map look) and added them to the AGENTS.md documentation map. Recorded the owner UI statements verbatim in `docs/features/main-ui.md` (the earlier "map on the left, panel on the right" line is kept as superseded) with a "Mockup choices (chosen, owner may change)" section. Updated `docs/design/frontend.md`, `docs/design/mobile.md` (portrait chosen), guild-roster, guild-assets and characters, and added open questions (item 1c). No design was invented.
