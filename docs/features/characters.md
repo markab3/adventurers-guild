@@ -12,6 +12,7 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Stats are the typical fantasy/D&D stats.
 - Skills are like Pickpocketing, Lock picking, etc.
 - Characters must be paid at the end of each month (see [monthly-cycle.md](monthly-cycle.md)).
+- Screen (owner, 2026-12-26, see [main-ui.md](main-ui.md)): "a screen that just lists out all your characters". A character detail view was not requested (open question in main-ui.md).
 
 ## Requirements Satisfied
 

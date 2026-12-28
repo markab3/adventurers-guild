@@ -10,6 +10,7 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 - Guild assets: buildings and items.
 - You need an HQ, and can have Storehouses to hold items.
+- Screen (owner, 2026-12-26, see [main-ui.md](main-ui.md)): "a screen listing your holdings (buildings) with drill down into storehouses for inventory".
 
 See also [section-types-and-yields.md](section-types-and-yields.md) (contraband items come from the docks).
 

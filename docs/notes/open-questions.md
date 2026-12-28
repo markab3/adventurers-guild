@@ -47,6 +47,18 @@ Owner has stated (see [victory-and-rivals.md](../features/victory-and-rivals.md)
 - Grace period or warning before losing
 - Month-end departure of unpaid characters: the chance, which characters, any warning ([monthly-cycle.md](../features/monthly-cycle.md))
 
+## 1c. Main UI
+
+Raised by the owner statements of 2026-12-26 in [main-ui.md](../features/main-ui.md). Not decided:
+
+- Character detail view (the owner asked only for a list of characters)
+- What happens after a mission is sent
+- Control saturation scale (how control level maps to colour saturation)
+- How stale information about rival-controlled zones is aged
+- Fantasy city map art direction (owner remark: medieval fantasy city map look; see [../mockups/README.md](../mockups/README.md))
+
+Resolved by the owner statements: portrait orientation (map on top, action pane at the bottom), recorded in [mobile.md](../design/mobile.md) as chosen, owner may change.
+
 ## Deferred
 
 Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).

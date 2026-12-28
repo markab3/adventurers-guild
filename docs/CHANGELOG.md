@@ -1,5 +1,9 @@
 # Changelog
 
+## UI mockups and owner UI design (2026-12-27)
+
+Committed the owner-approved (2026-12-26) UI mockups to `docs/mockups/` with a README (placeholder values, hash routes, owner remark on a medieval fantasy city map look) and added them to the AGENTS.md documentation map. Recorded the owner UI statements verbatim in `docs/features/main-ui.md` (the earlier "map on the left, panel on the right" line is kept as superseded) with a "Mockup choices (chosen, owner may change)" section. Updated `docs/design/frontend.md`, `docs/design/mobile.md` (portrait chosen), guild-roster, guild-assets and characters, and added open questions (item 1c). No design was invented.
+
 ## Missions, intel, infamy, rivals (2026-12-25)
 
 Recorded the owner's mission list, district intel and control, infamy, rival guilds, win/lose conditions and unpaid-character statements verbatim. Added `docs/features/infamy.md` and `docs/features/victory-and-rivals.md`, updated missions, city-map, section-types-and-yields and monthly-cycle, added REQ-001 to REQ-007, extended open questions. Government control is deferred. No design was invented.
