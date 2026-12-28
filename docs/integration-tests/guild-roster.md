@@ -1,0 +1,52 @@
+# Integration tests: Guild Roster and Guild Assets (list screens)
+
+Feature specs: [`guild-roster.md`](../features/guild-roster.md) and [`guild-assets.md`](../features/guild-assets.md) (both Draft), plus the owner screen statements in [`main-ui.md`](../features/main-ui.md). Grouped in one pass because the owner's three list screens (Guild, Hires, Holdings) share one UI and one MOCK state. Per-screen layout checks (LS-01..LS-08) already exist in `tests/integration/lists_screens.gd` and are recorded in [`main-ui.md`](main-ui.md) MUI-15; this pass adds the player flows across them.
+
+**Spec basis (the only defined behaviour, all owner statements):**
+1. A screen lists all your characters (a list only; no detail view).
+2. A screen lists available hires: changes every month, base is 3 randomized candidates, possibly more from areas under your control.
+3. A screen lists holdings (buildings) with drill down into storehouses for inventory.
+4. REQ-001: a character with Pickpocketing 1+ can take the Pickpocket mission (used for the cross-feature checks GR-08 and GR-09).
+
+Not defined (open questions in the feature files, **not tested**): roster cap and starting roster, how recruitment works, removal/death/departure, the monthly refresh itself, fee payment, how many extras an area gives, other building types, storehouse capacity, items, HQ upgrades. All names, stats, wages, fees, items and slot counts are MOCK and only checked for consistency, never as rules. The monthly refresh and fee payment are not built, so there is nothing to test for them.
+
+**Tested:** `hermes` at `2de17a2` plus this PR's script, 2026-12-28, Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8. Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
+
+## How to run
+
+```bash
+dotnet build game
+godot --headless --path game --import
+godot --headless --path game --script "$PWD/tests/integration/guild_roster_flow.gd"   # GR-01..GR-10 (this pass)
+godot --headless --path game --script "$PWD/tests/integration/lists_screens.gd"       # LS-01..LS-08 (earlier card)
+dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+```
+
+## Cases
+
+| ID | Purpose | Preconditions | Steps | Expected (source) | Observed | Status |
+|---|---|---|---|---|---|---|
+| GR-01 | Starting roster is listed with a total | Fresh app, MOCK state | Open Guild tab; read rows and header | 6 character rows (owner: list of all characters); header counts them | 6 rows; header `6 agents, 380 gold per month` | Passed |
+| GR-02 | Hires offers 3 base candidates plus extras, all different people | Fresh app | Open Hires tab; read candidates | 3 base + MOCK extras (owner statement); names distinct | 4 candidates (3 City + 1 Slums), 4 distinct names | Passed |
+| GR-03 | Candidates are stable within the month | GR-02 | Leave Hires, return | Same candidates (not regenerated) | Same 4 names in the same order | Passed |
+| GR-04 | Double press on Hire adds one character only | GR-03 | Emit the Hire button's pressed signal twice in one frame | One candidate removed, roster 7, name listed once | 3 candidates left; roster 7; name once | Passed |
+| GR-05 | Hiring everyone leaves an empty state | GR-04 | Tap Hire on every remaining row | No rows; message that no candidates are left | No rows; `No candidates left this month.` | Passed |
+| GR-06 | Hired characters reach the roster with the data shown on Hires | GR-05 | Open Guild; compare each hire's stats, skills and wage with its Hires row | 10 rows; stats, skills, wage equal | 10 rows; all 4 hires match | Passed |
+| GR-07 | Guild header total follows the roster | GR-06 | Read header | `10 agents, <380 + the 4 hire wages> gold per month` | `10 agents, 594 gold per month` (expected 594) | Passed |
+| GR-08 | A hired character is a real roster member in the mission dialog (REQ-001) | GR-06 | Map, select Market Square, tap Pickpocket; read each hire's row | 10 rows; hire eligible iff Pickpocketing 1+, else reason `Needs Pickpocketing 1+ (has 0)` | 10 rows; Marla Crane (3) eligible; the three with 0 greyed with that reason | Passed |
+| GR-09 | A hire sent on a mission shows as Away in the Guild list | GR-08 | Send Marla Crane on Pickpocket; open Guild | Status `Away: Pickpocket, Market Square`; roster still 10 | As expected | Passed |
+| GR-10 | Holdings drill down: HQ is inert, each storehouse shows its own inventory | Fresh state | Holdings; tap HQ; open Warehouse Row; Back; open Slums | HQ opens nothing; Warehouse Row 2 items, `3 of 40 slots used` (MOCK); Slums 6 items | As expected | Passed |
+| GR-11 | Existing per-screen checks still pass | n/a | Run `lists_screens.gd` | All pass | `RESULT: PASS (0 failures)` | Passed |
+| GR-12 | Core hire generator rules (seed repeatable, always 3 base, extras, ranges, bad input) | n/a | `dotnet test` | All pass | 54 passed, 0 failed, 0 skipped (whole Core suite, includes `HireGeneratorTests`) | Passed |
+| GR-13 | Monthly refresh gives a new set of candidates | A month cycle | Advance the month | New candidates | Not executed: no month cycle exists (`MockData.HireSeed` is fixed); behaviour undefined beyond "changes every month" | Not executed (feature not built) |
+| GR-14 | More candidates from controlled areas | Real control state | Gain control of a slum | Extra candidates | Not executed: extras are a hard-coded MOCK parameter, no control model; amount undefined by owner | Not executed (feature not built, spec TBD) |
+| GR-15 | Fee payment on hire; roster cap; departure | n/a | n/a | Undefined by the owner | Not executed: spec undefined (open questions) | Not executed (spec undefined) |
+| GR-16 | Touch scrolling, tap targets, look, text fit on a phone | Phone or emulator | Use the three screens | Usable | Not executed: no device, emulator or renderer on this host. iOS impossible here | Not executed, blocked by environment |
+
+Reproducibility: `guild_roster_flow.gd` ran three times with identical results (0 failures each). Other scripts re-run on the same commit and passed: `missions_reqs.gd`, `mission_dialog.gd`, `main_ui_layout.gd`, `map_select.gd`, `city_map_sections.gd`.
+
+Note: the script reads names, stats, skills and wages from the screens at run time and compares them across screens, so it does not depend on the MOCK seed values. It does assume the current MOCK counts (6 starting agents, 4 candidates, 3 buildings, the Warehouse Row and Slums inventory sizes) and will need updating if that MOCK data changes.
+
+## Findings
+
+None. Observations (not defects, no spec to judge against): hiring charges no fee and does not touch the status-bar gold (documented in `MockData.Hire` as not built); the Hires header says `Refreshes next month` but no refresh exists.

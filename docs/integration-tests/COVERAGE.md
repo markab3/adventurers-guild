@@ -9,6 +9,7 @@ One row per feature that has been integration tested. Each row links to that fea
 | missions | [missions.md](missions.md) | 2026-12-28 (pass 2026-12-28 #1) | Passed: Pickpocket rule (level 1 allowed, level 0 refused), away or injured refused, Pickpocket unlocked at MOCK control 0/18/72, locked Shakedown opens nothing, `mission_dialog.gd` re-run; no findings | REQ-002 threshold and REQ-003 (values TBD, lock flags MOCK), outcomes, phone, touch, rendering: spec undefined or no device/emulator/renderer. iOS: impossible on this host |
 | city-map | [city-map.md](city-map.md) | 2026-12-27 (map screen card, run by implementer) | Passed: 11 MOCK districts (distinct, non-grid, non-overlapping, inside the map), tap-to-select and action pane (MAP-01..MAP-08), hit test unit tests; no findings | Shading by control threshold (no rules defined), real map art, touch, rendering: spec undefined or no device/emulator/Xvfb. iOS: impossible on this host |
 | main-ui | [main-ui.md](main-ui.md) | 2026-12-27 (UI shell card, run by implementer) | Passed: status bar top, tab bar bottom, 4 tabs >= 44 px, tab switching, MOCK status values, portrait settings; old left/right test obsolete (owner change); no findings | Pressed-stone look, safe area on a device, touch, real text heights: no device, emulator, renderer or Xvfb. iOS: impossible on this host |
+| guild-roster, guild-assets (list screens) | [guild-roster.md](guild-roster.md) | 2026-12-28 (pass 2026-12-28 #2) | Passed: hire flow (double press, hire all, empty state), hired data carried into the Guild list, header totals, hired character in the mission dialog (REQ-001) and Away status, Holdings drill down for both storehouses, `lists_screens.gd` and Core `HireGeneratorTests` re-run; no findings | Monthly refresh, extras from control, fee, cap, departure (spec undefined or not built); phone, touch, rendering: no device/emulator/renderer. iOS: impossible on this host |
 
 ## All features and status
 
@@ -17,14 +18,14 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 | Feature | Status | Note |
 |---|---|---|
 | main-ui | [main-ui.md](main-ui.md) | 2026-12-27 (UI shell card, run by implementer) | Passed: status bar top, tab bar bottom, 4 tabs >= 44 px, tab switching, MOCK status values, portrait settings; old left/right test obsolete (owner change); no findings | Pressed-stone look, safe area on a device, touch, real text heights: no device, emulator, renderer or Xvfb. iOS: impossible on this host |
-| guild-roster | Not covered | Spec TBD: no rules to test; no roster code yet |
+| guild-roster | Covered 2026-12-28 (pass 2026-12-28 #2), no findings open | Owner-stated Guild and Hires screens tested end to end against MOCK state (GR-01..GR-09). Roster rules (cap, recruitment, departure), monthly refresh and fee are undefined or not built. See [guild-roster.md](guild-roster.md) |
 | characters | Not covered | Spec TBD (stats, skills, portraits) |
 | city-map | Covered 2026-12-25 (partial), no findings open | Section-shape statements and tap-to-select are tested against the MOCK district file (2026-12-27). Control threshold and shading rule are undefined (CMP-07) |
 | section-types-and-yields | Not covered | Spec TBD (month-end yields per type) |
 | missions | Covered 2026-12-28 (pass 2026-12-28 #1), no findings open | Owner-stated eligibility rules tested through the UI (MI-01..MI-05). REQ-002 and REQ-003 values and formulas are TBD and lock flags are MOCK. See [missions.md](missions.md) |
 | infamy | Not covered | REQ-005 scale and effects TBD; no code |
 | victory-and-rivals | Not covered | REQ-004 and REQ-006 stated; no game state model or code |
-| guild-assets | Not covered | Spec TBD (HQ, storehouses) |
+| guild-assets | Covered 2026-12-28 (pass 2026-12-28 #2), no findings open | Holdings list and storehouse drill down tested (GR-10, plus `lists_screens.gd`). Other buildings, capacity, items and HQ upgrades are undefined. See [guild-roster.md](guild-roster.md) |
 | monthly-cycle | Not covered | Spec TBD (income, pay) |
 
 Open findings: none.
@@ -64,3 +65,11 @@ PR #5 (`agmissionsspec`) has merged, so `docs/spec/requirements.md` now defines 
 - Baseline: `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none`: 1 passed, 0 failed.
 
 Next pass: when Core gets mission eligibility code, automate MI-01 to MI-03 and mark missions covered.
+
+## Pass 2026-12-28 #2 (on `hermes` at `2de17a2`)
+
+Picked guild-roster and guild-assets together: PR #15 (Guild, Hires and Holdings screens) merged after the last pass, so they are the only uncovered features with built behaviour and owner statements to test. The remaining uncovered features (characters, section-types-and-yields, infamy, victory-and-rivals, monthly-cycle) still have no code and no testable rules (REQ-004 to REQ-007 need a game state model or TBD values).
+
+- New script `tests/integration/guild_roster_flow.gd` (GR-01..GR-10), run three times: 0 failures each. Re-run on the same commit: `lists_screens.gd`, `missions_reqs.gd`, `mission_dialog.gd`, `main_ui_layout.gd`, `map_select.gd`, `city_map_sections.gd` all PASS; `dotnet test`: 54 passed, 0 failed, 0 skipped.
+- Findings: none.
+- Not executed: monthly refresh, extras from control, fee, cap, departure (not built or undefined); touch, rendering, phone (blocked by environment); iOS (impossible on this host).
