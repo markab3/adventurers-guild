@@ -6,6 +6,7 @@ One row per feature that has been integration tested. Each row links to that fea
 
 | Feature | Record | Last tested | Result | Not executed (blocked by environment) |
 |---|---|---|---|---|
+| missions | [missions.md](missions.md) | 2026-12-28 (pass 2026-12-28 #1) | Passed: Pickpocket rule (level 1 allowed, level 0 refused), away or injured refused, Pickpocket unlocked at MOCK control 0/18/72, locked Shakedown opens nothing, `mission_dialog.gd` re-run; no findings | REQ-002 threshold and REQ-003 (values TBD, lock flags MOCK), outcomes, phone, touch, rendering: spec undefined or no device/emulator/renderer. iOS: impossible on this host |
 | city-map | [city-map.md](city-map.md) | 2026-12-27 (map screen card, run by implementer) | Passed: 11 MOCK districts (distinct, non-grid, non-overlapping, inside the map), tap-to-select and action pane (MAP-01..MAP-08), hit test unit tests; no findings | Shading by control threshold (no rules defined), real map art, touch, rendering: spec undefined or no device/emulator/Xvfb. iOS: impossible on this host |
 | main-ui | [main-ui.md](main-ui.md) | 2026-12-27 (UI shell card, run by implementer) | Passed: status bar top, tab bar bottom, 4 tabs >= 44 px, tab switching, MOCK status values, portrait settings; old left/right test obsolete (owner change); no findings | Pressed-stone look, safe area on a device, touch, real text heights: no device, emulator, renderer or Xvfb. iOS: impossible on this host |
 
@@ -20,7 +21,7 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 | characters | Not covered | Spec TBD (stats, skills, portraits) |
 | city-map | Covered 2026-12-25 (partial), no findings open | Section-shape statements and tap-to-select are tested against the MOCK district file (2026-12-27). Control threshold and shading rule are undefined (CMP-07) |
 | section-types-and-yields | Not covered | Spec TBD (month-end yields per type) |
-| missions | Not covered (cases written 2026-12-27, none executed) | REQ-001 testable in principle; no mission code yet. See [missions.md](missions.md) |
+| missions | Covered 2026-12-28 (pass 2026-12-28 #1), no findings open | Owner-stated eligibility rules tested through the UI (MI-01..MI-05). REQ-002 and REQ-003 values and formulas are TBD and lock flags are MOCK. See [missions.md](missions.md) |
 | infamy | Not covered | REQ-005 scale and effects TBD; no code |
 | victory-and-rivals | Not covered | REQ-004 and REQ-006 stated; no game state model or code |
 | guild-assets | Not covered | Spec TBD (HQ, storehouses) |
