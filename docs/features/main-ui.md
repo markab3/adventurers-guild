@@ -37,7 +37,15 @@ TBD (no requirements defined yet)
 
 ## Behaviour
 
-TBD
+Map screen (implemented with MOCK data, card 3 of 5; choices are chosen, owner may change; see [frontend.md](../design/frontend.md) "City Map Screen"):
+
+- The map fits its area (no pan or zoom). Tapping a district selects it (gold ring) and fills the action pane; other behaviour is TBD.
+- Fill by owner state: yours in the player colour, more saturated with higher control, with a border that is solid at or above a mock threshold and dashed below it; other guilds in their colour with hatching and a "last known: M<n>" age label; districts with no information dark and hatched.
+- Action pane for a selected district: name, type tag, control bar with a threshold tick, intel pips, the bonus for controlling it, and the mission list. Missions that are not available are greyed with the reason shown.
+- A legend strip sits under the map.
+- Everything shown (control levels, threshold, intel, missions, bonuses, rival names and colours, ages) is a placeholder from the mockups, kept in one MOCK file. None of it is a rule.
+
+Everything else: TBD.
 
 ## Data
 
@@ -59,4 +67,4 @@ Not decided by the owner; do not invent answers:
 - How stale information about rival-controlled zones is aged
 - Fantasy city map art direction (owner remark: medieval fantasy city map look; see [../mockups/README.md](../mockups/README.md))
 - Behaviour on small phone screens (see [mobile.md](../design/mobile.md))
-- Map navigation (pan, zoom, select section)
+- Map navigation: pan and zoom (not built; selecting a district is by tap, chosen)

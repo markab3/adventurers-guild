@@ -56,6 +56,8 @@ Raised by the owner statements of 2026-12-26 in [main-ui.md](../features/main-ui
 - Control saturation scale (how control level maps to colour saturation)
 - How stale information about rival-controlled zones is aged
 - Fantasy city map art direction (owner remark: medieval fantasy city map look; see [../mockups/README.md](../mockups/README.md))
+- Map navigation: pan and zoom. The map screen only fits the whole map into its area (no pan, no zoom); whether the owner wants either is not stated
+- Whether a tap on empty space (outside every district) should clear the selection (currently it keeps it)
 
 Resolved by the owner statements: portrait orientation (map on top, action pane at the bottom), recorded in [mobile.md](../design/mobile.md) as chosen, owner may change.
 

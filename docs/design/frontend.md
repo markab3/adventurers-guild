@@ -34,7 +34,27 @@ Main (Control, Main.cs; applies the stone Theme)
 - Selecting a tab shows its screen and hides the others (`Main.ShowScreen`). Screens other than Map are placeholders.
 - Status bar values come from `game/scripts/mock/MockData.cs`, the only place for MOCK values. All values are placeholders from the mockups, not game rules.
 - Touch targets: tab buttons are at least 44 px high (`StoneTheme.MinTouchHeight`). Safe-area maths is plain logic in `src/AdventurersGuild.Core/SafeArea.cs` (unit tested); `Main.cs` feeds it the OS values on Android and iOS only.
-- The map area still holds the spike's placeholder polygons (Market, Docks, Slums, guild territory), rescaled to fit; real map art is a later card.
+- The map screen (card 3 of 5) is described under "City Map Screen" below.
+
+### City Map Screen
+
+Chosen (owner may change). All values shown are MOCK (`game/scripts/mock/MockData.cs`, plus the MOCK district file `game/data/mock_city_districts.json`, format in [data-model.md](data-model.md)). Code in `game/scripts/map/`.
+
+```
+MapScreen (MapScreen.cs: loads the district file, builds display data from MOCK state, wires tap to pane)
+└── Layout (VBox)
+    ├── MapArea (MapView.cs, %MapArea)      # fits the map into its rectangle, handles taps, delegates drawing
+    ├── Legend (%Legend, %LegendRow)        # strip under the map: You, rivals, "hatched: old report"
+    └── ActionPane
+        └── Scroll > ActionContent (ActionPaneView.cs, %ActionContent)
+```
+
+- **Renderer interface.** `IMapRenderer` (`Prepare`, `Draw`) is the only thing that knows how the map looks. `MapView` owns the layout fit, selection and hit testing and calls the renderer; `MapView.Renderer` can be swapped. `FlatMapRenderer` is the placeholder look from the mockups. The owner wants the map to look like a medieval fantasy city map later: write a new `IMapRenderer`, nothing else changes. Renderers get `DistrictDisplay` (owner kind, colour, control, territory flag, age label), not rules.
+- **Look (FlatMapRenderer).** Yours: player colour overlay whose opacity grows with control (`0.1 + 0.78 * control / max`, a placeholder scale; the saturation scale is an owner open question), solid light border at or above the mock threshold, thin dashed border below it. Other guilds: their colour plus diagonal hatching and the label `last known: M<n>`. Unknown: dark base, hatching, `no information`. Neutral: plain stone. Selected district: gold ring. Headquarters: star by the label.
+- **Fit.** Uniform scale, centred (`MapFit` in Core, unit tested), letterboxed. No pan or zoom (open question, see [../notes/open-questions.md](../notes/open-questions.md) item 1c).
+- **Tap.** A left mouse press (a phone tap, via the default touch-to-mouse emulation) is converted to map space and run through `CityMap.HitTest`. A tap outside every district (letterbox) changes nothing. `MapView.DistrictSelected` fires with the id; `MapScreen` fills the pane.
+- **Action pane.** Overview hint until a district is selected. Then: name, type tag, control text and bar with a gold threshold tick, intel pips, rival note ("Held by X, last known Month N. Information may be out of date.") for rival districts, "If controlled" bonus line, and the mission list. Locked missions are disabled, dimmed, and show their reason text. Mission rows are not wired to anything yet (the mission dialog is a later card). The pane scrolls.
+- Mission availability, requirement texts, bonus text, control values, threshold (50) and rival names are mock placeholders; the code applies no rules to them.
 
 ### Stone Theme
 

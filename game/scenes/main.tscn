@@ -1,6 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1"]
+[ext_resource type="Script" path="res://scripts/map/MapScreen.cs" id="2"]
+[ext_resource type="Script" path="res://scripts/map/MapView.cs" id="3"]
+[ext_resource type="Script" path="res://scripts/map/ActionPaneView.cs" id="4"]
 
 [sub_resource type="ButtonGroup" id="TabGroup"]
 
@@ -88,6 +91,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+script = ExtResource("2")
 
 [node name="Layout" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen"]
 layout_mode = 1
@@ -98,67 +102,21 @@ theme_override_constants/separation = 0
 
 [node name="MapArea" type="Control" parent="Safe/VBox/Content/MapScreen/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 400)
+custom_minimum_size = Vector2(0, 280)
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 1.4
 clip_contents = true
+script = ExtResource("3")
 
 [node name="Backdrop" type="ColorRect" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.16, 0.16, 0.18, 1)
-
-[node name="Market" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-color = Color(0.55, 0.45, 0.3, 1)
-polygon = PackedVector2Array(16, 18, 168, 9, 200, 67.5, 112, 103.5, 24, 85.5)
-
-[node name="MarketLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-layout_mode = 0
-offset_left = 56.0
-offset_top = 49.5
-offset_right = 160.0
-offset_bottom = 63.0
-text = "Market"
-
-[node name="Docks" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-color = Color(0.25, 0.4, 0.6, 1)
-polygon = PackedVector2Array(184, 135, 336, 126, 344, 234, 240, 252, 176, 198)
-
-[node name="DocksLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-layout_mode = 0
-offset_left = 240.0
-offset_top = 180.0
-offset_right = 336.0
-offset_bottom = 193.5
-text = "Docks"
-
-[node name="Slums" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-color = Color(0.4, 0.3, 0.3, 1)
-polygon = PackedVector2Array(24, 148.5, 160, 139.5, 152, 234, 80, 270, 16, 216)
-
-[node name="SlumsLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-layout_mode = 0
-offset_left = 56.0
-offset_top = 193.5
-offset_right = 152.0
-offset_bottom = 207.0
-text = "Slums"
-
-[node name="GuildTerritory" type="Polygon2D" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-color = Color(0.75, 0.15, 0.55, 0.85)
-polygon = PackedVector2Array(48, 292.5, 208, 283.5, 240, 351, 144, 387, 40, 360)
-
-[node name="GuildLabel" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
-layout_mode = 0
-offset_left = 72.0
-offset_top = 328.5
-offset_right = 224.0
-offset_bottom = 342.0
-text = "Guild (shaded)"
 
 [node name="MapNote" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 layout_mode = 1
@@ -171,9 +129,21 @@ offset_left = -150.0
 offset_top = -24.0
 offset_right = -6.0
 offset_bottom = -4.0
+mouse_filter = 2
 theme_type_variation = &"HintLabel"
-text = "placeholder map"
+text = "MOCK map"
 horizontal_alignment = 2
+
+[node name="Legend" type="PanelContainer" parent="Safe/VBox/Content/MapScreen/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StatusBarPanel"
+
+[node name="LegendRow" type="HFlowContainer" parent="Safe/VBox/Content/MapScreen/Layout/Legend"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 0
 
 [node name="ActionPane" type="PanelContainer" parent="Safe/VBox/Content/MapScreen/Layout"]
 layout_mode = 2
@@ -181,23 +151,21 @@ size_flags_vertical = 3
 
 [node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane"]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
-[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin"]
+unique_name_in_owner = true
 layout_mode = 2
+horizontal_scroll_mode = 0
 
-[node name="Heading" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/VBox"]
+[node name="ActionContent" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/Scroll"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-text = "Overview"
-
-[node name="Body" type="Label" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/VBox"]
-layout_mode = 2
-text = "Action pane placeholder. District selection and missions are not built yet."
-autowrap_mode = 3
+size_flags_horizontal = 3
+script = ExtResource("4")
 
 [node name="GuildScreen" type="Control" parent="Safe/VBox/Content"]
 unique_name_in_owner = true
