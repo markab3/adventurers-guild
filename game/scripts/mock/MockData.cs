@@ -131,6 +131,10 @@ public static class MockData
         /// <summary>Picks the portrait colours.</summary>
         public required int PortraitIndex { get; init; }
         public required IReadOnlyDictionary<string, int> Skills { get; init; }
+        /// <summary>MOCK ability scores.</summary>
+        public AbilityScores Scores { get; init; } = new(10, 10, 10, 10, 10, 10);
+        /// <summary>MOCK monthly wage.</summary>
+        public int MonthlyWage { get; init; }
         public bool IsAway { get; set; }
         public string? AwayDetail { get; set; }
         public bool IsInjured { get; init; }
@@ -141,18 +145,18 @@ public static class MockData
 
     static List<Character> MakeCharacters() => new()
     {
-        new() { Id = "mira", Name = "Mira Quickfingers", Role = "Pickpocket", PortraitIndex = 0,
+        new() { Id = "mira", Name = "Mira Quickfingers", Role = "Pickpocket", PortraitIndex = 0, Scores = new(8, 17, 10, 11, 13, 14), MonthlyWage = 60,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 3, ["Stealth"] = 2 } },
-        new() { Id = "doran", Name = "Doran Vale", Role = "Burglar", PortraitIndex = 1,
+        new() { Id = "doran", Name = "Doran Vale", Role = "Burglar", PortraitIndex = 1, Scores = new(11, 16, 11, 12, 11, 9), MonthlyWage = 75,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 1, ["Lock Picking"] = 3, ["Stealth"] = 2 } },
-        new() { Id = "brakk", Name = "Brakk", Role = "Strong-arm", PortraitIndex = 2,
+        new() { Id = "brakk", Name = "Brakk", Role = "Strong-arm", PortraitIndex = 2, Scores = new(17, 10, 16, 10, 9, 7), MonthlyWage = 70,
                 Skills = new Dictionary<string, int> { ["Intimidation"] = 3, ["Brawling"] = 2 } },
-        new() { Id = "sela", Name = "Sela Thorn", Role = "Burglar", PortraitIndex = 3,
+        new() { Id = "sela", Name = "Sela Thorn", Role = "Burglar", PortraitIndex = 3, Scores = new(9, 15, 10, 12, 11, 11), MonthlyWage = 80,
                 Skills = new Dictionary<string, int> { ["Lock Picking"] = 2, ["Stealth"] = 3 },
                 IsAway = true, AwayDetail = "Burglary, Noble Qtr" },
-        new() { Id = "pim", Name = "Old Pim", Role = "Fence", PortraitIndex = 4,
+        new() { Id = "pim", Name = "Old Pim", Role = "Fence", PortraitIndex = 4, Scores = new(7, 9, 12, 15, 13, 16), MonthlyWage = 55,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2, ["Appraisal"] = 3, ["Haggling"] = 3 } },
-        new() { Id = "jory", Name = "Jory Ashe", Role = "Pickpocket", PortraitIndex = 5,
+        new() { Id = "jory", Name = "Jory Ashe", Role = "Pickpocket", PortraitIndex = 5, Scores = new(9, 15, 8, 10, 12, 11), MonthlyWage = 40,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2 },
                 IsInjured = true, InjuryDetail = "recovers next month" },
     };
@@ -161,7 +165,11 @@ public static class MockData
     public static List<Character> Characters { get; private set; } = MakeCharacters();
 
     /// <summary>Restores the initial MOCK roster (used by tests).</summary>
-    public static void ResetCharacters() => Characters = MakeCharacters();
+    public static void ResetCharacters()
+    {
+        Characters = MakeCharacters();
+        ResetHires();
+    }
 
     /// <summary>
     /// MOCK Send: marks the character Away. No mission is resolved; there is no outcome, duration or reward
@@ -210,4 +218,99 @@ public static class MockData
     public static string? SkillToShow(string mission) =>
         MissionEligibility.SkillRequirement(mission)?.Skill
         ?? (MissionSkills.TryGetValue(mission, out var s) ? s : null);
+
+    // ---- Hires (MOCK) ----
+    // The only owner statement: the list changes every month, base is 3 randomized candidates, possibly more
+    // from areas under the player's control. Everything below (seed, pool, ranges, fees, which area gives how
+    // many extras) is a placeholder. There is no month cycle yet, so the list is generated once from a fixed seed.
+
+    /// <summary>MOCK seed for this month's candidates (stands in for "this month").</summary>
+    public const int HireSeed = 2612;
+
+    /// <summary>MOCK: number of extra candidates, standing in for one controlled area (the slums).</summary>
+    public const int ExtraHireCount = 1;
+
+    /// <summary>MOCK label of the controlled area the extra candidate comes from.</summary>
+    public const string ExtraHireSource = "Slums";
+
+    /// <summary>MOCK label for the base candidates.</summary>
+    public const string BaseHireSource = "City";
+
+    /// <summary>MOCK names, roles, skills and ranges the generator draws from.</summary>
+    public static readonly HirePool HirePool = new(
+        Names: new[] { "Wren Holloway", "Garrick Stone", "Tessaly Venn", "Pip the Quiet", "Odo Fennick", "Marla Crane",
+                       "Ketch", "Ysolde Marr", "Bram Tolliver", "Nell Ashgrove" },
+        Roles: new[] { "Pickpocket", "Burglar", "Strong-arm", "Lookout", "Fence" },
+        Skills: new[] { "Pickpocketing", "Stealth", "Lock Picking", "Intimidation", "Brawling", "Appraisal", "Haggling", "Observation" },
+        StatMin: 7, StatMax: 17,
+        SkillCountMin: 1, SkillCountMax: 3,
+        SkillLevelMin: 1, SkillLevelMax: 3,
+        WageMin: 35, WageMax: 80,
+        FeeMin: 60, FeeMax: 130,
+        PortraitCount: 6);
+
+    /// <summary>A MOCK candidate with an id (the generator itself does not name ids).</summary>
+    public sealed record MockHire(string Id, HireCandidate Candidate);
+
+    static List<MockHire> MakeHires() =>
+        HireGenerator.Generate(HireSeed, HirePool, ExtraHireCount, ExtraHireSource, BaseHireSource)
+            .Select((c, i) => new MockHire($"hire{i}", c)).ToList();
+
+    /// <summary>MOCK candidates on offer this month. <see cref="Hire"/> removes entries.</summary>
+    public static List<MockHire> Hires { get; private set; } = MakeHires();
+
+    /// <summary>Restores the initial MOCK candidate list (used by tests).</summary>
+    public static void ResetHires() => Hires = MakeHires();
+
+    /// <summary>
+    /// MOCK hire: moves the candidate into the MOCK roster. The fee is not taken from the gold shown in the
+    /// status bar (no budget model exists yet) and no rule limits who may be hired.
+    /// </summary>
+    public static Character? Hire(string hireId)
+    {
+        var h = Hires.FirstOrDefault(x => x.Id == hireId);
+        if (h == null) return null;
+        Hires.Remove(h);
+        var c = h.Candidate;
+        var ch = new Character
+        {
+            Id = "hired_" + h.Id,
+            Name = c.Name,
+            Role = c.Role,
+            PortraitIndex = c.PortraitIndex,
+            Skills = c.Skills,
+            Scores = c.Scores,
+            MonthlyWage = c.Wage,
+        };
+        Characters.Add(ch);
+        return ch;
+    }
+
+    // ---- Holdings (MOCK) ----
+
+    /// <summary>MOCK building. Kind is "Headquarters" or "Storehouse". Slot counts are placeholders, not a capacity rule.</summary>
+    public sealed record Building(string Id, string Kind, string Name, string District, int SlotsUsed, int SlotsTotal, IReadOnlyList<InventoryItem> Items);
+
+    /// <summary>MOCK inventory line: item name and count.</summary>
+    public sealed record InventoryItem(string Name, int Count);
+
+    /// <summary>MOCK buildings: a headquarters and two storehouses, with placeholder inventories.</summary>
+    public static readonly IReadOnlyList<Building> Buildings = new[]
+    {
+        new Building("hq", "Headquarters", "Thieves' Warren", "Thieves' Warren district", 0, 0, Array.Empty<InventoryItem>()),
+        new Building("store_slums", "Storehouse", "Storehouse", "Slums", 14, 40, new[]
+        {
+            new InventoryItem("Pouch of coin", 5),
+            new InventoryItem("Smuggled spirits (contraband)", 6),
+            new InventoryItem("Lockpick set", 4),
+            new InventoryItem("Silver candlesticks", 2),
+            new InventoryItem("Forged writ", 1),
+            new InventoryItem("Stolen ledger", 1),
+        }),
+        new Building("store_warehouse", "Storehouse", "Storehouse", "Warehouse Row", 3, 40, new[]
+        {
+            new InventoryItem("Crate of cloth", 3),
+            new InventoryItem("Barrel of lamp oil", 2),
+        }),
+    };
 }

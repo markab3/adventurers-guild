@@ -24,14 +24,14 @@ Main (Control, Main.cs; applies the stone Theme)
 │       ├── StatusBar                 # thin: gold, wages due, infamy pips, month
 │       ├── Content                   # exactly one screen visible at a time
 │       │   ├── MapScreen             # map area on top, action pane below
-│       │   ├── GuildScreen           # placeholder
-│       │   ├── HiresScreen           # placeholder
-│       │   └── HoldingsScreen        # placeholder
+│       │   ├── GuildScreen           # list of all characters (see "List Screens")
+│       │   ├── HiresScreen           # this month's candidates
+│       │   └── HoldingsScreen        # buildings, drill down into a storehouse
 │       └── TabBar                    # four toggle buttons in one ButtonGroup: Map, Guild, Hires, Holdings
 └── StoneGrain (TextureRect)          # generated noise overlay, ignores input
 ```
 
-- Selecting a tab shows its screen and hides the others (`Main.ShowScreen`). Screens other than Map are placeholders.
+- Selecting a tab shows its screen and hides the others (`Main.ShowScreen`).
 - Status bar values come from `game/scripts/mock/MockData.cs`, the only place for MOCK values. All values are placeholders from the mockups, not game rules.
 - Touch targets: tab buttons are at least 44 px high (`StoneTheme.MinTouchHeight`). Safe-area maths is plain logic in `src/AdventurersGuild.Core/SafeArea.cs` (unit tested); `Main.cs` feeds it the OS values on Android and iOS only.
 - The map screen (card 3 of 5) is described under "City Map Screen" below.
@@ -76,6 +76,23 @@ MissionDialog (full-rect Control, added under Main/Safe)
 - **Send** calls `MockData.SendAway`, which marks the character Away in the MOCK roster; no mission resolution exists. The MOCK roster, mission skills and team sizes live in `MockData.cs`.
 - Portraits are drawn in code (`PortraitView`), the tick in `TickBox`; no image files.
 - Not verified: look on a device, touch scrolling of the character list (buttons inside a `ScrollContainer`).
+
+### List Screens (Guild, Hires, Holdings)
+
+Chosen (owner may change; layout per `mockups/roster.png`, `hires.png`, `holdings.png`, `storehouse.png`). Code in `game/scripts/lists/`; the scenes only attach the scripts, the contents are built in code.
+
+```
+ListScreen (base: Margin > Frame > Header (Title, Aside), Scroll > List; Rebuild() runs on show)
+├── GuildScreen      # one Row_<id> card per character
+├── HiresScreen      # one Hire_<id> card per candidate, plus a footnote
+└── HoldingsScreen   # Building_<id> rows; tapping a storehouse swaps the list for its Inventory and a BackButton
+```
+
+- **Guild.** Plain scrolling list of the whole roster: portrait, name, monthly wage, role and status (Idle, Away, Injured), six ability scores (STR DEX CON INT WIS CHA) and skills as chips. No buttons and no detail screen (the owner asked for a list only). The header shows the agent count and the sum of the listed wages.
+- **Hires.** One card per candidate: portrait, name, source tag (City or the controlled area), role, six scores, skill chips, fee, wage and a Hire button. Hire calls `MockData.Hire`, which moves the candidate into the MOCK roster and removes the card; the fee is not deducted (no budget model exists). Candidates come from `HireGenerator` in Core (`src/AdventurersGuild.Core/HireGenerator.cs`): a seeded `System.Random`, always 3 base candidates plus a caller-given number of extras; the same seed and inputs give the same candidates. The pools (names, roles, skills, stat, wage and fee ranges), the seed, the extra count (1, standing in for the slums) and the source labels are MOCK in `MockData.cs`. There is no month cycle yet, so the list is generated once; "changes every month" is not yet wired.
+- **Holdings.** List of buildings (headquarters, storehouses) with the district as a tag and slot usage. Tapping a storehouse shows its inventory (letter glyph, item, count) under a Back button; Back returns to the list. The headquarters row is not tappable (the owner stated drill down for storehouses only). Buildings, slot counts and items are MOCK.
+- **Portraits** reuse `PortraitView` (generic hooded silhouette drawn in code). Real portrait art is an open question; none was generated.
+- Non-interactive nodes use `MouseFilter = Ignore` so a touch drag on a row scrolls the list. Not verified on a device; the Hire button and storehouse rows are Buttons, so a drag that starts on one may not scroll.
 
 ### Stone Theme
 
