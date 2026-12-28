@@ -19,6 +19,7 @@ The items above are placeholders that follow from ADR-001 (chosen, owner may cha
 - [x] UI shell (card 2 of 5): portrait main scene with status bar, four-screen content area, tab bar and stone theme, MOCK status values; other screens are placeholders. See [`../design/frontend.md`](../design/frontend.md)
 - [x] City map screen (card 3 of 5): district polygons as MOCK data (`game/data/mock_city_districts.json`, format in [`../design/data-model.md`](../design/data-model.md)), Core hit test with unit tests, flat renderer behind `IMapRenderer`, legend strip, action pane with MOCK missions. Pan and zoom not built (open question). See [`../design/frontend.md`](../design/frontend.md)
 - [x] Mission agent-selection dialog (card 4 of 5): modal dialog with portrait rows, ineligible rows greyed with the reason over them, team-size line, Cancel and Send (marks Away in MOCK state, no resolution). Eligibility in Core (`MissionEligibility`, xUnit). See [`../design/frontend.md`](../design/frontend.md) "Mission Dialog"
+- [x] Guild, Hires and Holdings screens (card 5 of 5): scrolling character list, hire candidates from a seeded Core generator (`HireGenerator`, xUnit) with a Hire button into the MOCK roster, holdings list with storehouse inventory drill down and Back. All values MOCK. See [`../design/frontend.md`](../design/frontend.md) "List Screens"
 - [ ] Owner answers the open UI questions (see [`../notes/open-questions.md`](../notes/open-questions.md) item 1c)
 
 ## Milestones

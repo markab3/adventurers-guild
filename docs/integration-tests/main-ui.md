@@ -35,6 +35,7 @@ godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
 | MUI-12 | Safe area on a notched phone | Run on a device with a cutout | UI clear of the cutout | Margin maths covered by unit tests (`SafeAreaTests`, `dotnet test`); on-device behaviour not executed | Not executed, blocked by environment (maths unit tested only) |
 | MUI-13 | Touch input, real text heights, performance on a phone or emulator | Run app | Layout as MUI-02..07 | Not executed: no device or emulator. iOS: impossible on this host | Not executed, blocked by environment |
 | MUI-14 | Map selection | Tap a district (see `city-map.md` MAP-01..MAP-08) | The action pane fills | Pane fills for the tapped district | Passed (card 3). Mission dialog and the other screens are not built: not executed |
+| MUI-15 | Guild, Hires and Holdings screens (card 5) | `godot --headless --path game --script tests/integration/lists_screens.gd` (cases LS-01..LS-08) | Guild list of 6 rows with six stats and chips and no buttons; Hires 3 city + 1 slums with Hire; Hire moves a character to the Guild list; Holdings drill down and Back | All checks PASS (MOCK values). Look and touch scrolling not executed | Passed (headless only); rendering and touch blocked by environment |
 
 ## Notes
 

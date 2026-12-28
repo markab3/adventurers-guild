@@ -1,5 +1,9 @@
 # Changelog
 
+## Guild, Hires and Holdings screens (2026-12-27)
+
+The three placeholder tabs are now real screens (`game/scripts/lists/`). Guild: plain scrolling list of the MOCK roster with portrait, name, role, status, wage, six ability scores and skill chips (no detail screen). Hires: candidate cards with fee, wage and a Hire button that moves the character into the MOCK roster. Holdings: buildings list with drill down into a storehouse inventory and a Back button. Added `HireGenerator`, `HirePool`, `HireCandidate` and `AbilityScores` to `src/AdventurersGuild.Core` (seeded `Random`, always 3 base candidates plus an extras parameter) with xUnit tests. `MockData.cs` gained stats and wages on characters, the hire pool and seed, and the buildings and items, all labelled MOCK. Added `tests/integration/lists_screens.gd`. Not built: the monthly refresh, fee payment, real portrait art.
+
 ## Mission agent-selection dialog (2026-12-27)
 
 Tapping an unlocked mission in the map action pane opens a modal dialog (title, district, team-size line, scrollable character rows with portrait, name, role, skill and a tick, Cancel and Send). Ineligible characters are greyed out with the reason laid over the row. Added `MissionEligibility`, `AgentState`, `Eligibility` and `TeamSize` to `src/AdventurersGuild.Core` with xUnit tests: only the owner-stated rules are real (Pickpocket needs Pickpocketing 1+; away or injured characters are ineligible). The MOCK roster, per-mission team sizes and skill labels live in `MockData.cs`. Send marks the characters Away in mock state and closes; nothing is resolved (undecided by the owner). Added `game/scripts/missions/` and `tests/integration/mission_dialog.gd`.

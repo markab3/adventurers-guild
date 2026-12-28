@@ -1,9 +1,12 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1"]
 [ext_resource type="Script" path="res://scripts/map/MapScreen.cs" id="2"]
 [ext_resource type="Script" path="res://scripts/map/MapView.cs" id="3"]
 [ext_resource type="Script" path="res://scripts/map/ActionPaneView.cs" id="4"]
+[ext_resource type="Script" path="res://scripts/lists/GuildScreen.cs" id="5"]
+[ext_resource type="Script" path="res://scripts/lists/HiresScreen.cs" id="6"]
+[ext_resource type="Script" path="res://scripts/lists/HoldingsScreen.cs" id="7"]
 
 [sub_resource type="ButtonGroup" id="TabGroup"]
 
@@ -174,33 +177,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-
-[node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/GuildScreen"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="Panel" type="PanelContainer" parent="Safe/VBox/Content/GuildScreen/Margin"]
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/GuildScreen/Margin/Panel"]
-layout_mode = 2
-
-[node name="Heading" type="Label" parent="Safe/VBox/Content/GuildScreen/Margin/Panel/VBox"]
-layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-text = "Your Guild"
-
-[node name="Body" type="Label" parent="Safe/VBox/Content/GuildScreen/Margin/Panel/VBox"]
-layout_mode = 2
-text = "Placeholder: list of all characters."
-autowrap_mode = 3
+script = ExtResource("5")
 
 [node name="HiresScreen" type="Control" parent="Safe/VBox/Content"]
 unique_name_in_owner = true
@@ -209,33 +186,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-
-[node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/HiresScreen"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="Panel" type="PanelContainer" parent="Safe/VBox/Content/HiresScreen/Margin"]
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/HiresScreen/Margin/Panel"]
-layout_mode = 2
-
-[node name="Heading" type="Label" parent="Safe/VBox/Content/HiresScreen/Margin/Panel/VBox"]
-layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-text = "Available Hires"
-
-[node name="Body" type="Label" parent="Safe/VBox/Content/HiresScreen/Margin/Panel/VBox"]
-layout_mode = 2
-text = "Placeholder: this month's candidates."
-autowrap_mode = 3
+script = ExtResource("6")
 
 [node name="HoldingsScreen" type="Control" parent="Safe/VBox/Content"]
 unique_name_in_owner = true
@@ -244,33 +195,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-
-[node name="Margin" type="MarginContainer" parent="Safe/VBox/Content/HoldingsScreen"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="Panel" type="PanelContainer" parent="Safe/VBox/Content/HoldingsScreen/Margin"]
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="VBox" type="VBoxContainer" parent="Safe/VBox/Content/HoldingsScreen/Margin/Panel"]
-layout_mode = 2
-
-[node name="Heading" type="Label" parent="Safe/VBox/Content/HoldingsScreen/Margin/Panel/VBox"]
-layout_mode = 2
-theme_type_variation = &"HeadingLabel"
-text = "Holdings"
-
-[node name="Body" type="Label" parent="Safe/VBox/Content/HoldingsScreen/Margin/Panel/VBox"]
-layout_mode = 2
-text = "Placeholder: buildings, with drill down into storehouses."
-autowrap_mode = 3
+script = ExtResource("7")
 
 [node name="TabBar" type="PanelContainer" parent="Safe/VBox"]
 unique_name_in_owner = true

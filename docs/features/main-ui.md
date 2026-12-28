@@ -52,6 +52,13 @@ Mission dialog (implemented with MOCK data, card 4 of 5; layout per `mockups/mis
 - Team-size line comes from MOCK data. Only the owner statement is real: some missions are single agent, others need a team, extras may be added to some. Single-agent missions without extras move the selection to the last tapped row; where extras are allowed more rows can be ticked; Send is enabled once the required number is selected.
 - Send closes the dialog and marks the selected characters Away in mock state (a later dialog shows them as away). Nothing is resolved: no success chance, outcome, duration or reward (undecided by the owner). Cancel closes with no change.
 
+List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, chosen, owner may change; see [frontend.md](../design/frontend.md) "List Screens"):
+
+- Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA) and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question).
+- Hires: this month's candidates, each with portrait, name, source, role, stats, skills, fee, wage and a Hire button that moves the character into the MOCK roster. Owner statement: changes every month, base is 3 randomized candidates, possibly more from areas under your control. The generator is plain Core logic with a seeded `Random` (same seed, same candidates; always 3 base; extras are a parameter). All names, stat ranges, wages, fees, the seed and the one extra candidate "from a controlled slum" are MOCK. Not implemented: the monthly refresh itself, fee payment, how many extras an area yields.
+- Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
+- Portraits are the generic procedural silhouette; no art was produced.
+
 Everything else: TBD.
 
 ## Data

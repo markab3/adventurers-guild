@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+
+namespace AdventurersGuild.Core;
+
+/// <summary>The six D&amp;D ability scores the owner listed for characters (STR DEX CON INT WIS CHA).</summary>
+public sealed record AbilityScores(int Str, int Dex, int Con, int Int, int Wis, int Cha)
+{
+    /// <summary>Label and value pairs in the order STR DEX CON INT WIS CHA.</summary>
+    public IReadOnlyList<(string Label, int Value)> All => new[]
+    {
+        ("STR", Str), ("DEX", Dex), ("CON", Con), ("INT", Int), ("WIS", Wis), ("CHA", Cha),
+    };
+}
+
+/// <summary>
+/// A person offering to join the guild. Plain data. <see cref="Source"/> says where the candidate comes from
+/// (the city, or an area under the player's control); it is display text.
+/// </summary>
+public sealed record HireCandidate(
+    string Name,
+    string Role,
+    AbilityScores Scores,
+    IReadOnlyDictionary<string, int> Skills,
+    int Wage,
+    int Fee,
+    string Source,
+    int PortraitIndex);
+
+/// <summary>
+/// The pools and ranges the generator draws from. The owner has not decided any of these (names, roles,
+/// skills, stat ranges, wages, fees), so Core holds no defaults: the caller supplies them (MOCK for now).
+/// </summary>
+public sealed record HirePool(
+    IReadOnlyList<string> Names,
+    IReadOnlyList<string> Roles,
+    IReadOnlyList<string> Skills,
+    int StatMin, int StatMax,
+    int SkillCountMin, int SkillCountMax,
+    int SkillLevelMin, int SkillLevelMax,
+    int WageMin, int WageMax,
+    int FeeMin, int FeeMax,
+    int PortraitCount)
+{
+    /// <summary>Throws <see cref="ArgumentException"/> when a list is empty or a range is reversed.</summary>
+    public void Validate()
+    {
+        if (Names == null || Names.Count == 0) throw new ArgumentException("Names must not be empty.");
+        if (Roles == null || Roles.Count == 0) throw new ArgumentException("Roles must not be empty.");
+        if (Skills == null || Skills.Count == 0) throw new ArgumentException("Skills must not be empty.");
+        if (PortraitCount < 1) throw new ArgumentException("PortraitCount must be at least 1.");
+        Range(StatMin, StatMax, "Stat");
+        Range(SkillCountMin, SkillCountMax, "SkillCount");
+        Range(SkillLevelMin, SkillLevelMax, "SkillLevel");
+        Range(WageMin, WageMax, "Wage");
+        Range(FeeMin, FeeMax, "Fee");
+        if (SkillCountMax > Skills.Count) throw new ArgumentException("SkillCountMax exceeds the number of skills.");
+    }
+
+    static void Range(int min, int max, string what)
+    {
+        if (min > max) throw new ArgumentException($"{what} range is reversed.");
+    }
+}
+
+/// <summary>
+/// Randomised hire candidates for one month. Owner statement (2026-12-26): the list of hires "changes every month -
+/// base is 3 randomized candidates with possibly more from areas under your control". Only that is encoded here:
+/// always <see cref="BaseCandidateCount"/> base candidates plus a caller-chosen number of extra ones. How many
+/// extras an area gives is undecided and belongs to the caller. The same seed and inputs give the same candidates.
+/// </summary>
+public static class HireGenerator
+{
+    public const int BaseCandidateCount = 3;
+
+    /// <summary>The base city candidates, then <paramref name="extraCandidates"/> extras labelled <paramref name="extraSource"/>.</summary>
+    public static IReadOnlyList<HireCandidate> Generate(
+        int seed, HirePool pool, int extraCandidates = 0, string extraSource = "Territory", string baseSource = "City")
+    {
+        ArgumentNullException.ThrowIfNull(pool);
+        if (extraCandidates < 0) throw new ArgumentOutOfRangeException(nameof(extraCandidates));
+        pool.Validate();
+
+        var rng = new Random(seed);
+        var names = new Bag(pool.Names, rng);
+        var result = new List<HireCandidate>(BaseCandidateCount + extraCandidates);
+        for (int i = 0; i < BaseCandidateCount + extraCandidates; i++)
+            result.Add(MakeOne(rng, pool, names, i < BaseCandidateCount ? baseSource : extraSource));
+        return result;
+    }
+
+    static HireCandidate MakeOne(Random rng, HirePool pool, Bag names, string source)
+    {
+        int Stat() => rng.Next(pool.StatMin, pool.StatMax + 1);
+        string name = names.Take();
+        string role = pool.Roles[rng.Next(pool.Roles.Count)];
+        var scores = new AbilityScores(Stat(), Stat(), Stat(), Stat(), Stat(), Stat());
+
+        int skillCount = rng.Next(pool.SkillCountMin, pool.SkillCountMax + 1);
+        var skillBag = new Bag(pool.Skills, rng);
+        var skills = new Dictionary<string, int>();
+        for (int i = 0; i < skillCount; i++)
+            skills[skillBag.Take()] = rng.Next(pool.SkillLevelMin, pool.SkillLevelMax + 1);
+
+        int wage = rng.Next(pool.WageMin, pool.WageMax + 1);
+        int fee = rng.Next(pool.FeeMin, pool.FeeMax + 1);
+        int portrait = rng.Next(pool.PortraitCount);
+        return new HireCandidate(name, role, scores, skills, wage, fee, source, portrait);
+    }
+
+    /// <summary>Draws items without repeats until the list runs out, then starts over.</summary>
+    sealed class Bag
+    {
+        readonly IReadOnlyList<string> _source;
+        readonly Random _rng;
+        readonly List<string> _left = new();
+
+        public Bag(IReadOnlyList<string> source, Random rng) { _source = source; _rng = rng; }
+
+        public string Take()
+        {
+            if (_left.Count == 0) _left.AddRange(_source);
+            int i = _rng.Next(_left.Count);
+            string s = _left[i];
+            _left.RemoveAt(i);
+            return s;
+        }
+    }
+}
