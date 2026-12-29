@@ -46,3 +46,32 @@ Script: `tests/integration/new_game_ui.gd` (run like `new_game.gd`; exit 0 = pas
 | NGU-12 | The DEBUG panel exists with the seed, the typed-seed field and button, the fixed-seed button and the intel button | Pass |
 
 Not covered: the "hatched when older than today" case (a known snapshot is always fresh in this version: intel never decays and the snapshot is refreshed every day; the renderer path is unchanged otherwise); a typed seed in the text field (the same call as NGU-02); any look on a device. Changed in `lose_condition.gd` LC-01, LC-11, LC-14: a New Game now has 4 characters (was 6) and LC-11 three candidates (was 4).
+
+## New Game settings screen (2026-12-29, settings screen card)
+
+Feature spec: [`docs/features/new-game.md`](../features/new-game.md) "Settings screen". Requirement: REQ-023. Script `tests/integration/new_game_settings.gd`:
+
+```bash
+godot --headless --path game --script "$PWD/tests/integration/new_game_settings.gd"   # exit 0 = pass
+```
+
+Real flow: title scene, New Game button, the settings screen (the screen's own methods stand in for typing: the same code the text boxes call), Start, the main scene. Not part of CI; nothing run on a device (the on-screen keyboard behaviour is not tested).
+
+| ID | Check | Result (implementer, 2026-12-29) |
+|---|---|---|
+| NGS-01 | New Game opens the settings screen, not the map | Pass |
+| NGS-02 | Defaults 3 enemies, "Old City" selected (the only map), gold 1240, recruits 4, a seed shown and the box empty; exactly the five owner-listed panels; no reset button | Pass |
+| NGS-03 | Back returns to the title | Pass |
+| NGS-04 | The same typed seed (77) and settings twice give the same headquarters district and the same five characters; seed 78 gives other characters | Pass |
+| NGS-05 | Enemy guilds 5 / 1 / default give 5 / 1 / 3 rival districts (intel raised everywhere through DEBUG) | Pass |
+| NGS-06 | Starting recruits 2 / 8 give 2 / 8 characters on the Guild screen (every guild's count is unit tested in Core) | Pass |
+| NGS-07 | Starting gold 5000 and 0 show "GOLD 5,000" and "GOLD 0" in the status bar; the default shows "GOLD 1,240" | Pass |
+| NGS-08 | Seed text "alpha" gives the same number on two screens, trimmed gives the same, "Alpha" differs, "12345" is 12345, typing updates the line at once, blank returns to the random seed | Pass |
+| NGS-09 | Reroll changes the seed each time and clears typed text; Start uses the seed shown (DEBUG panel on the map shows it); the settings seed line is not on the map | Pass |
+| NGS-10 | Out of range clamps with a message: gold 99999, -50, "abc"; enemies 9 and 0; recruits 0 and 20; plus at the limit; an in-range value clears the message | Pass |
+| NGS-11 | Steppers move by one | Pass |
+| NGS-12 | 5 enemies with 8 recruits (51 portraits of 54) starts with 8 characters | Pass |
+| NGS-13 | At 360 and 390 px wide: no button or field under 44 px, Start and Back inside the viewport and under the scroll area, content taller than the scroll area with no sideways overflow, the seed field scrolls into the visible area with Start still visible | Pass |
+| NGS-14 | Continue Game stays a no-op | Pass |
+
+Not executed: on-screen keyboard on a phone (blocked by environment), touch, rendering, iOS.

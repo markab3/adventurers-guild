@@ -54,8 +54,14 @@ public static class MissionPlay
         _districts.Clear();
         // New Game (title screen, DEBUG panel) leaves a fresh seed: the world, the four starting characters and the hire list are
         // generated from it. Without one (tests, a scene run from the editor) the legacy MOCK game starts.
-        _generated = MockData.PendingSeed is not null;
-        if (MockData.PendingSeed is { } seed)
+        _generated = MockData.PendingSeed is not null || MockData.PendingSettings is not null;
+        if (MockData.PendingSettings is { } settings)
+        {
+            MockData.PendingSettings = null;
+            MockData.PendingSeed = null;
+            _world = MockData.StartGenerated(settings).World;
+        }
+        else if (MockData.PendingSeed is { } seed)
         {
             MockData.PendingSeed = null;
             _world = MockData.StartGenerated(seed).World;

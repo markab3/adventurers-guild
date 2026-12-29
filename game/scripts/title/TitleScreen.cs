@@ -4,7 +4,7 @@ using Godot;
 namespace AdventurersGuild.Title;
 
 /// <summary>
-/// Title screen shown at launch: "Underhanded Empire" engraved in stone, New Game (enters the map
+/// Title screen shown at launch: "Underhanded Empire" engraved in stone, New Game (opens the New Game settings screen, whose Start enters the map
 /// view, res://scenes/main.tscn) and Continue Game (does nothing yet: it looks disabled but is
 /// still pressable; chosen, owner may change). The only way back to the title is OK on the game-over popover
 /// (see <see cref="AdventurersGuild.Main"/>); New Game then starts a fresh game.
@@ -79,10 +79,6 @@ public partial class TitleScreen : Control
         return b;
     }
 
-    /// <summary>New Game: draws a fresh seed from the system clock; the main scene builds the world from it (docs/features/new-game.md).</summary>
-    void OnNewGame()
-    {
-        AdventurersGuild.Mock.MockData.PendingSeed = AdventurersGuild.Mock.MockData.FreshSeed();
-        GetTree().ChangeSceneToFile(MainScene);
-    }
+    /// <summary>New Game: opens the settings screen; its Start builds the world and enters the map (docs/features/new-game.md).</summary>
+    void OnNewGame() => GetTree().ChangeSceneToFile(NewGameScreen.Scene);
 }

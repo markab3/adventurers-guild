@@ -131,7 +131,7 @@ Chosen values in [game-clock.md](../features/game-clock.md). Code: `src/Adventur
 
 ### Title Screen
 
-Chosen (owner may change). `res://scenes/title.tscn` is the project's main scene; `game/scripts/title/TitleScreen.cs` builds its contents in code with the stone theme: a plaque with a `HeadingLabel` reading "Underhanded Empire" at 46 px, `NewGameButton` and `ContinueButton` (56 px high), and the grain overlay. New Game calls `ChangeSceneToFile("res://scenes/main.tscn")`, which replaces the title with the map view (the old main scene, unchanged). Continue Game is dimmed (alpha 0.45) but not disabled and only raises a `ContinuePressed` signal that nothing handles. The title is reached again only from the game-over popover (`DissolvedPopover`, added by `Main` when `GuildState.Dissolved` fires and no result card is showing; OK calls `ChangeSceneToFile(TitleScreen.Scene)`); New Game then loads `main.tscn` again, and `Main._Ready` runs `MissionPlay.Begin`, which rebuilds the MOCK guild, so every game starts fresh. `project.godot` `config/name` and the Android preset's `package/name` are "Underhanded Empire"; `package/unique_name` is unchanged.
+Chosen (owner may change). `res://scenes/title.tscn` is the project's main scene; `game/scripts/title/TitleScreen.cs` builds its contents in code with the stone theme: a plaque with a `HeadingLabel` reading "Underhanded Empire" at 46 px, `NewGameButton` and `ContinueButton` (56 px high), and the grain overlay. New Game calls `ChangeSceneToFile("res://scenes/new_game_settings.tscn")` (the settings screen, `NewGameScreen.cs`, built in code with the stone theme: a scrolling column of panels, Back and Start pinned below it; Start sets `MockData.PendingSettings` and changes to `res://scenes/main.tscn`, the map view; Back returns to the title). Continue Game is dimmed (alpha 0.45) but not disabled and only raises a `ContinuePressed` signal that nothing handles. The title is reached again only from the game-over popover (`DissolvedPopover`, added by `Main` when `GuildState.Dissolved` fires and no result card is showing; OK calls `ChangeSceneToFile(TitleScreen.Scene)`); New Game then loads `main.tscn` again, and `Main._Ready` runs `MissionPlay.Begin`, which rebuilds the MOCK guild, so every game starts fresh. `project.godot` `config/name` and the Android preset's `package/name` are "Underhanded Empire"; `package/unique_name` is unchanged.
 
 ### Autoloads / Singletons
 
@@ -157,7 +157,7 @@ Mockup choices (chosen, owner may change): portrait orientation; status bar with
 
 Owner-stated (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)), built, not tested on a device:
 
-- Title screen reading "Underhanded Empire": New Game goes to the map view; Continue Game does nothing for now (see "Title Screen").
+- Title screen reading "Underhanded Empire": New Game opens the New Game settings screen, whose Start goes to the map view; Continue Game does nothing for now (see "Title Screen").
 - Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Wired to the game clock (see "Time Controls" and "Game Clock").
 - Map pinch to zoom, tap and drag to pan, and a much larger MOCK city map of 28 districts (see "City Map Screen").
 

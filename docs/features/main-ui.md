@@ -79,7 +79,7 @@ Chosen by the worker when building the mockups; these are not owner statements. 
 
 (Note: the owner's "a seed for a particular mission" is read as "a seed for a particular game"; recorded as written. Reading chosen, owner may change.)
 
-**New Game settings screen (not built; a separate card).** After the player taps New Game on the title screen a settings screen is shown before the game starts. Its contents are the owner-stated list and nothing else: number of enemy guilds, map (chosen from a list of static maps), starting gold, starting number of recruits, and a seed. The seed that will be used is always visible. Chosen, owner may change (details, ranges and defaults in [new-game.md](new-game.md) "New Game settings"): a randomly drawn seed is shown from the start with a Reroll button; typing replaces it; blank means use the seed shown; a typed non-number is hashed to a number so words work as seeds, and the resulting number is shown; a Start button begins the game with the values shown. Until the screen exists the title's New Game button starts a game with the default settings (3 enemy guilds, the only map, 1,240 gold, 4 recruits, a fresh random seed). Layout, look and control types are not designed (open question).
+**New Game settings screen (built 2026-12-29).** After the player taps New Game on the title screen a settings screen is shown before the game starts. Its contents are the owner-stated list and nothing else: number of enemy guilds, map (chosen from a list of static maps), starting gold, starting number of recruits, and a seed. The seed that will be used is always visible. Chosen, owner may change (details, ranges and defaults in [new-game.md](new-game.md) "New Game settings"): a randomly drawn seed is shown from the start with a Reroll button; typing replaces it; blank means use the seed shown; a typed non-number is hashed to a number so words work as seeds, and the resulting number is shown; a Start button begins the game with the values shown. Built look and controls (chosen, owner may change; full table in [new-game.md](new-game.md) "Settings screen"): stone panels in a vertical scroll, steppers for enemy guilds (1 to 5) and recruits (1 to 8), a button list for the map (shown as "Old City"), a number box for gold (0 to 10,000), a seed box with the line "Seed that will be used: <number>" and a Reroll button, a stone warning message when a value is clamped, and Back and Start pinned at the bottom above the safe area; every control at least 44 px; the screen shrinks above the on-screen keyboard. There is no Reset to defaults and no other setting.
 
 ## Requirements Satisfied
 
@@ -147,7 +147,7 @@ Game clock and date display (owner statement 2026-12-28 above; built, headless t
 Title screen (owner statement 2026-12-28; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Title Screen"):
 
 - The game launches on the title: the text "Underhanded Empire" large (46 px) on a carved stone plaque in the engraved heading style of the theme (procedural, no art), a New Game button and a Continue Game button.
-- New Game draws a fresh seed from the system clock, builds the world and switches to the map view (the main screen, Map tab selected), centred on the player's starting territory ([new-game.md](new-game.md)). Debug builds also have a DEBUG panel on the map screen (seed, new game with a seed, set intel to 1; marked for removal).
+- New Game opens the New Game settings screen (below); its Start builds the world from the settings and the seed shown and switches to the map view (the main screen, Map tab selected), centred on the player's starting territory ([new-game.md](new-game.md)). Debug builds also have a DEBUG panel on the map screen (seed, new game with a seed, set intel to 1; marked for removal).
 - Continue Game does nothing. It is shown looking disabled (dimmed) but can still be pressed, with no effect (chosen).
 - The app display name (`project.godot`, so the window title) and the Android export preset label are "Underhanded Empire". The Android package id (`com.markab3.adventurersguild`), namespaces, solution and folder names are unchanged (item 1d in [open-questions.md](../notes/open-questions.md)).
 - The only way back to the title is OK on the game-over popover (below). No menu button or Android back path exists (open question below).
@@ -179,7 +179,7 @@ TBD
 Not decided by the owner; do not invent answers:
 
 - Screen contents beyond the owner statements above (mockups show placeholders)
-- The New Game settings screen: layout, controls and look (the owner stated only the list of settings and that the seed to be used is visible); whether settings are remembered between games
+- The New Game settings screen: the built layout, controls and look are chosen (owner stated only the list of settings and that the seed to be used is visible); whether settings are remembered between games (chosen: not)
 - Orientation is resolved as portrait (chosen, owner may change): the owner's notes put the map on top and the action pane at the bottom. Landscape is not designed
 - Character detail view (the owner asked only for a list of characters)
 - What happens after a mission is sent
