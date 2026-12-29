@@ -129,12 +129,11 @@ public static class MockData
             ? s
             : new DistrictState(Owner.Neutral, 0, 0, null, null, PlaceholderBonus, false, BasicMissions());
 
-    // ---- Characters and mission teams (MOCK) ----
-    // Names, roles, skill levels, injuries and team sizes below are placeholders from the mockups.
-    // Only two eligibility rules are real (Pickpocket needs Thievery 1+, away or injured characters
-    // are ineligible) and those live in AdventurersGuild.Core.MissionEligibility, not here.
+    // ---- Characters (MOCK) ----
+    // Names, roles, skill levels and wages below are placeholders from the mockups. A character's mission status is
+    // held by Character.Agent (Core MissionAgent) and changed by the mission runner.
 
-    /// <summary>MOCK character with mutable status so Send can mark it Away. Not the game's character model.</summary>
+    /// <summary>MOCK character. Not the game's final character model; <see cref="Agent"/> carries status and progression for the mission logic.</summary>
     public sealed class Character
     {
         public required string Id { get; init; }
@@ -146,19 +145,24 @@ public static class MockData
         /// Level, mission counts, pending level-ups and skill levels (Core logic, docs/features/character-progression.md).
         /// MOCK starting values; replaced by a new instance when a mission is recorded or a level-up is saved.
         /// </summary>
-        public CharacterProgression Progress { get; set; } = CharacterProgression.NewHire();
+        public CharacterProgression Progress
+        {
+            get => _agent?.Progress ?? _progress;
+            set { _progress = value; if (_agent != null) _agent.Progress = value; }
+        }
+        CharacterProgression _progress = CharacterProgression.NewHire();
+        MissionAgent? _agent;
+        /// <summary>
+        /// The character as the mission logic sees it (status and progression). Created on first use; shares
+        /// <see cref="Progress"/>, so a mission result and a level-up are seen by both.
+        /// </summary>
+        public MissionAgent Agent => _agent ??= new MissionAgent(Id, Name, _progress);
         /// <summary>Skill name to level (1..3); skills at level 0 are not listed. Read from <see cref="Progress"/>.</summary>
         public IReadOnlyDictionary<string, int> Skills => Progress.SkillLevels;
         /// <summary>MOCK ability scores.</summary>
         public AbilityScores Scores { get; init; } = new(10, 10, 10, 10, 10, 10);
         /// <summary>MOCK monthly wage.</summary>
         public int MonthlyWage { get; init; }
-        public bool IsAway { get; set; }
-        public string? AwayDetail { get; set; }
-        public bool IsInjured { get; init; }
-        public string? InjuryDetail { get; init; }
-
-        public AgentState ToAgentState() => new(IsAway, AwayDetail, IsInjured, InjuryDetail, Skills);
     }
 
     // ---- Character names and portraits (MOCK) ----
@@ -199,17 +203,15 @@ public static class MockData
         new() { Id = "brakk", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Strong-arm", Scores = new(17, 10, 16, 10, 9, 7), MonthlyWage = 70,
                 Progress = new(1, 0, 0, 0, 0, new Dictionary<string, int> { ["Intimidation"] = 3, ["Combat: Melee Weapons"] = 2 }) },
         new() { Id = "sela", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Burglar", Scores = new(9, 15, 10, 12, 11, 11), MonthlyWage = 80,
-                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 }),
-                IsAway = true, AwayDetail = "Burglary, Noble Qtr" },
+                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 }) },
         new() { Id = "pim", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Fence", Scores = new(7, 10, 12, 15, 13, 16), MonthlyWage = 55,
                 Progress = new(2, 3, 2, 1, 1, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 }) },
         new() { Id = "jory", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(9, 15, 8, 10, 12, 11), MonthlyWage = 40,
-                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 }),
-                IsInjured = true, InjuryDetail = "recovers next month" },
+                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 }) },
         };
     }
 
-    /// <summary>MOCK roster, in mockup order. Send mutates it (see <see cref="SendAway"/>).</summary>
+    /// <summary>MOCK roster, in mockup order. Starting a mission changes the status of its characters (see <c>MissionPlay</c>).</summary>
     public static List<Character> Characters { get; private set; } = MakeCharacters();
 
     /// <summary>Restores the initial MOCK roster (used by tests).</summary>
@@ -219,53 +221,23 @@ public static class MockData
         ResetHires();
     }
 
-    /// <summary>
-    /// MOCK Send: marks the character Away. No mission is resolved; there is no outcome, duration or reward
-    /// (undecided by the owner).
-    /// </summary>
-    public static void SendAway(string characterId, string mission, string districtName)
-    {
-        var c = Characters.FirstOrDefault(x => x.Id == characterId);
-        if (c == null) return;
-        c.IsAway = true;
-        c.AwayDetail = $"{mission}, {districtName}";
-    }
+    // ---- Mission play (MOCK) ----
+    // Mission definitions (names, skill requirements, team sizes, durations, rewards, chances) are MOCK data in
+    // src/AdventurersGuild.Core/Data/mock_missions.json (Core: MissionCatalogue). Which missions a district lists,
+    // and whether they are locked, stays in this file (Districts above). Status (Busy, Wounded, Imprisoned) lives on
+    // Character.Agent and is changed by the mission runner (see AdventurersGuild.Missions.MissionPlay).
 
-    static readonly TeamSize DefaultTeam = new(1, true);
+    /// <summary>MOCK: random seed of the mission runner, so a new game plays out the same way each time.</summary>
+    public const int MissionSeed = 4217;
 
-    /// <summary>
-    /// MOCK team size per mission. The owner only said some missions are single agent, others need a team and
-    /// extras may be added to some; which is which is undecided. These picks are layout examples only.
-    /// </summary>
-    static readonly IReadOnlyDictionary<string, TeamSize> MissionTeams = new Dictionary<string, TeamSize>
-    {
-        ["Pickpocket"] = new(1, true),
-        ["Gather Intel"] = new(1, false),
-        ["Patrol"] = new(1, false),
-        ["Bribe Guards"] = new(2, true),
-        ["Root Out Enemy Holding"] = new(3, false),
-        ["Fence Items"] = new(1, false),
-    };
+    /// <summary>MOCK: Sela starts the game already on this mission, in the district below (stands in for the old "Away" mockup row).</summary>
+    public const string StartMissionId = "burglary";
+    public const string StartMissionDistrictId = "noble_quarter";
+    public const string StartMissionCharacterId = "sela";
 
-    /// <summary>MOCK team size for a mission name; a single agent with extras when the mission has no entry.</summary>
-    public static TeamSize TeamFor(string mission) =>
-        MissionTeams.TryGetValue(mission, out var t) ? t : DefaultTeam;
-
-    /// <summary>
-    /// MOCK: the skill shown on each character row for a mission. Which skills a mission uses is undecided
-    /// except Pickpocket (see <see cref="MissionEligibility.SkillRequirement"/>).
-    /// </summary>
-    static readonly IReadOnlyDictionary<string, string> MissionSkills = new Dictionary<string, string>
-    {
-        ["Burglary"] = "Lockpicking",
-        ["Shakedown"] = "Intimidation",
-        ["Fence Items"] = "Persuasion",
-    };
-
-    /// <summary>Skill to show for a mission: the real owner-stated one, else a MOCK pick, else null.</summary>
-    public static string? SkillToShow(string mission) =>
-        MissionEligibility.SkillRequirement(mission)?.Skill
-        ?? (MissionSkills.TryGetValue(mission, out var s) ? s : null);
+    /// <summary>MOCK: Jory starts the game wounded for this many game days (stands in for the old "recovers next month" mockup row).</summary>
+    public const string StartWoundedCharacterId = "jory";
+    public const int StartWoundedDays = 24;
 
     // ---- Hires (MOCK) ----
     // The only owner statement: the list changes every month, base is 3 randomized candidates, possibly more

@@ -16,6 +16,7 @@ public partial class MapScreen : Control
 {
     MapView _view = null!;
     ActionPaneView _pane = null!;
+    string? _shownId;
 
     public override void _Ready()
     {
@@ -46,6 +47,7 @@ public partial class MapScreen : Control
         if (hq != null) _view.FocusMap(new Vector2((float)hq.Label.X, (float)hq.Label.Y), 1.0);
         _view.DistrictSelected += OnDistrictSelected;
         _pane.MissionChosen += OnMissionChosen;
+        MissionPlay.Finished += OnMissionFinished;
         BuildLegend(GetNode<Container>("%LegendRow"));
     }
 
@@ -53,13 +55,35 @@ public partial class MapScreen : Control
     {
         if (_view != null) _view.DistrictSelected -= OnDistrictSelected;
         if (_pane != null) _pane.MissionChosen -= OnMissionChosen;
+        MissionPlay.Finished -= OnMissionFinished;
     }
 
-    /// <summary>Opens the agent-selection dialog over the safe-area container (or the topmost control).</summary>
-    void OnMissionChosen(string mission, string districtName)
+    /// <summary>Opens the assignment dialog over the safe-area container (or the topmost control).</summary>
+    void OnMissionChosen(string mission, string districtName) => OpenMissionDialog(mission, _shownId);
+
+    /// <summary>
+    /// Opens the assignment dialog for a mission in a district, as tapping the mission in the district's list does.
+    /// Also lets a test open a mission that no district lists in the MOCK data (availability stays MOCK; this adds none).
+    /// </summary>
+    public void OpenMissionDialog(string mission, string? districtId)
     {
+        var def = MissionPlay.Find(mission);
+        var district = districtId == null ? null : _view.Map?.Find(districtId);
+        if (def == null || district == null)
+        {
+            GD.PushError($"Mission '{mission}' has no definition in the mission catalogue, or no district is selected.");
+            return;
+        }
         Control host = Owner?.GetNodeOrNull<Control>("%Safe") ?? TopControl();
-        MissionDialog.Open(host, mission, districtName);
+        MissionDialog.Open(host, def, district.Id, district.Name, district.DistrictType);
+    }
+
+    /// <summary>A mission lost control in a district: redraw the map and, when that district is open, its panel (MOCK control values).</summary>
+    void OnMissionFinished(MissionResult result)
+    {
+        if (result.ControlLost <= 0 || _view.Map == null) return;
+        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        if (_shownId == result.DistrictId) OnDistrictSelected(result.DistrictId);
     }
 
     Control TopControl()
@@ -72,7 +96,7 @@ public partial class MapScreen : Control
     void OnDistrictSelected(string id)
     {
         var d = _view.Map?.Find(id);
-        if (d != null) _pane.ShowDistrict(d, MockData.StateFor(id));
+        if (d != null) { _shownId = id; _pane.ShowDistrict(d, MissionPlay.StateFor(id)); }
     }
 
     static Dictionary<string, DistrictDisplay> BuildDisplay(CityMap map)
@@ -80,7 +104,7 @@ public partial class MapScreen : Control
         var result = new Dictionary<string, DistrictDisplay>();
         foreach (var d in map.Districts)
         {
-            var s = MockData.StateFor(d.Id);
+            var s = MissionPlay.StateFor(d.Id);
             var rival = MockData.FindRival(s.RivalId);
             var (owner, color) = s.Owner switch
             {

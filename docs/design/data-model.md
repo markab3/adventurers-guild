@@ -83,7 +83,7 @@ Owner-stated (2026-12-28, verbatim in [missions.md](../features/missions.md)): a
 | Active mission | `missionId`, `districtId`, assigned character ids, start date and finish date in game time ([game-clock.md](../features/game-clock.md)). When the finish date passes, the success roll is made (formula TBD) |
 | Character status | One of `available`, `busy`, `imprisoned`, `wounded`. `busy` while on an active mission, with the active mission id; a busy character cannot be assigned elsewhere (owner). How long `imprisoned` and `wounded` last is TBD |
 
-The existing UI MOCK statuses (Idle, Away, Injured in `MockData`) stand for available, busy and wounded until the UI is switched to the mission logic below (a later card). Nothing here is saved yet.
+The UI now shows these statuses from the Core mission logic (Guild screen and mission dialog; 2026-12-28). Nothing here is saved yet.
 
 #### Built as Core logic (2026-12-28; all values MOCK, field names chosen, owner may change)
 

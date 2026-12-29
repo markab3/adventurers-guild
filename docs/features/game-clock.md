@@ -32,7 +32,7 @@ Chosen by the worker, **owner may change** (everything below is not owner-stated
 - **No wall clock:** `GameClock` and `GameDate` never read the system time; the caller passes the elapsed real seconds (Godot `_Process` delta).
 - **Display:** the date is the first item of the status bar and replaces the old "MONTH 4" item (the old month counter was a MOCK constant with no source; the date supersedes it). The text changes when the day changes. See [main-ui.md](main-ui.md) and [../design/frontend.md](../design/frontend.md).
 
-Not built (not requested): month rollover, pay, income, missions, saving the date, any effect of the date on game state.
+Missions run on this clock (2026-12-28): `MissionRunner` is attached to `GameClock.DayAdvanced`; mission durations, progress and remaining time are game days read from the clock (`MissionProgress`), so nothing advances while Paused. Not built (not requested): month rollover, pay, income, saving the date.
 
 ## Tests
 

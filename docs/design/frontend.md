@@ -61,26 +61,29 @@ MapScreen (MapScreen.cs: loads the district file, builds display data from MOCK 
 
 ### Mission Dialog
 
-Chosen (owner may change). Code in `game/scripts/missions/`; rules in `src/AdventurersGuild.Core/MissionEligibility.cs`.
-
-Spec change (2026-12-28, not built): the mission assignment dialog shows the mission's requirement checklist, one line per (skill, minimum level) requirement marked covered or not covered by the characters currently ticked, and Start is enabled only when every requirement is covered. Characters that are busy, imprisoned or wounded cannot be ticked. Skill levels are not cumulative across characters. Layout TBD. Source: owner statement in [missions.md](../features/missions.md). The description below is the dialog as built before this change.
+Chosen (owner may change). Code in `game/scripts/missions/`; rules in Core (`MissionCoverage`, `MissionRunner`, `MissionCatalogue`, `MissionProgress`). Behaviour: [main-ui.md](../features/main-ui.md) "Mission dialog". The 2026-12-28 owner statement (requirement checklist, Start only when covered) is built.
 
 ```
 MissionDialog (full-rect Control, added under Main/Safe)
 ├── Scrim                      # dims, swallows taps (modal)
 └── Margin > Frame > Layout (VBox)
-    ├── Header (MissionTitle, DistrictLabel)
-    ├── TeamLabel              # TeamSize.Describe()
-    ├── CharacterScroll > CharacterList > Row_<id> ...   # toggle Buttons: PortraitView, name, role and skill, TickBox, ReasonBand when ineligible
-    └── Footer (CancelButton, SendButton)
+    ├── Header (MissionTitle, DistrictLabel "<district> · takes N days (MOCK)")
+    ├── TeamLabel              # MissionDialog.TeamText(def)
+    ├── Checklist > Req_<i> (Tick, ReqLabel "Lockpicking 2", CoveredByLabel), ChecklistHint
+    ├── CharacterScroll > CharacterList > Row_<id> ...   # toggle Buttons: PortraitView, name, role + contributing skills, TickBox, ReasonBand when unavailable
+    ├── StartNote              # only when the runner refuses
+    └── Footer (CancelButton, StartButton > StartLabel)   # the label wraps "what is missing"
 ```
 
-- `ActionPaneView.MissionChosen(mission, district)` fires for unlocked rows; `MapScreen` opens `MissionDialog` over `%Safe`.
-- **Eligibility** is `MissionEligibility.Check(AgentState, mission)` in Core, unit tested. Real rules only: Pickpocket needs Thievery 1+, away or injured is ineligible. Reason order: away, injured, skill. Detail text appended to the away and injured reasons comes from MOCK data.
-- **Team size** is `TeamSize` in Core (required count, extras allowed, `Describe()`, `IsSatisfiedBy`). Per-mission values are MOCK (`MockData.TeamFor`).
-- **Send** calls `MockData.SendAway`, which marks the character Away in the MOCK roster; no mission resolution exists. The MOCK roster, mission skills and team sizes live in `MockData.cs`.
+- `ActionPaneView.MissionChosen(mission, district)` fires for unlocked rows; `MapScreen.OpenMissionDialog(mission, districtId)` looks the mission up in the Core catalogue (by name) and opens `MissionDialog` over `%Safe`. It is public so a test can open a mission no district lists (availability by district stays MOCK in `MockData.Districts`).
+- **Session.** `MissionPlay` (static, like `MockData`) holds the Core `MissionRunner` attached to the `GameClock` that `Main` creates. `Main._Ready` calls `MissionPlay.Begin(clock)`: roster restored, runner with the MOCK seed (`MockData.MissionSeed`), the two MOCK starting situations (Sela on Burglary, Jory wounded 24 days, via `MissionRunner.Track`). `MissionPlay.Changed` (a day passed, a mission started or finished) and `MissionPlay.Finished` (a `MissionResult`) are static events; every subscriber unsubscribes in `_ExitTree`.
+- **Character state.** `MockData.Character.Agent` is the Core `MissionAgent` (status and progression; `Progress` on the character is the same object, so level-ups and mission results are shared). `MockData.IsAway`, `IsInjured`, `SendAway`, `TeamFor` and the eligibility MOCK are gone. `MissionEligibility` and `TeamSize` stay in Core with their tests but the UI no longer uses them.
+- **Checklist and Start** use `MissionCoverage.Evaluate` on the selected agents; Start text lists the team-size problem and the uncovered requirements. `MissionPlay.Start` calls `MissionRunner.Start` with the clock's date; a refusal (the runner re-checks everything) is shown in `StartNote` and the dialog stays open.
+- **Running missions.** `RunningMissionsView` (node `%RunningMissions`) sits under the action pane's scroll area: `RunningToggle` button, `Active_<i>` cards (`ActiveName`, `ActiveLeft`, `ActiveTeam`, `ActiveBar`). Days left and fraction are `MissionProgress` (Core) from the clock's date and `DayFraction`.
+- **Results.** `ResultToasts` (added by `Main` to `%Content`, above the screens) stacks one `ResultToast_<n>` card per `MissionFinished`, with `DismissButton`. `ResultToasts.Lines` builds the text from the `MissionResult`.
+- **Control.** `MissionPlay.StateFor(id)` returns the MOCK district state with control reduced by the control lost (never below 0). `MapScreen` redraws the map (`MapView.UpdateDisplay`, camera and selection kept) and re-shows the open district panel when a mission lost control. Districts held by rivals have MOCK control 0, so a control loss there changes nothing visible (the card still reports it).
 - Portraits are drawn by `PortraitView` (the owner's art, see List Screens), the tick in `TickBox`.
-- Not verified: look on a device, touch scrolling of the character list (buttons inside a `ScrollContainer`).
+- Not verified: look on a device, touch scrolling of the character list (buttons inside a `ScrollContainer`), fit of the dialog on a 360 x 640 phone with a long checklist (headless font metrics are larger than real ones; the character list gets 68 px there headless, more with the real font).
 
 ### List Screens (Guild, Hires, Holdings)
 
@@ -93,7 +96,7 @@ ListScreen (base: Margin > Frame > Header (Title, Aside), Scroll > List; Rebuild
 └── HoldingsScreen   # Building_<id> rows; tapping a storehouse swaps the list for its Inventory and a BackButton
 ```
 
-- **Guild.** Plain scrolling list of the whole roster: portrait, name, monthly wage, role and status (Idle, Away, Injured), level with missions attempted and succeeded (`ProgressLabel`), six ability scores (STR DEX CON INT WIS CHA) and skills as chips. No detail screen (the owner asked for a list only). The one button on a row is the level-up arrow (`LevelUpButton`, 48 px, drawn `GreenUpArrow`), shown while the character has pending level-ups; it swaps the list for `LevelUpScreen` (Margin > Frame: header with pending count, info card from `GuildScreen.BuildCard`, `Scroll` > `SkillList` of 24 `Skill_<name>` buttons with three `SkillCircle` each, footer with `CancelButton` and `SaveButton` outside the scroll). Debug builds add a DEBUG line with two buttons per row (temporary, marked for removal in `GuildScreen.cs`). Details and chosen behaviour: [character-progression.md](../features/character-progression.md) "Built UI". The header shows the agent count and the sum of the listed wages.
+- **Guild.** Plain scrolling list of the whole roster: portrait, name, monthly wage, role and status (Idle, Busy: mission in district, Wounded or Imprisoned with days left; `MissionPlay.StatusText`), level with missions attempted and succeeded (`ProgressLabel`), six ability scores (STR DEX CON INT WIS CHA) and skills as chips. No detail screen (the owner asked for a list only). The one button on a row is the level-up arrow (`LevelUpButton`, 48 px, drawn `GreenUpArrow`), shown while the character has pending level-ups; it swaps the list for `LevelUpScreen` (Margin > Frame: header with pending count, info card from `GuildScreen.BuildCard`, `Scroll` > `SkillList` of 24 `Skill_<name>` buttons with three `SkillCircle` each, footer with `CancelButton` and `SaveButton` outside the scroll). Debug builds add a DEBUG line with two buttons per row (temporary, marked for removal in `GuildScreen.cs`). Details and chosen behaviour: [character-progression.md](../features/character-progression.md) "Built UI". The header shows the agent count and the sum of the listed wages.
 - **Hires.** One card per candidate: portrait, name, source tag (City or the controlled area), role, six scores, skill chips, fee, wage and a Hire button. Hire calls `MockData.Hire`, which moves the candidate into the MOCK roster and removes the card; the fee is not deducted (no budget model exists). Candidates come from `HireGenerator` in Core (`src/AdventurersGuild.Core/HireGenerator.cs`): a seeded `System.Random`, always 3 base candidates plus a caller-given number of extras; the same seed and inputs give the same candidates. The pools (names, roles, skills, stat, wage and fee ranges), the seed, the extra count (1, standing in for the slums) and the source labels are MOCK in `MockData.cs`. There is no month cycle yet, so the list is generated once; "changes every month" is not yet wired.
 - **Holdings.** List of buildings (headquarters, storehouses) with the district as a tag and slot usage. Tapping a storehouse shows its inventory (letter glyph, item, count) under a Back button; Back returns to the list. The headquarters row is not tappable (the owner stated drill down for storehouses only). Buildings, slot counts and items are MOCK.
 - **Portraits** use `PortraitView` (`game/scripts/missions/PortraitView.cs`): property `PortraitId` (1 to 54) loads `res://assets/portraits/portrait_NN.png` (54 owner-supplied square PNGs, 322 to 400 px, native size, mapping in `game/assets/portraits/SOURCE.md`) and draws it to fill a square 56 x 56 px frame with a dark outer line and a thin gold line (chosen, owner may change; the mockups were 6:7, the art is square so nothing is cropped). The control uses linear filtering with mipmaps and the `.import` files generate mipmaps; no upscaling. An unknown id draws an empty dark frame. The greyed-out handling in the mission dialog is the row's modulate and is unchanged. The procedural silhouette is gone.

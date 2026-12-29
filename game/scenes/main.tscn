@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1"]
 [ext_resource type="Script" path="res://scripts/map/MapScreen.cs" id="2"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/lists/HiresScreen.cs" id="6"]
 [ext_resource type="Script" path="res://scripts/lists/HoldingsScreen.cs" id="7"]
 [ext_resource type="Script" path="res://scripts/map/TimeControls.cs" id="8"]
+[ext_resource type="Script" path="res://scripts/missions/RunningMissionsView.cs" id="9"]
+[ext_resource type="Script" path="res://scripts/missions/ResultToasts.cs" id="10"]
 
 [sub_resource type="ButtonGroup" id="TabGroup"]
 
@@ -169,16 +171,27 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="Scroll" type="ScrollContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin"]
+[node name="PaneBox" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Scroll" type="ScrollContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/PaneBox"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="ActionContent" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/Scroll"]
+[node name="ActionContent" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/PaneBox/Scroll"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 size_flags_horizontal = 3
 script = ExtResource("4")
+
+[node name="RunningMissions" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/PaneBox"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("9")
 
 [node name="GuildScreen" type="Control" parent="Safe/VBox/Content"]
 unique_name_in_owner = true
@@ -206,6 +219,15 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("7")
+
+[node name="ResultToasts" type="Control" parent="Safe/VBox/Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("10")
 
 [node name="TabBar" type="PanelContainer" parent="Safe/VBox"]
 unique_name_in_owner = true
