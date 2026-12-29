@@ -4,6 +4,7 @@ using System.Linq;
 using AdventurersGuild.Core;
 using AdventurersGuild.Missions;
 using AdventurersGuild.Mock;
+using AdventurersGuild.Ui;
 using Godot;
 
 namespace AdventurersGuild.Map;
@@ -42,14 +43,14 @@ public partial class MapScreen : Control
 
         var display = BuildDisplay(map);
         _view.Configure(map, display);
-        // Start at zoom 1 (MOCK choice) on the headquarters district.
-        var hq = map.Districts.FirstOrDefault(d => display[d.Id].IsHeadquarters);
-        if (hq != null) _view.FocusMap(new Vector2((float)hq.Label.X, (float)hq.Label.Y), 1.0);
+        FocusStart();
         _view.DistrictSelected += OnDistrictSelected;
         _pane.MissionChosen += OnMissionChosen;
         MissionPlay.Finished += OnMissionFinished;
         MissionPlay.Changed += OnSessionChanged;
+        MissionPlay.SessionBegan += OnSessionBegan;
         BuildLegend(GetNode<Container>("%LegendRow"));
+        if (OS.IsDebugBuild()) AddDebugPanel();   // DEBUG-ONLY, remove with the debug panel
     }
 
     public override void _ExitTree()
@@ -58,6 +59,31 @@ public partial class MapScreen : Control
         if (_pane != null) _pane.MissionChosen -= OnMissionChosen;
         MissionPlay.Finished -= OnMissionFinished;
         MissionPlay.Changed -= OnSessionChanged;
+        MissionPlay.SessionBegan -= OnSessionBegan;
+    }
+
+    /// <summary>
+    /// Start at zoom 1 (MOCK choice) centred on the player's starting territory (chosen, owner may change), so the player sees where
+    /// they are; the rest of the city is mostly unknown.
+    /// </summary>
+    void FocusStart()
+    {
+        if (_view.Map == null) return;
+        var world = MissionPlay.World;
+        var home = world.Player.Territories.Count > 0 ? _view.Map.Find(world.Player.Territories[0]) : null;
+        home ??= world.Player.Headquarters is { } hq ? _view.Map.Find(hq.DistrictId) : null;
+        if (home != null) _view.FocusMap(new Vector2((float)home.Label.X, (float)home.Label.Y), 1.0);
+    }
+
+    /// <summary>A new game began: redraw from the new world, focus on its starting territory and clear the district panel.</summary>
+    void OnSessionBegan()
+    {
+        if (_view.Map == null) return;
+        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        FocusStart();
+        _shownId = null;
+        _pane.ShowOverview();
+        UpdateDebug();
     }
 
     /// <summary>Opens the assignment dialog over the safe-area container (or the topmost control).</summary>
@@ -138,6 +164,83 @@ public partial class MapScreen : Control
         }
         return result;
     }
+
+    // ---- DEBUG-ONLY (REMOVE: debug panel for the New Game seed and intel; see docs/features/new-game.md) ----
+    // Debug builds only (OS.IsDebugBuild); never shown in a release export. A collapsed "DEBUG" toggle under the action pane opens
+    // the seed of the running game, a field and buttons to start a new game with a typed or fixed seed, and a button that sets
+    // intel to 1 in the selected district.
+
+    /// <summary>The fixed seed of the DEBUG "fixed seed" button (MOCK, same as the legacy world seed).</summary>
+    public const int DebugFixedSeed = MockData.WorldSeed;
+
+    VBoxContainer? _debugBody;
+    Label? _debugSeed;
+    LineEdit? _debugInput;
+
+    void AddDebugPanel()
+    {
+        var host = _pane.GetParent()?.GetParent() as Container;   // PaneBox
+        if (host == null) return;
+        var box = new VBoxContainer { Name = "DebugPanel" };
+        var toggle = new Button { Name = "DebugToggle", Text = "DEBUG ▸", ToggleMode = true, CustomMinimumSize = new Vector2(0, 28) };
+        toggle.AddThemeColorOverride("font_color", StoneTheme.Warn);
+        box.AddChild(toggle);
+        _debugBody = new VBoxContainer { Name = "DebugBody", Visible = false };
+        _debugBody.AddThemeConstantOverride("separation", 4);
+        _debugSeed = new Label { Name = "DebugSeedLabel", ThemeTypeVariation = "StatusWarnLabel" };
+        _debugBody.AddChild(_debugSeed);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 6);
+        _debugInput = new LineEdit
+        {
+            Name = "DebugSeedInput",
+            PlaceholderText = "seed",
+            VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number,
+            CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+        };
+        var start = new Button { Name = "DebugNewGameSeed", Text = "New game", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        start.Pressed += () => { if (int.TryParse(_debugInput.Text.Trim(), out int s)) DebugNewGame(s); };
+        var fixedSeed = new Button { Name = "DebugNewGameFixed", Text = $"Seed {DebugFixedSeed}", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        fixedSeed.Pressed += () => DebugNewGame(DebugFixedSeed);
+        row.AddChild(_debugInput);
+        row.AddChild(start);
+        row.AddChild(fixedSeed);
+        _debugBody.AddChild(row);
+        var intel = new Button { Name = "DebugIntelOne", Text = "Set intel to 1 in the selected district", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        intel.Pressed += () => DebugSetIntel(_shownId);
+        _debugBody.AddChild(intel);
+        box.AddChild(_debugBody);
+        toggle.Toggled += on => { _debugBody.Visible = on; toggle.Text = on ? "DEBUG ▾" : "DEBUG ▸"; };
+        host.AddChild(box);
+        UpdateDebug();
+    }
+
+    void UpdateDebug()
+    {
+        if (_debugSeed == null) return;
+        _debugSeed.Text = $"DEBUG: New Game seed {MissionPlay.World.Seed}" + (MissionPlay.Generated ? "" : " (legacy MOCK start)");
+        if (_debugInput != null && _debugInput.Text == "") _debugInput.Text = MissionPlay.World.Seed.ToString();
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): starts a new game with this seed by reloading the main scene (the same path as New Game).</summary>
+    public void DebugNewGame(int seed)
+    {
+        MockData.PendingSeed = seed;
+        GetTree().ChangeSceneToFile(Title.TitleScreen.MainScene);
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): sets the player's intel to 1 in a district (takes the snapshot) and redraws.</summary>
+    public void DebugSetIntel(string? districtId)
+    {
+        if (districtId == null) return;
+        var world = MissionPlay.World;
+        if (world.IntelOf(districtId) < 1) world.RaiseIntel(districtId, 1 - world.IntelOf(districtId), MissionPlay.Today);
+        if (_view.Map == null) return;
+        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        if (_shownId == districtId) OnDistrictSelected(districtId);
+    }
+    // ---- END DEBUG-ONLY ----
 
     static void BuildLegend(Container row)
     {

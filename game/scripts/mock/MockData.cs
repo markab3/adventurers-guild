@@ -174,6 +174,29 @@ public static class MockData
     /// </summary>
     public static GuildState Guild { get; private set; } = MakeGuild();
 
+    /// <summary>
+    /// Set by the title screen's New Game (and the DEBUG panel) to the seed of the game about to start; the main scene takes it
+    /// in <c>MissionPlay.Begin</c> and clears it. When it is null the main scene starts the legacy MOCK game (the six MOCK
+    /// characters on world seed <see cref="WorldSeed"/>), which only tests and a scene run straight from the editor use.
+    /// </summary>
+    public static int? PendingSeed { get; set; }
+
+    /// <summary>A fresh seed from the system clock (owner: New Game creates random conditions; docs/features/new-game.md).</summary>
+    public static int FreshSeed() => (int)((DateTime.UtcNow.Ticks ^ (DateTime.UtcNow.Ticks >> 32)) & int.MaxValue);
+
+    /// <summary>
+    /// Starts a generated game: builds the world from <paramref name="seed"/> (<see cref="NewGameGenerator"/>), makes the world's player
+    /// guild the live <see cref="Guild"/> (four level 1 characters, 1,240 MOCK gold) and the generated candidates the hire list.
+    /// </summary>
+    public static NewGame StartGenerated(int seed)
+    {
+        var game = GenerateWorld(seed);
+        Guild = game.World.Player.State!;
+        _views.Clear();
+        Hires = game.Hires.Select((c, i) => new MockHire($"hire{i}", c)).ToList();
+        return game;
+    }
+
     readonly static Dictionary<GuildMember, Character> _views = new();
 
     /// <summary>The roster as UI views, in roster order. A character dropped at month end is gone from this list.</summary>
@@ -278,7 +301,13 @@ public static class MockData
     /// </summary>
     public static NewGameSettings NewGameSettings => new(
         City, WorldSettings, Guilds, HirePool, StartingCharacters, StartingControl, Gold,
-        ExtraHireCount, ExtraHireSource, BaseHireSource);
+        NewGameExtraHireCount, ExtraHireSource, BaseHireSource);
+
+    /// <summary>
+    /// MOCK: extra candidates at a New Game. None: the MOCK extra stood for a controlled Slums area, and a new guild holds one random
+    /// district, so a fresh game offers the three base candidates (card: "Hires: three fresh candidates").
+    /// </summary>
+    public const int NewGameExtraHireCount = 0;
 
     /// <summary>Generates a world for a seed (see <see cref="NewGameGenerator"/>).</summary>
     public static NewGame GenerateWorld(int seed) => NewGameGenerator.Generate(seed, NewGameSettings);

@@ -34,6 +34,13 @@ public static class MissionPlay
     public static event Action<MonthEndResult>? MonthPaid;
 
     static MonthEnd? _monthEnd;
+    static bool _generated;
+
+    /// <summary>Raised once at the end of <see cref="Begin"/>: a new world is in place (the map re-centres on the starting territory).</summary>
+    public static event Action? SessionBegan;
+
+    /// <summary>True when the running game came from New Game (a seed), false for the legacy MOCK game.</summary>
+    public static bool Generated => _generated;
 
     /// <summary>
     /// Starts a new session on <paramref name="clock"/>: the MOCK roster is restored, the runner is created with the
@@ -45,8 +52,19 @@ public static class MissionPlay
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _districtNames.Clear();
         _districts.Clear();
-        MockData.ResetCharacters();
-        _world = MockData.GenerateWorld(MockData.WorldSeed).World;
+        // New Game (title screen, DEBUG panel) leaves a fresh seed: the world, the four starting characters and the hire list are
+        // generated from it. Without one (tests, a scene run from the editor) the legacy MOCK game starts.
+        _generated = MockData.PendingSeed is not null;
+        if (MockData.PendingSeed is { } seed)
+        {
+            MockData.PendingSeed = null;
+            _world = MockData.StartGenerated(seed).World;
+        }
+        else
+        {
+            MockData.ResetCharacters();
+            _world = MockData.GenerateWorld(MockData.WorldSeed).World;
+        }
         _world.Attach(clock);   // refreshes the intel snapshots on each day
         _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild, _world);
         _runner.MissionFinished += r => Finished?.Invoke(r);
@@ -59,15 +77,20 @@ public static class MissionPlay
         MockData.Guild.Changed += () => Changed?.Invoke();   // gold or roster changed (hire, reward, wages)
         clock.DayAdvanced += _ => Changed?.Invoke();
 
-        var jory = MockData.Characters.First(c => c.Id == MockData.StartWoundedCharacterId).Agent;
-        jory.Status = CharacterStatus.Wounded(clock.Date.AddDays(MockData.StartWoundedDays));
-        _runner.Track(jory);
+        if (!_generated)
+        {
+            // Legacy MOCK starting situations; a generated game starts with every character idle.
+            var jory = MockData.Characters.First(c => c.Id == MockData.StartWoundedCharacterId).Agent;
+            jory.Status = CharacterStatus.Wounded(clock.Date.AddDays(MockData.StartWoundedDays));
+            _runner.Track(jory);
 
-        var sela = MockData.Characters.First(c => c.Id == MockData.StartMissionCharacterId).Agent;
-        var def = Catalogue.Get(MockData.StartMissionId);
-        _districtNames[MockData.StartMissionDistrictId] = "Noble Quarter";
-        _runner.Start(def, new[] { sela }, new MissionDistrict(MockData.StartMissionDistrictId, "Noble"), clock.Date);
+            var sela = MockData.Characters.First(c => c.Id == MockData.StartMissionCharacterId).Agent;
+            var def = Catalogue.Get(MockData.StartMissionId);
+            _districtNames[MockData.StartMissionDistrictId] = "Noble Quarter";
+            _runner.Start(def, new[] { sela }, new MissionDistrict(MockData.StartMissionDistrictId, "Noble"), clock.Date);
+        }
         Changed?.Invoke();   // views built before the session began (the scene's children) pick it up
+        SessionBegan?.Invoke();
     }
 
     /// <summary>

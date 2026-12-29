@@ -79,5 +79,10 @@ public partial class TitleScreen : Control
         return b;
     }
 
-    void OnNewGame() => GetTree().ChangeSceneToFile(MainScene);
+    /// <summary>New Game: draws a fresh seed from the system clock; the main scene builds the world from it (docs/features/new-game.md).</summary>
+    void OnNewGame()
+    {
+        AdventurersGuild.Mock.MockData.PendingSeed = AdventurersGuild.Mock.MockData.FreshSeed();
+        GetTree().ChangeSceneToFile(MainScene);
+    }
 }
