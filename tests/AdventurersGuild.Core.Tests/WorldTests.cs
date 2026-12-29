@@ -34,19 +34,44 @@ static class WorldFixtures
         WageMin: 35, WageMax: 80, FeeMin: 60, FeeMax: 130,
         PortraitCount: 54) { Catalogue = SkillCatalogue.Default };
 
-    public static NewGameSettings Settings(CityMap? map = null) => new(
-        map ?? Map(), World,
+    /// <summary>A map file in the city format with a grid of <paramref name="districts"/> square districts.</summary>
+    public static string MapJson(int districts = 12, string? name = "Test Map")
+    {
+        var items = Enumerable.Range(0, districts).Select(i =>
+            $"{{\"id\":\"d{i}\",\"name\":\"District {i}\",\"type\":\"{Types[i % Types.Length]}\",\"label\":[{i * 10 + 5},5]," +
+            $"\"polygon\":[[{i * 10},0],[{i * 10 + 10},0],[{i * 10 + 10},10],[{i * 10},10]]}}");
+        string nm = name == null ? "" : $"\"name\":\"{name}\",";
+        return $"{{{nm}\"width\":1000,\"height\":100,\"districts\":[{string.Join(",", items)}]}}";
+    }
+
+    /// <summary>Catalogue with maps "test" (12 districts), "small" (3) and "other" (20, no name field).</summary>
+    public static MapCatalogue Maps(int testDistricts = 12) => new(new[]
+    {
+        ("test", MapJson(testDistricts)),
+        ("small", MapJson(3, "Small")),
+        ("other", MapJson(20, null)),
+    });
+
+    public static NewGameContent Content(int testDistricts = 12) => new(
+        Maps(testDistricts), World,
         new[]
         {
             new GuildDefinition("player", "You", "8e44c9"),
             new GuildDefinition("a", "Alpha", "c0392b"),
             new GuildDefinition("b", "Beta", "3f9a52"),
             new GuildDefinition("c", "Gamma", "3d78b8"),
+            new GuildDefinition("d", "Delta", "e0a030"),
+            new GuildDefinition("e", "Epsilon", "2aa3a3"),
         },
-        Pool, CharactersPerGuild: 4, StartingControl: 60, StartingGold: 1240,
-        ExtraHireCount: 1, ExtraHireSource: "Slums", BaseHireSource: "City");
+        Pool, StartingControl: 60, ExtraHireCount: 1, ExtraHireSource: "Slums", BaseHireSource: "City");
 
-    public static WorldState NewWorld(int seed = 1) => NewGameGenerator.Generate(seed, Settings()).World;
+    /// <summary>Defaults (3 enemies, 1,240 gold, 4 recruits) on the "test" map with the given seed.</summary>
+    public static NewGameSettings Settings(int seed = 1) => new(3, "test", 1240, 4, seed);
+
+    public static NewGame Generate(int seed) => Generate(Settings(seed));
+    public static NewGame Generate(NewGameSettings s, NewGameContent? content = null) => new NewGameGenerator(s, content ?? Content()).Generate();
+
+    public static WorldState NewWorld(int seed = 1) => Generate(seed).World;
 }
 
 public class NewGameGeneratorTests
@@ -70,17 +95,17 @@ public class NewGameGeneratorTests
     [Fact]
     public void SameSeed_GivesIdenticalWorld()
     {
-        var a = NewGameGenerator.Generate(77, WorldFixtures.Settings());
-        var b = NewGameGenerator.Generate(77, WorldFixtures.Settings());
+        var a = WorldFixtures.Generate(77);
+        var b = WorldFixtures.Generate(77);
         Assert.Equal(Fingerprint(a), Fingerprint(b));
     }
 
     [Fact]
     public void DifferentSeeds_Differ()
     {
-        var prints = Enumerable.Range(1, 20).Select(s => Fingerprint(NewGameGenerator.Generate(s, WorldFixtures.Settings()))).ToList();
+        var prints = Enumerable.Range(1, 20).Select(s => Fingerprint(WorldFixtures.Generate(s))).ToList();
         Assert.Equal(20, prints.Distinct().Count());
-        Assert.NotEqual(Fingerprint(NewGameGenerator.Generate(1, WorldFixtures.Settings())), Fingerprint(NewGameGenerator.Generate(2, WorldFixtures.Settings())));
+        Assert.NotEqual(Fingerprint(WorldFixtures.Generate(1)), Fingerprint(WorldFixtures.Generate(2)));
     }
 
     [Fact]
@@ -170,7 +195,7 @@ public class NewGameGeneratorTests
     {
         for (int seed = 0; seed < 100; seed++)
         {
-            var g = NewGameGenerator.Generate(seed, WorldFixtures.Settings());
+            var g = WorldFixtures.Generate(seed);
             var portraits = g.World.Guilds.SelectMany(x => x.Characters).Select(c => c.PortraitId).ToList();
             Assert.Equal(16, portraits.Count);
             Assert.Equal(16, portraits.Distinct().Count());
@@ -189,7 +214,7 @@ public class NewGameGeneratorTests
     [Fact]
     public void PlayerHasStartingGold_AndFreshHires()
     {
-        var g = NewGameGenerator.Generate(9, WorldFixtures.Settings());
+        var g = WorldFixtures.Generate(9);
         Assert.Equal(1240, g.World.Player.State!.Gold);
         Assert.Equal(4, g.Hires.Count);   // 3 base + 1 extra, as the settings ask
         Assert.All(g.World.Rivals, r => Assert.Null(r.State));
@@ -198,14 +223,74 @@ public class NewGameGeneratorTests
     [Fact]
     public void FewerDistrictsThanGuilds_IsRefused()
     {
-        Assert.Throws<ArgumentException>(() => NewGameGenerator.Generate(1, WorldFixtures.Settings(WorldFixtures.Map(3))));
+        Assert.Throws<ArgumentException>(() => WorldFixtures.Generate(WorldFixtures.Settings() with { MapId = "small" }));
     }
 
     [Fact]
     public void StartingControl_AtOrBelowThreshold_IsRefused()
     {
-        var s = WorldFixtures.Settings() with { StartingControl = 50 };
-        Assert.Throws<ArgumentException>(() => NewGameGenerator.Generate(1, s));
+        var c = WorldFixtures.Content() with { StartingControl = 50 };
+        Assert.Throws<ArgumentException>(() => WorldFixtures.Generate(WorldFixtures.Settings(), c));
+    }
+
+    [Fact]
+    public void SameSettingsAndSeed_GiveIdenticalWorld_ForEveryEnemyCount()
+    {
+        for (int enemies = 1; enemies <= 5; enemies++)
+        {
+            var s = new NewGameSettings(enemies, "other", 500, 6, 4242);
+            Assert.Equal(Fingerprint(WorldFixtures.Generate(s)), Fingerprint(WorldFixtures.Generate(s)));
+        }
+    }
+
+    [Fact]
+    public void DefaultSettings_KeepTheFormerWorld()
+    {
+        // Same seed, 3 enemies, 4 recruits: the guilds and their order are those of the fixed generator.
+        var w = WorldFixtures.Generate(WorldFixtures.Settings(5)).World;
+        Assert.Equal(new[] { "player", "a", "b", "c" }, w.Guilds.Select(g => g.Id));
+        Assert.All(w.Guilds, g => Assert.Equal(4, g.Characters.Count));
+        Assert.Equal(1240, w.Player.State!.Gold);
+    }
+
+    [Theory]
+    [InlineData(1, 1, 0)]
+    [InlineData(2, 4, 10000)]
+    [InlineData(5, 8, 777)]
+    public void EnemyCount_Recruits_AndGold_AreApplied(int enemies, int recruits, int gold)
+    {
+        var g = WorldFixtures.Generate(new NewGameSettings(enemies, "other", gold, recruits, 31));
+        var w = g.World;
+        Assert.Equal(enemies + 1, w.Guilds.Count);
+        Assert.Equal(enemies, w.Rivals.Count());
+        Assert.All(w.Guilds, x => Assert.Equal(recruits, x.Characters.Count));
+        Assert.Equal(gold, w.Player.State!.Gold);
+        Assert.Equal(31, w.Seed);
+        // Rivals are the first N of the guild list, in order.
+        Assert.Equal(new[] { "a", "b", "c", "d", "e" }.Take(enemies), w.Rivals.Select(r => r.Id));
+        // One territory each, never shared; every portrait and name is unique, hires avoid them.
+        Assert.Equal(w.Guilds.Count, w.Guilds.SelectMany(x => x.Territories).Distinct().Count());
+        var portraits = w.Guilds.SelectMany(x => x.Characters).Select(c => c.PortraitId).ToList();
+        Assert.Equal(portraits.Count, portraits.Distinct().Count());
+        Assert.Empty(g.Hires.Select(h => h.PortraitId).Intersect(portraits));
+    }
+
+    [Fact]
+    public void TheMapIsChosenById()
+    {
+        var a = WorldFixtures.Generate(WorldFixtures.Settings() with { MapId = "test" }).World;
+        var b = WorldFixtures.Generate(WorldFixtures.Settings() with { MapId = "other" }).World;
+        Assert.Equal(12, a.Districts.Count);
+        Assert.Equal(20, b.Districts.Count);
+    }
+
+    [Fact]
+    public void Generator_RefusesInvalidSettings_WithTheReason()
+    {
+        var ex = Assert.Throws<ArgumentException>(() => WorldFixtures.Generate(new NewGameSettings(6, "test", 1240, 4, 1)));
+        Assert.Contains("Enemy guilds", ex.Message);
+        ex = Assert.Throws<ArgumentException>(() => WorldFixtures.Generate(new NewGameSettings(3, "nope", 1240, 4, 1)));
+        Assert.Contains("Unknown map", ex.Message);
     }
 }
 

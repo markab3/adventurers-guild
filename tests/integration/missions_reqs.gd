@@ -6,7 +6,7 @@
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
-const DATA := "res://data/mock_city_districts.json"
+const DATA := "res://data/maps/old_city.json"
 var failures := 0
 var districts := {}
 

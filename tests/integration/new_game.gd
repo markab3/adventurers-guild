@@ -9,7 +9,7 @@
 # Owner statement asserted (docs/features/new-game.md): a level of intel is needed to know whether a rival controls a district.
 extends SceneTree
 
-const DATA := "res://data/mock_city_districts.json"
+const DATA := "res://data/maps/old_city.json"
 var failures := 0
 var districts := {}
 
@@ -86,6 +86,20 @@ func _initialize() -> void:
 	for l in holdings.find_children("*", "Label", true, false):
 		texts.append(l.text)
 	check("NG-06", not (" ".join(texts)).contains("Thieves"), "Holdings labels %s" % [texts])
+
+	# NG-07: the maps folder holds the map files (file name = map id); each has a name, unique district ids and at least 20 districts;
+	# "old_city" (name "Old City") is there. The old file name no longer exists.
+	var files := Array(DirAccess.get_files_at("res://data/maps")).filter(func(f): return f.ends_with(".json"))
+	var ok7 := files.has("old_city.json") and not FileAccess.file_exists("res://data/mock_city_districts.json")
+	for f in files:
+		var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/" + f))
+		var ids := {}
+		for d in m["districts"]:
+			ids[d["id"]] = true
+		ok7 = ok7 and m["districts"].size() >= 20 and ids.size() == m["districts"].size() and str(m.get("name", "")) != ""
+		if f == "old_city.json":
+			ok7 = ok7 and m["name"] == "Old City"
+	check("NG-07", ok7, "map files %s" % [files])
 
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)

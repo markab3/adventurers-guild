@@ -120,7 +120,7 @@ public class CityMapTests
     [Fact]
     public void MockDataFile_LoadsAndEveryDistrictIsHittableAtItsLabel()
     {
-        var path = FindUp("game/data/mock_city_districts.json");
+        var path = FindUp("game/data/maps/old_city.json");
         var map = CityMap.FromJson(File.ReadAllText(path));
         Assert.True(map.Districts.Count >= 20);
         foreach (var d in map.Districts)

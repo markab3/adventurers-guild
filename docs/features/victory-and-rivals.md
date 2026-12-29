@@ -28,6 +28,7 @@ Owner statement (2026-12-29), the no-characters half, verbatim:
 - The other guilds are played by the computer.
 - Start (owner, 2026-12-29, statement below; built): the player plus the three existing MOCK rival guilds (Crimson Hand, Silver Serpents, Iron Syndicate; "The number of enemy guilds is fine"). Every guild starts the same way: four level 1 characters, one territory (a random district, never shared) and one holding, its headquarters in that territory. Rival gold is not modelled. See [new-game.md](new-game.md).
 - The player only sees who holds a district once they have intel there (chosen: level 1); see [city-map.md](city-map.md).
+- The number of enemy guilds is a New Game setting (owner, 2026-12-29, later, [new-game.md](new-game.md); chosen range 1 to 5, default 3, with two more MOCK rivals, Ashen Lanterns and Gilded Knives). Enemy guilds can lower your intel in a district by performing "those particular missions" (owner): which missions and how much is TBD; Core `WorldState.LowerIntel` exists, nothing calls it.
 - Rivals do not act yet: their territories do not change. How the computer plays them (AI behaviour): TBD. Whether rivals have holdings other than a headquarters: TBD.
 - The owner's missions refer to enemy holdings, agents and missions in districts (Root Out Enemy Holding, Call in Hit, Patrol, Tail Agent; see [missions.md](missions.md)). The owner did not describe how rivals hold districts beyond that.
 

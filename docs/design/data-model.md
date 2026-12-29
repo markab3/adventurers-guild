@@ -8,11 +8,12 @@ TBD, except the district geometry file below.
 
 ### District geometry file (chosen, owner may change)
 
-District polygons are data, not code. Chosen format: one JSON file. The current file, `game/data/mock_city_districts.json`, is **MOCK**: 28 placeholder districts (since 2026-12-28; before that the 11 districts of the approved mockups) on a 1000 x 1100 map, generated reproducibly by `docs/mockups/gen_city.py` (seed 2812: Voronoi cells of spread seed points, shared borders bent identically on both sides, one polygon orientation). The 11 original district ids were kept. `docs/mockups/gen.py` still builds the old 11-district mockup picture `map.svg.html`. Names, types and shapes are placeholders, not a real city and not game content. The file also carries `"mock": true` and a note saying so.
+District polygons are data, not code. Chosen format: one JSON file per map, all in `game/data/maps/` (owner 2026-12-29: maps will be static and selectable at New Game). The file name without `.json` is the **map id** and the optional top-level `"name"` is its display name (the id when absent); `MapCatalogue` (Core) lists the files and loads a map by id, so a new map is added by dropping a file in the folder (every file must pass the map validity unit tests: valid polygons, no overlaps, at least 20 districts, unique ids). The current and only file, `game/data/maps/old_city.json` (id `old_city`, name "Old City"; before 2026-12-29 `game/data/mock_city_districts.json`), is **MOCK**: 28 placeholder districts (since 2026-12-28; before that the 11 districts of the approved mockups) on a 1000 x 1100 map, generated reproducibly by `docs/mockups/gen_city.py` (seed 2812: Voronoi cells of spread seed points, shared borders bent identically on both sides, one polygon orientation). The 11 original district ids were kept. `docs/mockups/gen.py` still builds the old 11-district mockup picture `map.svg.html`. Names, types and shapes are placeholders, not a real city and not game content. The file also carries `"mock": true` and a note saying so.
 
 ```json
 {
   "mock": true,
+  "name": "Old City",
   "note": "free text",
   "width": 360,
   "height": 340,
@@ -31,6 +32,7 @@ District polygons are data, not code. Chosen format: one JSON file. The current 
 
 | Field | Meaning |
 |---|---|
+| `name` (top level, optional) | Display name of the map in the New Game map list. The file name is the id |
 | `width`, `height` | Size of the map coordinate space. The view fits this into the map area, uniformly scaled and centred (no pan or zoom). |
 | `id` | Unique, stable text id. Game state and mock state key on it. |
 | `name` | Display name, shown in the action pane. |
@@ -108,7 +110,7 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 | Field | Meaning |
 |---|---|
 | `minControl`, `minIntel`, `lockedReason` | Optional, MOCK. The player's control or intel in the district needed to start the mission, or a reason that keeps it always locked (see World state) |
-| `districtTypes` | District types (as in `mock_city_districts.json`) the mission may run in; empty means any. MOCK |
+| `districtTypes` | District types (as in `old_city.json`) the mission may run in; empty means any. MOCK |
 | `requirements` | List of `{skill, minLevel}`; skill names must exist in `skills.json`; `minLevel` 1 to 3; may be empty |
 | `teamMin`, `teamMax` | Team size limits, `1 <= teamMin <= teamMax`. MOCK |
 | `durationDays` | Game days (at least 1). MOCK |
@@ -151,15 +153,19 @@ Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game st
 | Entity / field | Meaning |
 |---|---|
 | `WorldSettings` | `ControlThreshold` (MOCK 50), `ControlMax` (MOCK 100), `IntelMax` (the pip count, MOCK 6), `IntelToKnowOwner` (chosen 1). Supplied by the caller; Core holds no defaults (MOCK values in `MockData`) |
-| `WorldState` | The `CityMap` (district list: id, name, type; from `mock_city_districts.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
+| `WorldState` | The `CityMap` (district list: id, name, type; from `old_city.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
 | `GuildRecord` | `Id`, `Name`, `ColorId` (hex colour), `IsPlayer`, `Characters` (`GuildMember`s; the live roster for the player), `Territories` (district ids), `Holdings`. The player's record carries a `GuildState` (gold); a rival has none (rival gold is not modelled) |
 | `Holding` | `Id`, `Kind` (only `Headquarters`), `Name` (`Headquarters`), `DistrictId` |
 | Control | Per guild per district, 0..`ControlMax`; `ControlOf(guildId, districtId)`. Absent means 0 |
-| Intel | The player's intel per district, 0..`IntelMax`; `IntelOf(districtId)`. Raised by 1 per successful Gather Intel (`RaiseIntel`), no decay |
+| Intel | The player's intel per district (the contacts and network the guild has grown there, owner 2026-12-29), 0..`IntelMax`; `IntelOf(districtId)`. Raised by 1 per successful Gather Intel (`RaiseIntel`), lowered by `LowerIntel` (not called yet), no decay |
 | `DistrictSnapshot` | Owner guild id (or null), control and `TakenOn` (game date); taken when intel first reaches the revealing level, refreshed on `DayAdvanced` (`WorldState.Attach(clock)`) while intel is at that level or more |
 | `WorldState.VisibleDistrictInfo(world, district)` | Pure. `DistrictVisibility.Known(OwnerGuildId, Control, AgeDays)` for your own territory (live, age 0) and for a district with intel at the revealing level and a snapshot (age in days since the snapshot); otherwise `Unknown` |
-| `NewGameSettings` | City, world settings, the guild definitions (player first), the `HirePool` (names, roles, stat range, skill catalogue), characters per guild (4), starting control (MOCK 60), starting gold (MOCK 1,240), extra hire count and sources |
-| `NewGameGenerator.Generate(seed, settings)` | Returns `NewGame(World, Hires)`. Draw order from one `Random(seed)`: shuffle the districts (guild i gets the i-th), characters per guild through `HireGenerator` (one legal level 1 skill; redrawn when none is legal), then the fresh hire candidates. Same seed and settings, same world |
+| `NewGameSettings` | The player's New Game choices (owner statement 2026-12-29, later): `EnemyGuildCount` (MOCK default 3, range 1 to 5), `MapId` (default: the catalogue's default map), `StartingGold` (1,240; 0 to 10,000), `StartingRecruits` (4; 1 to 8; per guild, every guild), `Seed`. `Default(content, seed)`, `RandomSeed()`, `Problems(content)` (reasons it is refused), `Clamped(content)` (forced into range), `MaxEnemiesFor(content, mapId)` |
+| `NewGameContent` | What the generator draws from besides the choices: the `MapCatalogue`, world settings, the guild definitions (player first, then the rivals in the order used; at least five rivals for the full range), the `HirePool` (names, roles, stat range, skill catalogue), starting control (MOCK 60), extra hire count and sources. Supplied by the caller (MOCK in `MockData`) |
+| `NewGameGenerator(settings, content).Generate()` | Throws `ArgumentException` with the reasons for invalid settings. Returns `NewGame(World, Hires)`: the player plus the first `EnemyGuildCount` rivals, each with `StartingRecruits` characters, the player's gold `StartingGold`, on map `MapId`. Draw order from one `Random(Seed)`: shuffle the districts (guild i gets the i-th), characters per guild through `HireGenerator` (one legal level 1 skill; redrawn when none is legal), then the fresh hire candidates. Same settings, same world |
+| `MapCatalogue` / `MapInfo` | Static maps by id: built from `(id, json)` pairs or `FromDirectory`; `Maps` (id, display name, id order), `DefaultMapId` (first id), `Contains`, `Load(id)`. Throws `FormatException` for an empty or duplicate id, an invalid map or an empty catalogue |
+| `SeedText.ToSeed(text)` | Seed box text to number: blank is null (use the seed shown), digits (fitting an int) are that number, anything else is `Hash` (FNV-1a over the UTF-8 text, non-negative) |
+| `WorldState.LowerIntel(districtId, amount)` | Lowers the player's intel in a district, floor 0, returns the new level; negative amount refused. For the future rival missions (owner: enemy guilds can lower your intel); nothing calls it yet. Snapshots are kept |
 | `MissionAvailability.For(catalogue, district, control, intel)` | The `MissionOffer`s of a district: every mission whose `districtTypes` allow the district type, with `Locked` and the requirement text from the MOCK `minControl`, `minIntel` and `lockedReason` fields of `mock_missions.json` |
 | `MissionRunner.World` | When set, a successful Gather Intel (`gather_intel`) raises the player's intel in its district by 1 and a control loss lowers the player's control there |
 

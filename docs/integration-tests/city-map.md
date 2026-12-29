@@ -49,7 +49,7 @@ None.
 
 ## Map screen pass (card 3 of 5, 2026-12-27, run by implementer)
 
-The placeholder polygons above were replaced by the MOCK district data file (`game/data/mock_city_districts.json`, 11 districts, format in `docs/design/data-model.md`). `tests/integration/city_map_sections.gd` was rewritten to read that file: CMP-01..CMP-06 now check the 11 districts (CMP-02 also checks the temple district; CMP-03 adds "triangulates"; CMP-06 checks distinct ids and names, because fill colour now depends on owner state, not on the section). The table above records the earlier pass on the spike scene.
+The placeholder polygons above were replaced by the MOCK district data file (`game/data/maps/old_city.json`, 11 districts, format in `docs/design/data-model.md`). `tests/integration/city_map_sections.gd` was rewritten to read that file: CMP-01..CMP-06 now check the 11 districts (CMP-02 also checks the temple district; CMP-03 adds "triangulates"; CMP-06 checks distinct ids and names, because fill colour now depends on owner state, not on the section). The table above records the earlier pass on the spike scene.
 
 New script `tests/integration/map_select.gd` (real mouse-press events pushed into a SubViewport):
 

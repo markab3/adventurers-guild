@@ -34,9 +34,19 @@ Rival guilds are described in [victory-and-rivals.md](victory-and-rivals.md). Th
 
 (Note: the owner's last sentence reads "For every guild every other guild should start the same way"; recorded as written. Meaning taken, chosen, owner may change: every guild, the player's and every rival, starts the same way.) How this is built and every interpretation: [new-game.md](new-game.md).
 
+## Owner Statement: intel as contacts, and the New Game settings screen (2026-12-29, later, verbatim)
+
+> "The Intel recommendations that you laid out there sound good. I think Intel should effectively represent the contacts and network that you have grown in an area rather than just a level of information. It doesn't necessarily need to decay though. Enemy guilds can disrupt your level of intel and drop it down if they do those particular missions"
+>
+> "Actually I like the idea of having a seed for a particular mission. I think after you click "New Game" we should probably show a screen that lets you customize some of the settings, like the number of different enemy organizations. It would let you select a map because maps, I expect, will be static. It would let you set your starting gold and starting number of recruits. That's probably it for now. I guess it would allow you to put in a seed and view the seed that's going to be used if you start a game"
+
+(Note: the owner's "a seed for a particular mission" is read as "a seed for a particular game"; recorded as written.)
+
+**Consequences for the map and intel.** The intel interpretations in "Behaviour" below are APPROVED by the owner (level 1 reveals the owner, +1 from a successful Gather Intel, your own territory is always known, starting intel 0). Intel represents the contacts and network the guild has grown in a district, not just a level of information; it does not need to decay. Enemy guilds can lower your intel in a district by performing "those particular missions": which missions, by how much and when the rivals act are NOT defined and not built (rivals still do not act); Core has `WorldState.LowerIntel(district, amount)` (floor 0, unit tested) for them, and nothing calls it yet. Maps are static (owner: "maps, I expect, will be static") and chosen on the New Game settings screen; each map is a data file in `game/data/maps/`, the only one now being `old_city.json` ("Old City"); see [new-game.md](new-game.md) "New Game settings".
+
 ## Requirements Satisfied
 
-REQ-002, REQ-003, REQ-020, REQ-021, REQ-022 (see [requirements.md](../spec/requirements.md))
+REQ-002, REQ-003, REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md))
 
 ## Behaviour
 
@@ -45,7 +55,7 @@ REQ-002, REQ-003, REQ-020, REQ-021, REQ-022 (see [requirements.md](../spec/requi
 - Your own territory is always known: its control is shown, live.
 - For any other district the owner (a rival, or nobody), the control and the rival's name are shown only when your intel in that district is 1 or more (chosen level). With less intel the district is UNKNOWN: dark hatched with "no information" on the map, and "Unknown: need intel" for the control and owner in the action pane. Neutral districts are hidden the same way (you cannot tell neutral from rival without intel).
 - The game keeps a **snapshot** per district: owner, control and the game date taken ("only show the last obtained information"). It is taken when intel first reaches 1 (a successful Gather Intel) and refreshed on every game day while intel in that district is 1 or more. A snapshot is not shown before it exists. A snapshot older than the current day is shown with "last known: <date>"; because intel does not decay and rivals do not act yet, a known district is always fresh in this version.
-- Intel rises by 1 (cap: the MOCK pip count, 6) when a Gather Intel mission succeeds in the district; no other mission changes intel yet. Starting intel is 0 everywhere. Intel does not decay.
+- Intel rises by 1 (cap: the MOCK pip count, 6) when a Gather Intel mission succeeds in the district; no other mission changes intel yet. Starting intel is 0 everywhere. Intel does not decay (owner: "It doesn't necessarily need to decay though"). Intel can be LOWERED by enemy guilds' missions (owner, 2026-12-29, later; `WorldState.LowerIntel`, floor 0): the missions, the amount and the timing are TBD and not built, so nothing lowers intel yet. With intel below 1 a district you do not own is Unknown again; the snapshot is kept but not shown.
 - Each guild starts in one random district, never shared; every other district starts at control 0 for every guild. The map shape (the district list) is fixed, only the starting positions are random.
 - The headquarters is marked with the star on the map in the player's starting district.
 
@@ -53,7 +63,7 @@ Everything else: TBD.
 
 ## Data
 
-The district list, names and types come from `game/data/mock_city_districts.json`; ownership, control, intel and snapshots live in the Core `WorldState` (see [data-model.md](../design/data-model.md) "World state"). The old MOCK ownership table is gone.
+The district list, names and types come from `game/data/maps/old_city.json`; ownership, control, intel and snapshots live in the Core `WorldState` (see [data-model.md](../design/data-model.md) "World state"). The old MOCK ownership table is gone.
 
 ## Edge Cases
 
@@ -65,6 +75,8 @@ Not decided by the owner; do not invent answers:
 
 - How control level rises and falls
 - The threshold value
+- Which missions enemy guilds perform to lower the player's intel and by how much (owner: "those particular missions"; undefined)
+- How many maps there will be and the map selection data format (chosen: one file per map in `game/data/maps/`, id = file name; see [new-game.md](new-game.md))
 - How intel rises (other than Gather Intel, +1) and decays, its scale, and whether intel is per district only
 - Which intel level reveals a district's owner (chosen: 1), and whether neighbouring districts of a known district are visible
 - Whether the map shape is randomised or fixed (chosen: fixed, only the starting positions are random)

@@ -4,48 +4,43 @@ using System.Linq;
 
 namespace AdventurersGuild.Core;
 
-/// <summary>
-/// Everything the generator draws from. Core holds no defaults: the caller supplies them (MOCK in the game project).
-/// <see cref="Guilds"/> lists the player first, then the rivals. <see cref="Pool"/> must carry a skill catalogue
-/// (<see cref="HirePool.Catalogue"/>) so starting skills are legal.
-/// </summary>
-/// <param name="StartingControl">Control a guild has in its own starting district; must be above the territory threshold (MOCK).</param>
-/// <param name="StartingGold">The player's starting gold (MOCK; the owner stated no value). Rival gold is not modelled.</param>
-/// <param name="CharactersPerGuild">Owner: four.</param>
-public sealed record NewGameSettings(
-    CityMap Map,
-    WorldSettings World,
-    IReadOnlyList<GuildDefinition> Guilds,
-    HirePool Pool,
-    int CharactersPerGuild,
-    int StartingControl,
-    int StartingGold,
-    int ExtraHireCount,
-    string ExtraHireSource,
-    string BaseHireSource);
-
 /// <summary>A freshly generated game: the world and the hire candidates on offer.</summary>
 public sealed record NewGame(WorldState World, IReadOnlyList<HireCandidate> Hires);
 
 /// <summary>
-/// Builds the starting world of a New Game from a seed (owner statement 2026-12-29, docs/features/new-game.md): every guild,
-/// the player's and each rival's, starts the same way: four level-1 characters with random stats and one random legal skill,
-/// one territory (a random district, never shared) with a headquarters in it, nothing else. Everywhere else control is 0
-/// and the player's intel is 0. The same seed and settings give the same world.
+/// Builds the starting world of a New Game from <see cref="NewGameSettings"/> (owner statements 2026-12-29, docs/features/new-game.md):
+/// every guild, the player's and each rival's, starts the same way: <see cref="NewGameSettings.StartingRecruits"/> level-1
+/// characters with random stats and one random legal skill, one territory (a random district, never shared) with a headquarters
+/// in it, nothing else. Everywhere else control is 0 and the player's intel is 0. The same settings (seed included) give the same world.
 /// </summary>
-public static class NewGameGenerator
+public sealed class NewGameGenerator
 {
     /// <summary>Attempts to redraw a starting character who has no legal skill (all stats below 10) before giving up.</summary>
     const int RedrawLimit = 50;
 
-    public static NewGame Generate(int seed, NewGameSettings settings)
+    readonly NewGameSettings _settings;
+    readonly NewGameContent _content;
+
+    /// <summary>Throws <see cref="ArgumentException"/> with the reasons when the settings are not valid for the content (see <see cref="NewGameSettings.Problems"/>).</summary>
+    public NewGameGenerator(NewGameSettings settings, NewGameContent content)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        Validate(settings);
-        var rng = new Random(seed);
+        ArgumentNullException.ThrowIfNull(content);
+        ValidateContent(content);
+        var problems = settings.Problems(content);
+        if (problems.Count > 0) throw new ArgumentException(string.Join(" ", problems), nameof(settings));
+        _settings = settings;
+        _content = content;
+    }
+
+    public NewGame Generate()
+    {
+        var map = _content.Maps.Load(_settings.MapId);
+        var guilds = _content.Guilds.Take(_settings.EnemyGuildCount + 1).ToList();   // the player, then the first N rivals
+        var rng = new Random(_settings.Seed);
 
         // Territories first: shuffle the districts, one each in guild order.
-        var districts = settings.Map.Districts.Select(d => d.Id).ToList();
+        var districts = map.Districts.Select(d => d.Id).ToList();
         for (int i = districts.Count - 1; i > 0; i--)
         {
             int j = rng.Next(i + 1);
@@ -55,40 +50,41 @@ public static class NewGameGenerator
         var usedPortraits = new List<int>();
         var usedNames = new List<string>();
         var records = new List<GuildRecord>();
-        for (int g = 0; g < settings.Guilds.Count; g++)
+        for (int g = 0; g < guilds.Count; g++)
         {
-            var def = settings.Guilds[g];
+            var def = guilds[g];
             bool isPlayer = g == 0;
-            var members = MakeCharacters(rng, settings, def.Id, usedPortraits, usedNames);
+            var members = MakeCharacters(rng, def.Id, usedPortraits, usedNames);
             records.Add(isPlayer
-                ? new GuildRecord(def, true, Array.Empty<GuildMember>(), new GuildState(settings.StartingGold, members))
+                ? new GuildRecord(def, true, Array.Empty<GuildMember>(), new GuildState(_settings.StartingGold, members))
                 : new GuildRecord(def, false, members));
         }
 
-        var world = new WorldState(settings.Map, settings.World, records, seed, GameDate.Start);
+        var world = new WorldState(map, _content.World, records, _settings.Seed, GameDate.Start);
         for (int g = 0; g < records.Count; g++)
         {
             string district = districts[g];
-            world.GrantTerritory(records[g].Id, district, settings.StartingControl);
+            world.GrantTerritory(records[g].Id, district, _content.StartingControl);
             world.AddHolding(records[g].Id, new Holding(records[g].Id + "_hq", Holding.HeadquartersKind, Holding.HeadquartersName, district));
         }
 
         // Fresh candidates, avoiding every starting character's portrait and name.
-        var hires = HireGenerator.Generate(rng.Next(), settings.Pool, settings.ExtraHireCount, settings.ExtraHireSource,
-            settings.BaseHireSource, usedPortraits, usedNames);
+        var hires = HireGenerator.Generate(rng.Next(), _content.Pool, _content.ExtraHireCount, _content.ExtraHireSource,
+            _content.BaseHireSource, usedPortraits, usedNames);
         return new NewGame(world, hires);
     }
 
-    static List<GuildMember> MakeCharacters(Random rng, NewGameSettings s, string guildId, List<int> usedPortraits, List<string> usedNames)
+    List<GuildMember> MakeCharacters(Random rng, string guildId, List<int> usedPortraits, List<string> usedNames)
     {
         // The existing hire generator makes the stats, the one legal level-1 skill, the name and the portrait.
         // It always makes 3 base candidates, so ask for the rest as extras.
-        int extra = Math.Max(0, s.CharactersPerGuild - HireGenerator.BaseCandidateCount);
+        int count = _settings.StartingRecruits;
+        int extra = Math.Max(0, count - HireGenerator.BaseCandidateCount);
         IReadOnlyList<HireCandidate> batch = Array.Empty<HireCandidate>();
         for (int attempt = 0; attempt < RedrawLimit; attempt++)
         {
-            batch = HireGenerator.Generate(rng.Next(), s.Pool, extra, "Start", "Start", usedPortraits, usedNames);
-            batch = batch.Take(s.CharactersPerGuild).ToList();
+            batch = HireGenerator.Generate(rng.Next(), _content.Pool, extra, "Start", "Start", usedPortraits, usedNames);
+            batch = batch.Take(count).ToList();
             if (batch.All(c => c.Skills.Count == 1)) break;
         }
         var members = new List<GuildMember>();
@@ -103,14 +99,12 @@ public static class NewGameGenerator
         return members;
     }
 
-    static void Validate(NewGameSettings s)
+    static void ValidateContent(NewGameContent c)
     {
-        if (s.Guilds.Count < 1) throw new ArgumentException("At least the player's guild is needed.");
-        if (s.Map.Districts.Count < s.Guilds.Count) throw new ArgumentException("Fewer districts than guilds.");
-        if (s.CharactersPerGuild < 1) throw new ArgumentException("CharactersPerGuild must be at least 1.");
-        if (s.StartingControl <= s.World.ControlThreshold) throw new ArgumentException("StartingControl must be above the territory threshold.");
-        if (s.StartingControl > s.World.ControlMax) throw new ArgumentException("StartingControl is above the control scale.");
-        if (s.Pool.Catalogue == null) throw new ArgumentException("The pool needs a skill catalogue.");
-        if (s.Guilds.Select(g => g.Id).Distinct().Count() != s.Guilds.Count) throw new ArgumentException("Guild ids must be distinct.");
+        if (c.Guilds.Count < 1) throw new ArgumentException("At least the player's guild is needed.");
+        if (c.StartingControl <= c.World.ControlThreshold) throw new ArgumentException("StartingControl must be above the territory threshold.");
+        if (c.StartingControl > c.World.ControlMax) throw new ArgumentException("StartingControl is above the control scale.");
+        if (c.Pool.Catalogue == null) throw new ArgumentException("The pool needs a skill catalogue.");
+        if (c.Guilds.Select(g => g.Id).Distinct().Count() != c.Guilds.Count) throw new ArgumentException("Guild ids must be distinct.");
     }
 }
