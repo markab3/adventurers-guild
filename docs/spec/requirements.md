@@ -2,7 +2,7 @@
 
 Each requirement is numbered `REQ-xxx` and is followed by a testability criterion. Requirements that are design properties verifiable only by inspection are marked *Non-testable as stated*.
 
-Requirements below come only from owner statements (2026-12-25; REQ-008 to REQ-011 from 2026-12-28). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
+Requirements below come only from owner statements (2026-12-25; REQ-008 to REQ-014 from 2026-12-28). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
 
 ## Format
 
@@ -15,6 +15,7 @@ REQ-001: <What the system must do.>
 
 REQ-001: A character with Pickpocketing skill level 1 or more can be assigned to the Pickpocket mission in the market (the 2026-12-28 skill list has no Pickpocketing: see [open-questions.md](../notes/open-questions.md) item 1f), and that mission requires no minimum control level (owner: "with no infiltration or control"). Whether "infiltration" means intel is TBD, so no intel minimum is asserted either way. See [missions.md](../features/missions.md).
   *Testable when:* with control at its lowest value in the market, a character with Pickpocketing level 1 can be assigned to Pickpocket there.
+  *Update 2026-12-28:* the skill rule is now a (skill, minimum level) requirement on the mission (MOCK: Thievery 1, the owner decides the real skill); see REQ-012 to REQ-014 and [missions.md](../features/missions.md).
 
 REQ-002: A Shakedown mission requires a high level of control in the district. The numeric value of "high" is TBD.
   *Testable when:* a Shakedown cannot be started below the control value defined as "high" and can be started at or above it (value TBD).
@@ -45,6 +46,15 @@ REQ-010: Skill levels are taken in order: level 1 before level 2 before level 3 
 
 REQ-011: A skill has at most three levels (owner, 2026-12-28: "Skills have up to three levels").
   *Testable when:* a skill at level 3 cannot be raised further.
+
+REQ-012: Skill levels are not cumulative across characters (owner, 2026-12-28: "two characters with lvl 1 lockpicking are not the same as 1 character with lvl 2"). A mission requirement (skill, minimum level) is covered by an assigned character only if that one character holds the skill at the minimum level or higher. See [missions.md](../features/missions.md).
+  *Testable when:* for a requirement (Lockpicking, 2), two assigned characters with Lockpicking 1 do not cover it, and one assigned character with Lockpicking 2 does.
+
+REQ-013: A character assigned to a mission is busy for the duration of the mission and cannot be used elsewhere (owner, 2026-12-28). The duration is TBD. See [missions.md](../features/missions.md).
+  *Testable when:* after a mission is started with a character, that character cannot be assigned to another mission until the first mission has finished.
+
+REQ-014: A mission can be started only when every one of its skill requirements is covered by the assigned characters (owner, 2026-12-28: missions require skills, and once the characters are chosen it can be started; the "only when" is a reading, see [missions.md](../features/missions.md)).
+  *Testable when:* a mission with requirements (Lockpicking, 2) and (Intimidation, 1) cannot be started when one of them is uncovered and can be started when both are covered, by one character or by two.
 
 ## Non-Functional Requirements
 

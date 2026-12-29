@@ -63,6 +63,8 @@ MapScreen (MapScreen.cs: loads the district file, builds display data from MOCK 
 
 Chosen (owner may change). Code in `game/scripts/missions/`; rules in `src/AdventurersGuild.Core/MissionEligibility.cs`.
 
+Spec change (2026-12-28, not built): the mission assignment dialog shows the mission's requirement checklist, one line per (skill, minimum level) requirement marked covered or not covered by the characters currently ticked, and Start is enabled only when every requirement is covered. Characters that are busy, imprisoned or wounded cannot be ticked. Skill levels are not cumulative across characters. Layout TBD. Source: owner statement in [missions.md](../features/missions.md). The description below is the dialog as built before this change.
+
 ```
 MissionDialog (full-rect Control, added under Main/Safe)
 ├── Scrim                      # dims, swallows taps (modal)
@@ -112,7 +114,7 @@ Chosen (owner may change; owner statement 2026-12-28 in [main-ui.md](../features
 
 - `TimeControls` is a `PanelContainer` (`%TimeControls`) added as a child of `MapArea`, anchored top right (6 px margin), 154 x 56 px, with a semi-opaque dark stone backing (alpha 0.78). It stops mouse input, so a touch on it never reaches the map's pan, zoom or selection. `MapView` also ignores a finger that starts over such a child, so it cannot join a pinch.
 - Three toggle `Button`s (`PauseButton`, `PlayButton`, `FastButton`) in one `ButtonGroup`, each 44 px wide and at least 44 px high. The theme's pressed style makes the selected one look pressed in. Glyphs are drawn in code by `TimeGlyph` (no font or image).
-- `TimeState` (Core, xUnit tested) holds `Speed` (`TimeSpeed`: `Paused`, `Play`, `Double`; default `Paused`) and raises `SpeedChanged`. Nothing reads it yet: no timer or game loop exists and none was added.
+- `TimeState` (Core, xUnit tested) holds `Speed` (`TimeSpeed`: `Paused`, `Play`, `Double`; default `Paused`) and raises `SpeedChanged`. Nothing reads it yet: no timer or game loop exists and none was added. Superseded in the spec (2026-12-28): a game clock now exists in the design ([game-clock.md](../features/game-clock.md)) and the earlier "do nothing" statement no longer holds; the clock card changes this section.
 - It is a child of the map area, so it is visible on the Map tab only.
 
 ### Title Screen

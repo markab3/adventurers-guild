@@ -4,7 +4,7 @@
 
 ## Summary
 
-Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
+Skeleton. Contains only owner-stated facts (2026-12-25 and 2026-12-28); everything else is TBD or MOCK. The 2026-12-28 owner statement on assignment, requirements, the timer and outcomes is recorded verbatim below ("Owner Statement: assigning characters, timer and outcomes") and summarised in "Mission requirements, assignment, timer and outcomes". Mission durations count in game days of the [game clock](game-clock.md). Nothing in this file is built yet beyond what "Implemented so far" says.
 
 ## Owner Statements
 
@@ -14,6 +14,8 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 ## Skill conflict (open)
 
 The owner's 2026-12-25 statement above uses a Pickpocketing skill. The owner's skill list of 2026-12-28 ([characters.md](characters.md)) has 24 skills and **no Pickpocketing**; it has Thievery (Dex). Chosen, owner may change: until the owner says otherwise, Pickpocket mission eligibility uses Thievery level 1 or more, and the earlier MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling) are replaced by the 24 listed skills. The wording above and in REQ-001 is kept as the owner stated it. Built (2026-12-28): the code uses Thievery. See [open-questions.md](../notes/open-questions.md) item 1f.
+
+**Superseded (2026-12-28):** the rule "a character with Pickpocketing level 1 or more can be assigned to Pickpocket" is now expressed as a skill requirement on the mission, a (skill, minimum level) pair; the MOCK value is (Thievery, 1) and the owner decides the real skill. See "Mission requirements, assignment, timer and outcomes" below.
 
 Mission attempts and successes feed character levels ([character-progression.md](character-progression.md)); how a mission succeeds is undecided.
 
@@ -43,6 +45,36 @@ Mission attempts and successes feed character levels ([character-progression.md]
 - Scry - Use magic to find something or just increase Intel.
 - Tail Agent - Get notified when missions start or agents move.
 
+## Owner Statement: assigning characters, timer and outcomes (2026-12-28, verbatim)
+
+> "Missions are selected from the main screen by choosing a district and then choosing an available mission. You would then be prompted to assign characters to the mission. Different missions have different requirements regarding character assignments (lvl 2 lockpicking or better for example). Missions can require multiple skills and those different skills can be covered by multiple characters. For example, a bank heist might need level 2 lockpicking, level 1 intimidation. A single character could maybe provide both, or two characters could each provide 1 skill. Skill levels are not cumulative - two characters with lvl 1 lockpicking are not the same as 1 character with lvl 2."
+
+> "One the characters [sic] are chosen for the mission, it can be started. Each mission has a time to complete as the game clock ticks. Assigned characters are set as busy for the duration of the mission and can't be used elsewhere. Once the timer completes, the mission will have a randomized chance for success. On success, rewards may be obtained (money from a bank heist for example). On failure, negative consequences are randomly applied like imprisoned or wounded characters or decreased control in the area."
+
+(Typo in the owner's text: "One the characters" means "Once the characters"; quoted as written, marked [sic].)
+
+Earlier owner statements still apply: higher control and intel give better chances of success; extra characters may be added to some missions to improve success rate or yield; some missions are single agent, others need a team; missions are gated by district intel and control; infamy makes missions harder.
+
+## Mission requirements, assignment, timer and outcomes
+
+Each point is marked **owner-stated** (from the statement above) or **TBD** (not stated; never invent). **MOCK** values may exist in data files for building, and are not rules.
+
+| Topic | What is recorded | Marking |
+|---|---|---|
+| Selecting | A mission is selected from the main screen: choose a district, then choose an available mission; the player is then prompted to assign characters. | owner-stated |
+| Requirements | Each mission has requirements about character assignments, as a list of (skill, minimum level) pairs. Example from the owner: "lvl 2 lockpicking or better". A mission may require several skills. | owner-stated; the list-of-pairs form is chosen, owner may change |
+| Per-mission requirements | Which skills and levels each mission needs. The bank heist (level 2 lockpicking, level 1 intimidation) is the owner's **example only**, not a rule for the Heist mission. | TBD (MOCK values only, e.g. Pickpocket = Thievery 1) |
+| Coverage | Different skills may be covered by different characters. One character may provide several skills, or two characters may each provide one. A requirement is covered when one assigned character holds that skill at the minimum level or higher. Skill levels are **not cumulative**: two characters with level 1 lockpicking do not equal one with level 2. | owner-stated (REQ-012) |
+| Starting | Once the characters are chosen, the mission can be started. Reading: the mission can be started only when every skill requirement is covered (REQ-014). | owner-stated; "only when" is a reading of "once chosen" plus the requirements |
+| Busy characters | Assigned characters are set as busy for the duration of the mission and cannot be used elsewhere (REQ-013). | owner-stated |
+| Timer | Each mission has a time to complete as the game clock ticks. Durations count in game days ([game-clock.md](game-clock.md)). | owner-stated; how long each mission takes is TBD |
+| Success roll | When the timer completes, the mission has a randomized chance for success. Higher control and intel give a better chance, infamy makes it harder, extra characters may improve it (earlier statements). | roll: owner-stated; the formula combining skills, control, intel, infamy and extra characters is TBD |
+| Rewards | On success, rewards may be obtained (money from a bank heist, for example). | owner-stated; amounts and kinds TBD |
+| Failure consequences | On failure, negative consequences are randomly applied, like imprisoned or wounded characters or decreased control in the area. | owner-stated as examples; the full list, likelihoods, how long imprisonment or wounds last, how imprisoned characters are freed and how much control is lost are TBD |
+| Character status | Busy, imprisoned and wounded are character statuses (names chosen, owner may change; see [data-model.md](../design/data-model.md)). | busy owner-stated; imprisoned and wounded named by the owner as failure examples |
+
+Not stated, TBD: whether extra characters change success or yield and by how much; whether control and intel gate mission availability numerically (the earlier statement says missions are gated by district intel and control, with no numbers); what a mission attempt counts as for the progression counts ([character-progression.md](character-progression.md)).
+
 ## Owner Statement: team size (2026-12-25, verbatim)
 
 > Some missions are a single agent. Others require a team. You can put additional characters on some missions to improve success rate or yield.
@@ -51,7 +83,7 @@ Which missions are single-agent, which need a team, which accept extra character
 
 ## Requirements Satisfied
 
-REQ-001, REQ-002, REQ-003
+REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014
 
 ## Behaviour
 
@@ -70,7 +102,7 @@ Only what the owner stated:
 |---|---|---|---|---|
 | Gather Intel | Case the district and increase your Intel level. | TBD | TBD | TBD |
 | Bribe Guards | Increase control by getting local constabulary on your side. | TBD | TBD | TBD |
-| Pickpocket | Steal smaller amounts of money from strangers. | Pickpocketing skill level 1 or more; market; no control needed (owner) | TBD | TBD |
+| Pickpocket | Steal smaller amounts of money from strangers. | Skill requirement (Thievery, 1) (MOCK; replaces the owner's Pickpocketing, owner decides the real skill); market; no control needed (owner) | TBD | TBD |
 | Burglary | Steal a larger amount of money and items from a rich home. | TBD | TBD | TBD |
 | Heist | Steal a significant item from a museum or important place. | TBD | TBD | TBD |
 | Blackmail | Increase control or get money in areas with very high intel. | Areas with very high intel (owner); value TBD | TBD | TBD |
@@ -102,11 +134,15 @@ TBD
 
 Not decided by the owner; do not invent answers. Full list in [open-questions.md](../notes/open-questions.md):
 
-- Mission resolution and risk
+- Mission resolution and risk: the success chance formula (how skills, control, intel, infamy and extra characters combine)
 - Mission duration and relation to the month, and how many missions per month
 - Skill thresholds beyond the example (the stat requirements for skill levels are owner-stated, 10 / 13 / 16; which skills each mission needs is not)
 - Pickpocketing versus Thievery (skill conflict above)
-- Rewards and failure consequences (jail, injury, death, infamy?)
+- Rewards (amounts and kinds) and the list and likelihood of failure consequences; how long imprisonment or wounds last; how imprisoned characters are freed; how much control is lost
+- Per-mission skill requirements (the lockpicking and intimidation heist is the owner's example only)
+- Whether extra characters change success or yield, and by how much
+- Whether control and intel gate mission availability numerically
+- Game clock speed, month length and month rollover (see [game-clock.md](game-clock.md), [open-questions.md](../notes/open-questions.md) item 1g)
 - Numeric rules, including what "high" and "very high" mean
 - Per-mission team size and which missions accept extra characters
 - Whether Assassinate Official raises control (owner's question mark)

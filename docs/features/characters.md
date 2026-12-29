@@ -21,6 +21,9 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Level-up screen (owner, 2026-12-28), verbatim: "When a character earns a level, put a button with a green upward arrow on their profile row in the guild screen that lists characters. Clicking that button opens a screen that shows the information from the listing at the top and then lists all skills below. Skills have up to three levels. Show a circle for each level next to each skill and fill in with dark blue if the character already has that skill at that level. Click on a skill name to level it up. Have save and cancel buttons pinned to the bottom of the screen."
 - Skill requirements (owner, 2026-12-28), verbatim: "Skills have a stat basis. To take the first level in a skill you must have 10 in the relevant stat. Second requires 13, third 16. You have to take level 1 before level 2 before level 3 of course."
 - Skill list (owner, 2026-12-28): name and stat basis, see the skills table below.
+- Stats after generation (owner, 2026-12-28), verbatim: "Status growth is a no - perhaps you could obtain an item or something to grant an extra point to be allocated but for now stats are static after the character is initially generated."
+- Recruit starts (owner, 2026-12-28), verbatim: "Every recruit generally starts at level 1 with a random skill that their stats allow. Districts that provide extra recruits may provide recruits at level 2 with an additional skill or something, but we will get to that."
+- Mission assignment (owner, 2026-12-28): skill levels are not cumulative across characters, and assigned characters are busy; verbatim in [missions.md](missions.md).
 
 ## Requirements Satisfied
 
@@ -95,7 +98,7 @@ Owner statements above. Each skill has up to three levels and a stat basis. To t
 | Tracking | Wis | Wis 10 | Wis 13 | Wis 16 |
 | Traps | Dex | Dex 10 | Dex 13 | Dex 16 |
 
-Owner update (2026-12-28), recorded: "Status growth is a no ... stats are static after the character is initially generated." and "Every recruit generally starts at level 1 with a random skill that their stats allow. Districts that provide extra recruits may provide recruits at level 2 with an additional skill or something, but we will get to that." Built: generated recruits have level 1, counts 0 and exactly one random level 1 skill their stats allow; no stat growth exists. Level 2 district recruits are future work.
+Owner update (2026-12-28), recorded (full text in Owner Statements above): stats are static after the character is initially generated (no stat growth; an item that grants an extra point to allocate is only a possibility, see [character-progression.md](character-progression.md)). Every recruit generally starts at level 1 with a random skill that their stats allow. Recruits at level 2 with an additional skill from districts that provide extra recruits: TBD, "we will get to that" (owner) Built: generated recruits have level 1, counts 0 and exactly one random level 1 skill their stats allow; no stat growth exists. Level 2 district recruits are future work.
 
 The MOCK starting roster keeps a few levelled skills and mission counts (placeholders) but every skill obeys the stat rule. Pim's MOCK Dex was raised from 9 to 10 so Pim can hold Thievery 1 and stay eligible for Pickpocket as before.
 
@@ -114,6 +117,6 @@ TBD
 Not decided by the owner; do not invent answers:
 
 - Exact stat list and value ranges
-- Resolved by the owner (2026-12-28): the skill list (24 skills) and the skill level range (0 to 3). Still open: starting level and skills, how many skill levels a character level gives, how stats change over time (see [open-questions.md](../notes/open-questions.md) item 1f)
+- Resolved by the owner (2026-12-28): the skill list (24 skills) and the skill level range (0 to 3). Resolved by the owner (2026-12-28): stats do not change after generation; recruits start at level 1 with one random allowed skill. Still open: level 2 district recruits with an extra skill, how many skill levels a character level gives (see [open-questions.md](../notes/open-questions.md) item 1f)
 - Final art, licence and store disclosure for the AI-generated portraits (open-questions.md item 1e)
 - Final name lists (the current ones are MOCK)

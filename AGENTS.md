@@ -71,7 +71,8 @@ docs/
 │   ├── character-progression.md        # Levels, skill levels, level-up screen
 │   ├── city-map.md
 │   ├── section-types-and-yields.md
-│   ├── missions.md
+│   ├── missions.md                     # Requirements, assignment, timer, outcomes
+│   ├── game-clock.md                   # Game days, date, clock speed
 │   ├── guild-assets.md
 │   ├── monthly-cycle.md
 │   ├── infamy.md
@@ -99,4 +100,5 @@ docs/
 | Understanding why a decision was made | `docs/adr/` |
 | What is and isn't required | `docs/spec/requirements.md` |
 | What the owner has not decided | `docs/notes/open-questions.md` |
+| How missions and the game clock work | `docs/features/missions.md`, `docs/features/game-clock.md` |
 | What the UI should look like | `docs/mockups/README.md`, `docs/features/main-ui.md` |

@@ -36,6 +36,8 @@ Consequences recorded from these statements (no further design is implied):
 - **Time controls.** Controls at the top right, floating over the map (refinement, not in the status bar): play, pause and 2x. For now they do nothing beyond being clickable and switching between them (there is no timer or game loop). What the speeds mean is not decided.
 - **Title screen.** Shows the text "Underhanded Empire". A New Game button goes to the map view; a Continue Game button does nothing for now.
 
+**Superseded (2026-12-28):** the statement above that the time controls "can do nothing really for now because we don't have a timer or game loop" no longer holds. The owner's 2026-12-28 mission statement says missions have "a time to complete as the game clock ticks" (verbatim in [missions.md](missions.md)), so a game clock exists in the design ([game-clock.md](game-clock.md)). The statement is kept above as given. What was built before this change (controls that only switch a `TimeSpeed` value) is described below as it was; the clock card replaces it.
+
 **Superseded** (2026-12-25, changed by the owner for Android by the first statement above): "Main UI: overhead map view of the city on the left, a panel on the right for controls."
 
 ## Mockup choices (chosen, owner may change)
@@ -68,6 +70,7 @@ Mission dialog (implemented with MOCK data, card 4 of 5; layout per `mockups/mis
 - Tapping an unlocked mission in the action pane opens a modal dialog: mission title, district, a team-size line, a scrollable list of characters (portrait, name, role, the relevant skill, a selection tick), and Cancel and Send buttons. Locked missions do nothing.
 - Ineligible characters are greyed out with the reason laid over the row. Real rules (owner-stated): a Pickpocket mission needs Thievery skill level 1 or more (chosen replacement for the owner's earlier Pickpocketing); characters away on a mission or injured are ineligible. Everything else (which skills other missions use, injuries, who is away, names, roles) is MOCK.
 - Team-size line comes from MOCK data. Only the owner statement is real: some missions are single agent, others need a team, extras may be added to some. Single-agent missions without extras move the selection to the last tapped row; where extras are allowed more rows can be ticked; Send is enabled once the required number is selected.
+- Owner statement 2026-12-28 (verbatim in [missions.md](missions.md)): after a district and a mission are chosen the player is prompted to assign characters, and the dialog now shows the **requirement checklist**: the mission's (skill, minimum level) requirements, each shown as covered or not covered by the characters ticked, with the mission startable only when every requirement is covered. Busy characters cannot be assigned. Not built; the layout of the checklist is not designed (TBD). The Send behaviour below is the earlier MOCK behaviour and is replaced by starting a mission once the mission logic is built.
 - Send closes the dialog and marks the selected characters Away in mock state (a later dialog shows them as away). Nothing is resolved: no success chance, outcome, duration or reward (undecided by the owner). Cancel closes with no change.
 
 List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, chosen, owner may change; see [frontend.md](../design/frontend.md) "List Screens"):
@@ -126,7 +129,7 @@ Not decided by the owner; do not invent answers:
 - Resolved by the owner (2026-12-28): map navigation is pinch to zoom and tap and drag to pan (built, not tested on a device)
 - Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge): chosen and built (min = whole city fits, max = 2.5 pixels per map unit, pan clamped to the map; see [frontend.md](../design/frontend.md)); owner may change
 - How big the final city is (the owner said at least 20 zones for now; the MOCK map has 28)
-- What the time speeds mean once a timer or game loop exists (what play, pause and 2x change; how time relates to the month)
+- What the time speeds mean once a timer or game loop exists: partly answered (a game day is 1 second at 1x, [game-clock.md](game-clock.md)); the 2x factor and how time relates to the month are not stated
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does when there is no save
 - Title screen art and music
 - Level-up screen: full screen or modal, and whether the tab bar stays visible (the owner stated only that Save and Cancel are pinned to the bottom)
