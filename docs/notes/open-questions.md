@@ -2,7 +2,7 @@
 
 Decisions the owner has not made. Notes are never authoritative. Record resolved decisions as ADRs.
 
-Known so far: the game is named Adventurer's Guild, is a Godot mobile app for Android and iOS, and has the owner premise recorded in [overview.md](../spec/overview.md).
+Known so far: the game's title is Underhanded Empire (owner, 2026-12-28; formerly Adventurer's Guild, repository name unchanged), is a Godot mobile app for Android and iOS, and has the owner premise recorded in [overview.md](../spec/overview.md).
 
 ## 1. Game design beyond the owner premise
 
@@ -58,10 +58,24 @@ Raised by the owner statements of 2026-12-26 in [main-ui.md](../features/main-ui
 - Fantasy city map art direction (owner remark: medieval fantasy city map look; see [../mockups/README.md](../mockups/README.md))
 - Per-mission team size, which missions accept extras, and which skills each mission uses (the mission dialog shows MOCK values; only Pickpocketing for Pickpocket is owner-stated)
 - Whether the mission dialog should preselect a character, and whether a team mission may be sent below its required size (chosen: Send is disabled until the required number is ticked)
-- Map navigation: pan and zoom. The map screen only fits the whole map into its area (no pan, no zoom); whether the owner wants either is not stated
+- Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge)
+- How big the final city is (the owner said at least 20 zones for now; the MOCK map has 11)
+- What the time speeds (play, pause, 2x) mean once a timer or game loop exists
+- Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does with no save (see also item 9)
+- Title screen art and music
 - Whether a tap on empty space (outside every district) should clear the selection (currently it keeps it)
 
 Resolved by the owner statements: portrait orientation (map on top, action pane at the bottom), recorded in [mobile.md](../design/mobile.md) as chosen, owner may change.
+
+Resolved by the owner (2026-12-28, [main-ui.md](../features/main-ui.md)): map navigation is pinch to zoom and tap and drag to pan (the former open question on pan and zoom is closed); the city map is much larger with at least 20 zones; time controls (play, pause, 2x) and a title screen with New Game and Continue Game are wanted.
+
+## 1d. Title and store identity
+
+The owner renamed the game to "Underhanded Empire" on 2026-12-28. Only the display title was changed in the docs. Not decided (store identity is hard to change later, so the owner should decide before a store release):
+
+- Whether the Android package id (and iOS bundle id) changes
+- The app name shown on the device and in the stores
+- Whether the repository, solution, namespaces and folders are renamed
 
 ## Deferred
 

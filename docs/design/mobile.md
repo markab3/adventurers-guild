@@ -4,7 +4,7 @@ Platform-specific design for Android and iOS. See also [frontend.md](frontend.md
 
 ## Touch Input
 
-TBD
+Owner statement (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)): normal gesture-based map controls, pinch to zoom and tap and drag to pan. Not built yet. Zoom limits and how a tap to select a district is told apart from a drag are not decided (open questions, [../notes/open-questions.md](../notes/open-questions.md) item 1c). Everything else about touch input: TBD.
 
 ## Screen Sizes and Orientation
 
@@ -26,4 +26,4 @@ TBD. iOS builds cannot be produced on the Linux development host; the iOS build 
 
 ## Store Release
 
-TBD (Google Play, Apple App Store)
+TBD (Google Play, Apple App Store). The game's title is Underhanded Empire (2026-12-28) while the Android package id and app name still carry the old name; whether they change is an open question ([../notes/open-questions.md](../notes/open-questions.md) item 1d).

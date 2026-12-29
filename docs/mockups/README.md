@@ -1,6 +1,6 @@
 # UI Mockups
 
-Static HTML/PNG mockups of the main UI screens, approved by the owner on 2026-12-26. They exist to show layout and look and feel for the spec in [main-ui.md](../features/main-ui.md) and [frontend.md](../design/frontend.md). They are not game code.
+Static HTML/PNG mockups of the main UI screens of Underhanded Empire (title since 2026-12-28; formerly Adventurer's Guild), approved by the owner on 2026-12-26. They exist to show layout and look and feel for the spec in [main-ui.md](../features/main-ui.md) and [frontend.md](../design/frontend.md). They are not game code.
 
 **All names, numbers, colours of districts, bonuses, missions, characters and items shown are placeholders.** They are not game rules or content. Anything not stated by the owner is listed as "chosen, owner may change" in `main-ui.md`.
 
