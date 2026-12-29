@@ -21,7 +21,7 @@ The items above are placeholders that follow from ADR-001 (chosen, owner may cha
 - [x] Mission agent-selection dialog (card 4 of 5): modal dialog with portrait rows, ineligible rows greyed with the reason over them, team-size line, Cancel and Send (marks Away in MOCK state, no resolution). Eligibility in Core (`MissionEligibility`, xUnit). See [`../design/frontend.md`](../design/frontend.md) "Mission Dialog"
 - [x] Guild, Hires and Holdings screens (card 5 of 5): scrolling character list, hire candidates from a seeded Core generator (`HireGenerator`, xUnit) with a Hire button into the MOCK roster, holdings list with storehouse inventory drill down and Back. All values MOCK. See [`../design/frontend.md`](../design/frontend.md) "List Screens"
 - [ ] Title screen: text "Underhanded Empire", New Game to the map view, Continue Game does nothing for now (owner statement 2026-12-28, [`../features/main-ui.md`](../features/main-ui.md)). Not built
-- [ ] Time controls at the top: play, pause, 2x; clickable and switchable, no effect until a timer or game loop exists (owner statement 2026-12-28). Not built
+- [ ] Time controls at the top right, floating over the map: play, pause, 2x; clickable and switchable, no effect until a timer or game loop exists (owner statement 2026-12-28). Not built
 - [ ] Map pinch to zoom and tap and drag to pan; city map much larger, at least 20 zones (owner statement 2026-12-28). Not built
 - [x] Title change to Underhanded Empire recorded in the docs (2026-12-28); package id, app name and repository rename left as an open question (item 1d)
 - [ ] Owner answers the open UI questions (see [`../notes/open-questions.md`](../notes/open-questions.md) item 1c)

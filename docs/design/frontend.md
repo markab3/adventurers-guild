@@ -127,7 +127,7 @@ Mockup choices (chosen, owner may change): portrait orientation; status bar with
 Owner-stated (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)), not built yet:
 
 - Title screen reading "Underhanded Empire": New Game goes to the map view; Continue Game does nothing for now.
-- Time controls at the top: play, pause, 2x. Clickable and switchable only; no timer or game loop exists yet.
+- Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Clickable and switchable only; no timer or game loop exists yet.
 - Map: pinch to zoom, tap and drag to pan; a much larger city map with at least 20 zones.
 
 Open: character detail view, what happens after a mission is sent, control saturation scale, how stale information is aged, fantasy city map art direction (see [../notes/open-questions.md](../notes/open-questions.md) item 1c).

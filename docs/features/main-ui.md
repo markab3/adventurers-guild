@@ -24,6 +24,8 @@ Owner statements of 2026-12-28 (verbatim):
 
 > "Add time controls at the top - play, pause, 2x. They can do nothing really for now because we don't have a timer or game loop I think. Just make them clickable and you can switch between them."
 
+> "Put time controls at the top right - floating over the map" (2026-12-28 refinement of the time-controls statement above; the original statement stays as given)
+
 > "Add a title screen that reads 'Underhanded Empire' which will be the title going forward. It should have a New Game button that goes to the map view and a Continue Game button that does nothing for now."
 
 Consequences recorded from these statements (no further design is implied):
@@ -31,7 +33,7 @@ Consequences recorded from these statements (no further design is implied):
 - **Title.** The game's title is "Underhanded Empire" going forward. The repository, solution, namespaces, Android package id and folders are not renamed (open question, item 1d in [open-questions.md](../notes/open-questions.md)).
 - **Map controls.** Pinch to zoom and tap and drag to pan, as normal gestures. This replaces the earlier "map fits its area, no pan or zoom" behaviour once built. Tapping a district to select it stays (chosen).
 - **Map size.** The city map is to be much larger, with at least 20 zones. The 11-district MOCK map is below that.
-- **Time controls.** Controls at the top: play, pause and 2x. For now they do nothing beyond being clickable and switching between them (there is no timer or game loop). What the speeds mean is not decided.
+- **Time controls.** Controls at the top right, floating over the map (refinement, not in the status bar): play, pause and 2x. For now they do nothing beyond being clickable and switching between them (there is no timer or game loop). What the speeds mean is not decided.
 - **Title screen.** Shows the text "Underhanded Empire". A New Game button goes to the map view; a Continue Game button does nothing for now.
 
 **Superseded** (2026-12-25, changed by the owner for Android by the first statement above): "Main UI: overhead map view of the city on the left, a panel on the right for controls."
@@ -75,7 +77,7 @@ List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, c
 - Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
 - Portraits are the generic procedural silhouette; no art was produced.
 
-Not built yet (owner statements of 2026-12-28, see Owner Statements): map pinch zoom and drag pan, a map of at least 20 zones, the time controls (play, pause, 2x; clickable and switchable, no effect until a timer or game loop exists) and the title screen (New Game to the map view, Continue Game does nothing for now).
+Not built yet (owner statements of 2026-12-28, see Owner Statements): map pinch zoom and drag pan, a map of at least 20 zones, the time controls (play, pause, 2x; top right, floating over the map; clickable and switchable, no effect until a timer or game loop exists) and the title screen (New Game to the map view, Continue Game does nothing for now).
 
 Everything else: TBD.
 
