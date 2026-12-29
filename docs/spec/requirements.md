@@ -32,7 +32,7 @@ REQ-005: The guild has an infamy level that makes missions harder and directs au
 REQ-006: Other guilds exist and are played by the computer. Their number and behaviour are TBD.
   *Testable when:* a new game contains at least one computer-controlled other guild (number TBD).
 
-REQ-007: Characters who cannot be paid at the end of the month might leave. The chance, which characters and any warning are TBD. See [monthly-cycle.md](../features/monthly-cycle.md).
+REQ-007: Characters who cannot be paid at the end of the month might leave. Defined by the owner statement of 2026-12-29 as REQ-018 (random characters are dropped until the rest can be paid); any warning is TBD. See [monthly-cycle.md](../features/monthly-cycle.md).
   *Testable when:* TBD (needs the owner's chance).
 
 REQ-008: A character gains a level by successfully completing missions, following the sequence 1, 2, 3, 5, 8, 13, 21, 34, 55 successful missions for successive levels, and the requirement stays 55 after that (owner, 2026-12-28: "Repeat at 55"). The owner's numbers are read as successes needed per level counted since the previous level-up (chosen, owner may change; see [characters.md](../features/characters.md)). See [character-progression.md](../features/character-progression.md).
@@ -55,6 +55,18 @@ REQ-013: A character assigned to a mission is busy for the duration of the missi
 
 REQ-014: A mission can be started only when every one of its skill requirements is covered by the assigned characters (owner, 2026-12-28: missions require skills, and once the characters are chosen it can be started; the "only when" is a reading, see [missions.md](../features/missions.md)).
   *Testable when:* a mission with requirements (Lockpicking, 2) and (Intimidation, 1) cannot be started when one of them is uncovered and can be started when both are covered, by one character or by two.
+
+REQ-015: The gold in the guild's coffers is an actual value, not a display constant (owner, 2026-12-29: "I want to have the gold that you have in your coffers be an actual value"). See [guild-finances.md](../features/guild-finances.md).
+  *Testable when:* the guild has a gold value that can be read; mission rewards and payments change that value and the value shown equals it; it is never negative (the never-negative part is a reading, chosen).
+
+REQ-016: When the player hires someone, the available gold decreases (owner, 2026-12-29: "when you hire someone it should decrease from the available gold"). The amount is the candidate's hire fee and a hire the gold cannot cover is refused (both readings, chosen, owner may change). See [guild-finances.md](../features/guild-finances.md).
+  *Testable when:* with gold G and a candidate with fee F <= G, after hiring the gold is G - F, deducted once, and the character is on the roster; with F > G the hire is refused, gold stays G and the roster is unchanged.
+
+REQ-017: At the end of the month the guild's gold is reduced by the amount its characters demand (owner, 2026-12-29: "At the end of the month it should deduct the amount that your characters demand"). The month end is the game calendar month boundary and the amount is the sum of every rostered character's monthly wage (both readings, chosen, owner may change). See [monthly-cycle.md](../features/monthly-cycle.md), [guild-finances.md](../features/guild-finances.md).
+  *Testable when:* with enough gold, when the game date moves from the last day of a month to the first of the next, gold decreases by the sum of the roster's wages, once per month boundary.
+
+REQ-018: If the guild cannot pay everyone at month end, a character is picked at random and dropped from the roster, repeated until the guild can afford to pay everyone left (owner, 2026-12-29: "pick a character at random and drop them from the list until you can afford to pay everyone you have"). See [guild-finances.md](../features/guild-finances.md).
+  *Testable when:* with gold below the roster's wage sum, at month end randomly chosen characters are removed one at a time until the remaining wage sum is at most the gold, the remaining wage sum is then deducted, and gold is not negative; with a fixed random seed the same characters are dropped in the same order.
 
 ## Non-Functional Requirements
 

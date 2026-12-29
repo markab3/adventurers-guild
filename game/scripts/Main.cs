@@ -83,7 +83,11 @@ public partial class Main : Control
         MissionPlay.End();
     }
 
-    void ShowGold() => GetNode<Label>("%GoldLabel").Text = $"GOLD {MissionPlay.Gold:N0}";
+    void ShowGold()
+    {
+        GetNode<Label>("%GoldLabel").Text = $"GOLD {MissionPlay.Gold:N0}";
+        GetNode<Label>("%WagesLabel").Text = $"(-{MockData.Guild.TotalMonthlyWages:N0})";
+    }
 
     /// <summary>Shows exactly one of Map, Guild, Hires, Holdings (0..3).</summary>
     public void ShowScreen(int index)
@@ -94,8 +98,7 @@ public partial class Main : Control
 
     void ShowMockStatus()
     {
-        GetNode<Label>("%GoldLabel").Text = $"GOLD {MockData.Gold:N0}";
-        GetNode<Label>("%WagesLabel").Text = $"(-{MockData.WagesDue:N0})";
+        ShowGold();
 
         var pips = GetNode<HBoxContainer>("%Pips");
         for (int i = 0; i < MockData.InfamyPipCount; i++)

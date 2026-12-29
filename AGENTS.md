@@ -75,6 +75,7 @@ docs/
 │   ├── game-clock.md                   # Game days, date, clock speed
 │   ├── guild-assets.md
 │   ├── monthly-cycle.md
+│   ├── guild-finances.md               # Gold, hiring cost, month-end wages, dropping
 │   ├── infamy.md
 │   ├── victory-and-rivals.md
 │   └── main-ui.md
@@ -101,4 +102,5 @@ docs/
 | What is and isn't required | `docs/spec/requirements.md` |
 | What the owner has not decided | `docs/notes/open-questions.md` |
 | How missions and the game clock work | `docs/features/missions.md`, `docs/features/game-clock.md` |
+| How gold, hiring cost and month-end pay work | `docs/features/guild-finances.md`, `docs/features/monthly-cycle.md` |
 | What the UI should look like | `docs/mockups/README.md`, `docs/features/main-ui.md` |

@@ -123,9 +123,24 @@ The 17 owner mission names are all in the file. MOCK requirements: Heist = Lockp
 
 **Coverage** (`MissionCoverage.Evaluate`): per requirement, the list of assigned characters who hold the skill at the level or more (never added up across characters; one character may cover several). `CanStart` needs every requirement covered, `teamMin <= team <= teamMax` and everyone Available; `Problems` gives the reasons. `Contributions` maps each roster character to the requirements they could cover alone (for the dialog).
 
-**Runner** (`MissionRunner`): `Start(mission, team, district, today)` validates (district type, no duplicate character, coverage, size, availability), marks the team Busy and records `finish = today + durationDays`. `Advance(date)` (hooked to `GameClock.DayAdvanced` with `Attach`) first frees recovered characters, then resolves every mission with `finish <= date` in start order. Rolls from the injected `Random`: `NextDouble() < chance` is success; on failure `NextDouble()` picks the weighted consequence and, for Wounded or Imprisoned, `Next(teamSize)` picks ONE victim. Success: gold added, attempt and success counted for every participant through `CharacterProgression.RecordMission` (so a pending level-up appears at the thresholds). Failure: attempt counted. Result record `MissionResult` (success, chance, roll, gold, failure kind, control lost, per-character outcome, level-up gained, summary text). Control lost is accumulated per district (`ControlLost(districtId)`); the caller applies it.
+**Runner** (`MissionRunner`): `Start(mission, team, district, today)` validates (district type, no duplicate character, coverage, size, availability), marks the team Busy and records `finish = today + durationDays`. `Advance(date)` (hooked to `GameClock.DayAdvanced` with `Attach`) first frees recovered characters, then resolves every mission with `finish <= date` in start order. Rolls from the injected `Random`: `NextDouble() < chance` is success; on failure `NextDouble()` picks the weighted consequence and, for Wounded or Imprisoned, `Next(teamSize)` picks ONE victim. Success: gold credited to the `GuildState` (the runner holds no gold; see "Guild state" below), attempt and success counted for every participant through `CharacterProgression.RecordMission` (so a pending level-up appears at the thresholds). Failure: attempt counted. Result record `MissionResult` (success, chance, roll, gold, failure kind, control lost, per-character outcome, level-up gained, summary text). Control lost is accumulated per district (`ControlLost(districtId)`); the caller applies it.
 
 Recruit generation: a new recruit has level 1 and ONE random skill at level 1 among those whose stat is at least 10 (`HireGenerator`, tested over 300 seeds). When no stat reaches 10 no skill is legal and the recruit has no skill (chosen: never an illegal skill; the random stat ranges make this rare). Stats are never changed after generation.
+
+### Guild state (chosen, owner may change; built as Core logic 2026-12-29)
+
+Owner-stated (verbatim in [guild-finances.md](../features/guild-finances.md)): the gold is an actual value, hiring decreases it, wages are deducted at month end, random characters are dropped when it cannot cover everyone. Field names and shapes below are chosen. Code: `GuildState.cs`, `MonthEnd.cs` in `src/AdventurersGuild.Core`; no Godot dependency. Nothing is saved yet.
+
+| Entity / field | Meaning |
+|---|---|
+| `GuildState.Gold` | Int, never negative. Starts at the MOCK 1,240 (`MockData.Gold`); hire fees and wages reduce it, mission rewards raise it |
+| `GuildState.Roster` | List of `GuildMember`, in the order they joined |
+| `GuildMember` | `Id`, `Name`, `Role`, `PortraitId`, ability scores, `MonthlyWage` and a `MissionAgent` (status and progression, see above). Wage and scores come from the hire candidate (MOCK values) |
+| `GuildState.TotalMonthlyWages` | Sum of `MonthlyWage` over the whole roster, whatever the status |
+| `HireResult` | `Hired` or `NotEnoughGold` with `Shortfall` (fee minus gold) and the new member |
+| `MonthEndResult` | `Month`, `Year` (the month paid for), `TotalDue` (before dropping), `Dropped` (members, in drop order), `TotalPaid`, `GoldBefore`, `GoldAfter`, `RosterEmpty` |
+
+`MissionRunner` holds no gold: it credits rewards to the `GuildState` it is given. In the game, `MockData.Guild` holds the `GuildState`, `MockData.Characters` are UI views of its roster, and `MissionPlay.Begin` wires `MonthEnd` to the clock.
 
 ## Persistence and Save Format
 

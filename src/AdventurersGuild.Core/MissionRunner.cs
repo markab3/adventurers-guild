@@ -50,21 +50,48 @@ public sealed class MissionRunner
     readonly List<MissionAgent> _recovering = new();
     readonly Dictionary<string, int> _controlLost = new(StringComparer.Ordinal);
 
-    public MissionRunner(MissionSettings settings, Random rng, int startingGold = 0)
+    public MissionRunner(MissionSettings settings, Random rng, GuildState guild)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
-        Gold = startingGold;
+        Guild = guild ?? throw new ArgumentNullException(nameof(guild));
     }
 
-    /// <summary>The guild's gold. Only mission rewards change it here (pay and income are out of scope).</summary>
-    public int Gold { get; private set; }
+    /// <summary>The guild state that owns the gold; mission rewards are credited to it.</summary>
+    public GuildState Guild { get; }
 
     /// <summary>Missions in progress, in start order.</summary>
     public IReadOnlyList<ActiveMission> Active => _active;
 
     /// <summary>Total control lost in a district through failed missions (0 when none). The caller applies it to its control value.</summary>
     public int ControlLost(string districtId) => _controlLost.TryGetValue(districtId, out var v) ? v : 0;
+
+    /// <summary>Raised when a mission ends with no outcome because its last participant left the guild (see <see cref="RemoveParticipant"/>).</summary>
+    public event Action<ActiveMission>? MissionCancelled;
+
+    /// <summary>
+    /// A character left the guild (dropped at month end): removes them from any active mission and from recovery tracking.
+    /// The mission continues with the remaining participants; when none remain it ends with no outcome and no reward
+    /// (chosen, owner may change). Returns the mission affected, or null.
+    /// </summary>
+    public ActiveMission? RemoveParticipant(MissionAgent agent)
+    {
+        ArgumentNullException.ThrowIfNull(agent);
+        _recovering.Remove(agent);
+        int i = _active.FindIndex(m => m.Team.Any(t => t.Id == agent.Id));
+        if (i < 0) return null;
+        var m = _active[i];
+        var team = m.Team.Where(t => t.Id != agent.Id).ToList();
+        if (team.Count == 0)
+        {
+            _active.RemoveAt(i);
+            MissionCancelled?.Invoke(m);
+            return m;
+        }
+        var updated = m with { Team = team };
+        _active[i] = updated;
+        return updated;
+    }
 
     /// <summary>Raised for each mission as it finishes, before <see cref="Advance"/> returns.</summary>
     public event Action<MissionResult>? MissionFinished;
@@ -161,7 +188,7 @@ public sealed class MissionRunner
         if (success)
         {
             gold = mission.RewardGold;
-            Gold += gold;
+            Guild.AddGold(gold);
         }
         else
         {

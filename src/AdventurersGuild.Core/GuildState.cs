@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AdventurersGuild.Core;
+
+/// <summary>
+/// A character on the guild's roster: identity, ability scores, monthly wage and the <see cref="MissionAgent"/>
+/// that carries status and progression. Wage and ability scores come from the hire (MOCK values for now).
+/// </summary>
+public sealed class GuildMember
+{
+    public GuildMember(string id, string name, string role, int portraitId, AbilityScores scores, int monthlyWage, CharacterProgression progress)
+    {
+        if (monthlyWage < 0) throw new ArgumentOutOfRangeException(nameof(monthlyWage));
+        Id = id ?? throw new ArgumentNullException(nameof(id));
+        Name = name ?? throw new ArgumentNullException(nameof(name));
+        Role = role ?? throw new ArgumentNullException(nameof(role));
+        PortraitId = portraitId;
+        Scores = scores ?? throw new ArgumentNullException(nameof(scores));
+        MonthlyWage = monthlyWage;
+        Agent = new MissionAgent(id, name, progress);
+    }
+
+    public string Id { get; }
+    public string Name { get; }
+    public string Role { get; }
+    /// <summary>Portrait id, kept from the hire candidate.</summary>
+    public int PortraitId { get; }
+    public AbilityScores Scores { get; }
+    /// <summary>What the character demands at each month end.</summary>
+    public int MonthlyWage { get; }
+    /// <summary>Status and progression as the mission logic sees them.</summary>
+    public MissionAgent Agent { get; }
+    public CharacterStatus Status => Agent.Status;
+}
+
+public enum HireOutcome { Hired, NotEnoughGold }
+
+/// <summary>Result of <see cref="GuildState.TryHire"/>. <see cref="Shortfall"/> is fee minus gold when refused, else 0. <see cref="Member"/> is set when hired.</summary>
+public sealed record HireResult(HireOutcome Outcome, int Shortfall, GuildMember? Member)
+{
+    public bool Hired => Outcome == HireOutcome.Hired;
+}
+
+/// <summary>
+/// The one authoritative record of the guild's gold and roster (owner statement 2026-12-29, docs/features/guild-finances.md).
+/// Gold is an int and never negative. Hiring deducts the candidate's fee; mission rewards add gold
+/// (<see cref="MissionRunner"/> credits them here); month-end wages are paid by <see cref="MonthEnd"/>.
+/// The roster holds everyone, whatever their status (busy, wounded and imprisoned are paid too; chosen, owner may change).
+/// </summary>
+public sealed class GuildState
+{
+    readonly List<GuildMember> _roster = new();
+
+    public GuildState(int startingGold, IEnumerable<GuildMember>? roster = null)
+    {
+        if (startingGold < 0) throw new ArgumentOutOfRangeException(nameof(startingGold));
+        Gold = startingGold;
+        if (roster != null)
+            foreach (var m in roster) Add(m);
+    }
+
+    /// <summary>The guild's gold, 0 or more.</summary>
+    public int Gold { get; private set; }
+
+    /// <summary>Everyone on the roster, in the order they joined.</summary>
+    public IReadOnlyList<GuildMember> Roster => _roster;
+
+    /// <summary>Sum of every rostered character's monthly wage: what the next month end asks for.</summary>
+    public int TotalMonthlyWages => _roster.Sum(m => m.MonthlyWage);
+
+    /// <summary>Raised after gold or the roster changed.</summary>
+    public event Action? Changed;
+
+    public GuildMember? Find(string id) => _roster.FirstOrDefault(m => m.Id == id);
+
+    /// <summary>
+    /// Hires <paramref name="candidate"/> under <paramref name="id"/> when gold covers the fee: the fee is deducted once and the
+    /// character joins with the candidate's name, role, portrait, scores, wage and skills. Otherwise nothing changes and the
+    /// result carries the exact shortfall.
+    /// </summary>
+    public HireResult TryHire(HireCandidate candidate, string id)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        ArgumentNullException.ThrowIfNull(id);
+        if (Find(id) != null) throw new ArgumentException($"Id '{id}' is already on the roster.", nameof(id));
+        if (candidate.Fee > Gold) return new HireResult(HireOutcome.NotEnoughGold, candidate.Fee - Gold, null);
+
+        Gold -= candidate.Fee;
+        var member = new GuildMember(id, candidate.Name, candidate.Role, candidate.PortraitId, candidate.Scores,
+            candidate.Wage, CharacterProgression.NewHire(candidate.Skills));
+        _roster.Add(member);
+        Changed?.Invoke();
+        return new HireResult(HireOutcome.Hired, 0, member);
+    }
+
+    /// <summary>Adds gold (a mission reward). Negative amounts are refused; use <see cref="Pay"/> to spend.</summary>
+    public void AddGold(int amount)
+    {
+        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), "Use Pay to spend gold.");
+        if (amount == 0) return;
+        Gold = checked(Gold + amount);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Deducts gold. Throws when the guild has less than <paramref name="amount"/>: gold never goes negative.</summary>
+    public void Pay(int amount)
+    {
+        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        if (amount > Gold) throw new InvalidOperationException($"Cannot pay {amount} with {Gold} gold.");
+        if (amount == 0) return;
+        Gold -= amount;
+        Changed?.Invoke();
+    }
+
+    /// <summary>Removes a character from the roster. Returns false when the id is not on it.</summary>
+    public bool RemoveCharacter(string id)
+    {
+        int i = _roster.FindIndex(m => m.Id == id);
+        if (i < 0) return false;
+        _roster.RemoveAt(i);
+        Changed?.Invoke();
+        return true;
+    }
+
+    void Add(GuildMember m)
+    {
+        ArgumentNullException.ThrowIfNull(m);
+        if (Find(m.Id) != null) throw new ArgumentException($"Id '{m.Id}' is already on the roster.");
+        _roster.Add(m);
+    }
+}

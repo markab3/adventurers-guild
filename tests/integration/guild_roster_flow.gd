@@ -81,6 +81,7 @@ func _initialize() -> void:
 	for r in rows(hires, "Hire_"):
 		var d := read_row(r)
 		d["wage"] = int(r.find_child("CostLabel", true, false).text.split("\u00b7")[1].strip_edges().split("g")[0])
+		d["fee"] = int(r.find_child("CostLabel", true, false).text.trim_prefix("Fee ").split("g")[0])
 		cands.append(d)
 	check("GR-02", cands.size() == 4, "%d candidates on offer (3 base + 1 MOCK extra)" % cands.size())
 	var names := cands.map(func(c): return c["name"])
@@ -109,6 +110,17 @@ func _initialize() -> void:
 		await tap_node(vpc, rows(hires, "Hire_")[0].find_child("HireButton", true, false))
 	var foot: Label = hires.find_child("Footnote", true, false)
 	check("GR-05", rows(hires, "Hire_").is_empty() and foot != null and foot.text == "No candidates left this month.", "empty state: '%s'" % (foot.text if foot else "<none>"))
+
+	# GR-21: each hire took its fee from the guild gold exactly once (REQ-016) and the wages total follows the roster (REQ-015).
+	var fee_sum := 0
+	var hire_wage_sum := 0
+	for c in cands:
+		fee_sum += c["fee"]
+		hire_wage_sum += c["wage"]
+	var gold_label: String = scene.get_node("%GoldLabel").text
+	var wages_label: String = scene.get_node("%WagesLabel").text
+	check("GR-21", gold_label.replace(",", "") == "GOLD %d" % (1240 - fee_sum), "gold label '%s' after fees %d (expected %d)" % [gold_label, fee_sum, 1240 - fee_sum])
+	check("GR-21", wages_label == "(-%d)" % (wage0 + hire_wage_sum), "wages label '%s' (expected %d)" % [wages_label, wage0 + hire_wage_sum])
 
 	# GR-06: every hired character is in the Guild list with the data shown on the Hires screen.
 	await tap_node(vpc, scene.get_node("%GuildTab"))

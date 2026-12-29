@@ -1,10 +1,10 @@
 # Monthly Cycle
 
-**Status:** Draft
+**Status:** Draft. Pay at month end is built as Core logic (2026-12-29); income from sections is not.
 
 ## Summary
 
-Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
+Owner-stated facts plus the month-end pay defined by the owner statement of 2026-12-29 (full behaviour in [guild-finances.md](guild-finances.md)). Everything else is TBD.
 
 ## Owner Statements
 
@@ -12,30 +12,45 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Characters must be paid at the end of each month.
 - Verbatim (2026-12-25): "If you can't pay your characters they might leave at the end of the month." Recorded meaning: unpaid characters might leave at month end. The chance, which characters, and any warning: TBD.
 
-Note (2026-12-28, no change to the cycle): missions now run on the [game clock](game-clock.md) and their durations count in game days ([missions.md](missions.md)). The owner has not said how long a month is in game days or whether months roll over automatically (TBD, [open-questions.md](../notes/open-questions.md) item 1g); this file's behaviour is unchanged.
+Note (2026-12-28): missions run on the [game clock](game-clock.md) and their durations count in game days ([missions.md](missions.md)). The owner has not said how long a month is in game days (TBD, [open-questions.md](../notes/open-questions.md) items 1g and 1h); calendar months were chosen on 2026-12-29 (below).
+
+Verbatim (owner, 2026-12-29), recorded also in [guild-finances.md](guild-finances.md) and [guild-roster.md](guild-roster.md):
+
+> "If it is not already implemented I want to implement the actual data behind your guild. I want to have the gold that you have in your coffers be an actual value and when you hire someone it should decrease from the available gold. At the end of the month it should deduct the amount that your characters demand. If you don't have enough gold to pay everyone, pick a character at random and drop them from the list until you can afford to pay everyone you have"
+
+This statement defines the earlier "might leave" rule: when the gold cannot pay everyone, random characters are dropped until the rest can be paid.
 
 ## Requirements Satisfied
 
-REQ-007
+REQ-007, REQ-017, REQ-018
 
 ## Behaviour
 
-TBD
+Built (Core `MonthEnd`, xUnit; interpretations chosen, owner may change, listed in [guild-finances.md](guild-finances.md)):
+
+- **When a month ends:** when the game date moves from the last day of a calendar month to the first day of the next (31 January to 1 February, 28 February to 1 March, 31 December 1312 to 1 January 1313; the existing no-leap-year calendar, [game-clock.md](game-clock.md)). It fires once per month, in order when several days pass at once, and never at game start.
+- **Pay:** total = sum of the monthly wages of everyone on the roster (busy, wounded and imprisoned included). While gold < total and the roster is not empty, one character is picked uniformly at random with a seeded random source and dropped from the roster; the total is recomputed. Then the remaining total is deducted from gold. Gold never goes below zero.
+- **Result:** `MonthEndResult` (month and year paid for, total due before dropping, characters dropped in order, total paid, gold before and after) and an event for the UI.
+- **Dropped on a mission:** removed from the mission; it continues with the others, or ends with no outcome and no reward when nobody remains.
+- Not built: section yields at month end, the monthly hires refresh, the UI result card, any warning before month end.
 
 ## Data
 
-TBD (see [data-model.md](../design/data-model.md))
+See [guild-finances.md](guild-finances.md) and [data-model.md](../design/data-model.md) "Guild state".
 
 ## Edge Cases
 
-TBD
+See [guild-finances.md](guild-finances.md): exact gold pays everyone, zero gold drops everyone (the roster can become empty; the no-characters lose condition is not built), two month ends in one jump pay twice.
 
 ## Open Questions
 
 Not decided by the owner; do not invent answers:
 
-- How a month passes (real time or turn based)
-- Pay amounts
-- Chance that an unpaid character leaves, which characters, and any warning (the owner said only "might leave at the end of the month")
+- How a month passes (real time or turn based): calendar months on the game clock were chosen, month length in game days is open
+- Pay amounts (MOCK values); starting gold (MOCK 1,240)
+- Whether the player gets a warning before month end
+- What happens at zero characters (lose condition not built)
+- Whether pay applies to imprisoned and wounded characters (chosen: yes)
+- What a dropped character on a mission does to the mission (chosen: see Behaviour)
 - Win/lose conditions: see [victory-and-rivals.md](victory-and-rivals.md)
 - Order of end-of-month processing

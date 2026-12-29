@@ -15,7 +15,7 @@ namespace AdventurersGuild.Missions;
 public static class MissionPlay
 {
     static GameClock _clock = new();
-    static MissionRunner _runner = new(MissionCatalogue.Default.Settings, new Random(MockData.MissionSeed), MockData.Gold);
+    static MissionRunner _runner = new(MissionCatalogue.Default.Settings, new Random(MockData.MissionSeed), MockData.Guild);
     static readonly Dictionary<string, string> _districtNames = new(StringComparer.Ordinal);
     static readonly Dictionary<string, MissionDistrict> _districts = new(StringComparer.Ordinal);
 
@@ -30,6 +30,11 @@ public static class MissionPlay
     /// <summary>Raised for each mission as it finishes (after the characters' status is updated), before <see cref="Changed"/>.</summary>
     public static event Action<MissionResult>? Finished;
 
+    /// <summary>Raised after each month-end pay (the result card is a separate card).</summary>
+    public static event Action<MonthEndResult>? MonthPaid;
+
+    static MonthEnd? _monthEnd;
+
     /// <summary>
     /// Starts a new session on <paramref name="clock"/>: the MOCK roster is restored, the runner is created with the
     /// MOCK seed and attached to the clock, and the two MOCK starting situations are set up (Sela on a mission,
@@ -41,9 +46,15 @@ public static class MissionPlay
         _districtNames.Clear();
         _districts.Clear();
         MockData.ResetCharacters();
-        _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Gold);
+        _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild);
         _runner.MissionFinished += r => Finished?.Invoke(r);
+        _runner.MissionCancelled += _ => Changed?.Invoke();
         _runner.Attach(clock);
+        // Month end after the runner, so missions finishing on the first of a month are resolved before wages are paid.
+        _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner);
+        _monthEnd.MonthPaid += r => MonthPaid?.Invoke(r);
+        _monthEnd.Attach(clock);
+        MockData.Guild.Changed += () => Changed?.Invoke();   // gold or roster changed (hire, reward, wages)
         clock.DayAdvanced += _ => Changed?.Invoke();
 
         var jory = MockData.Characters.First(c => c.Id == MockData.StartWoundedCharacterId).Agent;
@@ -64,7 +75,7 @@ public static class MissionPlay
     public static void End()
     {
         _clock = new GameClock();
-        _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Gold);
+        _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild);
         _districtNames.Clear();
         _districts.Clear();
     }
@@ -127,6 +138,6 @@ public static class MissionPlay
         return lost == 0 ? s : s with { Control = Math.Max(0, s.Control - lost) };
     }
 
-    /// <summary>The gold shown in the status bar: the MOCK starting gold plus mission rewards.</summary>
-    public static int Gold => _runner.Gold;
+    /// <summary>The gold shown in the status bar: the Core guild state's gold (MOCK start, hire fees, rewards, month-end wages).</summary>
+    public static int Gold => MockData.Guild.Gold;
 }
