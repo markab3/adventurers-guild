@@ -10,16 +10,21 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 - Each character gets a portrait, stats and skills.
 - Stats are the typical fantasy/D&D stats.
-- Skills are like Pickpocketing, Lock picking, etc.
+- Skills are like Pickpocketing, Lock picking, etc. (2026-12-25; the owner's skill list of 2026-12-28 below has no Pickpocketing, see [open-questions.md](../notes/open-questions.md) item 1f.)
 - Characters must be paid at the end of each month (see [monthly-cycle.md](monthly-cycle.md)).
 - Screen (owner, 2026-12-26, see [main-ui.md](main-ui.md)): "a screen that just lists out all your characters". A character detail view was not requested (open question in main-ui.md).
 
 - Portraits and names (owner, 2026-12-28), verbatim: "I've attached several sets of portraits. They should each have 9 512px by 512px portraits. Slice them up into individual portraits and add them to the game. Each character will get a random portrait and name when created."
 - Provenance of the portraits (owner, 2026-12-28), verbatim: "These were generated on chatgpt and Gemini". The owner also said (verbatim): "All female portraits and all sets of 9 where someone is holding a dagger came from Gemini (this is 4 sets). The rest (all male - 2 sets) were from chatgpt". The concierge mapped this to set numbers (Gemini = sets 1, 2, 3, 5; ChatGPT = sets 4, 6; see `game/assets/portraits/SOURCE.md`); the owner did not name set numbers. See [open-questions.md](../notes/open-questions.md) item 1e.
 
+- Level, mission counts and level-ups (owner, 2026-12-28), verbatim: "Characters have a level and a running count of missions attempted and missions successfully completed. Characters gain a level when they successfully complete missions, scaling per fibbonacci sequence. So to gain a level at level 1, successfully complete 1 mission. To gain the next level, you must successfully complete 2. Then 3, 5, 8, 13, 21, 34, 55. Repeat at 55, but realistically I don't think it will get to that point in a game."
+- Level-up screen (owner, 2026-12-28), verbatim: "When a character earns a level, put a button with a green upward arrow on their profile row in the guild screen that lists characters. Clicking that button opens a screen that shows the information from the listing at the top and then lists all skills below. Skills have up to three levels. Show a circle for each level next to each skill and fill in with dark blue if the character already has that skill at that level. Click on a skill name to level it up. Have save and cancel buttons pinned to the bottom of the screen."
+- Skill requirements (owner, 2026-12-28), verbatim: "Skills have a stat basis. To take the first level in a skill you must have 10 in the relevant stat. Second requires 13, third 16. You have to take level 1 before level 2 before level 3 of course."
+- Skill list (owner, 2026-12-28): name and stat basis, see the skills table below.
+
 ## Requirements Satisfied
 
-TBD (no requirements defined yet)
+REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md))
 
 ## Behaviour
 
@@ -33,9 +38,68 @@ Implemented with MOCK data (2026-12-28); everything marked chosen may be changed
 - **Where it is used.** The starting MOCK roster and the monthly hire candidates. Hiring keeps the candidate's name and portrait. The starting roster's names changed from the mockup names to random ones; roles, stats and skills are unchanged.
 - **Identity is data (chosen).** A character carries `Name` and `PortraitId` (1 to 54), so a later save can store them. Nothing is saved yet.
 
+### Levels and mission counts
+
+Stated by the owner (see above): a character has a level and running counts of missions attempted and missions successfully completed; a level is gained by successfully completing missions, in the Fibonacci-style sequence 1, 2, 3, 5, 8, 13, 21, 34, 55, repeating at 55.
+
+Chosen, owner may change (interpretations, not owner statements):
+
+- The sequence numbers are the successful missions needed for **each next level, counted since the previous level-up**, not cumulative totals. After 55 the requirement stays 55 ("repeat at 55").
+- Characters start at level 1 (implied by the owner's example "at level 1, successfully complete 1 mission").
+- No maximum level (the owner did not state one).
+- The two counts have no source yet: mission resolution is undecided by the owner, so nothing records an attempt or a success. A DEBUG control exists for testing only (see [character-progression.md](character-progression.md)).
+
+| Level change | Successful missions needed (since the previous level-up) | Running total of successes at that level-up |
+|---|---|---|
+| 1 to 2 | 1 | 1 |
+| 2 to 3 | 2 | 3 |
+| 3 to 4 | 3 | 6 |
+| 4 to 5 | 5 | 11 |
+| 5 to 6 | 8 | 19 |
+| 6 to 7 | 13 | 32 |
+| 7 to 8 | 21 | 53 |
+| 8 to 9 | 34 | 87 |
+| 9 to 10 | 55 | 142 |
+| each level after 10 | 55 | +55 each |
+
+The running total column is arithmetic from the chosen reading above. Flow and screen: [character-progression.md](character-progression.md).
+
+### Skills
+
+Owner statements above. Each skill has up to three levels and a stat basis. To take level 1 the character needs 10 in the stat, level 2 needs 13, level 3 needs 16, and levels are taken in order (1, then 2, then 3).
+
+| Skill | Stat basis | Level 1 needs | Level 2 needs | Level 3 needs |
+|---|---|---|---|---|
+| Alchemy | Int | Int 10 | Int 13 | Int 16 |
+| Acrobatics | Dex | Dex 10 | Dex 13 | Dex 16 |
+| Arcane Spellcasting | Int | Int 10 | Int 13 | Int 16 |
+| Combat: Ranged Weapons | Dex | Dex 10 | Dex 13 | Dex 16 |
+| Combat: Melee Weapons | Str | Str 10 | Str 13 | Str 16 |
+| Deception | Cha | Cha 10 | Cha 13 | Cha 16 |
+| Disguise | Cha | Cha 10 | Cha 13 | Cha 16 |
+| Divine Spellcasting | Wis | Wis 10 | Wis 13 | Wis 16 |
+| Gather Information | Cha | Cha 10 | Cha 13 | Cha 16 |
+| History | Int | Int 10 | Int 13 | Int 16 |
+| Intimidation | Str | Str 10 | Str 13 | Str 16 |
+| Lockpicking | Dex | Dex 10 | Dex 13 | Dex 16 |
+| Magic Items | Int | Int 10 | Int 13 | Int 16 |
+| Medicine | Wis | Wis 10 | Wis 13 | Wis 16 |
+| Nature | Wis | Wis 10 | Wis 13 | Wis 16 |
+| Persuasion | Cha | Cha 10 | Cha 13 | Cha 16 |
+| Poisons | Int | Int 10 | Int 13 | Int 16 |
+| Politics | Cha | Cha 10 | Cha 13 | Cha 16 |
+| Religion | Wis | Wis 10 | Wis 13 | Wis 16 |
+| Stealth | Dex | Dex 10 | Dex 13 | Dex 16 |
+| Streetwise | Cha | Cha 10 | Cha 13 | Cha 16 |
+| Thievery | Dex | Dex 10 | Dex 13 | Dex 16 |
+| Tracking | Wis | Wis 10 | Wis 13 | Wis 16 |
+| Traps | Dex | Dex 10 | Dex 13 | Dex 16 |
+
+Chosen, owner may change: these 24 skills replace the earlier MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling). Stat abbreviations: Str = Strength, Dex = Dexterity, Int = Intelligence, Wis = Wisdom, Cha = Charisma. Nothing in the owner statements says which skills characters start with, or whether a stat must stay at or above the requirement after a skill is taken (open questions).
+
 ## Data
 
-Name and portrait id are character fields, see [data-model.md](../design/data-model.md). Other fields: TBD.
+Name and portrait id are character fields, see [data-model.md](../design/data-model.md). Level, mission counts, pending level-ups and skill levels (chosen) are listed there too.
 
 ## Edge Cases
 
@@ -46,7 +110,6 @@ TBD
 Not decided by the owner; do not invent answers:
 
 - Exact stat list and value ranges
-- Full skill list and skill level range
-- How skills and stats change over time
+- Resolved by the owner (2026-12-28): the skill list (24 skills) and the skill level range (0 to 3). Still open: starting level and skills, how many skill levels a character level gives, how stats change over time (see [open-questions.md](../notes/open-questions.md) item 1f)
 - Final art, licence and store disclosure for the AI-generated portraits (open-questions.md item 1e)
 - Final name lists (the current ones are MOCK)

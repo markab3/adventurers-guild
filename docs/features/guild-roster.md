@@ -10,14 +10,16 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 - The guild has a roster of characters of the typical fantasy thieves guild variety: Pickpockets, Burglars, Strong-arms etc.
 - Screens (owner, 2026-12-26, see [main-ui.md](main-ui.md)): "a screen that just lists out all your characters; a screen listing available hires (this changes every month - base is 3 randomized candidates with possibly more from areas under your control)".
+- Level-up button and screen (owner, 2026-12-28), verbatim: "When a character earns a level, put a button with a green upward arrow on their profile row in the guild screen that lists characters. Clicking that button opens a screen that shows the information from the listing at the top and then lists all skills below. Skills have up to three levels. Show a circle for each level next to each skill and fill in with dark blue if the character already has that skill at that level. Click on a skill name to level it up. Have save and cancel buttons pinned to the bottom of the screen." Full statements in [character-progression.md](character-progression.md).
 
 ## Requirements Satisfied
 
-TBD (no requirements defined yet)
+REQ-009 to REQ-011 (via [character-progression.md](character-progression.md))
 
 ## Behaviour
 
 - Every character in the roster and every hire candidate has a random name and portrait given at creation (owner, 2026-12-28, see [characters.md](characters.md)). The starting MOCK roster and the monthly hire candidates both use the Core `CharacterGenerator`. Candidate portraits (and names) avoid those of the current roster and of each other while unused ones remain (chosen, owner may change). Hiring keeps the candidate's name and portrait.
+- Level-up button (owner-stated; spec only, not built). When a character earns a level, their row in the Guild screen shows a button with a green upward arrow. Tapping it opens the level-up screen for that character. Chosen, owner may change: the button stays while the character has pending level-ups. See [character-progression.md](character-progression.md).
 - Everything else: TBD.
 
 ## Data

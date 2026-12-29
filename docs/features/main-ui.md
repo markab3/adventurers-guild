@@ -72,10 +72,16 @@ Mission dialog (implemented with MOCK data, card 4 of 5; layout per `mockups/mis
 
 List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, chosen, owner may change; see [frontend.md](../design/frontend.md) "List Screens"):
 
-- Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA) and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question).
+- Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA) and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question). Owner 2026-12-28: a character who earned a level also shows a green upward arrow button on the row, opening the level-up screen (specified, not built).
 - Hires: this month's candidates, each with portrait, name, source, role, stats, skills, fee, wage and a Hire button that moves the character into the MOCK roster. Owner statement: changes every month, base is 3 randomized candidates, possibly more from areas under your control. The generator is plain Core logic with a seeded `Random` (same seed, same candidates; always 3 base; extras are a parameter). All names, stat ranges, wages, fees, the seed and the one extra candidate "from a controlled slum" are MOCK. Not implemented: the monthly refresh itself, fee payment, how many extras an area yields.
 - Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
 - Portraits are the owner's art (54 square images, see [characters.md](characters.md)), drawn in a square 56 px frame with a gold border (chosen; the mockups showed a 6:7 silhouette). Names and portraits are random per character; the MOCK name lists are in `game/data/mock_character_names.json`.
+
+Level-up screen (owner statement 2026-12-28, verbatim in [character-progression.md](character-progression.md); spec only, not built; layout details chosen, owner may change):
+
+- Opened from the green upward arrow button on a character's row in the Guild screen. Shows the Guild listing information for that character at the top and all skills below, each with three circles (filled dark blue for levels held). Clicking a skill name levels it up.
+- **Save and Cancel are pinned to the bottom of the screen** (owner-stated): they stay in view while the skill list scrolls.
+- Skills that cannot be taken are greyed with the reason, as in the mission dialog (chosen).
 
 Time controls (owner statements 2026-12-28, see Owner Statements; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Time Controls"). **Not tested on a device**, only in headless Godot with pushed input events:
 
@@ -122,6 +128,7 @@ Not decided by the owner; do not invent answers:
 - What the time speeds mean once a timer or game loop exists (what play, pause and 2x change; how time relates to the month)
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does when there is no save
 - Title screen art and music
+- Level-up screen: full screen or modal, and whether the tab bar stays visible (the owner stated only that Save and Cancel are pinned to the bottom)
 - Whether the player can return to the title screen from the game (e.g. a menu button or the Android back button); none exists
 - Whether the time controls stay visible when a mission dialog or other modal is open, on other screens, or hide, and what Pause means for the UI (nothing is paused today)
 - Where the time controls go if the status bar is meant to hold them after all (owner moved them over the map on 2026-12-28)

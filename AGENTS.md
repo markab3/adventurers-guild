@@ -68,6 +68,7 @@ docs/
 │   ├── _template.md
 │   ├── guild-roster.md
 │   ├── characters.md
+│   ├── character-progression.md        # Levels, skill levels, level-up screen
 │   ├── city-map.md
 │   ├── section-types-and-yields.md
 │   ├── missions.md

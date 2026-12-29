@@ -7,7 +7,8 @@ One file per game system. Each file defines how that system behaves and is the a
 | File | System |
 |---|---|
 | [guild-roster.md](guild-roster.md) | The guild's roster of characters |
-| [characters.md](characters.md) | Stats, skills, portraits |
+| [characters.md](characters.md) | Stats, skills, levels, portraits |
+| [character-progression.md](character-progression.md) | Levels, skill levels, level-up screen |
 | [city-map.md](city-map.md) | Sections, control, territory |
 | [section-types-and-yields.md](section-types-and-yields.md) | Section types and monthly yields |
 | [missions.md](missions.md) | Assigning characters to work in sections |
