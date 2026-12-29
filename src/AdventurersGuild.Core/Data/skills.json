@@ -1,0 +1,29 @@
+{
+  "note": "The 24 skills and their stat basis, owner statement 2026-12-28 (docs/features/characters.md). Stat is one of Str, Dex, Con, Int, Wis, Cha.",
+  "skills": [
+    { "name": "Alchemy", "stat": "Int" },
+    { "name": "Acrobatics", "stat": "Dex" },
+    { "name": "Arcane Spellcasting", "stat": "Int" },
+    { "name": "Combat: Ranged Weapons", "stat": "Dex" },
+    { "name": "Combat: Melee Weapons", "stat": "Str" },
+    { "name": "Deception", "stat": "Cha" },
+    { "name": "Disguise", "stat": "Cha" },
+    { "name": "Divine Spellcasting", "stat": "Wis" },
+    { "name": "Gather Information", "stat": "Cha" },
+    { "name": "History", "stat": "Int" },
+    { "name": "Intimidation", "stat": "Str" },
+    { "name": "Lockpicking", "stat": "Dex" },
+    { "name": "Magic Items", "stat": "Int" },
+    { "name": "Medicine", "stat": "Wis" },
+    { "name": "Nature", "stat": "Wis" },
+    { "name": "Persuasion", "stat": "Cha" },
+    { "name": "Poisons", "stat": "Int" },
+    { "name": "Politics", "stat": "Cha" },
+    { "name": "Religion", "stat": "Wis" },
+    { "name": "Stealth", "stat": "Dex" },
+    { "name": "Streetwise", "stat": "Cha" },
+    { "name": "Thievery", "stat": "Dex" },
+    { "name": "Tracking", "stat": "Wis" },
+    { "name": "Traps", "stat": "Dex" }
+  ]
+}

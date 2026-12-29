@@ -95,7 +95,11 @@ Owner statements above. Each skill has up to three levels and a stat basis. To t
 | Tracking | Wis | Wis 10 | Wis 13 | Wis 16 |
 | Traps | Dex | Dex 10 | Dex 13 | Dex 16 |
 
-Chosen, owner may change: these 24 skills replace the earlier MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling). Stat abbreviations: Str = Strength, Dex = Dexterity, Int = Intelligence, Wis = Wisdom, Cha = Charisma. Nothing in the owner statements says which skills characters start with, or whether a stat must stay at or above the requirement after a skill is taken (open questions).
+Owner update (2026-12-28), recorded: "Status growth is a no ... stats are static after the character is initially generated." and "Every recruit generally starts at level 1 with a random skill that their stats allow. Districts that provide extra recruits may provide recruits at level 2 with an additional skill or something, but we will get to that." Built: generated recruits have level 1, counts 0 and exactly one random level 1 skill their stats allow; no stat growth exists. Level 2 district recruits are future work.
+
+The MOCK starting roster keeps a few levelled skills and mission counts (placeholders) but every skill obeys the stat rule. Pim's MOCK Dex was raised from 9 to 10 so Pim can hold Thievery 1 and stay eligible for Pickpocket as before.
+
+Chosen, owner may change: these 24 skills replace the earlier MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling). Stat abbreviations: Str = Strength, Dex = Dexterity, Int = Intelligence, Wis = Wisdom, Cha = Charisma. Starting skills and stat growth are answered by the owner update above.
 
 ## Data
 

@@ -11,6 +11,13 @@ public sealed record AbilityScores(int Str, int Dex, int Con, int Int, int Wis, 
     {
         ("STR", Str), ("DEX", Dex), ("CON", Con), ("INT", Int), ("WIS", Wis), ("CHA", Cha),
     };
+
+    /// <summary>The score for a <see cref="Stat"/>.</summary>
+    public int Get(Stat stat) => stat switch
+    {
+        Stat.Str => Str, Stat.Dex => Dex, Stat.Con => Con, Stat.Int => Int, Stat.Wis => Wis, Stat.Cha => Cha,
+        _ => throw new ArgumentOutOfRangeException(nameof(stat)),
+    };
 }
 
 /// <summary>
@@ -43,6 +50,14 @@ public sealed record HirePool(
     int FeeMin, int FeeMax,
     int PortraitCount)
 {
+    /// <summary>
+    /// When set (owner, 2026-12-28), a candidate gets exactly ONE random skill at level 1, chosen from
+    /// <see cref="Skills"/> (matched by name) among those their stats allow (stat at least 10); none if no stat
+    /// reaches 10. The SkillCount and SkillLevel ranges are then unused. When null, skills and levels are drawn
+    /// from those ranges without any stat check (unit-test pools).
+    /// </summary>
+    public SkillCatalogue? Catalogue { get; init; }
+
     /// <summary>Throws <see cref="ArgumentException"/> when a list is empty or a range is reversed.</summary>
     public void Validate()
     {
@@ -106,11 +121,21 @@ public static class HireGenerator
         string role = pool.Roles[rng.Next(pool.Roles.Count)];
         var scores = new AbilityScores(Stat(), Stat(), Stat(), Stat(), Stat(), Stat());
 
-        int skillCount = rng.Next(pool.SkillCountMin, pool.SkillCountMax + 1);
-        var skillBag = new Bag(pool.Skills, rng);
         var skills = new Dictionary<string, int>();
-        for (int i = 0; i < skillCount; i++)
-            skills[skillBag.Take()] = rng.Next(pool.SkillLevelMin, pool.SkillLevelMax + 1);
+        if (pool.Catalogue == null)
+        {
+            int skillCount = rng.Next(pool.SkillCountMin, pool.SkillCountMax + 1);
+            var skillBag = new Bag(pool.Skills, rng);
+            for (int i = 0; i < skillCount; i++)
+                skills[skillBag.Take()] = rng.Next(pool.SkillLevelMin, pool.SkillLevelMax + 1);
+        }
+        else
+        {
+            // Owner (2026-12-28): a recruit starts at level 1 with one random skill that their stats allow.
+            // Stats are never changed after this point (no stat growth).
+            var legal = pool.Skills.Where(s => pool.Catalogue.TryGet(s, out var d) && SkillRules.MaxLevelForStat(scores.Get(d.Stat)) >= 1).ToList();
+            if (legal.Count > 0) skills[legal[rng.Next(legal.Count)]] = 1;
+        }
 
         int wage = rng.Next(pool.WageMin, pool.WageMax + 1);
         int fee = rng.Next(pool.FeeMin, pool.FeeMax + 1);

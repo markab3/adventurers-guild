@@ -58,15 +58,16 @@ Code: `CharacterIdentity`, `CharacterNamePool` and `CharacterGenerator` in `src/
 
 ### Character progression (chosen, owner may change)
 
-Owner-stated: a character has a level, running counts of missions attempted and successfully completed, and skills of up to three levels. The field names, types and the pending-level-ups field are chosen. Spec only, not built.
+Owner-stated: a character has a level, running counts of missions attempted and successfully completed, and skills of up to three levels. The field names, types and the pending-level-ups field are chosen. Built as `CharacterProgression` in `src/AdventurersGuild.Core/Progression.cs` (not saved anywhere yet); the table names the concepts, the C# properties are `Level`, `MissionsAttempted`, `MissionsSucceeded`, `SuccessesSinceLevelUp`, `PendingLevelUps`, `SkillLevels`. Stats (`AbilityScores`) are static after generation (owner, 2026-12-28).
 
 | Field | Meaning |
 |---|---|
 | `level` | Integer, at least 1. Characters start at 1 (chosen). No maximum (chosen) |
 | `missionsAttempted` | Running count, integer, 0 or more. No source until mission resolution exists |
+| `successesSinceLevelUp` | Successful missions counted towards the next level, restarts at 0 on each level-up (chosen) |
 | `missionsSucceeded` | Running count of missions successfully completed, integer, 0 or more. Level-ups follow the thresholds in `docs/features/characters.md` (counted since the previous level-up, chosen) |
 | `pendingLevelUps` | Levels earned whose skill level has not been taken yet, integer, 0 or more. Greater than 0 shows the green arrow button (chosen) |
-| `skills` | Map from skill id to skill level, integer 0 to 3. A missing skill is 0. The 24 skills and their stat basis are in `docs/features/characters.md` (chosen: skill ids are the lower-case names) |
+| `skills` | Map from skill id to skill level, integer 0 to 3. A missing skill is 0. The 24 skills and their stat basis are in `docs/features/characters.md` (chosen: keys are the skill names exactly as in `src/AdventurersGuild.Core/Data/skills.json`, for example `Combat: Melee Weapons`; the 24 skills and their stat are data in that file) |
 
 Stat requirement for skill level 1, 2, 3: 10, 13, 16 in the skill's stat (owner). Levels are taken in order (owner), so a saved value of 2 implies level 1 was held.
 

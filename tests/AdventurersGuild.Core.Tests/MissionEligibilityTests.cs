@@ -6,16 +6,16 @@ namespace AdventurersGuild.Core.Tests;
 
 public class MissionEligibilityTests
 {
-    static AgentState Agent(int pickpocketing = 0, bool away = false, string? awayDetail = null,
+    static AgentState Agent(int thievery = 0, bool away = false, string? awayDetail = null,
         bool injured = false, string? injuryDetail = null) =>
         new(away, awayDetail, injured, injuryDetail,
-            new Dictionary<string, int> { ["Pickpocketing"] = pickpocketing });
+            new Dictionary<string, int> { ["Thievery"] = thievery });
 
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(10)]
-    public void Pickpocket_NeedsPickpocketingOneOrMore_Eligible(int level)
+    public void Pickpocket_NeedsThieveryOneOrMore_Eligible(int level)
     {
         var r = MissionEligibility.Check(Agent(level), "Pickpocket");
         Assert.True(r.IsEligible);
@@ -27,7 +27,7 @@ public class MissionEligibilityTests
     {
         var r = MissionEligibility.Check(Agent(0), "Pickpocket");
         Assert.False(r.IsEligible);
-        Assert.Equal("Needs Pickpocketing 1+ (has 0)", r.Reason);
+        Assert.Equal("Needs Thievery 1+ (has 0)", r.Reason);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class MissionEligibilityTests
         var agent = new AgentState(false, null, false, null, new Dictionary<string, int> { ["Stealth"] = 3 });
         var r = MissionEligibility.Check(agent, "Pickpocket");
         Assert.False(r.IsEligible);
-        Assert.Equal("Needs Pickpocketing 1+ (has 0)", r.Reason);
+        Assert.Equal("Needs Thievery 1+ (has 0)", r.Reason);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class MissionEligibilityTests
     [Fact]
     public void SkillRequirement_Pickpocket()
     {
-        Assert.Equal(("Pickpocketing", 1), MissionEligibility.SkillRequirement("Pickpocket"));
+        Assert.Equal(("Thievery", 1), MissionEligibility.SkillRequirement("Pickpocket"));
     }
 
     [Theory]

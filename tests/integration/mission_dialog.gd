@@ -3,7 +3,7 @@
 #   godot --headless --path game --script "$PWD/tests/integration/mission_dialog.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # Expected names, skills, reasons and team sizes are MOCK placeholders from game/scripts/mock/MockData.cs;
-# the only real rules are Pickpocket needs Pickpocketing 1+, and away or injured characters are ineligible.
+# the only real rules are Pickpocket needs Thievery 1+, and away or injured characters are ineligible.
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
@@ -92,11 +92,11 @@ func _initialize() -> void:
 	check("MD-04", crow.size() == 6, "%d character rows" % crow.size())
 	var mira: Button = dlg.find_child("Row_mira", true, false)
 	check("MD-04", mira.find_child("Portrait", true, false) != null and mira.find_child("NameLabel", true, false).text.strip_edges() != "" and mira.find_child("Portrait", true, false).PortraitId >= 1, "portrait and name (random MOCK name)")
-	check("MD-04", mira.find_child("DetailLabel", true, false).text == "Pickpocket \u00b7 Pickpocketing 3", "detail '%s'" % mira.find_child("DetailLabel", true, false).text)
+	check("MD-04", mira.find_child("DetailLabel", true, false).text == "Pickpocket \u00b7 Thievery 3", "detail '%s'" % mira.find_child("DetailLabel", true, false).text)
 
 	# MD-05: ineligible rows (Pickpocket): Brakk level 0, Sela away, Jory injured. Reason laid over, row disabled.
 	var expect := {
-		"brakk": "Needs Pickpocketing 1+ (has 0)",
+		"brakk": "Needs Thievery 1+ (has 0)",
 		"sela": "Away on a mission: Burglary, Noble Qtr",
 		"jory": "Injured, recovers next month",
 	}

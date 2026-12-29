@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AdventurersGuild.Core;
+
+/// <summary>
+/// How many successful missions a level-up needs. Owner statement (2026-12-28): 1, 2, 3, 5, 8, 13, 21, 34, 55,
+/// "Repeat at 55". Chosen, owner may change: each number is the count needed for the NEXT level, counted since
+/// the previous level-up (not a cumulative total); characters start at level 1; there is no maximum level.
+/// </summary>
+public static class LevelThresholds
+{
+    public static readonly IReadOnlyList<int> Sequence = new[] { 1, 2, 3, 5, 8, 13, 21, 34, 55 };
+
+    /// <summary>Successes since the last level-up that a character of <paramref name="level"/> needs to reach the next level.</summary>
+    public static int SuccessesNeeded(int level)
+    {
+        if (level < 1) throw new ArgumentOutOfRangeException(nameof(level), "Levels start at 1.");
+        return Sequence[Math.Min(level - 1, Sequence.Count - 1)];
+    }
+}
+
+/// <summary>
+/// A character's progression: level, mission counts, unspent level-ups and skill levels. Immutable plain data;
+/// every change returns a new instance, so a staged copy can be dropped without touching the original.
+/// Skills are keyed by catalogue name; a skill not listed is level 0.
+/// </summary>
+public sealed class CharacterProgression
+{
+    public int Level { get; }
+    public int MissionsAttempted { get; }
+    public int MissionsSucceeded { get; }
+    /// <summary>Successes counted towards the next level (reset to 0 at each level-up).</summary>
+    public int SuccessesSinceLevelUp { get; }
+    /// <summary>Levels earned whose skill level has not been taken yet (chosen: one skill level per level).</summary>
+    public int PendingLevelUps { get; }
+    public IReadOnlyDictionary<string, int> SkillLevels { get; }
+
+    public CharacterProgression(
+        int level, int missionsAttempted, int missionsSucceeded, int successesSinceLevelUp, int pendingLevelUps,
+        IEnumerable<KeyValuePair<string, int>>? skillLevels = null)
+    {
+        if (level < 1) throw new ArgumentOutOfRangeException(nameof(level), "Levels start at 1.");
+        if (missionsAttempted < 0) throw new ArgumentOutOfRangeException(nameof(missionsAttempted));
+        if (missionsSucceeded < 0 || missionsSucceeded > missionsAttempted)
+            throw new ArgumentOutOfRangeException(nameof(missionsSucceeded), "Successes cannot exceed attempts.");
+        if (successesSinceLevelUp < 0 || successesSinceLevelUp > missionsSucceeded)
+            throw new ArgumentOutOfRangeException(nameof(successesSinceLevelUp));
+        if (successesSinceLevelUp >= LevelThresholds.SuccessesNeeded(level))
+            throw new ArgumentOutOfRangeException(nameof(successesSinceLevelUp), "That many successes would already have earned a level.");
+        if (pendingLevelUps < 0) throw new ArgumentOutOfRangeException(nameof(pendingLevelUps));
+        Level = level;
+        MissionsAttempted = missionsAttempted;
+        MissionsSucceeded = missionsSucceeded;
+        SuccessesSinceLevelUp = successesSinceLevelUp;
+        PendingLevelUps = pendingLevelUps;
+
+        var skills = new Dictionary<string, int>(StringComparer.Ordinal);
+        if (skillLevels != null)
+            foreach (var (name, lvl) in skillLevels)
+            {
+                if (lvl < 0 || lvl > SkillRules.MaxSkillLevel)
+                    throw new ArgumentOutOfRangeException(nameof(skillLevels), $"Skill '{name}' level {lvl} is outside 0..{SkillRules.MaxSkillLevel}.");
+                if (lvl > 0) skills[name] = lvl;
+            }
+        SkillLevels = skills;
+    }
+
+    /// <summary>A new hire: level 1, all counts 0, no pending level-ups, optional starting skill levels.</summary>
+    public static CharacterProgression NewHire(IEnumerable<KeyValuePair<string, int>>? skillLevels = null) =>
+        new(1, 0, 0, 0, 0, skillLevels);
+
+    public int SkillLevel(string skill) => SkillLevels.TryGetValue(skill, out var l) ? l : 0;
+
+    /// <summary>Successes still needed for the next level.</summary>
+    public int SuccessesToNextLevel => LevelThresholds.SuccessesNeeded(Level) - SuccessesSinceLevelUp;
+
+    /// <summary>
+    /// Records one mission: always one attempt; when <paramref name="success"/> also one success. One success
+    /// counts once, so at most one level is gained per call. Reaching the threshold gives the next level, one
+    /// more pending level-up, and restarts the count towards the next level.
+    /// </summary>
+    public CharacterProgression RecordMission(bool success)
+    {
+        int attempted = MissionsAttempted + 1;
+        if (!success)
+            return new(Level, attempted, MissionsSucceeded, SuccessesSinceLevelUp, PendingLevelUps, SkillLevels);
+        int succeeded = MissionsSucceeded + 1;
+        int since = SuccessesSinceLevelUp + 1;
+        if (since >= LevelThresholds.SuccessesNeeded(Level))
+            return new(Level + 1, attempted, succeeded, 0, PendingLevelUps + 1, SkillLevels);
+        return new(Level, attempted, succeeded, since, PendingLevelUps, SkillLevels);
+    }
+
+    /// <summary>Internal step of a skill purchase: one more level in the skill, one pending level-up spent. No checks.</summary>
+    internal CharacterProgression WithSkillTaken(string skill)
+    {
+        var skills = SkillLevels.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+        skills[skill] = SkillLevel(skill) + 1;
+        return new(Level, MissionsAttempted, MissionsSucceeded, SuccessesSinceLevelUp, PendingLevelUps - 1, skills);
+    }
+}
+
+/// <summary>Result of a skill purchase check. <see cref="Reason"/> is set exactly when not allowed.</summary>
+public readonly record struct SkillCheck(bool Allowed, string? Reason)
+{
+    public static readonly SkillCheck Ok = new(true, null);
+    public static SkillCheck No(string reason) => new(false, reason);
+}
+
+/// <summary>
+/// Buying skill levels. Owner statement (2026-12-28): the first level of a skill needs 10 in its stat, the second
+/// 13, the third 16, taken in order, up to three levels. Chosen, owner may change: a level-up buys one skill level,
+/// and the stat is only checked at the moment of purchase.
+/// <para>Order of reasons when several apply: unknown skill, already at 3, stat too low, no pending level-up.
+/// (The stat reason comes before "no pending" so a skill's own restriction shows even with nothing to spend.)</para>
+/// </summary>
+public static class SkillRules
+{
+    public const int MaxSkillLevel = 3;
+
+    /// <summary>Stat needed for skill level 1, 2, 3.</summary>
+    public static readonly IReadOnlyList<int> StatRequired = new[] { 10, 13, 16 };
+
+    public static int StatNeededFor(int skillLevel) =>
+        skillLevel is >= 1 and <= MaxSkillLevel
+            ? StatRequired[skillLevel - 1]
+            : throw new ArgumentOutOfRangeException(nameof(skillLevel));
+
+    /// <summary>The highest skill level a stat value allows (0 below 10, 1 at 10-12, 2 at 13-15, 3 at 16+).</summary>
+    public static int MaxLevelForStat(int statValue) => StatRequired.Count(r => statValue >= r);
+
+    /// <summary>Whether the character may take the next level of <paramref name="skill"/>, or why not.</summary>
+    public static SkillCheck CanTake(AbilityScores scores, CharacterProgression character, SkillCatalogue catalogue, string skill)
+    {
+        ArgumentNullException.ThrowIfNull(scores);
+        ArgumentNullException.ThrowIfNull(character);
+        ArgumentNullException.ThrowIfNull(catalogue);
+        return Check(scores, character, catalogue, skill, character.SkillLevel(skill) + 1);
+    }
+
+    /// <summary>
+    /// As <see cref="CanTake"/> but for an explicit skill level. A level the character already holds is refused
+    /// ("already at ..."); a level above the next one is refused because the previous level is not held.
+    /// </summary>
+    public static SkillCheck CanTakeLevel(AbilityScores scores, CharacterProgression character, SkillCatalogue catalogue, string skill, int level)
+    {
+        ArgumentNullException.ThrowIfNull(scores);
+        ArgumentNullException.ThrowIfNull(character);
+        ArgumentNullException.ThrowIfNull(catalogue);
+        if (level < 1 || level > MaxSkillLevel) return SkillCheck.No($"Skill levels run 1 to {MaxSkillLevel}");
+        int has = character.SkillLevel(skill);
+        if (level <= has) return SkillCheck.No($"Already has {skill} {level}");
+        if (level > has + 1) return SkillCheck.No($"Needs {skill} {level - 1} first");
+        return Check(scores, character, catalogue, skill, level);
+    }
+
+    static SkillCheck Check(AbilityScores scores, CharacterProgression character, SkillCatalogue catalogue, string skill, int level)
+    {
+        if (!catalogue.TryGet(skill, out var def)) return SkillCheck.No($"Unknown skill '{skill}'");
+        if (level > MaxSkillLevel) return SkillCheck.No($"Already at level {MaxSkillLevel}");
+        int need = StatNeededFor(level);
+        int has = scores.Get(def.Stat);
+        if (has < need) return SkillCheck.No($"Needs {def.Stat} {need} (has {has})");
+        if (character.PendingLevelUps < 1) return SkillCheck.No("No pending level-up");
+        return SkillCheck.Ok;
+    }
+
+    /// <summary>Takes the next level of the skill, spending one pending level-up. Throws <see cref="InvalidOperationException"/> with the reason when not allowed.</summary>
+    public static CharacterProgression Take(AbilityScores scores, CharacterProgression character, SkillCatalogue catalogue, string skill)
+    {
+        var check = CanTake(scores, character, catalogue, skill);
+        if (!check.Allowed) throw new InvalidOperationException(check.Reason);
+        return character.WithSkillTaken(skill);
+    }
+
+    /// <summary>True when every skill the character holds is allowed by the stats, at the level held.</summary>
+    public static bool HoldsOnlyAllowedSkills(AbilityScores scores, CharacterProgression character, SkillCatalogue catalogue) =>
+        character.SkillLevels.All(kv => catalogue.TryGet(kv.Key, out var def) && kv.Value <= MaxLevelForStat(scores.Get(def.Stat)));
+}
+
+/// <summary>
+/// The staged choices on the level-up screen. Take stages a skill level against the character's pending level-ups
+/// without changing the character. <see cref="Commit"/> (Save) returns the progression with every staged choice
+/// applied; <see cref="Cancel"/> (Cancel) discards them and returns the original. Undoing a single staged choice
+/// is not supported (open question in docs/features/character-progression.md). After Commit or Cancel the draft
+/// is closed and refuses further choices.
+/// </summary>
+public sealed class LevelUpDraft
+{
+    readonly AbilityScores _scores;
+    readonly SkillCatalogue _catalogue;
+    readonly CharacterProgression _original;
+    readonly List<string> _staged = new();
+    bool _closed;
+
+    public LevelUpDraft(AbilityScores scores, CharacterProgression character, SkillCatalogue catalogue)
+    {
+        _scores = scores ?? throw new ArgumentNullException(nameof(scores));
+        _original = character ?? throw new ArgumentNullException(nameof(character));
+        _catalogue = catalogue ?? throw new ArgumentNullException(nameof(catalogue));
+        Current = character;
+    }
+
+    /// <summary>The character as it would be if saved now (original plus staged choices).</summary>
+    public CharacterProgression Current { get; private set; }
+
+    /// <summary>Skills staged so far, in the order taken (a skill appears once per level taken).</summary>
+    public IReadOnlyList<string> Staged => _staged;
+
+    public bool HasChanges => _staged.Count > 0;
+
+    /// <summary>Pending level-ups not yet used by staged choices.</summary>
+    public int PendingRemaining => Current.PendingLevelUps;
+
+    public SkillCheck CanTake(string skill) =>
+        _closed ? SkillCheck.No("The level-up screen is closed") : SkillRules.CanTake(_scores, Current, _catalogue, skill);
+
+    /// <summary>Stages the next level of the skill when allowed; the result says whether it was.</summary>
+    public SkillCheck Take(string skill)
+    {
+        var check = CanTake(skill);
+        if (!check.Allowed) return check;
+        Current = SkillRules.Take(_scores, Current, _catalogue, skill);
+        _staged.Add(skill);
+        return check;
+    }
+
+    /// <summary>Save: closes the draft and returns the progression with all staged choices applied.</summary>
+    public CharacterProgression Commit()
+    {
+        if (_closed) throw new InvalidOperationException("The level-up screen is closed.");
+        _closed = true;
+        return Current;
+    }
+
+    /// <summary>Cancel: closes the draft, drops the staged choices and returns the unchanged original.</summary>
+    public CharacterProgression Cancel()
+    {
+        _closed = true;
+        _staged.Clear();
+        Current = _original;
+        return _original;
+    }
+}

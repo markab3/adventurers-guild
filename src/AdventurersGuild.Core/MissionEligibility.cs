@@ -30,7 +30,9 @@ public readonly record struct Eligibility(bool IsEligible, string? Reason)
 /// <summary>
 /// Who may be sent on a mission. ONLY rules stated by the owner are implemented here:
 /// <list type="bullet">
-/// <item>A Pickpocket mission needs Pickpocketing skill level 1 or more (missions.md, 2026-12-25).</item>
+/// <item>A Pickpocket mission needs Pickpocketing skill level 1 or more (missions.md, 2026-12-25). The owner's
+/// 2026-12-28 skill list has no Pickpocketing, so Thievery level 1 or more is used instead (chosen, owner may
+/// change; open-questions.md item 1f).</item>
 /// <item>A character who is away on a mission or injured cannot be sent (main-ui.md, 2026-12-26: ineligible characters).</item>
 /// </list>
 /// Every other mission has no stated skill requirement, so it adds no skill rule. Do not add thresholds
@@ -39,13 +41,14 @@ public readonly record struct Eligibility(bool IsEligible, string? Reason)
 public static class MissionEligibility
 {
     public const string PickpocketMission = "Pickpocket";
-    public const string PickpocketingSkill = "Pickpocketing";
+    /// <summary>Chosen replacement for the owner's earlier "Pickpocketing" skill (no such skill in the 24-skill list).</summary>
+    public const string PickpocketSkill = "Thievery";
     public const int PickpocketMinLevel = 1;
 
     /// <summary>The skill and minimum level the owner stated for a mission, or null when none is stated.</summary>
     public static (string Skill, int MinLevel)? SkillRequirement(string mission) =>
         string.Equals(mission, PickpocketMission, StringComparison.Ordinal)
-            ? (PickpocketingSkill, PickpocketMinLevel)
+            ? (PickpocketSkill, PickpocketMinLevel)
             : null;
 
     /// <summary>

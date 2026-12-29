@@ -13,7 +13,7 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 ## Skill conflict (open)
 
-The owner's 2026-12-25 statement above uses a Pickpocketing skill. The owner's skill list of 2026-12-28 ([characters.md](characters.md)) has 24 skills and **no Pickpocketing**; it has Thievery (Dex). Chosen, owner may change: until the owner says otherwise, Pickpocket mission eligibility uses Thievery level 1 or more, and the earlier MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling) are replaced by the 24 listed skills. The wording above and in REQ-001 is kept as the owner stated it. Not built; the code still uses Pickpocketing. See [open-questions.md](../notes/open-questions.md) item 1f.
+The owner's 2026-12-25 statement above uses a Pickpocketing skill. The owner's skill list of 2026-12-28 ([characters.md](characters.md)) has 24 skills and **no Pickpocketing**; it has Thievery (Dex). Chosen, owner may change: until the owner says otherwise, Pickpocket mission eligibility uses Thievery level 1 or more, and the earlier MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling) are replaced by the 24 listed skills. The wording above and in REQ-001 is kept as the owner stated it. Built (2026-12-28): the code uses Thievery. See [open-questions.md](../notes/open-questions.md) item 1f.
 
 Mission attempts and successes feed character levels ([character-progression.md](character-progression.md)); how a mission succeeds is undecided.
 
@@ -88,7 +88,7 @@ Only what the owner stated:
 
 Numbers, thresholds, durations, costs, risk and outcomes: TBD.
 
-Implemented so far (UI card 4): only the owner-stated eligibility rules (Pickpocket needs Pickpocketing 1+; away or injured characters cannot be sent) in `MissionEligibility` (Core). Team sizes shown in the mission dialog are MOCK placeholders, not the TBD values above.
+Implemented so far (UI card 4): only the owner-stated eligibility rules (Pickpocket needs Thievery 1+ (chosen replacement for Pickpocketing, see above); away or injured characters cannot be sent) in `MissionEligibility` (Core). Team sizes shown in the mission dialog are MOCK placeholders, not the TBD values above.
 
 ## Data
 

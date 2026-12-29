@@ -4,4 +4,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- The skill list is data, embedded so Core and its tests need no file path or Godot. -->
+    <EmbeddedResource Include="Data\skills.json" LogicalName="AdventurersGuild.Core.skills.json" />
+  </ItemGroup>
 </Project>

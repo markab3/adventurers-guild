@@ -61,7 +61,7 @@ func _initialize() -> void:
 	await process_frame
 	await process_frame
 
-	# MI-01: a Pickpocketing-1 character (Doran, the boundary level) can be assigned to Pickpocket in the market.
+	# MI-01: a Thievery-1 character (Doran, the boundary level) can be assigned to Pickpocket in the market.
 	var rows := await select_district(vpc, scene, "market_square")
 	check("MI-01", rows.has("Pickpocket") and not rows["Pickpocket"].disabled, "Pickpocket row present and enabled in the market")
 	await tap_node(vpc, rows["Pickpocket"])
@@ -72,7 +72,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var doran: Button = dlg.find_child("Row_doran", true, false)
-	check("MI-01", not doran.disabled and doran.find_child("ReasonLabel", true, false) == null, "Doran (Pickpocketing 1) enabled, no reason")
+	check("MI-01", not doran.disabled and doran.find_child("ReasonLabel", true, false) == null, "Doran (Thievery 1) enabled, no reason")
 	await tap_node(vpc, doran)
 	var send: Button = dlg.find_child("SendButton", true, false)
 	check("MI-01", doran.button_pressed and not send.disabled, "Doran selected, Send enabled")
@@ -89,12 +89,12 @@ func _initialize() -> void:
 	check("MI-01b", not d2.button_pressed and dlg.find_child("SendButton", true, false).disabled, "tapping the greyed row selects nothing, Send stays disabled")
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
-	# MI-02: Pickpocketing level 0 (Brakk) is refused for Pickpocket and cannot be sent.
+	# MI-02: Thievery level 0 (Brakk) is refused for Pickpocket and cannot be sent.
 	await tap_node(vpc, rows["Pickpocket"])
 	dlg = dialog(scene)
 	var brakk: Button = dlg.find_child("Row_brakk", true, false)
 	var br = brakk.find_child("ReasonLabel", true, false)
-	check("MI-02", brakk.disabled and br != null and br.text == "Needs Pickpocketing 1+ (has 0)", "Brakk refused: '%s'" % (br.text if br else "<none>"))
+	check("MI-02", brakk.disabled and br != null and br.text == "Needs Thievery 1+ (has 0)", "Brakk refused: '%s'" % (br.text if br else "<none>"))
 	await tap_node(vpc, brakk)
 	check("MI-02", not brakk.button_pressed and dlg.find_child("SendButton", true, false).disabled, "tap on the refused row selects nothing, Send disabled")
 	# Same character is fine for a mission with no stated skill rule (no invented thresholds).
