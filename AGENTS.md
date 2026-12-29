@@ -88,7 +88,8 @@ docs/
 │   ├── map.svg.html
 │   └── *.png                           # Screenshots per route and two contact sheets
 ├── notes/
-│   └── open-questions.md               # Undecided items; not authoritative
+│   ├── open-questions.md               # Undecided items; not authoritative
+│   └── district-proposals.md           # Concierge PROPOSAL of districts, rewards, missions; not owner decided
 └── CHANGELOG.md
 ```
 
@@ -102,6 +103,7 @@ docs/
 | Understanding why a decision was made | `docs/adr/` |
 | What is and isn't required | `docs/spec/requirements.md` |
 | What the owner has not decided | `docs/notes/open-questions.md` |
+| Suggested districts, rewards and missions (a proposal, not decided) | `docs/notes/district-proposals.md` |
 | How missions and the game clock work | `docs/features/missions.md`, `docs/features/game-clock.md` |
 | How gold, hiring cost and month-end pay work | `docs/features/guild-finances.md`, `docs/features/monthly-cycle.md` |
 | How a New Game starts and what the player may see of a district | `docs/features/new-game.md`, `docs/features/city-map.md` |
