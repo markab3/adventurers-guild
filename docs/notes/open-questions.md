@@ -58,8 +58,8 @@ Raised by the owner statements of 2026-12-26 in [main-ui.md](../features/main-ui
 - Fantasy city map art direction (owner remark: medieval fantasy city map look; see [../mockups/README.md](../mockups/README.md))
 - Per-mission team size, which missions accept extras, and which skills each mission uses (the mission dialog shows MOCK values; only Pickpocketing for Pickpocket is owner-stated)
 - Whether the mission dialog should preselect a character, and whether a team mission may be sent below its required size (chosen: Send is disabled until the required number is ticked)
-- Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge)
-- How big the final city is (the owner said at least 20 zones for now; the MOCK map has 11)
+- Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge). Chosen and built 2026-12-28: minimum = whole city fits, maximum = 2.5 pixels per map unit, pan clamped to the map, tap = press moving 10 pixels or less; owner may change. Gestures untested on a device
+- How big the final city is (the owner said at least 20 zones for now; the MOCK map has 28)
 - What the time speeds (play, pause, 2x) mean once a timer or game loop exists
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does with no save (see also item 9)
 - Title screen art and music

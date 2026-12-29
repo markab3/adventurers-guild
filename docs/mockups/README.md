@@ -30,6 +30,7 @@ Open `index.html` in a browser. Pick a screen with a hash route:
 | `index.html` | The mockup pages, all routes |
 | `template.html` | HTML template for the mockup pages |
 | `gen.py` | Script that generates `map.svg.html` (writes to the current directory) |
+| `gen_city.py` | Generates the larger MOCK city map for the game, `game/data/mock_city_districts.json` (28 districts; run from the repo root, seeded and reproducible). Not part of the mockup pages |
 | `map.svg.html` | Generated placeholder city map (illustrative layout only) |
 | `map.png`, `map-market.png`, `map-slums.png`, `mission.png`, `roster.png`, `hires.png`, `holdings.png`, `storehouse.png` | One screenshot per route |
 | `sheet1-map-and-mission.png`, `sheet2-lists.png` | Contact sheets: map and mission screens; list screens |

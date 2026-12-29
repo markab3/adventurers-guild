@@ -37,6 +37,7 @@ func tap_node(vpc: SubViewport, n: Control) -> void:
 
 func select_district(vpc: SubViewport, scene: Control, id: String) -> Dictionary:
 	var map: Control = scene.get_node("%MapArea")
+	map.ShowAll()   # whole city in view so every label point is on screen
 	var pane: Control = scene.get_node("%ActionContent")
 	var d: Dictionary = districts[id]
 	await tap(vpc, map.get_global_rect().position + map.MapToLocal(Vector2(d["label"][0], d["label"][1])))

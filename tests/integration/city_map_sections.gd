@@ -53,6 +53,9 @@ func _initialize() -> void:
 			poly.append(Vector2(p[0], p[1]))
 		polys.append(poly)
 	check("CMP-01", ids.size() >= 2, "map is divided into several sections; found %d: %s" % [ids.size(), ids])
+	# CMP-11: the owner asked for a much larger city, at least 20 zones (2026-12-28), bigger than the view at zoom 1.
+	check("CMP-11", ids.size() >= 20, "%d districts (at least 20 wanted)" % ids.size())
+	check("CMP-11", float(data["width"]) > map.size.x * 2.0 and float(data["height"]) > map.size.y * 2.0, "map %sx%s vs view %s" % [data["width"], data["height"], map.size])
 	# CMP-02: the owner's named section types are present (market, docks, slums, temple district).
 	for want in ["market_square", "docks", "slums", "temple_district"]:
 		check("CMP-02 " + want, ids.has(want), "section '%s' is in the district data" % want)

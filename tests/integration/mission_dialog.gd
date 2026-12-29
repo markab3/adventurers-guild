@@ -56,6 +56,7 @@ func _initialize() -> void:
 	await process_frame
 	await process_frame
 	var map: Control = scene.get_node("%MapArea")
+	map.ShowAll()   # whole city in view so every label point is on screen
 	var pane: Control = scene.get_node("%ActionContent")
 	var origin := map.get_global_rect().position
 	await tap(vpc, origin + map.MapToLocal(Vector2(market["label"][0], market["label"][1])))

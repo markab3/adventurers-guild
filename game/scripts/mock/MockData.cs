@@ -109,6 +109,19 @@ public static class MockData
             ["noble_quarter"] = new(Owner.Unknown, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
             ["graveyard"] = new(Owner.Neutral, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
             ["barracks"] = new(Owner.Neutral, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
+            // The larger map (2026-12-28): more MOCK states spread over the districts. Districts without
+            // an entry are neutral (see StateFor).
+            ["beggars_row"] = new(Owner.You, 33, 1, null, null, PlaceholderBonus, false, BasicMissions()),
+            ["dyers_lane"] = new(Owner.You, 12, 0, null, null, PlaceholderBonus, false, BasicMissions()),
+            ["shipyards"] = new(Owner.Rival, 0, 0, "crimson", 3, PlaceholderBonus, false, BasicMissions()),
+            ["customs_quay"] = new(Owner.Rival, 0, 0, "crimson", 2, PlaceholderBonus, false, BasicMissions()),
+            ["cathedral_close"] = new(Owner.Rival, 0, 0, "serpent", 4, PlaceholderBonus, false, BasicMissions()),
+            ["fish_market"] = new(Owner.Rival, 0, 0, "serpent", 2, PlaceholderBonus, false, BasicMissions()),
+            ["scholars_court"] = new(Owner.Rival, 0, 0, "syndic", 2, PlaceholderBonus, false, BasicMissions()),
+            ["gilded_row"] = new(Owner.Rival, 0, 0, "syndic", 1, PlaceholderBonus, false, BasicMissions()),
+            ["bathhouse_row"] = new(Owner.Rival, 0, 0, "syndic", 3, PlaceholderBonus, false, BasicMissions()),
+            ["theatre_quarter"] = new(Owner.Unknown, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
+            ["old_wall_gate"] = new(Owner.Unknown, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
         };
 
     /// <summary>MOCK state for an id, or a neutral placeholder when the id has no entry.</summary>

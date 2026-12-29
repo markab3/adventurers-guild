@@ -122,7 +122,7 @@ public class CityMapTests
     {
         var path = FindUp("game/data/mock_city_districts.json");
         var map = CityMap.FromJson(File.ReadAllText(path));
-        Assert.Equal(11, map.Districts.Count);
+        Assert.True(map.Districts.Count >= 20);
         foreach (var d in map.Districts)
         {
             // The label point is placed inside its own district.

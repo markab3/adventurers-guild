@@ -39,7 +39,11 @@ public partial class MapScreen : Control
             return;
         }
 
-        _view.Configure(map, BuildDisplay(map));
+        var display = BuildDisplay(map);
+        _view.Configure(map, display);
+        // Start at zoom 1 (MOCK choice) on the headquarters district.
+        var hq = map.Districts.FirstOrDefault(d => display[d.Id].IsHeadquarters);
+        if (hq != null) _view.FocusMap(new Vector2((float)hq.Label.X, (float)hq.Label.Y), 1.0);
         _view.DistrictSelected += OnDistrictSelected;
         _pane.MissionChosen += OnMissionChosen;
         BuildLegend(GetNode<Container>("%LegendRow"));

@@ -57,7 +57,7 @@ TBD (no requirements defined yet)
 
 Map screen (implemented with MOCK data, card 3 of 5; choices are chosen, owner may change; see [frontend.md](../design/frontend.md) "City Map Screen"):
 
-- Built so far: the map fits its area (no pan or zoom). The owner has since asked for pinch to zoom, tap and drag to pan and a much larger map of at least 20 zones (2026-12-28, see Owner Statements); not built yet. Tapping a district selects it (gold ring) and fills the action pane; other behaviour is TBD.
+- Built (owner statement 2026-12-28, see Owner Statements): one-finger drag pans, two-finger pinch zooms about the pinch centre, a tap selects. The city is a much larger MOCK map of 28 districts (the owner asked for at least 20), bigger than the screen at zoom 1. Chosen, owner may change: a press that moves 10 pixels or less is a tap, further is a drag and a drag or pinch never selects; pan is clamped so the map never leaves the screen; zoom is clamped (limits in [frontend.md](../design/frontend.md)); district names are hidden when they do not fit their district or would overlap, so zooming in shows more of them. Desktop testing aid: mouse drag pans, mouse wheel zooms. **Not tested on a device**, only in headless Godot with pushed input events. Tapping a district selects it (gold ring) and fills the action pane; other behaviour is TBD.
 - Fill by owner state: yours in the player colour, more saturated with higher control, with a border that is solid at or above a mock threshold and dashed below it; other guilds in their colour with hatching and a "last known: M<n>" age label; districts with no information dark and hatched.
 - Action pane for a selected district: name, type tag, control bar with a threshold tick, intel pips, the bonus for controlling it, and the mission list. Missions that are not available are greyed with the reason shown.
 - A legend strip sits under the map.
@@ -77,7 +77,7 @@ List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, c
 - Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
 - Portraits are the generic procedural silhouette; no art was produced.
 
-Not built yet (owner statements of 2026-12-28, see Owner Statements): map pinch zoom and drag pan, a map of at least 20 zones, the time controls (play, pause, 2x; top right, floating over the map; clickable and switchable, no effect until a timer or game loop exists) and the title screen (New Game to the map view, Continue Game does nothing for now).
+Not built yet (owner statements of 2026-12-28, see Owner Statements): the time controls (play, pause, 2x; top right, floating over the map; clickable and switchable, no effect until a timer or game loop exists) and the title screen (New Game to the map view, Continue Game does nothing for now).
 
 Everything else: TBD.
 
@@ -101,9 +101,9 @@ Not decided by the owner; do not invent answers:
 - How stale information about rival-controlled zones is aged
 - Fantasy city map art direction (owner remark: medieval fantasy city map look; see [../mockups/README.md](../mockups/README.md))
 - Behaviour on small phone screens (see [mobile.md](../design/mobile.md))
-- Resolved by the owner (2026-12-28): map navigation is pinch to zoom and tap and drag to pan (not built yet)
-- Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge)
-- How big the final city is (the owner said at least 20 zones for now)
+- Resolved by the owner (2026-12-28): map navigation is pinch to zoom and tap and drag to pan (built, not tested on a device)
+- Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge): chosen and built (min = whole city fits, max = 2.5 pixels per map unit, pan clamped to the map; see [frontend.md](../design/frontend.md)); owner may change
+- How big the final city is (the owner said at least 20 zones for now; the MOCK map has 28)
 - What the time speeds mean once a timer or game loop exists (what play, pause and 2x change; how time relates to the month)
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does when there is no save
 - Title screen art and music
