@@ -45,6 +45,10 @@ Owner has stated (see [victory-and-rivals.md](../features/victory-and-rivals.md)
 - How the computer plays them (AI behaviour)
 - What "destroy" a guild means; what counts as a holding
 - Grace period or warning before losing
+- The no-holdings lose condition: holdings (buildings) are not modelled, so only the no-characters half is built (2026-12-29, REQ-019)
+- Whether a loss shows a score or summary screen (built: only the popover, then the title)
+- Whether save data is kept or wiped on a loss (there is no save yet; Continue Game is a no-op)
+- Whether the dissolved popover should wait for the month-end card (chosen: yes), appear over it, or pause the game earlier; Android back button does nothing while it shows (chosen); an empty roster that exists at the start is not a loss (chosen)
 - Month-end departure of unpaid characters: the chance, which characters, any warning ([monthly-cycle.md](../features/monthly-cycle.md))
 
 ## 1c. Main UI
@@ -129,7 +133,7 @@ Raised by the owner statement of 2026-12-29 ([guild-finances.md](../features/gui
 - Starting gold (MOCK 1,240) and the real wage and hire fee values (MOCK)
 - Dropped-character rules: which characters (chosen: uniformly random over the whole roster), whether the player may avoid or influence it, whether dropped characters can be rehired (chosen: gone for good), what a dropped character on an active mission does (chosen: leaves the mission; it continues, or ends with no outcome and no reward when nobody remains)
 - Whether the player gets a warning before month end
-- What happens at zero characters (the lose condition "no characters" is owner-stated in REQ-004 but not built; paying can empty the roster today and nothing happens)
+- What happens at zero characters: the owner stated it (REQ-019) and it is built as a popover and a return to the title; summary or score screen and save data are open (item 1b)
 - Whether pay applies to imprisoned and wounded characters (chosen: yes, everyone on the roster is paid)
 - Month length in game days (chosen: calendar months of the built calendar; the owner never said)
 - Whether hire cost is the fee shown on the Hires screen (chosen: yes) and whether the Hire button is disabled or just refuses when gold is short (built: disabled with "Not enough gold (need N)", N = the fee; also chosen: the month-end card does not pause the game, the empty status-bar bracket shows (-0), the card queues behind mission result cards)

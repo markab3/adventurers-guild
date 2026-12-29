@@ -55,6 +55,17 @@ public sealed class MissionRunner
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
         Guild = guild ?? throw new ArgumentNullException(nameof(guild));
+        Guild.Dissolved += Discard;
+    }
+
+    /// <summary>
+    /// Game over: every running mission and recovery is dropped with no result and no reward, and nothing starts or
+    /// advances afterwards (<see cref="Start"/> refuses, <see cref="Advance"/> does nothing). Called when the guild dissolves.
+    /// </summary>
+    void Discard()
+    {
+        _active.Clear();
+        _recovering.Clear();
     }
 
     /// <summary>The guild state that owns the gold; mission rewards are credited to it.</summary>
@@ -132,6 +143,7 @@ public sealed class MissionRunner
         ArgumentNullException.ThrowIfNull(mission);
         ArgumentNullException.ThrowIfNull(team);
         ArgumentNullException.ThrowIfNull(district);
+        if (Guild.IsDissolved) return Refuse("The guild is dissolved");
         if (!mission.AllowsDistrictType(district.Type))
             return Refuse($"{mission.Name} cannot be run in a {district.Type} district");
         if (team.Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != team.Count)
@@ -153,6 +165,7 @@ public sealed class MissionRunner
     /// </summary>
     public IReadOnlyList<MissionResult> Advance(GameDate today)
     {
+        if (Guild.IsDissolved) return Array.Empty<MissionResult>();
         for (int i = _recovering.Count - 1; i >= 0; i--)
         {
             var a = _recovering[i];

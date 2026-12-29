@@ -19,10 +19,21 @@ public sealed class TimeState
     /// <summary>Raised only when the speed actually changes.</summary>
     public event Action<TimeSpeed>? SpeedChanged;
 
-    /// <summary>Selects a speed. Returns true if it changed, false if it was already selected.</summary>
+    /// <summary>True after <see cref="Lock"/>: the speed can no longer be changed (game over).</summary>
+    public bool Locked { get; private set; }
+
+    /// <summary>Forces the speed to Paused and refuses every later <see cref="Set"/> (game over: the time controls are inert).</summary>
+    public void Lock()
+    {
+        Set(TimeSpeed.Paused);
+        Locked = true;
+    }
+
+    /// <summary>Selects a speed. Returns true if it changed, false if it was already selected or the state is <see cref="Locked"/>.</summary>
     public bool Set(TimeSpeed speed)
     {
         if (!Enum.IsDefined(speed)) throw new ArgumentOutOfRangeException(nameof(speed));
+        if (Locked) return false;
         if (speed == Speed) return false;
         Speed = speed;
         SpeedChanged?.Invoke(speed);

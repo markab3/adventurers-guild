@@ -7,7 +7,7 @@ namespace AdventurersGuild.Core;
 public sealed record MonthEndResult(
     int Month, int Year, int TotalDue, IReadOnlyList<GuildMember> Dropped, int TotalPaid, int GoldBefore, int GoldAfter)
 {
-    /// <summary>True when the roster is empty after paying (the lose condition is not built; see docs/features/guild-finances.md).</summary>
+    /// <summary>True when the roster is empty after paying (the guild is then dissolved: GuildState.IsDissolved, docs/features/victory-and-rivals.md).</summary>
     public bool RosterEmpty { get; init; }
 }
 
@@ -52,6 +52,7 @@ public sealed class MonthEnd
         var results = new List<MonthEndResult>();
         for (int d = _previous.DaysSinceStart + 1; d <= today.DaysSinceStart; d++)
         {
+            if (_guild.IsDissolved) break;   // game over: no further month-end processing
             var day = new GameDate(d);
             var before = new GameDate(d - 1);
             if (day.Month == before.Month) continue;
