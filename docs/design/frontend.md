@@ -34,7 +34,7 @@ Main (Control, Main.cs; applies the stone Theme)
 - Selecting a tab shows its screen and hides the others (`Main.ShowScreen`).
 - Status bar values come from `game/scripts/mock/MockData.cs`, the only place for MOCK values. All values are placeholders from the mockups, not game rules.
 - Touch targets: tab buttons are at least 44 px high (`StoneTheme.MinTouchHeight`). Safe-area maths is plain logic in `src/AdventurersGuild.Core/SafeArea.cs` (unit tested); `Main.cs` feeds it the OS values on Android and iOS only.
-- The map screen (card 3 of 5) is described under "City Map Screen" below.
+- The map screen (card 3 of 5) is described under "City Map Screen" below. The game launches on a separate title scene (see "Title Screen"); this tree is the map view it leads to. `MapArea` also holds the floating `TimeControls` (see "Time Controls").
 
 ### City Map Screen
 
@@ -105,6 +105,19 @@ Chosen (owner may change). `game/scripts/ui/StoneTheme.cs` builds one `Theme` re
 - Type variations: `HeadingLabel` (gold, dark outline, light lip: engraved), `StatusLabel`, `StatusWarnLabel`, `HintLabel`, `StatusBarPanel`, `TabBarPanel`, `TabButton`.
 - Colours follow the approved mockups; they are look-and-feel choices.
 
+### Time Controls
+
+Chosen (owner may change; owner statement 2026-12-28 in [main-ui.md](../features/main-ui.md)). Code: `game/scripts/map/TimeControls.cs`, state in `src/AdventurersGuild.Core/TimeState.cs`.
+
+- `TimeControls` is a `PanelContainer` (`%TimeControls`) added as a child of `MapArea`, anchored top right (6 px margin), 154 x 56 px, with a semi-opaque dark stone backing (alpha 0.78). It stops mouse input, so a touch on it never reaches the map's pan, zoom or selection. `MapView` also ignores a finger that starts over such a child, so it cannot join a pinch.
+- Three toggle `Button`s (`PauseButton`, `PlayButton`, `FastButton`) in one `ButtonGroup`, each 44 px wide and at least 44 px high. The theme's pressed style makes the selected one look pressed in. Glyphs are drawn in code by `TimeGlyph` (no font or image).
+- `TimeState` (Core, xUnit tested) holds `Speed` (`TimeSpeed`: `Paused`, `Play`, `Double`; default `Paused`) and raises `SpeedChanged`. Nothing reads it yet: no timer or game loop exists and none was added.
+- It is a child of the map area, so it is visible on the Map tab only.
+
+### Title Screen
+
+Chosen (owner may change). `res://scenes/title.tscn` is the project's main scene; `game/scripts/title/TitleScreen.cs` builds its contents in code with the stone theme: a plaque with a `HeadingLabel` reading "Underhanded Empire" at 46 px, `NewGameButton` and `ContinueButton` (56 px high), and the grain overlay. New Game calls `ChangeSceneToFile("res://scenes/main.tscn")`, which replaces the title with the map view (the old main scene, unchanged). Continue Game is dimmed (alpha 0.45) but not disabled and only raises a `ContinuePressed` signal that nothing handles. `project.godot` `config/name` and the Android preset's `package/name` are "Underhanded Empire"; `package/unique_name` is unchanged.
+
 ### Autoloads / Singletons
 
 TBD
@@ -127,13 +140,11 @@ Owner-stated:
 
 Mockup choices (chosen, owner may change): portrait orientation; status bar with budget and infamy; bottom tab bar Map / Guild / Hires / Holdings; legend strip; hatching for stale rival information; "no information" for unknown districts.
 
-Owner-stated (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)), not built yet:
+Owner-stated (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)), built, not tested on a device:
 
-- Title screen reading "Underhanded Empire": New Game goes to the map view; Continue Game does nothing for now.
-- Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Clickable and switchable only; no timer or game loop exists yet.
-Built since (2026-12-28): map pinch to zoom, tap and drag to pan, and a much larger MOCK city map of 28 districts (see "City Map Screen"). Not tested on a device.
-
-Owner-stated, not built yet: title screen and time controls (above).
+- Title screen reading "Underhanded Empire": New Game goes to the map view; Continue Game does nothing for now (see "Title Screen").
+- Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Clickable and switchable only; no timer or game loop exists yet (see "Time Controls").
+- Map pinch to zoom, tap and drag to pan, and a much larger MOCK city map of 28 districts (see "City Map Screen").
 
 Open: character detail view, what happens after a mission is sent, control saturation scale, how stale information is aged, fantasy city map art direction (see [../notes/open-questions.md](../notes/open-questions.md) item 1c).
 

@@ -80,7 +80,8 @@ func run_at(size: Vector2i, tag: String) -> void:
 	await process_frame
 
 func _initialize() -> void:
-	check("MUI-08", ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/main.tscn", "project main scene is res://scenes/main.tscn")
+	# Since 2026-12-28 the game launches on the title screen; New Game enters res://scenes/main.tscn (tested in title_time_controls.gd).
+	check("MUI-08", ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/title.tscn" and FileAccess.file_exists("res://scenes/main.tscn"), "project main scene is the title res://scenes/title.tscn; the map view scene res://scenes/main.tscn exists")
 	check("MUI-09", ProjectSettings.get_setting("display/window/size/viewport_width") == 390
 		and ProjectSettings.get_setting("display/window/size/viewport_height") == 844
 		and ProjectSettings.get_setting("display/window/handheld/orientation") == 1

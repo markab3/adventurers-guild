@@ -3,8 +3,8 @@ config_version=5
 
 [application]
 
-config/name="Adventurer's Guild"
-run/main_scene="res://scenes/main.tscn"
+config/name="Underhanded Empire"
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.3", "C#", "Mobile")
 config/icon="res://icon.svg"
 
