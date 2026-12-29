@@ -2,7 +2,9 @@
 
 ## What
 
-**Adventurer's Guild** — a mobile game built with Godot 4 for Android and iOS.
+**Underhanded Empire** — a mobile game built with Godot 4 for Android and iOS.
+
+**Title change (2026-12-28):** the owner renamed the game from "Adventurer's Guild" to "Underhanded Empire" (statement recorded verbatim in [main-ui.md](../features/main-ui.md)). The premise block below was recorded on 2026-12-25 and is kept unchanged. The repository, solution, namespaces, Android package id and folders were not renamed; see [open-questions.md](../notes/open-questions.md) item 1d.
 
 **Owner-stated premise (2026-12-25, recorded verbatim; nothing added):**
 

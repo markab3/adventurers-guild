@@ -1,6 +1,6 @@
-# Adventurer's Guild
+# Underhanded Empire
 
-Mobile management sim for a small Thieves Guild in a medieval fantasy city. Godot 4 (C#) app for Android and iOS. The owner premise is recorded verbatim in `docs/spec/overview.md`; game design beyond it is not yet decided.
+Mobile management sim for a small Thieves Guild in a medieval fantasy city. Godot 4 (C#) app for Android and iOS. The game's display title became "Underhanded Empire" on 2026-12-28 (owner statement, see `docs/features/main-ui.md`); the repository, solution, namespaces, Android package id and folders keep the name Adventurer's Guild until the owner decides otherwise (`docs/notes/open-questions.md` item 1d). The owner premise is recorded verbatim in `docs/spec/overview.md`; game design beyond it is not yet decided.
 
 ## Tech Stack
 

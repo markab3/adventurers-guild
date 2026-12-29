@@ -51,7 +51,7 @@ MapScreen (MapScreen.cs: loads the district file, builds display data from MOCK 
 
 - **Renderer interface.** `IMapRenderer` (`Prepare`, `Draw`) is the only thing that knows how the map looks. `MapView` owns the layout fit, selection and hit testing and calls the renderer; `MapView.Renderer` can be swapped. `FlatMapRenderer` is the placeholder look from the mockups. The owner wants the map to look like a medieval fantasy city map later: write a new `IMapRenderer`, nothing else changes. Renderers get `DistrictDisplay` (owner kind, colour, control, territory flag, age label), not rules.
 - **Look (FlatMapRenderer).** Yours: player colour overlay whose opacity grows with control (`0.1 + 0.78 * control / max`, a placeholder scale; the saturation scale is an owner open question), solid light border at or above the mock threshold, thin dashed border below it. Other guilds: their colour plus diagonal hatching and the label `last known: M<n>`. Unknown: dark base, hatching, `no information`. Neutral: plain stone. Selected district: gold ring. Headquarters: star by the label.
-- **Fit.** Uniform scale, centred (`MapFit` in Core, unit tested), letterboxed. No pan or zoom (open question, see [../notes/open-questions.md](../notes/open-questions.md) item 1c).
+- **Fit.** Uniform scale, centred (`MapFit` in Core, unit tested), letterboxed. No pan or zoom yet. The owner asked for pinch to zoom, tap and drag to pan and a much larger map (at least 20 zones) on 2026-12-28; not built. Zoom limits and final city size are open questions ([../notes/open-questions.md](../notes/open-questions.md) item 1c).
 - **Tap.** A left mouse press (a phone tap, via the default touch-to-mouse emulation) is converted to map space and run through `CityMap.HitTest`. A tap outside every district (letterbox) changes nothing. `MapView.DistrictSelected` fires with the id; `MapScreen` fills the pane.
 - **Action pane.** Overview hint until a district is selected. Then: name, type tag, control text and bar with a gold threshold tick, intel pips, rival note ("Held by X, last known Month N. Information may be out of date.") for rival districts, "If controlled" bonus line, and the mission list. Locked missions are disabled, dimmed, and show their reason text. Tapping an unlocked mission row opens the mission dialog (see "Mission Dialog" below). The pane scrolls.
 - Mission availability, requirement texts, bonus text, control values, threshold (50) and rival names are mock placeholders; the code applies no rules to them.
@@ -123,6 +123,12 @@ Owner-stated:
 - Further screens: a list of all characters; a list of available hires (changes every month, base 3 randomized candidates, possibly more from areas under the player's control); a list of holdings (buildings) with drill down into storehouses for inventory.
 
 Mockup choices (chosen, owner may change): portrait orientation; status bar with budget and infamy; bottom tab bar Map / Guild / Hires / Holdings; legend strip; hatching for stale rival information; "no information" for unknown districts.
+
+Owner-stated (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)), not built yet:
+
+- Title screen reading "Underhanded Empire": New Game goes to the map view; Continue Game does nothing for now.
+- Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Clickable and switchable only; no timer or game loop exists yet.
+- Map: pinch to zoom, tap and drag to pan; a much larger city map with at least 20 zones.
 
 Open: character detail view, what happens after a mission is sent, control saturation scale, how stale information is aged, fantasy city map art direction (see [../notes/open-questions.md](../notes/open-questions.md) item 1c).
 
