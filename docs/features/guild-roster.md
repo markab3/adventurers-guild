@@ -19,7 +19,7 @@ REQ-009 to REQ-011 (via [character-progression.md](character-progression.md))
 ## Behaviour
 
 - Every character in the roster and every hire candidate has a random name and portrait given at creation (owner, 2026-12-28, see [characters.md](characters.md)). The starting MOCK roster and the monthly hire candidates both use the Core `CharacterGenerator`. Candidate portraits (and names) avoid those of the current roster and of each other while unused ones remain (chosen, owner may change). Hiring keeps the candidate's name and portrait.
-- Level-up button (owner-stated; spec only, not built). When a character earns a level, their row in the Guild screen shows a button with a green upward arrow. Tapping it opens the level-up screen for that character. Chosen, owner may change: the button stays while the character has pending level-ups. See [character-progression.md](character-progression.md).
+- Level-up button (owner-stated; built 2026-12-28, headless tested only). When a character earns a level, their row in the Guild screen shows a button with a green upward arrow. Tapping it opens the level-up screen for that character. Chosen, owner may change: the button stays while the character has pending level-ups. Each row also shows the character's level and missions attempted and succeeded (chosen: one line under the role and status), and in debug builds a DEBUG control to record an attempt or a success. See [character-progression.md](character-progression.md) "Built UI".
 - Everything else: TBD.
 
 ## Data

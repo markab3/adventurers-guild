@@ -102,7 +102,8 @@ Raised by the owner statement of 2026-12-28 ([character-progression.md](../featu
 - How a mission succeeds or fails (mission resolution, see item 1a). Until decided the counts have no source; a DEBUG-only control is specified for testing and is to be removed
 - **Conflict: Pickpocketing versus Thievery.** The 2026-12-25 statement (and REQ-001) uses a Pickpocketing skill; the 2026-12-28 skill list has none. Chosen: Pickpocket missions use Thievery level 1 or more, and the six MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling) are replaced by the 24 listed ones. Owner to confirm
 - Whether a staged skill click on the level-up screen can be undone before Save
-- Whether the level-up screen is full screen or a modal
+- Whether the level-up screen is full screen or a modal (chosen and built: it replaces the Guild list, tab bar stays; owner may change)
+- Whether a character with several pending level-ups should see the arrow with a count, and whether Save should be disabled with no changes (chosen: no count, Save always enabled)
 
 ## Deferred
 

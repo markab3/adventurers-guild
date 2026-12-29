@@ -64,7 +64,9 @@ func _initialize() -> void:
 	check("LS-01", guild.find_child("Scroll", true, false) is ScrollContainer, "list scrolls")
 	var grows := rows(guild, "Row_")
 	check("LS-01", grows.size() == 6, "%d character rows (MOCK roster of 6)" % grows.size())
-	check("LS-01", guild.find_children("*", "Button", true, false).is_empty(), "no buttons: a list only, no detail screen")
+	# Owner 2026-12-28: a level-up button (green arrow) on rows with pending level-ups. The DEBUG buttons are temporary (debug builds).
+	var guild_buttons: Array = guild.find_children("*", "Button", true, false).filter(func(b): return not (b.name in ["LevelUpButton", "DebugAttemptButton", "DebugSuccessButton"]))
+	check("LS-01", guild_buttons.is_empty(), "no buttons except the level-up arrow and DEBUG ones: a list only, no detail screen")
 
 	# LS-02: a row has portrait, name, role and status, wage, six stats in order, skill chips.
 	var mira: Control = guild.find_child("Row_mira", true, false)
