@@ -1,5 +1,9 @@
 # Changelog
 
+## Owner note on Gemini images recorded in the portrait provenance (2026-12-29)
+
+Docs only. `game/assets/portraits/SOURCE.md` has a new section quoting verbatim the text the owner pasted on 2026-12-29: what the Gemini assistant said about its own images. It is stated there that this is not the Gemini or Google terms of service, not legal advice and not checked against them; no licence or copyright status is asserted for the portraits. `docs/notes/open-questions.md` item 1e summarises what the assistant said and lists, as owner decisions answered by nobody here: the actual Google/Gemini terms, the ChatGPT image terms (nothing supplied for sets 4 and 6), Google Play and Apple App Store AI-content disclosure rules, and whether the repository stays public with these images.
+
 ## District owner statements and the district proposal (2026-12-29)
 
 Docs only. Records the owner's slums and docks statement verbatim in `docs/features/section-types-and-yields.md` and adds REQ-024 (slums control gives 2 recruits a month), REQ-025 (docks hold gives 30 gold a month) and REQ-026 (Smuggle needs a prior supplier contact). The concierge's answer to the owner's request (a full list of 37 districts, a colourful slums name, rewards and suggested missions) is kept apart as a PROPOSAL in `docs/notes/district-proposals.md` (a note, non-authoritative): nothing from it is in the features, requirements, data, code or mock map. `open-questions.md` item 1j flags the conflicts: "contraband items for the docks" versus 30 gold; the mock Smuggle Contraband team of 2 to 3 versus "an agent or two"; "Contact Supplier" versus "Make Contact with Supplier"; how a supplier contact is stored and which item types it covers. `AGENTS.md` documentation map updated.

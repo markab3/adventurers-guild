@@ -85,9 +85,12 @@ The owner renamed the game to "Underhanded Empire" on 2026-12-28. Only the displ
 
 The owner supplied 54 portraits in six 3x3 sheets on 2026-12-28 (see [characters.md](../features/characters.md)) and said, verbatim: "These were generated on chatgpt and Gemini". They are shipped in `game/assets/portraits/` (mapping in `SOURCE.md` there). The owner added: "All female portraits and all sets of 9 where someone is holding a dagger came from Gemini (this is 4 sets). The rest (all male - 2 sets) were from chatgpt". The concierge mapped that to set numbers (Gemini = sets 1, 2, 3, 5; ChatGPT = sets 4, 6) from the owner's counts and the file properties; the owner did not name set numbers (see `SOURCE.md`). This repository is **public**, so the art is public too. Not decided, and no licence or copyright status is asserted anywhere in the repo:
 
-- The licence and ownership terms that apply to the images (the terms of each generator, whether they allow this use and publication)
-- Store disclosure rules for AI-generated content (Google Play, Apple App Store) and what the listing must say
-- Whether the images may stay in the public repository, or the art should move out of it
+- Owner-supplied note, 2026-12-29 (verbatim in `SOURCE.md`, section "Owner-supplied note on Gemini images"): this is what the Gemini assistant said about its own images when the owner asked it. It is NOT the Gemini or Google terms of service, not legal advice, and not checked against either. Its answer says: no standard stock licence applies; raw AI output may not be copyrightable, so anyone could use the images and the owner may have no exclusive ownership; commercial use is technically possible; store platforms have their own AI-art policies to check. Nobody here has confirmed or disputed any of it, and no licence or copyright status is asserted in the repo.
+- **Owner decisions, still open, answered by nobody here:**
+  - The actual Google/Gemini terms of service for the images (the note above is not them)
+  - The ChatGPT image terms: nothing has been supplied yet for the ChatGPT sets 4 and 6 (portrait ids 28-36 and 46-54)
+  - Store disclosure rules for AI-generated content (Google Play and Apple App Store) and what the listing must say
+  - Whether the repository stays public with these images, or the art should move out of it
 - Confirm the concierge's mapping of set numbers to tools (the owner described the sets, not their numbers)
 - Final portrait set: whether 54 is the intended number, and replacing the MOCK name lists (`game/data/mock_character_names.json`)
 - Frame shape (chosen square because the art is square, mockups used 6:7) and portrait reuse rules (chosen: no repeats while unused portraits remain)

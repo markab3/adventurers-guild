@@ -64,3 +64,31 @@ No licence or copyright status is asserted here. The licence and ownership terms
 | 52 | portrait_52.png | set6_7.png (sheet 6, tile 7, row-major) | 398x398 | 267802 |
 | 53 | portrait_53.png | set6_8.png (sheet 6, tile 8, row-major) | 399x399 | 257472 |
 | 54 | portrait_54.png | set6_9.png (sheet 6, tile 9, row-major) | 399x399 | 261253 |
+
+## Owner-supplied note on Gemini images (2026-12-29)
+
+On 2026-12-29 the owner pasted the text below, quoted verbatim (the owner's quotation marks omitted; each line is a separate paragraph here). **What it is:** the text is what the Gemini assistant said about its own images when the owner asked it. It is NOT the Gemini or Google terms of service, it is not legal advice, and it has not been checked against the terms of service or against any law. The repository asserts no licence or copyright status for any portrait, and this note does not change that. It says nothing about the ChatGPT sets (4 and 6). What is still open is in `docs/notes/open-questions.md` item 1e.
+
+> For Gemini images:
+>
+> The images generated through this platform do not come with a standard commercial stock license (like Creative Commons or a traditional stock photography/illustration license).
+>
+> Here is how ownership and usage generally work for images generated with this AI assistant:
+>
+> 1. Ownership & Copyright
+>
+> No Copyright Claim by the AI: As the AI assistant, I do not claim any copyright, trademark, or ownership over these images.
+>
+> Public Domain / Uncopyrightable Status: Under current copyright laws in many jurisdictions (such as the US Copyright Office), raw AI-generated imagery without substantial human modification or authorship generally cannot be copyrighted. This means anyone can use the images, but you may not have exclusive legal ownership or copyright protection unless you significantly transform, edit, or incorporate them into a larger creative work.
+>
+> 2. How They Can Be Used
+>
+> Because there are no licensing restrictions from this service, you are generally free to use them in many ways:
+>
+> Personal & Hobbyist Projects: Ideal for tabletop RPGs (D&D, Pathfinder), character tokens, avatar icons, digital player sheets, gaming aids, world-building, and personal reference.
+>
+> Creative Inspiration & Concept Art: Reference material for authors, game designers, costume makers, and artists to use as character concept sheets.
+>
+> Non-Commercial & Community Projects: Modding games, fan-made adventures, digital art projects, and community gaming forums.
+>
+> Commercial Considerations: You can technically use them in commercial projects (such as indie games, self-published books, or digital assets), but keep in mind that since AI-generated outputs cannot be strictly copyrighted, competitors could theoretically use the same images, and platforms (like Steam, Kindle, or print-on-demand services) have their own varying policies regarding AI-generated art that you should check beforehand.
