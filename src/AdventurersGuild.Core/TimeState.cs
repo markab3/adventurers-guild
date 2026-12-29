@@ -1,8 +1,8 @@
 namespace AdventurersGuild.Core;
 
 /// <summary>
-/// Time speed selected with the time controls. What each speed means for the game is undecided
-/// (no timer or game loop exists); the value is only stored.
+/// Time speed selected with the time controls. <see cref="GameClock"/> turns it into game days per real
+/// second (Paused 0, Play 1, Double 2).
 /// </summary>
 public enum TimeSpeed
 {
@@ -11,7 +11,7 @@ public enum TimeSpeed
     Double,
 }
 
-/// <summary>Holds the selected <see cref="TimeSpeed"/>. Starts paused (chosen, owner may change). Does nothing else.</summary>
+/// <summary>Holds the selected <see cref="TimeSpeed"/>. Starts paused (chosen, owner may change). The clock reads it.</summary>
 public sealed class TimeState
 {
     public TimeSpeed Speed { get; private set; } = TimeSpeed.Paused;

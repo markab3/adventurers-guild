@@ -21,7 +21,7 @@ Main (Control, Main.cs; applies the stone Theme)
 ├── Background (ColorRect)
 ├── Safe (MarginContainer)            # margins = OS safe area (notch, system bars), phones only
 │   └── VBox
-│       ├── StatusBar                 # thin: gold, wages due, infamy pips, month
+│       ├── StatusBar                 # thin: date (left), gold, wages due, infamy pips
 │       ├── Content                   # exactly one screen visible at a time
 │       │   ├── MapScreen             # map area on top, action pane below
 │       │   ├── GuildScreen           # list of all characters (see "List Screens")
@@ -114,8 +114,17 @@ Chosen (owner may change; owner statement 2026-12-28 in [main-ui.md](../features
 
 - `TimeControls` is a `PanelContainer` (`%TimeControls`) added as a child of `MapArea`, anchored top right (6 px margin), 154 x 56 px, with a semi-opaque dark stone backing (alpha 0.78). It stops mouse input, so a touch on it never reaches the map's pan, zoom or selection. `MapView` also ignores a finger that starts over such a child, so it cannot join a pinch.
 - Three toggle `Button`s (`PauseButton`, `PlayButton`, `FastButton`) in one `ButtonGroup`, each 44 px wide and at least 44 px high. The theme's pressed style makes the selected one look pressed in. Glyphs are drawn in code by `TimeGlyph` (no font or image).
-- `TimeState` (Core, xUnit tested) holds `Speed` (`TimeSpeed`: `Paused`, `Play`, `Double`; default `Paused`) and raises `SpeedChanged`. Nothing reads it yet: no timer or game loop exists and none was added. Superseded in the spec (2026-12-28): a game clock now exists in the design ([game-clock.md](../features/game-clock.md)) and the earlier "do nothing" statement no longer holds; the clock card changes this section.
+- `TimeState` (Core, xUnit tested) holds `Speed` (`TimeSpeed`: `Paused`, `Play`, `Double`; default `Paused`) and raises `SpeedChanged`. `TimeControls` redraws the pressed look from `SpeedChanged`, so it follows the speed however it is set (button or code). The game clock reads the same `TimeState` (see "Game Clock" below).
 - It is a child of the map area, so it is visible on the Map tab only.
+
+### Game Clock
+
+Chosen values in [game-clock.md](../features/game-clock.md). Code: `src/AdventurersGuild.Core/GameDate.cs` and `GameClock.cs` (plain C#, xUnit tested, no Godot, no wall-clock access), `game/scripts/Main.cs`.
+
+- `GameDate` is a `readonly record struct` holding whole days since 1 January 1312; `Day`, `Month`, `MonthName`, `Year` and `ToString()` ("20 January 1312", invariant culture). 365-day years, no leap years.
+- `GameClock(TimeState)` holds the `Date`, a decimal day fraction and raises `DayAdvanced(GameDate)` once per whole day crossed, in order. `Tick(realSeconds)` clamps the delta to `MaxTickRealSeconds` (1.0) and multiplies by 0, 1 or 2.
+- `Main` (the root of `main.tscn`, which only New Game loads) creates one `GameClock` sharing `%TimeControls`'s `TimeState`, calls `Tick(delta)` from `_Process` (on every tab) and rewrites `%DateLabel` on `DayAdvanced`. Test hooks on `Main`: `SetSpeed(int)`, `AdvanceClock(double)`, `DateText`.
+- Status bar row: `DateLabel`, `GoldLabel`, `WagesLabel` ("(-380)"), separator, `InfamyLabel`, `Pips` (6 px wide each), item gap 3 px. It fits 360 px wide with the longest date ("28 September 1312"); `tests/integration/game_clock.gd` GC-15 checks that no item leaves the bar.
 
 ### Title Screen
 
@@ -146,7 +155,7 @@ Mockup choices (chosen, owner may change): portrait orientation; status bar with
 Owner-stated (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)), built, not tested on a device:
 
 - Title screen reading "Underhanded Empire": New Game goes to the map view; Continue Game does nothing for now (see "Title Screen").
-- Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Clickable and switchable only; no timer or game loop exists yet (see "Time Controls").
+- Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Wired to the game clock (see "Time Controls" and "Game Clock").
 - Map pinch to zoom, tap and drag to pan, and a much larger MOCK city map of 28 districts (see "City Map Screen").
 
 Open: character detail view, what happens after a mission is sent, control saturation scale, how stale information is aged, fantasy city map art direction (see [../notes/open-questions.md](../notes/open-questions.md) item 1c).

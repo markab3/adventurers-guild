@@ -102,9 +102,9 @@ func _initialize() -> void:
 	await process_frame
 	var gold: Label = scene.get_node("%GoldLabel")
 	var wages: Label = scene.get_node("%WagesLabel")
-	var month: Label = scene.get_node("%MonthLabel")
+	var date: Label = scene.get_node("%DateLabel")
 	var pips: Control = scene.get_node("%Pips")
-	check("MUI-10", gold.text.contains("1,240") and wages.text.contains("380") and month.text.contains("4") and pips.get_child_count() == 6,
-		"status bar text: '%s' '%s' '%s', %d pips (MOCK values)" % [gold.text, wages.text, month.text, pips.get_child_count()])
+	check("MUI-10", gold.text.contains("1,240") and wages.text.contains("380") and date.text == "1 January 1312" and scene.get_node_or_null("%MonthLabel") == null and pips.get_child_count() == 6,
+		"status bar text: '%s' '%s' '%s', %d pips (gold, wages, infamy MOCK; date is the game clock; old MONTH item gone)" % [gold.text, wages.text, date.text, pips.get_child_count()])
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)

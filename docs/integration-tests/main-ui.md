@@ -30,7 +30,7 @@ godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
 | MUI-07 | Selecting a tab shows exactly that screen | Set each tab pressed, read screen visibility | One screen visible, the selected one | Map, Guild, Hires, Holdings each show alone | Passed |
 | MUI-08 | Game starts on the main UI | Read `application/run/main_scene` | `res://scenes/main.tscn` | as expected | Passed |
 | MUI-09 | Project display settings | Read project settings | Portrait, 390x844, `canvas_items`, `expand`, `gl_compatibility` | as expected | Passed |
-| MUI-10 | Status bar shows the MOCK values | Read the labels | Text from `MockData` (1,240 gold, 380 due, month 4, 6 pips) | `GOLD 1,240`, `(-380 due)`, `MONTH 4`, 6 pips | Passed |
+| MUI-10 | Status bar shows the MOCK values and the date | Read the labels (updated 2026-12-28 by the game clock card) | Gold, wages and infamy from `MockData` (1,240 gold, 380 wages, 6 pips); the date `1 January 1312` replaces the old MONTH item (no `%MonthLabel`) | `GOLD 1,240`, `(-380)`, `1 January 1312`, 6 pips | Passed |
 | MUI-11 | Pressed look, stone appearance, engraved headings | Look at the screen | Looks like pressed-in carved stone | Not executed: needs rendering (dummy renderer headless, no Xvfb, no device) | Not executed, blocked by environment |
 | MUI-12 | Safe area on a notched phone | Run on a device with a cutout | UI clear of the cutout | Margin maths covered by unit tests (`SafeAreaTests`, `dotnet test`); on-device behaviour not executed | Not executed, blocked by environment (maths unit tested only) |
 | MUI-13 | Touch input, real text heights, performance on a phone or emulator | Run app | Layout as MUI-02..07 | Not executed: no device or emulator. iOS: impossible on this host | Not executed, blocked by environment |
@@ -65,6 +65,35 @@ Result: **passed** (headless, real mouse and screen-touch events pushed into a S
 | TC-10 | Look, glyphs, readability over district colours, real touch on a phone, pressed-in look | Looks right and works with real fingers | Not executed: dummy renderer headless, no device, emulator or Xvfb | Not executed, blocked by environment |
 
 Changes to existing scripts: `main_ui_layout.gd` MUI-08 now expects the title as the project main scene (owner change: the game launches on the title); `map_select.gd` MAP-02 skips district label points that lie under the time controls (3 skips across the two sizes, printed as `SKIP`), because those points are no longer tappable by design. Their hit test is still covered by MAP-04.
+
+## Pass: game clock and date display (2026-12-28, run by implementer, branch `agclock` on `hermes` 8aa116e)
+
+Spec basis: owner statement of 2026-12-28 in `main-ui.md` and `game-clock.md` (date top left "20 January 1312", start year 1312, 1 day = 1 real second at 1x, wire the speed buttons). 2x doubling, the 1 January start, the calendar, the 1 s clamp and the speed default are chosen, owner may change. Script: `tests/integration/game_clock.gd`. It runs the real `main.tscn` in a SubViewport and advances the clock with `Main.AdvanceClock` (the call `_Process` makes), one real second per call, so it does not wait in real time.
+
+```bash
+dotnet build game
+godot --headless --path game --script "$PWD/tests/integration/game_clock.gd"   # exit 0 = pass
+dotnet test AdventurersGuildCore.sln   # GameDateTests, GameClockTests (Core)
+```
+
+Result: **passed** (16 PASS lines, 0 FAIL; dummy renderer, nothing drawn).
+
+| ID | Purpose | Expected | Observed | Status |
+|---|---|---|---|---|
+| GC-01..03 | Start | New game shows `1 January 1312`, Paused with Pause pressed; real frames at Paused do not move the date | as expected | Passed |
+| GC-04 | 1x | 10 s -> 10 days later (`11 January 1312`) | as expected | Passed |
+| GC-05 | 2x | 10 s -> 20 days later (`31 January 1312`) | as expected | Passed |
+| GC-06 | Pause | 10 s -> unchanged | as expected | Passed |
+| GC-07 | Fraction, month end | 0.5 s changes nothing, the second half moves `31 January` to `1 February 1312` | as expected | Passed |
+| GC-08 | Clamp | one 100 s delta counts as 1 s (one day at 1x) | as expected | Passed |
+| GC-09, 10 | Speed set from code | The pressed button follows (2x then Pause) | as expected | Passed |
+| GC-11 | Real clicks | Play, 2x, Pause clicks change the speed at once; +1 day, +2 days, frozen | as expected | Passed |
+| GC-12 | Other screens | The date keeps advancing on the Guild tab | as expected | Passed |
+| GC-13 | Year rollover | 360 more days at 2x ends on `3 February 1313` (no leap years) | as expected | Passed |
+| GC-14 | Placement | Date is the left-most status bar item; gold and 6 infamy pips kept | date at x 8 | Passed |
+| GC-15 | Fit | With the longest date (`28 September 1312`) every status bar item stays inside the bar and the row's minimum width is within the viewport, at 390x844 and 360x640 | row needs 337 px; before compacting it needed 359 px plus margins and overflowed 360 px | Passed |
+
+Changes to existing scripts: `main_ui_layout.gd` MUI-10 now expects the date instead of `MONTH 4` and no `%MonthLabel`; one comment in `title_time_controls.gd` updated. All 11 `tests/integration/*.gd` scripts exit 0 with no FAIL line. Not executed: real frames over real time on a device, touch on a phone, how the text looks (dummy renderer; headless text metrics are inflated in height only, widths come from the real default font). Not tested on a device.
 
 ## Notes
 

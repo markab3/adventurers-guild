@@ -6,8 +6,9 @@ namespace AdventurersGuild.Map;
 
 /// <summary>
 /// Pause, Play and 2x buttons floating at the top right of the map. Mutually exclusive (one
-/// ButtonGroup, the selected one looks pressed in). They only set <see cref="TimeState.Speed"/>:
-/// no timer or game loop exists. Buttons stop mouse input, so a touch on them never reaches the map.
+/// ButtonGroup, the selected one looks pressed in). They set <see cref="TimeState.Speed"/>, which the
+/// game clock (<see cref="GameClock"/>, ticked by Main) reads at once; the pressed look follows the speed
+/// however it was set (button or code). Buttons stop mouse input, so a touch on them never reaches the map.
 /// Glyphs are drawn in code (no font dependency). Chosen, owner may change; not tested on a device.
 /// </summary>
 public partial class TimeControls : PanelContainer
