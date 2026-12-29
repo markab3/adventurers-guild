@@ -15,7 +15,7 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Screen (owner, 2026-12-26, see [main-ui.md](main-ui.md)): "a screen that just lists out all your characters". A character detail view was not requested (open question in main-ui.md).
 
 - Portraits and names (owner, 2026-12-28), verbatim: "I've attached several sets of portraits. They should each have 9 512px by 512px portraits. Slice them up into individual portraits and add them to the game. Each character will get a random portrait and name when created."
-- Provenance of the portraits (owner, 2026-12-28), verbatim: "These were generated on chatgpt and Gemini". Which sets came from which tool: not stated by the owner. See [open-questions.md](../notes/open-questions.md) item 1e.
+- Provenance of the portraits (owner, 2026-12-28), verbatim: "These were generated on chatgpt and Gemini". The owner also said (verbatim): "All female portraits and all sets of 9 where someone is holding a dagger came from Gemini (this is 4 sets). The rest (all male - 2 sets) were from chatgpt". The concierge mapped this to set numbers (Gemini = sets 1, 2, 3, 5; ChatGPT = sets 4, 6; see `game/assets/portraits/SOURCE.md`); the owner did not name set numbers. See [open-questions.md](../notes/open-questions.md) item 1e.
 
 ## Requirements Satisfied
 

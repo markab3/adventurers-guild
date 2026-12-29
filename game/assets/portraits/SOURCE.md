@@ -2,7 +2,11 @@
 
 54 square PNGs sliced by the concierge from the owner's six 3x3 sheets (owner statement 2026-12-28, see docs/features/characters.md). Copied unchanged at native size (no scaling); `portrait_NN.png` is portrait id NN.
 
-**Owner-supplied art.** Provenance (owner statement, 2026-12-28, verbatim): "These were generated on chatgpt and Gemini". Which sets came from which tool: not stated by the owner. No licence or copyright status is asserted here. The licence and ownership terms, store disclosure rules for AI-generated content, and the fact that the repository is public are open questions for the owner (docs/notes/open-questions.md).
+**Owner-supplied art.** Provenance (owner statement, 2026-12-28, verbatim): "These were generated on chatgpt and Gemini". Owner detail (verbatim): "All female portraits and all sets of 9 where someone is holding a dagger came from Gemini (this is 4 sets). The rest (all male - 2 sets) were from chatgpt".
+
+Tool per set, per the owner: Gemini = set1, set2, set3, set5 (portrait ids 1-27 and 37-45); ChatGPT = set4, set6 (portrait ids 28-36 and 46-54). The owner described the sets but did not name set numbers; the mapping of set numbers was done by the concierge from the owner's description, matching the owner's counts (4 and 2) and the file properties (Gemini sheets 1024 px wide, 322 px tiles; ChatGPT sheets 1254 px wide, about 400 px tiles).
+
+No licence or copyright status is asserted here. The licence and ownership terms, store disclosure rules for AI-generated content, and the fact that the repository is public are open questions for the owner (docs/notes/open-questions.md).
 
 | Portrait id | File | Source slice | Size (px) | Bytes |
 |---|---|---|---|---|

@@ -79,12 +79,12 @@ The owner renamed the game to "Underhanded Empire" on 2026-12-28. Only the displ
 
 ## 1e. Portrait art provenance and rights
 
-The owner supplied 54 portraits in six 3x3 sheets on 2026-12-28 (see [characters.md](../features/characters.md)) and said, verbatim: "These were generated on chatgpt and Gemini". They are shipped in `game/assets/portraits/` (mapping in `SOURCE.md` there). Which sets came from which tool: not stated by the owner. This repository is **public**, so the art is public too. Not decided, and no licence or copyright status is asserted anywhere in the repo:
+The owner supplied 54 portraits in six 3x3 sheets on 2026-12-28 (see [characters.md](../features/characters.md)) and said, verbatim: "These were generated on chatgpt and Gemini". They are shipped in `game/assets/portraits/` (mapping in `SOURCE.md` there). The owner added: "All female portraits and all sets of 9 where someone is holding a dagger came from Gemini (this is 4 sets). The rest (all male - 2 sets) were from chatgpt". The concierge mapped that to set numbers (Gemini = sets 1, 2, 3, 5; ChatGPT = sets 4, 6) from the owner's counts and the file properties; the owner did not name set numbers (see `SOURCE.md`). This repository is **public**, so the art is public too. Not decided, and no licence or copyright status is asserted anywhere in the repo:
 
 - The licence and ownership terms that apply to the images (the terms of each generator, whether they allow this use and publication)
 - Store disclosure rules for AI-generated content (Google Play, Apple App Store) and what the listing must say
 - Whether the images may stay in the public repository, or the art should move out of it
-- Which sheets came from which tool (not stated by the owner)
+- Confirm the concierge's mapping of set numbers to tools (the owner described the sets, not their numbers)
 - Final portrait set: whether 54 is the intended number, and replacing the MOCK name lists (`game/data/mock_character_names.json`)
 - Frame shape (chosen square because the art is square, mockups used 6:7) and portrait reuse rules (chosen: no repeats while unused portraits remain)
 - The sheets were 1024 or 1254 px wide, so each portrait is 322 to 400 px, not the 512 px the owner expected; they are used at native size. Whether the owner has larger originals is not stated.
