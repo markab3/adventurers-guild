@@ -17,6 +17,9 @@ public partial class ActionPaneView : VBoxContainer
 {
     public const string MissionRowGroup = "mission_row";
 
+    /// <summary>Shown for a district the player has no intel in (docs/features/city-map.md). The owner, control and rival name stay hidden.</summary>
+    public const string UnknownText = "Unknown: you need intel here to see who controls it";
+
     /// <summary>Raised when an unlocked mission row is tapped: mission name, district name.</summary>
     public event System.Action<string, string>? MissionChosen;
 
@@ -61,6 +64,14 @@ public partial class ActionPaneView : VBoxContainer
         head.AddChild(MakeTag(district.DistrictType));
         box.AddChild(head);
 
+        // The player's headquarters (owner: "that should be called your headquarters"); the map marks it with a star.
+        if (view.IsHeadquarters)
+        {
+            var hq = new Label { Name = "HeadquartersLabel", Text = "\u2605 Headquarters" };
+            hq.AddThemeColorOverride("font_color", new Color("ffe08a"));
+            box.AddChild(hq);
+        }
+
         // Control level with threshold marker.
         var world = MissionPlay.World;
         var known = view.Visibility as DistrictVisibility.Known;
@@ -83,7 +94,20 @@ public partial class ActionPaneView : VBoxContainer
             Max = MockData.ControlMax,
             Threshold = MockData.ControlThreshold,
             CustomMinimumSize = new Vector2(0, 14),
+            Visible = known != null,   // the control is hidden without intel
         });
+        if (known == null)
+        {
+            var unknown = new Label
+            {
+                Name = "UnknownNote",
+                Text = UnknownText,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            };
+            unknown.AddThemeColorOverride("font_color", new Color("e2b36f"));
+            unknown.AddThemeFontSizeOverride("font_size", 13);
+            box.AddChild(unknown);
+        }
 
         // Intel pips.
         var intel = new HBoxContainer { Name = "IntelRow" };

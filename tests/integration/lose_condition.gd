@@ -81,7 +81,7 @@ func _initialize() -> void:
 	var hires: Control = scene.get_node("%HiresScreen")
 	scene.ShowScreen(1)
 	await frames()
-	check("LC-01", scene.name == "Main" and popover(scene) == null and not scene.GameOver and scene.DateText == "1 January 1312" and guild_count(scene) == 6 and gold_status(scene) == 1240,
+	check("LC-01", scene.name == "Main" and popover(scene) == null and not scene.GameOver and scene.DateText == "1 January 1312" and guild_count(scene) == 4 and gold_status(scene) == 1240,
 		"%s, popover absent, date '%s', %d characters, status '%s'" % [scene.name, scene.DateText, guild_count(scene), scene.get_node("%GoldLabel").text])
 
 	# LC-02: one character is left (debug 'Keep one'): not dissolved, no popover, the clock still runs.
@@ -173,11 +173,11 @@ func _initialize() -> void:
 	await frames()
 	tc = scene.get_node("%TimeControls")
 	check("LC-11", scene.name == "Main" and popover(scene) == null and not scene.GameOver, "%s, popover absent, game not over" % scene.name)
-	check("LC-11", gold_status(scene) == 1240 and guild_count(scene) == 6 and scene.DateText == "1 January 1312",
+	check("LC-11", gold_status(scene) == 1240 and guild_count(scene) == 4 and scene.DateText == "1 January 1312",
 		"gold %d, %d characters, date '%s'" % [gold_status(scene), guild_count(scene), scene.DateText])
 	scene.ShowScreen(2)
 	await frames()
-	check("LC-11", rows(hires, "Hire_").size() == 4 and tc.SpeedValue == 0 and cards_now(scene, "month_end_toast").is_empty() and cards_now(scene, "result_toast").is_empty(),
+	check("LC-11", rows(hires, "Hire_").size() == 3 and tc.SpeedValue == 0 and cards_now(scene, "month_end_toast").is_empty() and cards_now(scene, "result_toast").is_empty(),
 		"%d candidates, speed %d, no result cards" % [rows(hires, "Hire_").size(), tc.SpeedValue])
 	# The clock and time buttons work again in the fresh game.
 	tc.find_child("PlayButton", true, false).emit_signal("pressed")
@@ -211,7 +211,7 @@ func _initialize() -> void:
 	scene = current_scene
 	scene.ShowScreen(1)
 	await frames()
-	check("LC-14", scene.name == "Main" and popover(scene) == null and guild_count(scene) == 6 and gold_status(scene) == 1240 and scene.DateText == "1 January 1312",
+	check("LC-14", scene.name == "Main" and popover(scene) == null and guild_count(scene) == 4 and gold_status(scene) == 1240 and scene.DateText == "1 January 1312",
 		"third game: %d characters, gold %d, date '%s'" % [guild_count(scene), gold_status(scene), scene.DateText])
 
 	# LC-15: real touches. The same Main in a phone-sized SubViewport: a tap on the Play glyph works in a normal game and is

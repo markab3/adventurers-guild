@@ -44,6 +44,14 @@ public partial class MapView : Control
 
     public CityMap? Map => _map;
     public string? SelectedId => _selectedId;
+    /// <summary>The render model: what is drawn for each district (for tests).</summary>
+    public IReadOnlyDictionary<string, DistrictDisplay> Display => _display;
+    /// <summary>How a district is drawn: "Unknown", "You", "Rival", "Neutral" (or "" for an unknown id). Callable from GDScript tests.</summary>
+    public string DisplayOwnerOf(string id) => _display.TryGetValue(id, out var d) ? d.Owner.ToString() : "";
+    /// <summary>The "last known" date drawn on a district, or "" when none.</summary>
+    public string DisplayAgeOf(string id) => _display.TryGetValue(id, out var d) ? d.AgeLabel ?? "" : "";
+    /// <summary>True when the district is marked with the headquarters star.</summary>
+    public bool DisplayIsHeadquarters(string id) => _display.TryGetValue(id, out var d) && d.IsHeadquarters;
     public MapFit Fit => _camera?.Fit ?? new MapFit(1, 0, 0);
     /// <summary>Current zoom in view pixels per map unit (for tests).</summary>
     public double ZoomScale => _camera?.Scale ?? 1;

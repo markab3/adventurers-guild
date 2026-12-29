@@ -1,6 +1,6 @@
 # New Game
 
-**Status:** Core built and unit tested (2026-12-29); the map reads the world. New Game button wiring, a fresh seed per game, the DEBUG seed display and the visual changes are a separate card. All numbers are MOCK.
+**Status:** Built and headless tested (2026-12-29), not tested on a device. Core (world, generator, intel rule) is unit tested; the New Game button draws a fresh clock seed, the map, action pane, Holdings, Guild and Hires screens show the generated game, and a DEBUG panel shows the seed. All numbers are MOCK.
 
 ## Summary
 
@@ -34,14 +34,24 @@ Interpretations (all chosen, owner may change; the PR lists the same):
 4. **Starting control** in a guild's own district is a MOCK value (60) above the territory threshold (MOCK 50), so it counts as territory. In every other district every guild has control 0.
 5. **Starting gold** is unchanged MOCK 1,240 for the player (the owner stated no value). Rival gold is not modelled.
 6. **Headquarters.** The player's holding is called "Headquarters". The district formerly named "Thieves' Warren" is now an ordinary district, "The Warrens" (type Slums, id `the_warrens`), because the headquarters is a holding placed in a random district. The Holdings screen shows only the Headquarters; the MOCK storehouses and their inventories are removed (the owner can ask for storehouses later; not built).
-7. **Seed.** A world is generated from an integer seed; the same seed gives the identical world. The running game uses a fixed MOCK seed for now (`MockData.WorldSeed`). Intended (separate card): New Game draws a fresh seed from the system clock, stores it in the game state and shows it in the DEBUG panel so a start can be reproduced. Tests use fixed seeds.
-8. **Hires.** The candidates on offer are generated fresh at New Game from the same random stream, avoiding every starting character's portrait and name (3 base candidates plus the MOCK extra from a controlled area, as before).
+7. **Seed.** A world is generated from an integer seed; the same seed gives the identical world. The title screen's New Game draws a fresh seed from the system clock (`MockData.FreshSeed`), the world keeps it (`WorldState.Seed`) and the DEBUG panel shows it so a start can be reproduced. Tests use fixed seeds.
+8. **Hires.** The candidates on offer are generated fresh at New Game from the same random stream, avoiding every starting character's portrait and name: the three base candidates (the MOCK extra candidate "from a controlled area" is not offered at a New Game, chosen, because the one random starting district is not the old MOCK Slums).
 9. **Intel rule.** Intel level 1 or more in a district reveals who controls it (chosen threshold; the owner stated only that "a level of intel" is needed). Your own territories are always known. Starting intel is 0 in every district. Without it a district you do not own is UNKNOWN: drawn dark hatched with "no information" on the map, and the action pane shows "Unknown: need intel" for the owner and control lines. The rival's name is hidden too.
 10. **Intel rises** when a Gather Intel mission succeeds in that district: +1, capped at the MOCK pip count (6). No other mission changes intel in this version. Intel does not decay (no owner statement).
 11. **Last known information.** Per district the world keeps a snapshot of the owner, the control and the game date it was taken. The snapshot is taken the moment intel first reaches the revealing level and refreshed on every game day while intel in that district is 1 or more. With intel 0 no snapshot is shown (the district is unknown). A snapshot older than the current day is shown as "last known: <date>". Because intel never decays in this version, a known district is always fresh; the information only diverges from reality once rivals act and intel can fall, both future features.
 12. **Rivals do not act yet** (the owner said the computer plays them but has not defined how). Rival territories do not change in this version.
 13. **Mission availability.** The missions a district lists are derived from the mission catalogue for any district: every mission whose district types allow the district's type, locked by MOCK minimums of the player's control and intel there where the old MOCK lists stated one (Bribe Guards Control 10+, Make Contact with Supplier Control 20+, Tail Agent Intel 2+, Root Out Enemy Holding Intel 3+); Shakedown, Blackmail, Smuggle Contraband and Fence Items are listed but always locked with their old MOCK reason (their real requirement is undecided). Gather Intel has no minimum, so every district, however unknown, can be investigated.
-14. **Until the wiring card**, the running game's roster, hire list and gold are still the MOCK six characters and MOCK candidates; the map, Holdings and mission lists read the generated world. The generated world's own four player characters are not yet the ones shown on the Guild screen.
+14. **The running game is the generated world.** The Guild screen shows the world's four player characters (all idle at the start: the MOCK "Sela on a mission" and "Jory wounded" situations belong to the old MOCK roster and are not applied), Hires the generated candidates, the status bar the MOCK 1,240 gold. A main scene started without New Game (the integration tests and a scene run from the editor) still gets the legacy MOCK start (six MOCK characters on world seed 1, `MockData.PendingSeed` unset); this is a test fixture, not a game mode, and goes away when those tests are moved to generated games.
+
+## UI
+
+Built 2026-12-29 (looks are chosen, owner may change):
+
+- **Map.** Starts at zoom 1 centred on the player's starting territory, so the player sees where they are; the rest of the city is mostly unknown. Per district: your territory in your colour (saturation by control, border, star on the headquarters district); an Unknown district dark and hatched with "no information"; a district with a known rival owner in that guild's colour, hatched with "last known: <date>" (date format "20 January 1312") only when the snapshot is older than today; a known neutral district plain. A rival's colour is never drawn for a district without intel (the render model has `Unknown` there; `MapView.DisplayOwnerOf`).
+- **Action pane.** An Unknown district shows the name and type, "Unknown: need intel" for the control line, the note "Unknown: you need intel here to see who controls it", no control bar, no owner and no rival name; the intel pips still show and Gather Intel stays open. Known districts as before. The headquarters district shows "★ Headquarters".
+- **Holdings.** One row: "Headquarters" with its district. No storehouses, no drill-down.
+- **Guild and Hires.** The four starting characters; three fresh candidates.
+- **DEBUG panel** (debug builds only, marked `DEBUG-ONLY` in `MapScreen.cs`, to be removed): a collapsed "DEBUG" toggle under the action pane; opened it shows the seed of the running game, a field and a "New game" button (typed seed), a "Seed 1" button (fixed seed) and "Set intel to 1 in the selected district".
 
 ## Data
 
@@ -71,4 +81,4 @@ Not decided by the owner; do not invent answers (also listed in [open-questions.
 
 ## Tests
 
-Unit: `tests/AdventurersGuild.Core.Tests/WorldTests.cs` (same seed identical, different seeds differ, four guilds each with four level 1 characters, one territory and one headquarters, no two guilds on one district over 300 seeds, every starting character legal over 200 seeds, no portrait repeats, visibility rule, snapshot date semantics, Gather Intel raises intel, mission availability for every district). Integration: [integration-tests/new-game.md](../integration-tests/new-game.md).
+Unit: `tests/AdventurersGuild.Core.Tests/WorldTests.cs` (same seed identical, different seeds differ, four guilds each with four level 1 characters, one territory and one headquarters, no two guilds on one district over 300 seeds, every starting character legal over 200 seeds, no portrait repeats, visibility rule, snapshot date semantics, Gather Intel raises intel, mission availability for every district). Integration: [integration-tests/new-game.md](../integration-tests/new-game.md) (`new_game.gd` on the legacy start, `new_game_ui.gd` on the real New Game flow).

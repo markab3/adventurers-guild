@@ -44,7 +44,7 @@ public sealed class FlatMapRenderer : IMapRenderer
             var rect = new Rect2(poly[0], Vector2.Zero);
             foreach (var p in poly) rect = rect.Expand(p);
             var hatch = scene.Display.TryGetValue(d.Id, out var disp)
-                        && disp.Owner is DisplayOwner.Rival or DisplayOwner.Unknown
+                        && (disp.Owner == DisplayOwner.Unknown || (disp.Owner == DisplayOwner.Rival && disp.AgeLabel != null))
                 ? BuildHatch(poly, rect)
                 : Array.Empty<Vector2[]>();
             _cache[d.Id] = new Cache(poly, rect, hatch, Mathf.Abs(PolyArea(poly)));
@@ -93,7 +93,8 @@ public sealed class FlatMapRenderer : IMapRenderer
                     break;
                 case DisplayOwner.Rival:
                     canvas.DrawColoredPolygon(poly, new Color(disp!.OwnerColor, 0.42f));
-                    DrawHatch(canvas, c, poly, 1f, s, offset);
+                    // Hatched only when the information is older than today (the snapshot is dated); fresh intel is drawn plain.
+                    if (disp.AgeLabel != null) DrawHatch(canvas, c, poly, 1f, s, offset);
                     break;
                 case DisplayOwner.Unknown:
                     DrawHatch(canvas, c, poly, 0.5f, s, offset);

@@ -137,7 +137,7 @@ Game clock and date display (owner statement 2026-12-28 above; built, headless t
 Title screen (owner statement 2026-12-28; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Title Screen"):
 
 - The game launches on the title: the text "Underhanded Empire" large (46 px) on a carved stone plaque in the engraved heading style of the theme (procedural, no art), a New Game button and a Continue Game button.
-- New Game switches to the map view (the main screen, Map tab selected).
+- New Game draws a fresh seed from the system clock, builds the world and switches to the map view (the main screen, Map tab selected), centred on the player's starting territory ([new-game.md](new-game.md)). Debug builds also have a DEBUG panel on the map screen (seed, new game with a seed, set intel to 1; marked for removal).
 - Continue Game does nothing. It is shown looking disabled (dimmed) but can still be pressed, with no effect (chosen).
 - The app display name (`project.godot`, so the window title) and the Android export preset label are "Underhanded Empire". The Android package id (`com.markab3.adventurersguild`), namespaces, solution and folder names are unchanged (item 1d in [open-questions.md](../notes/open-questions.md)).
 - The only way back to the title is OK on the game-over popover (below). No menu button or Android back path exists (open question below).
@@ -150,7 +150,7 @@ Game-over popover (owner statement 2026-12-29, verbatim; built, headless tested,
 - When the guild has no characters left, a modal popover (`DissolvedPopover.cs`) shows centred over everything: a stone panel with the exact text `You no longer have any more characters and your guild is dissolved.` and one OK button (56 px high), behind a dark scrim (72% black) that stops every touch, so the map, tabs and time controls cannot be used. The panel is 290 px wide so it fits 360 px phones (chosen).
 - It appears after any result card has been dismissed; if the month-end card that dropped the last character is showing, the popover comes immediately after it is dismissed (chosen, owner may change).
 - The game clock is forced to Paused and the time buttons do nothing while the game is over.
-- OK returns to the title (New Game, Continue Game). Continue Game stays a no-op. New Game starts a fresh game: gold 1,240, the six MOCK characters, 1 January 1312, clock paused, no running results.
+- OK returns to the title (New Game, Continue Game). Continue Game stays a no-op. New Game starts a fresh game: gold 1,240, the four generated starting characters (a fresh seed each time), three fresh hire candidates, 1 January 1312, clock paused, no running results.
 - The Android back button does nothing while the popover shows (chosen).
 - DEBUG (debug builds, marked for removal): `Keep one` and `Empty roster` buttons at the end of the Hires list.
 
