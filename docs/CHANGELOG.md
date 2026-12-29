@@ -1,5 +1,9 @@
 # Changelog
 
+## Terms and store rules researched and summarised (2026-12-29)
+
+Docs only. New `docs/notes/terms-and-store-rules.md`: for each claim the source URL, page title, retrieval date (2026-12-29), the version or last-updated date shown on the page, a verbatim quote and a marked summary. Covers the OpenAI and Google/Gemini terms for AI images, the Google Play and Apple App Store rules (AI content, UGC, metadata, content rating, Data safety, target API, App Bundle, testing for personal accounts, fees, Xcode and macOS). Items that could not be fetched or are not stated are marked UNVERIFIED. No legal conclusions; a list of questions for the owner or a lawyer is included. `game/assets/portraits/SOURCE.md`, `docs/notes/open-questions.md` (items 1e, 2 and 6) and the `AGENTS.md` documentation map point to it.
+
 ## Owner note on ChatGPT images recorded in the portrait provenance (2026-12-29)
 
 Docs only. `game/assets/portraits/SOURCE.md` has a new section quoting verbatim the text the owner pasted on 2026-12-29: what ChatGPT said about its own images (sets 4 and 6, portrait ids 28-36 and 46-54). It is stated there that this is not the OpenAI Terms of Use text, not legal advice and not checked against them; no licence or copyright status is asserted for the portraits. `docs/notes/open-questions.md` item 1e summarises what ChatGPT said and lists, as owner decisions answered by nobody here: the actual OpenAI Terms of Use, the Google and OpenAI texts being unverified, Google Play and Apple App Store AI-content disclosure rules, and whether the repository stays public with these images.

@@ -87,11 +87,12 @@ The owner supplied 54 portraits in six 3x3 sheets on 2026-12-28 (see [characters
 
 - Owner-supplied note, 2026-12-29 (verbatim in `SOURCE.md`, section "Owner-supplied note on Gemini images"): this is what the Gemini assistant said about its own images when the owner asked it. It is NOT the Gemini or Google terms of service, not legal advice, and not checked against either. Its answer says: no standard stock licence applies; raw AI output may not be copyrightable, so anyone could use the images and the owner may have no exclusive ownership; commercial use is technically possible; store platforms have their own AI-art policies to check. Nobody here has confirmed or disputed any of it, and no licence or copyright status is asserted in the repo.
 - Owner-supplied note on ChatGPT images, 2026-12-29 (verbatim in `SOURCE.md`, section "Owner-supplied note on ChatGPT images"; sets 4 and 6, portrait ids 28-36 and 46-54): this is what ChatGPT said about its own images when the owner asked it. It is NOT the OpenAI Terms of Use text, not legal advice, and not checked against them. Its answer says: commercial use is permitted; under OpenAI's Terms of Use the owner owns the output to the extent permitted by applicable law; no separate licence purchase, royalties or OpenAI attribution is required; images may be modified; purely AI-generated images generally are not eligible for US copyright protection; other people can independently generate similar images, so exclusivity is not assured. Nobody here has confirmed or disputed any of it, and no licence or copyright status is asserted in the repo.
+- **Sourced text now exists (2026-12-29)** in [terms-and-store-rules.md](terms-and-store-rules.md): the OpenAI Terms of Use, Usage policies, Sharing & publication policy and Services Agreement; the Google Terms of Service, Prohibited Use Policy, Gemini Apps privacy hub, SynthID help page and Gemini API terms; Google Play AI-Generated Content, deceptive behaviour, metadata, UGC, content rating, Data safety, target API level, personal-account testing, fee and App Bundle pages; Apple App Review Guidelines, fee and build requirements. It is a summary with verbatim quotes, not legal advice. Every item below stays open for the owner; the note ends with a list of questions for the owner or a lawyer. Not found in the text read: a commercial-use sentence in the OpenAI Terms of Use or the Google Terms of Service, any Apple sentence about AI-generated art assets, any Play disclosure field for shipped AI art. Not fetched: the announced 2027-01-05 Google policy update, the Play top-level policy page and "Android developer verification", the OpenAI Content Policy.
 - **Owner decisions, still open, answered by nobody here:**
-  - The actual Google/Gemini terms of service for the images (the note above is not them)
-  - The actual OpenAI Terms of Use for the ChatGPT sets 4 and 6 (portrait ids 28-36 and 46-54); the ChatGPT note above is not them
-  - Both the Google and the OpenAI texts are unverified: neither the Gemini nor the ChatGPT answer has been checked against its provider's terms
-  - Store disclosure rules for AI-generated content (Google Play and Apple App Store) and what the listing must say
+  - The actual Google/Gemini terms of service for the images (the note above is not them). Text now quoted in terms-and-store-rules.md; whether it covers the owner's use is open
+  - The actual OpenAI Terms of Use for the ChatGPT sets 4 and 6 (portrait ids 28-36 and 46-54); the ChatGPT note above is not them. Text now quoted in terms-and-store-rules.md; whether it covers the owner's use is open
+  - The Gemini and ChatGPT answers have still not been compared with the quoted terms by the owner or a lawyer (the sourced text exists, the comparison is open)
+  - Store disclosure rules for AI-generated content (Google Play and Apple App Store) and what the listing must say. Sourced text is in terms-and-store-rules.md sections 2a and 2b; whether it applies to a game that only ships fixed AI art is open
   - Whether the repository stays public with these images, or the art should move out of it
 - Confirm the concierge's mapping of set numbers to tools (the owner described the sets, not their numbers)
 - Final portrait set: whether 54 is the intended number, and replacing the MOCK name lists (`game/data/mock_character_names.json`)
@@ -191,7 +192,7 @@ Owner: "Put government control off for now." The third win condition (enough con
 
 ## 2. Monetisation
 
-Paid, free, ads, in-app purchases, or none.
+Paid, free, ads, in-app purchases, or none. Store fees as quoted (Google Play US$25 one time, Apple Developer Program 99 USD per year) are in [terms-and-store-rules.md](terms-and-store-rules.md).
 
 ## 3. Online vs offline
 
@@ -207,7 +208,7 @@ Visual direction, 2D or 3D, asset sources.
 
 ## 6. Target Android and iOS versions
 
-Minimum supported OS versions and device classes.
+Minimum supported OS versions and device classes. Sourced store requirements (Google Play target API level 36 for new apps, Xcode 26 or later for App Store Connect uploads, as quoted on 2026-12-29) are in [terms-and-store-rules.md](terms-and-store-rules.md); the pinned Godot and Android SDK platform in [tooling-gaps.md](tooling-gaps.md) are not compared with them yet.
 
 ## 7. iOS build path
 
