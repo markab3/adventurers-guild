@@ -80,3 +80,4 @@ Specified from owner statements (2026-12-25, 2026-12-28 and 2026-12-29). REQ-012
 | REQ-024 | Controlling the slums gives 2 additional recruits per month | Specified, not implemented |
 | REQ-025 | Holding the docks gives 30 gold a month | Specified, not implemented (conflicts with the earlier "contraband items", open question 1j) |
 | REQ-026 | Smuggle requires a prior supplier contact | Specified, not implemented |
+- [x] Owner note on Gemini images recorded (2026-12-29, docs only): verbatim in `game/assets/portraits/SOURCE.md`, flagged there as the Gemini assistant's own words and not the terms of service or legal advice; no licence or copyright status asserted. Terms of service, ChatGPT image terms, store AI-content disclosure and whether the repo stays public remain owner decisions ([`../notes/open-questions.md`](../notes/open-questions.md) item 1e)
