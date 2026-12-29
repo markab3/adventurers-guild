@@ -91,7 +91,7 @@ func _initialize() -> void:
 	var crow := dlg.find_children("*", "Button", true, false).filter(func(b): return b.is_in_group("character_row"))
 	check("MD-04", crow.size() == 6, "%d character rows" % crow.size())
 	var mira: Button = dlg.find_child("Row_mira", true, false)
-	check("MD-04", mira.find_child("Portrait", true, false) != null and mira.find_child("NameLabel", true, false).text == "Mira Quickfingers", "portrait and name")
+	check("MD-04", mira.find_child("Portrait", true, false) != null and mira.find_child("NameLabel", true, false).text.strip_edges() != "" and mira.find_child("Portrait", true, false).PortraitId >= 1, "portrait and name (random MOCK name)")
 	check("MD-04", mira.find_child("DetailLabel", true, false).text == "Pickpocket \u00b7 Pickpocketing 3", "detail '%s'" % mira.find_child("DetailLabel", true, false).text)
 
 	# MD-05: ineligible rows (Pickpocket): Brakk level 0, Sela away, Jory injured. Reason laid over, row disabled.

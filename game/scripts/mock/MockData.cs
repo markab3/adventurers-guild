@@ -141,8 +141,8 @@ public static class MockData
         public required string Id { get; init; }
         public required string Name { get; init; }
         public required string Role { get; init; }
-        /// <summary>Picks the portrait colours.</summary>
-        public required int PortraitIndex { get; init; }
+        /// <summary>Portrait id, 1..PortraitCount (game/assets/portraits/portrait_NN.png). Identity data, saved with the character.</summary>
+        public required int PortraitId { get; init; }
         public required IReadOnlyDictionary<string, int> Skills { get; init; }
         /// <summary>MOCK ability scores.</summary>
         public AbilityScores Scores { get; init; } = new(10, 10, 10, 10, 10, 10);
@@ -156,23 +156,53 @@ public static class MockData
         public AgentState ToAgentState() => new(IsAway, AwayDetail, IsInjured, InjuryDetail, Skills);
     }
 
-    static List<Character> MakeCharacters() => new()
+    // ---- Character names and portraits (MOCK) ----
+    // Owner (2026-12-28): "Each character will get a random portrait and name when created." The generator
+    // is AdventurersGuild.Core.CharacterGenerator; the name lists are MOCK data in the file below.
+
+    /// <summary>MOCK: where the first name and surname lists live.</summary>
+    public const string NamesFile = "res://data/mock_character_names.json";
+
+    /// <summary>Number of portraits in game/assets/portraits (portrait_01.png ... portrait_54.png).</summary>
+    public const int PortraitCount = 54;
+
+    /// <summary>MOCK seed for the starting roster's names and portraits.</summary>
+    public const int RosterSeed = 2813;
+
+    /// <summary>MOCK first names and surnames, read from <see cref="NamesFile"/>. Declared before the roster and hires that use it.</summary>
+    public static readonly CharacterNamePool NamePool = CharacterNamePool.FromJson(Godot.FileAccess.GetFileAsString(NamesFile));
+
+    static List<Character> MakeCharacters()
     {
-        new() { Id = "mira", Name = "Mira Quickfingers", Role = "Pickpocket", PortraitIndex = 0, Scores = new(8, 17, 10, 11, 13, 14), MonthlyWage = 60,
+        var rng = new Random(RosterSeed);
+        var takenPortraits = new List<int>();
+        var takenNames = new List<string>();
+        CharacterIdentity w;
+        CharacterIdentity Next()
+        {
+            var id = CharacterGenerator.Create(rng, NamePool, PortraitCount, takenPortraits, takenNames);
+            takenPortraits.Add(id.PortraitId);
+            takenNames.Add(id.Name);
+            return id;
+        }
+        return new List<Character>
+    {
+        new() { Id = "mira", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(8, 17, 10, 11, 13, 14), MonthlyWage = 60,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 3, ["Stealth"] = 2 } },
-        new() { Id = "doran", Name = "Doran Vale", Role = "Burglar", PortraitIndex = 1, Scores = new(11, 16, 11, 12, 11, 9), MonthlyWage = 75,
+        new() { Id = "doran", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Burglar", Scores = new(11, 16, 11, 12, 11, 9), MonthlyWage = 75,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 1, ["Lock Picking"] = 3, ["Stealth"] = 2 } },
-        new() { Id = "brakk", Name = "Brakk", Role = "Strong-arm", PortraitIndex = 2, Scores = new(17, 10, 16, 10, 9, 7), MonthlyWage = 70,
+        new() { Id = "brakk", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Strong-arm", Scores = new(17, 10, 16, 10, 9, 7), MonthlyWage = 70,
                 Skills = new Dictionary<string, int> { ["Intimidation"] = 3, ["Brawling"] = 2 } },
-        new() { Id = "sela", Name = "Sela Thorn", Role = "Burglar", PortraitIndex = 3, Scores = new(9, 15, 10, 12, 11, 11), MonthlyWage = 80,
+        new() { Id = "sela", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Burglar", Scores = new(9, 15, 10, 12, 11, 11), MonthlyWage = 80,
                 Skills = new Dictionary<string, int> { ["Lock Picking"] = 2, ["Stealth"] = 3 },
                 IsAway = true, AwayDetail = "Burglary, Noble Qtr" },
-        new() { Id = "pim", Name = "Old Pim", Role = "Fence", PortraitIndex = 4, Scores = new(7, 9, 12, 15, 13, 16), MonthlyWage = 55,
+        new() { Id = "pim", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Fence", Scores = new(7, 9, 12, 15, 13, 16), MonthlyWage = 55,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2, ["Appraisal"] = 3, ["Haggling"] = 3 } },
-        new() { Id = "jory", Name = "Jory Ashe", Role = "Pickpocket", PortraitIndex = 5, Scores = new(9, 15, 8, 10, 12, 11), MonthlyWage = 40,
+        new() { Id = "jory", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(9, 15, 8, 10, 12, 11), MonthlyWage = 40,
                 Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2 },
                 IsInjured = true, InjuryDetail = "recovers next month" },
-    };
+        };
+    }
 
     /// <summary>MOCK roster, in mockup order. Send mutates it (see <see cref="SendAway"/>).</summary>
     public static List<Character> Characters { get; private set; } = MakeCharacters();
@@ -251,8 +281,7 @@ public static class MockData
 
     /// <summary>MOCK names, roles, skills and ranges the generator draws from.</summary>
     public static readonly HirePool HirePool = new(
-        Names: new[] { "Wren Holloway", "Garrick Stone", "Tessaly Venn", "Pip the Quiet", "Odo Fennick", "Marla Crane",
-                       "Ketch", "Ysolde Marr", "Bram Tolliver", "Nell Ashgrove" },
+        Names: NamePool,
         Roles: new[] { "Pickpocket", "Burglar", "Strong-arm", "Lookout", "Fence" },
         Skills: new[] { "Pickpocketing", "Stealth", "Lock Picking", "Intimidation", "Brawling", "Appraisal", "Haggling", "Observation" },
         StatMin: 7, StatMax: 17,
@@ -260,13 +289,14 @@ public static class MockData
         SkillLevelMin: 1, SkillLevelMax: 3,
         WageMin: 35, WageMax: 80,
         FeeMin: 60, FeeMax: 130,
-        PortraitCount: 6);
+        PortraitCount: PortraitCount);
 
     /// <summary>A MOCK candidate with an id (the generator itself does not name ids).</summary>
     public sealed record MockHire(string Id, HireCandidate Candidate);
 
     static List<MockHire> MakeHires() =>
-        HireGenerator.Generate(HireSeed, HirePool, ExtraHireCount, ExtraHireSource, BaseHireSource)
+        HireGenerator.Generate(HireSeed, HirePool, ExtraHireCount, ExtraHireSource, BaseHireSource,
+                usedPortraits: Characters.Select(c => c.PortraitId), usedNames: Characters.Select(c => c.Name))
             .Select((c, i) => new MockHire($"hire{i}", c)).ToList();
 
     /// <summary>MOCK candidates on offer this month. <see cref="Hire"/> removes entries.</summary>
@@ -290,7 +320,7 @@ public static class MockData
             Id = "hired_" + h.Id,
             Name = c.Name,
             Role = c.Role,
-            PortraitIndex = c.PortraitIndex,
+            PortraitId = c.PortraitId,
             Skills = c.Skills,
             Scores = c.Scores,
             MonthlyWage = c.Wage,

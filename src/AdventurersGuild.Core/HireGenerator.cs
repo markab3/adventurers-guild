@@ -25,14 +25,15 @@ public sealed record HireCandidate(
     int Wage,
     int Fee,
     string Source,
-    int PortraitIndex);
+    int PortraitId);
 
 /// <summary>
 /// The pools and ranges the generator draws from. The owner has not decided any of these (names, roles,
 /// skills, stat ranges, wages, fees), so Core holds no defaults: the caller supplies them (MOCK for now).
+/// Names and portraits come from <see cref="CharacterGenerator"/>; <see cref="PortraitCount"/> is how many portraits exist.
 /// </summary>
 public sealed record HirePool(
-    IReadOnlyList<string> Names,
+    CharacterNamePool Names,
     IReadOnlyList<string> Roles,
     IReadOnlyList<string> Skills,
     int StatMin, int StatMax,
@@ -45,7 +46,8 @@ public sealed record HirePool(
     /// <summary>Throws <see cref="ArgumentException"/> when a list is empty or a range is reversed.</summary>
     public void Validate()
     {
-        if (Names == null || Names.Count == 0) throw new ArgumentException("Names must not be empty.");
+        if (Names == null) throw new ArgumentException("Names must not be null.");
+        Names.Validate();
         if (Roles == null || Roles.Count == 0) throw new ArgumentException("Roles must not be empty.");
         if (Skills == null || Skills.Count == 0) throw new ArgumentException("Skills must not be empty.");
         if (PortraitCount < 1) throw new ArgumentException("PortraitCount must be at least 1.");
@@ -74,25 +76,33 @@ public static class HireGenerator
     public const int BaseCandidateCount = 3;
 
     /// <summary>The base city candidates, then <paramref name="extraCandidates"/> extras labelled <paramref name="extraSource"/>.</summary>
+    /// <param name="usedPortraits">Portrait ids already in the roster; candidates avoid them (and each other) while unused portraits remain.</param>
+    /// <param name="usedNames">Names already in the roster; candidates avoid them where possible.</param>
     public static IReadOnlyList<HireCandidate> Generate(
-        int seed, HirePool pool, int extraCandidates = 0, string extraSource = "Territory", string baseSource = "City")
+        int seed, HirePool pool, int extraCandidates = 0, string extraSource = "Territory", string baseSource = "City",
+        IEnumerable<int>? usedPortraits = null, IEnumerable<string>? usedNames = null)
     {
         ArgumentNullException.ThrowIfNull(pool);
         if (extraCandidates < 0) throw new ArgumentOutOfRangeException(nameof(extraCandidates));
         pool.Validate();
 
         var rng = new Random(seed);
-        var names = new Bag(pool.Names, rng);
+        var takenPortraits = usedPortraits == null ? new List<int>() : new List<int>(usedPortraits);
+        var takenNames = usedNames == null ? new List<string>() : new List<string>(usedNames);
         var result = new List<HireCandidate>(BaseCandidateCount + extraCandidates);
         for (int i = 0; i < BaseCandidateCount + extraCandidates; i++)
-            result.Add(MakeOne(rng, pool, names, i < BaseCandidateCount ? baseSource : extraSource));
+        {
+            var who = CharacterGenerator.Create(rng, pool.Names, pool.PortraitCount, takenPortraits, takenNames);
+            takenPortraits.Add(who.PortraitId);
+            takenNames.Add(who.Name);
+            result.Add(MakeOne(rng, pool, who, i < BaseCandidateCount ? baseSource : extraSource));
+        }
         return result;
     }
 
-    static HireCandidate MakeOne(Random rng, HirePool pool, Bag names, string source)
+    static HireCandidate MakeOne(Random rng, HirePool pool, CharacterIdentity who, string source)
     {
         int Stat() => rng.Next(pool.StatMin, pool.StatMax + 1);
-        string name = names.Take();
         string role = pool.Roles[rng.Next(pool.Roles.Count)];
         var scores = new AbilityScores(Stat(), Stat(), Stat(), Stat(), Stat(), Stat());
 
@@ -104,8 +114,7 @@ public static class HireGenerator
 
         int wage = rng.Next(pool.WageMin, pool.WageMax + 1);
         int fee = rng.Next(pool.FeeMin, pool.FeeMax + 1);
-        int portrait = rng.Next(pool.PortraitCount);
-        return new HireCandidate(name, role, scores, skills, wage, fee, source, portrait);
+        return new HireCandidate(who.Name, role, scores, skills, wage, fee, source, who.PortraitId);
     }
 
     /// <summary>Draws items without repeats until the list runs out, then starts over.</summary>

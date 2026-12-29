@@ -19,7 +19,7 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 |---|---|---|
 | main-ui | [main-ui.md](main-ui.md) | 2026-12-27 (UI shell card, run by implementer) | Passed: status bar top, tab bar bottom, 4 tabs >= 44 px, tab switching, MOCK status values, portrait settings; old left/right test obsolete (owner change); no findings | Pressed-stone look, safe area on a device, touch, real text heights: no device, emulator, renderer or Xvfb. iOS: impossible on this host |
 | guild-roster | Covered 2026-12-28 (pass 2026-12-28 #2), no findings open | Owner-stated Guild and Hires screens tested end to end against MOCK state (GR-01..GR-09). Roster rules (cap, recruitment, departure), monthly refresh and fee are undefined or not built. See [guild-roster.md](guild-roster.md) |
-| characters | Not covered | Spec TBD (stats, skills, portraits) |
+| characters | Partly covered 2026-12-28 (implementer, portraits and names only) | Random name and portrait per character: Core xUnit `CharacterGeneratorTests`, integration LS-09 and LS-10 (see GR-17..GR-20 in [guild-roster.md](guild-roster.md)). Stats and skills rules TBD. How the portraits look: not executed (no device or renderer) |
 | city-map | Covered 2026-12-25 (partial), no findings open | Section-shape statements and tap-to-select are tested against the MOCK district file (2026-12-27). Control threshold and shading rule are undefined (CMP-07) |
 | section-types-and-yields | Not covered | Spec TBD (month-end yields per type) |
 | missions | Covered 2026-12-28 (pass 2026-12-28 #1), no findings open | Owner-stated eligibility rules tested through the UI (MI-01..MI-05). REQ-002 and REQ-003 values and formulas are TBD and lock flags are MOCK. See [missions.md](missions.md) |

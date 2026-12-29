@@ -9,7 +9,7 @@ public class HireGeneratorTests
 {
     // Test-only pool; values are arbitrary and not game data.
     static readonly HirePool Pool = new(
-        Names: new[] { "A", "B", "C", "D", "E", "F", "G" },
+        Names: new CharacterNamePool(new[] { "A", "B", "C", "D", "E", "F", "G" }, new[] { "x", "y", "z" }),
         Roles: new[] { "R1", "R2" },
         Skills: new[] { "S1", "S2", "S3", "S4" },
         StatMin: 5, StatMax: 9,
@@ -33,7 +33,7 @@ public class HireGeneratorTests
             Assert.Equal(a[i].Wage, b[i].Wage);
             Assert.Equal(a[i].Fee, b[i].Fee);
             Assert.Equal(a[i].Source, b[i].Source);
-            Assert.Equal(a[i].PortraitIndex, b[i].PortraitIndex);
+            Assert.Equal(a[i].PortraitId, b[i].PortraitId);
             Assert.Equal(a[i].Skills.OrderBy(k => k.Key), b[i].Skills.OrderBy(k => k.Key));
         }
     }
@@ -87,9 +87,10 @@ public class HireGeneratorTests
                 Assert.InRange(c.Fee, 30, 40);
                 Assert.InRange(c.Skills.Count, 1, 3);
                 Assert.All(c.Skills.Values, v => Assert.InRange(v, 1, 3));
-                Assert.Contains(c.Name, Pool.Names);
+                Assert.Contains(c.Name.Split(' ')[0], Pool.Names.FirstNames);
+                Assert.Contains(c.Name.Split(' ')[1], Pool.Names.Surnames);
                 Assert.Contains(c.Role, Pool.Roles);
-                Assert.InRange(c.PortraitIndex, 0, 5);
+                Assert.InRange(c.PortraitId, 1, 6);
             }
         }
     }
@@ -97,14 +98,27 @@ public class HireGeneratorTests
     [Fact]
     public void NamesDoNotRepeatWhileThePoolLasts()
     {
-        var list = HireGenerator.Generate(3, Pool, 3); // 6 candidates, 7 names
+        var list = HireGenerator.Generate(3, Pool, 3); // 6 candidates, 21 name combinations
         Assert.Equal(list.Count, list.Select(c => c.Name).Distinct().Count());
+    }
+
+    [Fact]
+    public void PortraitsDoNotRepeatWhileUnusedOnesRemain_AndAvoidTheRoster()
+    {
+        for (int seed = 0; seed < 30; seed++)
+        {
+            var list = HireGenerator.Generate(seed, Pool, 1, usedPortraits: new[] { 1, 2 }); // 4 candidates, 4 free of 6
+            var ids = list.Select(c => c.PortraitId).ToList();
+            Assert.Equal(4, ids.Distinct().Count());
+            Assert.DoesNotContain(1, ids);
+            Assert.DoesNotContain(2, ids);
+        }
     }
 
     [Fact]
     public void SmallNamePool_StillProducesCandidates()
     {
-        var tiny = Pool with { Names = new[] { "Only" } };
+        var tiny = Pool with { Names = new CharacterNamePool(new[] { "Only" }, new[] { "One" }) };
         var list = HireGenerator.Generate(3, tiny, 1);
         Assert.Equal(4, list.Count);
     }
@@ -116,7 +130,7 @@ public class HireGeneratorTests
     [Fact]
     public void BadPool_Throws()
     {
-        Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { Names = Array.Empty<string>() }));
+        Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { Names = new CharacterNamePool(Array.Empty<string>(), new[] { "x" }) }));
         Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { StatMin = 10, StatMax = 5 }));
         Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { SkillCountMax = 9 }));
     }

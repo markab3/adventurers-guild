@@ -17,7 +17,8 @@ TBD (no requirements defined yet)
 
 ## Behaviour
 
-TBD
+- Every character in the roster and every hire candidate has a random name and portrait given at creation (owner, 2026-12-28, see [characters.md](characters.md)). The starting MOCK roster and the monthly hire candidates both use the Core `CharacterGenerator`. Candidate portraits (and names) avoid those of the current roster and of each other while unused ones remain (chosen, owner may change). Hiring keeps the candidate's name and portrait.
+- Everything else: TBD.
 
 ## Data
 

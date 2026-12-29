@@ -45,6 +45,17 @@ Rules and code: `src/AdventurersGuild.Core/CityMap.cs` (`District`, `CityMap`, `
 - Whether "district" and "section" are the same thing is an owner open question; the file and code say "district".
 - Per-district state (owner, control, intel, last known age, missions, bonus) is **not** in this file. Until real game state exists it is MOCK, in `game/scripts/mock/MockData.cs`.
 
+### Character identity (chosen, owner may change)
+
+Whatever else a character becomes (stats, skills: TBD), its identity is plain data so a later save can store it:
+
+| Field | Meaning |
+|---|---|
+| `name` | Display name, "First Surname" built from the first name and surname lists (MOCK: `game/data/mock_character_names.json`, format `{"mock": true, "note": "...", "firstNames": [...], "surnames": [...]}`) |
+| `portraitId` | Integer 1 to 54. 1 is `game/assets/portraits/portrait_01.png`; the id stays valid if files are added at the end |
+
+Code: `CharacterIdentity`, `CharacterNamePool` and `CharacterGenerator` in `src/AdventurersGuild.Core/CharacterGenerator.cs`; `HireCandidate.PortraitId` and the MOCK `Character.PortraitId`. The earlier MOCK field `PortraitIndex` (0 to 5, picked a colour) was replaced.
+
 ## Persistence and Save Format
 
 TBD

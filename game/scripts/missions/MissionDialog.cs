@@ -146,7 +146,7 @@ public partial class MissionDialog : Control
         content.AddThemeConstantOverride("separation", 10);
         if (!result.IsEligible) content.Modulate = new Color(1, 1, 1, 0.35f);
 
-        content.AddChild(new PortraitView { Name = "Portrait", Index = c.PortraitIndex });
+        content.AddChild(new PortraitView { Name = "Portrait", PortraitId = c.PortraitId });
 
         var info = new VBoxContainer
         {
