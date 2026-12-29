@@ -41,3 +41,7 @@ Automated cases are in `tests/integration/missions_reqs.gd` (new). They tap the 
 ## Findings
 
 None. Observation, not a defect: mission lock flags and control values are MOCK, so a later pass must re-test REQ-002 and REQ-003 once the owner defines "high" and the formulas and code computes them.
+
+## Update: mission logic in Core (2026-12-28, mission logic card)
+
+The mission model, coverage, status and runner now exist as pure Core logic. They are covered by xUnit (`tests/AdventurersGuild.Core.Tests/MissionTests.cs`: catalogue and MOCK data, non-cumulative coverage, one character covering two requirements, two characters covering two, CanStart size edges, busy/wounded/imprisoned exclusion, determinism with a seed, success path gold, counts and pending level-up, failure consequences, characters freed, runner driven by a real `GameClock` at 1x, 2x and paused). No Godot integration script exists for it because **the UI is not wired to the runner yet**: the dialog still runs the MOCK Send, so MI-06 (chance rises with control and intel) stays not executed (the MOCK chance ignores control, intel and infamy: formula TBD). A later UI card must add headless cases for assigning through the runner and for showing busy, wounded and imprisoned status.

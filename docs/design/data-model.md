@@ -83,7 +83,49 @@ Owner-stated (2026-12-28, verbatim in [missions.md](../features/missions.md)): a
 | Active mission | `missionId`, `districtId`, assigned character ids, start date and finish date in game time ([game-clock.md](../features/game-clock.md)). When the finish date passes, the success roll is made (formula TBD) |
 | Character status | One of `available`, `busy`, `imprisoned`, `wounded`. `busy` while on an active mission, with the active mission id; a busy character cannot be assigned elsewhere (owner). How long `imprisoned` and `wounded` last is TBD |
 
-The existing MOCK statuses (Idle, Away, Injured in `MockData`) stand for available, busy and wounded until the mission logic card replaces them. Nothing here is built or saved yet.
+The existing UI MOCK statuses (Idle, Away, Injured in `MockData`) stand for available, busy and wounded until the UI is switched to the mission logic below (a later card). Nothing here is saved yet.
+
+#### Built as Core logic (2026-12-28; all values MOCK, field names chosen, owner may change)
+
+Code: `Missions.cs` (`MissionDef`, `SkillRequirement`, `FailureOption`, `MissionCatalogue`, `CharacterStatus`, `MissionAgent`), `MissionCoverage.cs`, `MissionRunner.cs`, data in `src/AdventurersGuild.Core/Data/mock_missions.json` (embedded, loaded by `MissionCatalogue.Default`). No Godot dependency.
+
+Mission data file (every number is MOCK; the file says so in its `note`):
+
+```json
+{
+  "mock": true, "note": "...",
+  "settings": { "woundedDays": 6, "imprisonedDays": 10, "controlLossAmount": 5,
+                "extraAgentChanceBonus": 0.05, "maxSuccessChance": 0.95 },
+  "missions": [
+    { "id": "heist", "name": "Heist", "districtTypes": ["Museum", "Noble"],
+      "requirements": [ { "skill": "Lockpicking", "minLevel": 2 }, { "skill": "Intimidation", "minLevel": 1 } ],
+      "teamMin": 2, "teamMax": 4, "durationDays": 12, "successChance": 0.40, "rewardGold": 500,
+      "failureTable": [ { "kind": "Imprisoned", "weight": 4 }, { "kind": "Wounded", "weight": 2 }, { "kind": "ControlLoss", "weight": 2 } ] }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `districtTypes` | District types (as in `mock_city_districts.json`) the mission may run in; empty means any. MOCK |
+| `requirements` | List of `{skill, minLevel}`; skill names must exist in `skills.json`; `minLevel` 1 to 3; may be empty |
+| `teamMin`, `teamMax` | Team size limits, `1 <= teamMin <= teamMax`. MOCK |
+| `durationDays` | Game days (at least 1). MOCK |
+| `successChance` | 0 to 1. MOCK. Extra characters beyond `teamMin` add `settings.extraAgentChanceBonus` each, capped at `settings.maxSuccessChance` (a mission whose own chance is above the cap is not lowered). Control, intel and infamy do NOT enter the chance yet (formula TBD) |
+| `rewardGold` | Gold added to the guild on success. MOCK; extras do not change it |
+| `failureTable` | Weighted `Imprisoned`, `Wounded`, `ControlLoss`; exactly one is picked per failure. Empty or all-zero means no consequence |
+| `settings.woundedDays`, `imprisonedDays` | Game days until a wounded or imprisoned character is Available again. MOCK; how imprisoned characters are freed is TBD (they simply recover) |
+| `settings.controlLossAmount` | Control lost in the district on a `ControlLoss`. MOCK |
+
+The 17 owner mission names are all in the file. MOCK requirements: Heist = Lockpicking 2 and Intimidation 1 (the owner's bank-heist EXAMPLE), Pickpocket = Thievery 1, Assassinate Official = Poisons 1 and Stealth 2, Gather Intel = Gather Information 1, and so on; Purchase Contraband and Patrol have none.
+
+**Character status** (`CharacterStatus`): `Available`, `Busy` (with the mission id), `Wounded` and `Imprisoned` (each with an `Until` game date). Only Available characters may be assigned; the runner returns Wounded and Imprisoned characters to Available on the day the clock reaches `Until`.
+
+**Coverage** (`MissionCoverage.Evaluate`): per requirement, the list of assigned characters who hold the skill at the level or more (never added up across characters; one character may cover several). `CanStart` needs every requirement covered, `teamMin <= team <= teamMax` and everyone Available; `Problems` gives the reasons. `Contributions` maps each roster character to the requirements they could cover alone (for the dialog).
+
+**Runner** (`MissionRunner`): `Start(mission, team, district, today)` validates (district type, no duplicate character, coverage, size, availability), marks the team Busy and records `finish = today + durationDays`. `Advance(date)` (hooked to `GameClock.DayAdvanced` with `Attach`) first frees recovered characters, then resolves every mission with `finish <= date` in start order. Rolls from the injected `Random`: `NextDouble() < chance` is success; on failure `NextDouble()` picks the weighted consequence and, for Wounded or Imprisoned, `Next(teamSize)` picks ONE victim. Success: gold added, attempt and success counted for every participant through `CharacterProgression.RecordMission` (so a pending level-up appears at the thresholds). Failure: attempt counted. Result record `MissionResult` (success, chance, roll, gold, failure kind, control lost, per-character outcome, level-up gained, summary text). Control lost is accumulated per district (`ControlLost(districtId)`); the caller applies it.
+
+Recruit generation: a new recruit has level 1 and ONE random skill at level 1 among those whose stat is at least 10 (`HireGenerator`, tested over 300 seeds). When no stat reaches 10 no skill is legal and the recruit has no skill (chosen: never an illegal skill; the random stat ranges make this rare). Stats are never changed after generation.
 
 ## Persistence and Save Format
 
