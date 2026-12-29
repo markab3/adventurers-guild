@@ -92,3 +92,25 @@ On 2026-12-29 the owner pasted the text below, quoted verbatim (the owner's quot
 > Non-Commercial & Community Projects: Modding games, fan-made adventures, digital art projects, and community gaming forums.
 >
 > Commercial Considerations: You can technically use them in commercial projects (such as indie games, self-published books, or digital assets), but keep in mind that since AI-generated outputs cannot be strictly copyrighted, competitors could theoretically use the same images, and platforms (like Steam, Kindle, or print-on-demand services) have their own varying policies regarding AI-generated art that you should check beforehand.
+
+## Owner-supplied note on ChatGPT images (2026-12-29)
+
+On 2026-12-29 the owner pasted the text below, quoted verbatim (the owner's quotation marks omitted; each line is a separate paragraph here). **What it is:** the text is what ChatGPT said about its own images when the owner asked it. It is NOT the OpenAI Terms of Use text, it is not legal advice, and it has not been checked against the OpenAI Terms of Use or against any law. The ChatGPT sets are set4 and set6 (portrait ids 28-36 and 46-54). The repository asserts no licence or copyright status for any portrait, and this note does not change that. What is still open is in `docs/notes/open-questions.md` item 1e.
+
+> Chatgpt said:
+>
+> AI-generated image usage and licensing
+>
+> Commercial use is permitted. You can use generated images in commercial games, applications, websites, merchandise, and other products.
+>
+> Ownership: Under OpenAI's Terms of Use, you own the generated output to the extent permitted by applicable law.
+>
+> No royalties or attribution: No separate license purchase, royalty payments, or OpenAI attribution is required.
+>
+> Modification: You can crop, recolor, edit, and incorporate images into larger works.
+>
+> Copyright limitations: Purely AI-generated images generally aren't eligible for US copyright protection. Substantial human creative contributions may be protected.
+>
+> Exclusivity: Other people can independently generate similar images. You cannot necessarily prevent others from using visually similar artwork.
+>
+> Bottom line: You can commercially use these images without obtaining an additional license from OpenAI. The main limitation is that you may not have exclusive copyright protection over the AI-generated artwork itself.
