@@ -132,7 +132,7 @@ Raised by the owner statement of 2026-12-29 ([guild-finances.md](../features/gui
 - What happens at zero characters (the lose condition "no characters" is owner-stated in REQ-004 but not built; paying can empty the roster today and nothing happens)
 - Whether pay applies to imprisoned and wounded characters (chosen: yes, everyone on the roster is paid)
 - Month length in game days (chosen: calendar months of the built calendar; the owner never said)
-- Whether hire cost is the fee shown on the Hires screen (chosen: yes) and whether the Hire button is disabled or just refuses when gold is short (chosen for the UI card: disabled with "Not enough gold (need N)")
+- Whether hire cost is the fee shown on the Hires screen (chosen: yes) and whether the Hire button is disabled or just refuses when gold is short (built: disabled with "Not enough gold (need N)", N = the fee; also chosen: the month-end card does not pause the game, the empty status-bar bracket shows (-0), the card queues behind mission result cards)
 - Whether failed missions or other events cost gold (chosen: no)
 
 ## Deferred

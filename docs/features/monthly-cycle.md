@@ -1,6 +1,6 @@
 # Monthly Cycle
 
-**Status:** Draft. Pay at month end is built as Core logic (2026-12-29); income from sections is not.
+**Status:** Draft. Pay at month end is built as Core logic and shown with a result card (2026-12-29); income from sections is not.
 
 ## Summary
 
@@ -32,7 +32,8 @@ Built (Core `MonthEnd`, xUnit; interpretations chosen, owner may change, listed 
 - **Pay:** total = sum of the monthly wages of everyone on the roster (busy, wounded and imprisoned included). While gold < total and the roster is not empty, one character is picked uniformly at random with a seeded random source and dropped from the roster; the total is recomputed. Then the remaining total is deducted from gold. Gold never goes below zero.
 - **Result:** `MonthEndResult` (month and year paid for, total due before dropping, characters dropped in order, total paid, gold before and after) and an event for the UI.
 - **Dropped on a mission:** removed from the mission; it continues with the others, or ends with no outcome and no reward when nobody remains.
-- Not built: section yields at month end, the monthly hires refresh, the UI result card, any warning before month end.
+- **Result card (built 2026-12-29, chosen, owner may change):** the game shows a stone result card on the first day of the new month: "Wages paid for <Month> <Year>: <amount>", each dropped character with portrait ("<Name> left the guild: wages could not be paid"), gold before and after, and a Dismiss button. Queued behind a showing mission result card. The game keeps running while it shows. Details: [guild-finances.md](guild-finances.md) "UI".
+- Not built: section yields at month end, the monthly hires refresh, any warning before month end.
 
 ## Data
 

@@ -48,7 +48,7 @@ dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blam
 | GR-16 | Touch scrolling, tap targets, look, text fit on a phone | Phone or emulator | Use the three screens | Usable | Not executed: no device, emulator or renderer on this host. iOS impossible here | Not executed, blocked by environment |
 | GR-21 | Hiring deducts the fee exactly once from the guild gold and the wages total follows the roster (REQ-015, REQ-016; guild finances card, 2026-12-29) | Fresh app, all 4 candidates hired through GR-04 and GR-05 | Read the fee of each candidate on the Hires screen before hiring; after hiring everyone read the status bar `GoldLabel` and `WagesLabel` | `GOLD 1,240 - sum of fees`; `(-<380 + sum of hire wages>)` | `GOLD 897` after fees 343; `(-581)` | Passed |
 | GR-22 | Month-end pay, random drops, hire refusal with shortfall, mission interaction (Core logic) | n/a | `dotnet test` (`GuildStateTests.cs`: `GuildStateTests`, `MonthEndTests`) | Boundary detection 31 Jan, 28 Feb, 31 Dec 1312; fires once for a multi-day tick; two month ends in one jump in order; none at game start; enough gold pays all; short gold drops random characters until affordable, deterministic per seed, gold >= 0 and equal to before minus the remaining total; roster can empty; drop on an active mission (continues or cancelled with no reward) | 267 passed, 0 failed (whole Core suite) | Passed |
-| GR-23 | Month-end result card, disabled Hire with "Not enough gold (need N)", live status bar after a month end | A running game past a month boundary | Play past 31 January | Result shown | Not executed: the UI is a separate card, not built | Not executed (feature not built) |
+| GR-23 | Month-end result card, disabled Hire with "Not enough gold (need N)", live status bar after a month end | A running game past a month boundary | Play past 31 January | Result shown | Built and tested headless 2026-12-29: see [guild-finances.md](guild-finances.md) GU-01..GU-11 (`tests/integration/gold_ui.gd`). Phone look not executed | Passed (headless) |
 
 Reproducibility: `guild_roster_flow.gd` ran three times with identical results (0 failures each). Other scripts re-run on the same commit and passed: `missions_reqs.gd`, `mission_dialog.gd`, `main_ui_layout.gd`, `map_select.gd`, `city_map_sections.gd`.
 
@@ -60,4 +60,4 @@ Note (progression logic card): GR-08 above was recorded with the earlier MOCK sk
 
 ## Findings
 
-None. Observations (not defects, no spec to judge against): since 2026-12-29 hiring deducts the fee from the guild gold (GR-21); the Hires header says `Refreshes next month` but no refresh exists.
+None. Observations (not defects, no spec to judge against): since 2026-12-29 hiring deducts the fee from the guild gold (GR-21); the Hires footnote says `Refreshes next month` but no refresh exists.

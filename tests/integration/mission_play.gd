@@ -86,8 +86,15 @@ func card_lines(card: Node) -> Array:
 	return lines
 
 func dismiss_all(scene: Control) -> void:
-	for c in cards(scene):
-		c.find_child("DismissButton", true, false).emit_signal("pressed")
+	# Mission result cards, then the month-end card(s) the long play now reaches (a month-end card waits behind mission
+	# cards and shows once they are gone; added with the month-end card, 2026-12-29).
+	for round in 40:
+		var shown: Array = cards(scene) + scene.get_tree().get_nodes_in_group("month_end_toast").filter(func(c): return scene.is_ancestor_of(c))
+		if shown.is_empty():
+			break
+		for c in shown:
+			c.find_child("DismissButton", true, false).emit_signal("pressed")
+		await process_frame
 	await process_frame
 
 func gold(scene: Control) -> int:

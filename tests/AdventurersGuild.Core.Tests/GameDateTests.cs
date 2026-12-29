@@ -72,6 +72,19 @@ public class GameDateTests
         finally { System.Globalization.CultureInfo.CurrentCulture = old; }
     }
 
+    [Theory]
+    [InlineData(1, "January")]
+    [InlineData(2, "February")]
+    [InlineData(12, "December")]
+    public void NameOfMonth_gives_the_English_name(int month, string expected) =>
+        Assert.Equal(expected, GameDate.NameOfMonth(month));
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(13)]
+    public void NameOfMonth_rejects_out_of_range(int month) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => GameDate.NameOfMonth(month));
+
     [Fact]
     public void Negative_day_count_is_rejected() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => new GameDate(-1));
