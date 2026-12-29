@@ -72,16 +72,17 @@ Mission dialog (implemented with MOCK data, card 4 of 5; layout per `mockups/mis
 
 List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, chosen, owner may change; see [frontend.md](../design/frontend.md) "List Screens"):
 
-- Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA) and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question). Owner 2026-12-28: a character who earned a level also shows a green upward arrow button on the row, opening the level-up screen (specified, not built).
+- Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA), level with missions attempted and succeeded, and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question). Owner 2026-12-28: a character who earned a level also shows a green upward arrow button on the row, opening the level-up screen (built 2026-12-28, headless tested only; chosen: a 48 px stone button, arrow drawn in code). Debug builds also show a DEBUG control on each row (temporary, see [character-progression.md](character-progression.md)).
 - Hires: this month's candidates, each with portrait, name, source, role, stats, skills, fee, wage and a Hire button that moves the character into the MOCK roster. Owner statement: changes every month, base is 3 randomized candidates, possibly more from areas under your control. The generator is plain Core logic with a seeded `Random` (same seed, same candidates; always 3 base; extras are a parameter). All names, stat ranges, wages, fees, the seed and the one extra candidate "from a controlled slum" are MOCK. Not implemented: the monthly refresh itself, fee payment, how many extras an area yields.
 - Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
 - Portraits are the owner's art (54 square images, see [characters.md](characters.md)), drawn in a square 56 px frame with a gold border (chosen; the mockups showed a 6:7 silhouette). Names and portraits are random per character; the MOCK name lists are in `game/data/mock_character_names.json`.
 
-Level-up screen (owner statement 2026-12-28, verbatim in [character-progression.md](character-progression.md); spec only, not built; layout details chosen, owner may change):
+Level-up screen (owner statement 2026-12-28, verbatim in [character-progression.md](character-progression.md); built 2026-12-28, headless tested only, not on a device; layout details chosen, owner may change, described in [character-progression.md](character-progression.md) "Built UI"):
 
 - Opened from the green upward arrow button on a character's row in the Guild screen. Shows the Guild listing information for that character at the top and all skills below, each with three circles (filled dark blue for levels held). Clicking a skill name levels it up.
 - **Save and Cancel are pinned to the bottom of the screen** (owner-stated): they stay in view while the skill list scrolls.
 - Skills that cannot be taken are greyed with the reason, as in the mission dialog (chosen).
+- Chosen: the screen replaces the Guild list (not a modal), the status bar and tab bar stay, the footer sits above the tab bar inside the safe area margins.
 
 Time controls (owner statements 2026-12-28, see Owner Statements; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Time Controls"). **Not tested on a device**, only in headless Godot with pushed input events:
 

@@ -203,7 +203,7 @@ public static class MockData
                 Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 }),
                 IsAway = true, AwayDetail = "Burglary, Noble Qtr" },
         new() { Id = "pim", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Fence", Scores = new(7, 10, 12, 15, 13, 16), MonthlyWage = 55,
-                Progress = new(2, 3, 2, 1, 0, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 }) },
+                Progress = new(2, 3, 2, 1, 1, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 }) },
         new() { Id = "jory", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(9, 15, 8, 10, 12, 11), MonthlyWage = 40,
                 Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 }),
                 IsInjured = true, InjuryDetail = "recovers next month" },

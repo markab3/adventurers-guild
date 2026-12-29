@@ -4,7 +4,7 @@
 
 ## Summary
 
-How characters gain levels and skills, and the level-up screen. Owner statements of 2026-12-28 are recorded verbatim; every interpretation is marked "chosen, owner may change". No mission resolution exists, so nothing earns levels in play yet. **Built so far (2026-12-28): the rules as pure logic in `src/AdventurersGuild.Core` (`Progression.cs`, `Skills.cs`, data in `Data/skills.json`) with unit tests. No screen, Guild button or DEBUG control exists yet (later cards).**
+How characters gain levels and skills, and the level-up screen. Owner statements of 2026-12-28 are recorded verbatim; every interpretation is marked "chosen, owner may change". No mission resolution exists, so nothing earns levels in play yet. **Built so far (2026-12-28): the rules as pure logic in `src/AdventurersGuild.Core` (`Progression.cs`, `Skills.cs`, data in `Data/skills.json`) with unit tests, and the UI on top of it: level, mission counts and the green arrow button on the Guild rows, the level-up screen, and the temporary DEBUG control (see "Built UI" below). Tested headless only, not on a device.**
 
 ## Owner Statements
 
@@ -45,6 +45,20 @@ Chosen, owner may change:
 ### Debug control (temporary)
 
 Mission attempt and success counts have no source until the owner decides mission resolution (see [missions.md](missions.md)). So the level-up flow can be exercised, debug builds carry a clearly labelled **DEBUG** control that records one mission attempt on a character and optionally one success. It does not resolve missions, calculate success or give rewards. It must not exist in release builds and is to be removed once mission resolution exists.
+
+Built (chosen layout): on every Guild row, a line `DEBUG` with two small buttons, `+1 attempt` (`DebugAttemptButton`, `RecordMission(false)`) and `+1 attempt, success` (`DebugSuccessButton`, `RecordMission(true)`). It exists only when `OS.IsDebugBuild()` is true, so an export-release build does not create it. **To remove:** delete the code between the `DEBUG-ONLY` comment markers in `game/scripts/lists/GuildScreen.cs` (the block in `MakeRow`, `MakeDebugControl`, `DebugButton`, `RecordDebug`), the three DEBUG names in the LS-01 filter of `tests/integration/lists_screens.gd`, cases LU-12..LU-14 of `tests/integration/level_up_flow.gd` (which use it to earn levels) and this section. The release behaviour (the DEBUG buttons not existing) has not been run, only reasoned from the `IsDebugBuild` check.
+
+## Built UI (2026-12-28; details chosen, owner may change)
+
+Code in `game/scripts/lists/`: `GuildScreen.cs` (row, arrow button, DEBUG control), `LevelUpScreen.cs`, `LevelUpWidgets.cs` (`GreenUpArrow`, `SkillCircle`). All character values are MOCK. **Not tested on a device**; checked only with headless Godot and pushed input events (`tests/integration/level_up_flow.gd`, LU-01..LU-15, see [`../integration-tests/character-progression.md`](../integration-tests/character-progression.md)).
+
+- **Guild row.** Under the role and status line, one line `Level 3 · Missions: 6 attempted, 4 succeeded` (`ProgressLabel`). When the character has one or more pending level-ups, a stone button (`LevelUpButton`, 48 x 48 px, above the 44 px touch minimum) sits at the right of the row. Its green upward arrow is drawn in code (`GreenUpArrow`: triangle head and shaft with a dark outline, no image file). The button disappears when no level-up is pending.
+- **Opening.** The button replaces the whole Guild list with the level-up screen (full replacement, not a modal; chosen). The status bar and tab bar stay. Pressing the button twice opens one screen. Leaving the Guild tab with the screen open drops the unsaved choices, like Cancel.
+- **Top of the screen.** Heading "Level up", `Level-ups to spend: N` (the pending level-ups minus the ones used in the draft), then the same card as the Guild row (portrait, name, wage, role and status, level and counts, six stats, skill chips; the chips show saved skills only).
+- **Skill list.** All 24 skills in the order of `skills.json`, one row (a button, 60 px high) each: the skill name, its stat (`Dex`), and three circles. Empty ring = level not held; filled dark blue (`SkillCircle.DarkBlue`) = held and saved; filled dark blue with a gold ring and the stat line reading `Dex · unsaved` = taken on this screen, not saved. The whole row is the tap target (the name is part of it); the owner said to click the skill name.
+- **Taking a level.** A tap on an allowed row stages the next skill level in a `LevelUpDraft` (Core) and uses up one pending level-up. A row that `CanTake` refuses is disabled and greyed, with the reason in a dark band laid over the left 64 % of the row (same colours as the mission dialog's reason band); the circles on the right stay visible. Reasons are the Core ones: `Needs Dex 13 (has 11)`, `Already at level 3`, `No pending level-up`. When nothing is left to spend every row is greyed.
+- **Save and Cancel.** In a footer outside the scroll area, so they never scroll away. The footer is the bottom of the screen area inside the safe area margin (8 px from the bottom edge of the content area, above the tab bar), both at least 44 px high. Save (gold) writes the draft to the MOCK character (`Commit`) and returns to the Guild list; Cancel (`Cancel`) discards and returns. The list is rebuilt, so the arrow is gone when no level-up is pending.
+- **Not built (open):** undoing one staged choice, a confirm on Cancel with unsaved changes, animation.
 
 ## Logic (built, Core)
 

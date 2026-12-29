@@ -1,0 +1,46 @@
+# Integration tests: Character Progression (level-up button and screen)
+
+Feature spec: [`docs/features/character-progression.md`](../features/character-progression.md) (Draft), owner statements of 2026-12-28 recorded there verbatim. Rules in Core (levels, `CanTake`, draft) are covered by xUnit (`ProgressionTests`, `GeneratedSkillsTests`); this record covers the UI on top of them.
+
+**Spec basis.** Owner-stated: a button with a green upward arrow on the Guild row of a character who earned a level; it opens a screen with the listing information at the top and all skills below; one circle per skill level, dark blue when held; click a skill name to level it up; Save and Cancel pinned to the bottom; skill levels need stat 10 / 13 / 16, in order, at most three. **Chosen (owner may change), tested as chosen:** one skill level per level earned; greyed row with the reason for a skill that cannot be taken; gold ring and "unsaved" for staged choices; the screen replaces the list; the whole skill row is the tap target; leaving the tab drops staged choices. Mission attempt and success counts have no source (no mission resolution), so they are driven by the temporary DEBUG control (LU-12..LU-14), which is to be removed with it. All character values (stats, counts, pending level-ups) are MOCK.
+
+**Tested:** branch `aglvui` on `hermes` 7f579ce, 2026-12-28, run by the implementer, Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8. Headless uses the dummy renderer and its inflated text metrics: nodes, text, layout and state are real, nothing is drawn. **Not tested on a device**; how the arrow, circles and greyed rows look, and touch scrolling of a list of buttons, are unverified.
+
+## How to run
+
+```bash
+dotnet build game
+godot --headless --path game --import
+godot --headless --path game --script "$PWD/tests/integration/level_up_flow.gd"   # LU-01..LU-15
+godot --headless --path game --script "$PWD/tests/integration/lists_screens.gd"   # LS-01 updated: the level-up and DEBUG buttons are allowed on the Guild screen
+dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+```
+
+## Cases
+
+All run in a 390 x 844 viewport; results below are from the run on the commit above (all cases passed on that run).
+
+| ID | Purpose | Steps | Expected (source) | Status |
+|---|---|---|---|---|
+| LU-01 | Rows show level and mission counts | Open Guild tab; read `ProgressLabel` | `Level 3 · Missions: 6 attempted, 4 succeeded` for Mira (MOCK); every row has a level line (owner statement; wording chosen) | Passed |
+| LU-02 | Arrow button only with pending level-ups | Read rows; measure button | Arrow on Mira and Pim (the two MOCK characters starting with a pending level-up), none elsewhere; button 48 x 48 px (touch minimum 44); arrow is a drawn control, no image | Passed |
+| LU-03 | Button opens the level-up screen in place of the list | Tap Mira's arrow | Screen open, Guild list hidden, info card has Mira's name, role, level line and six stats like her row, `Level-ups to spend: 1` (owner: info at the top) | Passed |
+| LU-04 | All 24 skills with stat and three circles | Count skill rows | 24 rows, each with three circles and a stat label (`Str`..`Cha`); Melee shows Str, Alchemy Int (owner: skill list) | Passed |
+| LU-05 | Circles show held levels | Read circle states for Thievery 3, Stealth 2, Alchemy 0 | held x3; held, held, empty; empty x3 (owner: filled for held levels) | Passed |
+| LU-06 | Save and Cancel pinned | Scroll the skill list to the end | Buttons not inside the scroll area, do not move, bottom edge 8 px above the bottom of the screen area, at least 44 px high (owner: pinned to the bottom) | Passed |
+| LU-07 | Greyed rows with reasons | Read rows (Mira: Str 8, Dex 17, Int 11) | Melee `Needs Str 10 (has 8)`, Thievery `Already at level 3`, both disabled with the reason band visible; Acrobatics and Arcane Spellcasting level 1 enabled (stat rule, owner-stated; look chosen) | Passed |
+| LU-08 | Taking a skill stages a draft | Tap Acrobatics, then a greyed row | Circle 1 `draft`, stat line says `unsaved`, pending 0, every row disabled with `No pending level-up`; tapping a greyed row changes nothing | Passed |
+| LU-09 | Cancel | Tap Cancel | List shown, screen gone, Mira's skills unchanged, arrow still shown | Passed |
+| LU-10 | Save | Open again, take Acrobatics, Save | List shown, Mira has `Acrobatics 1`, her arrow gone, Pim's remains; Pim's screen shows saved circles as held (Persuasion 3, Magic Items 2) and can take Religion 1 (Wis 13) | Passed |
+| LU-11 | Double tap | Emit the button signal twice | One level-up screen | Passed |
+| LU-12 | DEBUG control (debug build) | Read Brakk's row | `DEBUG` label with `+1 attempt` and `+1 attempt, success` buttons (chosen layout; temporary) | Passed |
+| LU-13 | DEBUG attempt | Press `+1 attempt` on Brakk | `Level 1 · Missions: 1 attempted, 0 succeeded`, no arrow | Passed |
+| LU-14 | DEBUG success, two level-ups, spend both | One success, then two more; open the screen | Level 2 with arrow after one success (threshold 1, chosen reading); level 3 after two more (threshold 2); `Level-ups to spend: 2`; Melee 3 (Str 17) then Alchemy 1 (Int 10) staged; every row greyed at 0; Save removes the arrow | Passed |
+| LU-15 | Leaving the tab drops the draft | Stage Religion for Pim, switch to Hires and back | List shown, Religion not saved, Pim keeps the arrow (chosen) | Passed |
+
+## Not executed (blocked by environment or not defined)
+
+- Look of the arrow, the circles, the greyed rows and the gold ring, and any real-finger touch (scrolling a list of buttons, tap on the arrow): no device, emulator or renderer. **Not tested on a device.**
+- Behaviour in a release export (the DEBUG buttons must be absent): not run; `OS.IsDebugBuild()` gates the control. Tested only in a debug (editor binary) run.
+- Undo of one staged choice, Cancel confirmation: not built, undecided.
+- iOS: impossible on this host.
