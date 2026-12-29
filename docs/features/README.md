@@ -11,7 +11,8 @@ One file per game system. Each file defines how that system behaves and is the a
 | [character-progression.md](character-progression.md) | Levels, skill levels, level-up screen |
 | [city-map.md](city-map.md) | Sections, control, territory |
 | [section-types-and-yields.md](section-types-and-yields.md) | Section types and monthly yields |
-| [missions.md](missions.md) | Assigning characters to work in sections |
+| [missions.md](missions.md) | Assigning characters to work in sections, requirements, timer, outcomes |
+| [game-clock.md](game-clock.md) | Game days, date display, clock speed |
 | [guild-assets.md](guild-assets.md) | HQ, storehouses, items |
 | [monthly-cycle.md](monthly-cycle.md) | Month-end income and pay |
 | [main-ui.md](main-ui.md) | Map left, control panel right |

@@ -12,6 +12,10 @@ How characters gain levels and skills, and the level-up screen. Owner statements
 - Level-up screen (owner, 2026-12-28), verbatim: "When a character earns a level, put a button with a green upward arrow on their profile row in the guild screen that lists characters. Clicking that button opens a screen that shows the information from the listing at the top and then lists all skills below. Skills have up to three levels. Show a circle for each level next to each skill and fill in with dark blue if the character already has that skill at that level. Click on a skill name to level it up. Have save and cancel buttons pinned to the bottom of the screen."
 - Skill requirements (owner, 2026-12-28), verbatim: "Skills have a stat basis. To take the first level in a skill you must have 10 in the relevant stat. Second requires 13, third 16. You have to take level 1 before level 2 before level 3 of course."
 
+- Stat growth (owner, 2026-12-28), verbatim: "Status growth is a no - perhaps you could obtain an item or something to grant an extra point to be allocated but for now stats are static after the character is initially generated."
+
+Recorded: **stat growth: none.** Stats are static after the character is generated. A future item that grants an extra point to allocate is only something the owner suggested ("perhaps"); it is not a rule, nothing is designed and nothing is built.
+
 The skill list with stat basis is in [characters.md](characters.md).
 
 ## Requirements Satisfied

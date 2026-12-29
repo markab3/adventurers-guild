@@ -71,6 +71,20 @@ Owner-stated: a character has a level, running counts of missions attempted and 
 
 Stat requirement for skill level 1, 2, 3: 10, 13, 16 in the skill's stat (owner). Levels are taken in order (owner), so a saved value of 2 implies level 1 was held.
 
+### Missions, active missions and character status (chosen, owner may change)
+
+Owner-stated (2026-12-28, verbatim in [missions.md](../features/missions.md)): a mission has requirements about character assignments as (skill, minimum level) pairs, a time to complete counted on the game clock, and assigned characters are busy for its duration. Field names and shapes below are chosen. All concrete values are MOCK or TBD.
+
+| Entity / field | Meaning |
+|---|---|
+| Mission definition | Data, not code: `id`, `name`, `requirements` (list of `{skill, minLevel}`, may be empty), `durationDays` (game days; TBD, MOCK values only), plus team size and outcome tables whose contents are TBD |
+| `requirements[].skill` | A skill name from the 24-skill list in `docs/features/characters.md`, as in `Data/skills.json` |
+| `requirements[].minLevel` | Integer 1 to 3. A requirement is covered when one assigned character holds the skill at this level or higher. Levels are never added across characters (owner) |
+| Active mission | `missionId`, `districtId`, assigned character ids, start date and finish date in game time ([game-clock.md](../features/game-clock.md)). When the finish date passes, the success roll is made (formula TBD) |
+| Character status | One of `available`, `busy`, `imprisoned`, `wounded`. `busy` while on an active mission, with the active mission id; a busy character cannot be assigned elsewhere (owner). How long `imprisoned` and `wounded` last is TBD |
+
+The existing MOCK statuses (Idle, Away, Injured in `MockData`) stand for available, busy and wounded until the mission logic card replaces them. Nothing here is built or saved yet.
+
 ## Persistence and Save Format
 
 TBD
