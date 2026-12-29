@@ -1,25 +1,51 @@
 # Game Clock
 
-**Status:** Draft
+**Status:** Built (headless tested, not tested on a device)
 
 ## Summary
 
-The game clock drives time in the game: missions run as the clock ticks ([missions.md](missions.md)). This file holds only what the owner stated about the clock. The clock logic card extends it with the built behaviour. Everything the owner did not state is TBD.
+The game clock drives time in the game: a date shown top left of the status bar and a speed set by the Pause, Play and 2x buttons. It is built and advances the date only. Mission logic, pay, income and month rollover are not built (missions will run on this clock later, see [missions.md](missions.md)).
 
 ## Owner Statements
 
-Recorded 2026-12-28 from the task card that asked for the mission spec (the exact wording of the owner's clock statement is not in that card, so this is a paraphrase, not a verbatim quote):
+Owner statement 2026-12-28 (verbatim):
 
-- A game day is 1 second of real time at 1x speed.
-- The date is shown like "20 January 1312".
-- The game starts in the year 1312.
+> "If we do not already have a game clock/loop, I want to have one built. Show a date at the top left in format "20 January 1312". Start at 1312 for the year. A day should be the basis unit of time passed and should take 1 second of real time at 1x speed. Have the date display added and wire up the time speed buttons"
 
-Mission durations count in game days (see [missions.md](missions.md)).
+Earlier owner statement for the buttons: Pause, Play, 2x, top right, floating over the map ("Put time controls at the top right - floating over the map", [main-ui.md](main-ui.md)).
+
+The earlier paraphrase of the clock statement (recorded from the mission-spec card, not verbatim) is replaced by the verbatim text above. Mission durations count in game days (see [missions.md](missions.md)).
 
 ## Behaviour
 
-Only the facts above are stated. Not stated by the owner, TBD: the 2x speed factor and what Pause does beyond stopping the clock, how long a month is, whether months roll over automatically (see [monthly-cycle.md](monthly-cycle.md)), and the start day and month within 1312. See [open-questions.md](../notes/open-questions.md) item 1g.
+Owner-stated: the date is shown like "20 January 1312"; the game starts in the year 1312; a game day is the basis unit and takes 1 second of real time at 1x; the buttons are Pause, Play and 2x and are wired to the clock.
+
+Chosen by the worker, **owner may change** (everything below is not owner-stated):
+
+- **Start date:** 1 January 1312 (only the year was stated).
+- **Calendar:** twelve months of 31/28/31/30/31/30/31/31/30/31/30/31 days, 365 days a year, **no leap years**. Month names are the full English names, formatted with the invariant culture. A date is stored as a whole number of days since the start (`GameDate` in Core).
+- **Format:** day without a leading zero, full month name, year number: "1 January 1312", "28 February 1312", "31 December 1312" then "1 January 1313".
+- **Speeds:** Paused 0, Play (1x) 1 game day per real second, 2x 2 game days per real second (the 2x doubling is chosen, only 1x was stated). Default speed on a new game: Paused (as before the clock existed).
+- **Ticking:** `GameClock.Tick(realSecondsElapsed)` adds `realSeconds x multiplier / 1.0` days. Fractions of a day are kept (decimal arithmetic, so ten 0.1 s ticks at 1x are exactly one day) and nothing is lost between frames. The `DayAdvanced` notification is raised once per whole day crossed, in order, with the new date; a delta spanning several days raises several. Paused does nothing (the partial day is kept).
+- **Clamp:** one Tick accepts at most **1 real second**; a longer delta (for example the first frame after the app was in the background) counts as 1 s, so at most 2 game days pass in one tick at 2x. Zero, negative and NaN deltas are ignored.
+- **When it runs:** only after New Game (the clock lives in the main game scene, which only New Game enters). It ticks on every tab, also while the player looks at the Guild, Hires or Holdings screen; it is not paused when a dialog is open.
+- **No wall clock:** `GameClock` and `GameDate` never read the system time; the caller passes the elapsed real seconds (Godot `_Process` delta).
+- **Display:** the date is the first item of the status bar and replaces the old "MONTH 4" item (the old month counter was a MOCK constant with no source; the date supersedes it). The text changes when the day changes. See [main-ui.md](main-ui.md) and [../design/frontend.md](../design/frontend.md).
+
+Not built (not requested): month rollover, pay, income, missions, saving the date, any effect of the date on game state.
+
+## Tests
+
+xUnit: `GameDateTests` (formats incl. month ends, 28 February to 1 March, 31 December 1312 to 1 January 1313, no leap years, culture independence) and `GameClockTests` (1x one day per 1.0 s, 2x two, ten 0.1 s ticks, multi-day order, Paused, clamp). Headless Godot: `tests/integration/game_clock.gd` (see [../integration-tests/main-ui.md](../integration-tests/main-ui.md)).
 
 ## Open Questions
 
-See [open-questions.md](../notes/open-questions.md) item 1g.
+Not decided by the owner; see also [open-questions.md](../notes/open-questions.md) item 1g:
+
+- Month rollover and pay timing: whether months roll over automatically at the end of the calendar month and what happens then (income, wages, hires refresh; [monthly-cycle.md](monthly-cycle.md)).
+- Calendar details: start day and month, month lengths, leap years (chosen: 1 January 1312, usual lengths, none).
+- What the clock does while the app is in the background or closed (chosen: it only advances with frames, one tick is clamped to 1 s, nothing catches up).
+- Whether the clock should pause automatically on events (a dialog open, a mission result, a level-up). Chosen: no.
+- Whether 2x is exactly twice as fast, and whether other speeds are wanted.
+- Whether the clock keeps running on non-map screens (chosen: yes).
+- What the clock does with Continue Game and saved games (no save exists).

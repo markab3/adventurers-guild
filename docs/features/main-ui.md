@@ -28,6 +28,10 @@ Owner statements of 2026-12-28 (verbatim):
 
 > "Add a title screen that reads 'Underhanded Empire' which will be the title going forward. It should have a New Game button that goes to the map view and a Continue Game button that does nothing for now."
 
+Owner statement of 2026-12-28 on the game clock (verbatim; also in [game-clock.md](game-clock.md)):
+
+> "If we do not already have a game clock/loop, I want to have one built. Show a date at the top left in format "20 January 1312". Start at 1312 for the year. A day should be the basis unit of time passed and should take 1 second of real time at 1x speed. Have the date display added and wire up the time speed buttons"
+
 Consequences recorded from these statements (no further design is implied):
 
 - **Title.** The game's title is "Underhanded Empire" going forward. The repository, solution, namespaces, Android package id and folders are not renamed (open question, item 1d in [open-questions.md](../notes/open-questions.md)).
@@ -36,7 +40,7 @@ Consequences recorded from these statements (no further design is implied):
 - **Time controls.** Controls at the top right, floating over the map (refinement, not in the status bar): play, pause and 2x. For now they do nothing beyond being clickable and switching between them (there is no timer or game loop). What the speeds mean is not decided.
 - **Title screen.** Shows the text "Underhanded Empire". A New Game button goes to the map view; a Continue Game button does nothing for now.
 
-**Superseded (2026-12-28):** the statement above that the time controls "can do nothing really for now because we don't have a timer or game loop" no longer holds. The owner's 2026-12-28 mission statement says missions have "a time to complete as the game clock ticks" (verbatim in [missions.md](missions.md)), so a game clock exists in the design ([game-clock.md](game-clock.md)). The statement is kept above as given. What was built before this change (controls that only switch a `TimeSpeed` value) is described below as it was; the clock card replaces it.
+**Superseded (2026-12-28):** the statement above that the time controls "can do nothing really for now because we don't have a timer or game loop" no longer holds. The owner's 2026-12-28 mission statement says missions have "a time to complete as the game clock ticks" (verbatim in [missions.md](missions.md)), so a game clock exists in the design ([game-clock.md](game-clock.md)). The statement is kept above as given. The game clock is now built (see "Game clock and date display" below and [game-clock.md](game-clock.md)); the time controls set its speed.
 
 **Superseded** (2026-12-25, changed by the owner for Android by the first statement above): "Main UI: overhead map view of the city on the left, a panel on the right for controls."
 
@@ -89,12 +93,18 @@ Level-up screen (owner statement 2026-12-28, verbatim in [character-progression.
 
 Time controls (owner statements 2026-12-28, see Owner Statements; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Time Controls"). **Not tested on a device**, only in headless Godot with pushed input events:
 
-- Three stone buttons, Pause, Play and 2x, floating at the top right of the map, over it (not in the status bar, which still shows gold, wages due, infamy and month). Glyphs (pause bars, one triangle, two triangles) are chosen.
+- Three stone buttons, Pause, Play and 2x, floating at the top right of the map, over it (not in the status bar, which shows the date, gold, wages due and infamy). Glyphs (pause bars, one triangle, two triangles) are chosen.
 - Clickable and mutually exclusive; the selected one looks pressed in. Default Pause (chosen). Pressing the selected one again changes nothing.
-- They set a `TimeSpeed` value (Paused, Play, Double) in `TimeState` in Core and do nothing else: there is no timer or game loop, and what the speeds mean is undecided.
+- They set a `TimeSpeed` value (Paused, Play, Double) in `TimeState` in Core, which the game clock reads at once (see below). The pressed look follows the real speed, also when it is set from code.
 - Size (chosen): three 44 x 48 px buttons on a semi-opaque stone backing, 154 x 56 px in all, 6 px from the top and right edges of the map. That is about 6% of the map area at 390 x 844 and 9% at 360 x 640. The map hint "MOCK map" is at the bottom right and is not covered. The backing can cover the top right of the city; the map can be panned and zoomed so any district can still be reached.
 - A touch on the buttons does not pan, zoom or select a district underneath, and a finger resting on a button does not take part in a pinch.
 - Visible on the map screen only (chosen: the other screens have no map).
+
+Game clock and date display (owner statement 2026-12-28 above; built, headless tested, **not tested on a device**; details and chosen values in [game-clock.md](game-clock.md)):
+
+- The date is the first item at the left of the status bar, formatted like "20 January 1312", and changes when the day changes. It starts at 1 January 1312 (only the year was stated; day and month chosen, owner may change). It **replaces the old "MONTH 4" item**: that counter was a MOCK constant with no source, and the date supersedes it.
+- The clock runs at 1 game day per real second at 1x (owner-stated), 2 days per second at 2x (chosen), and stands still on Pause (default). It runs only after New Game and on every tab.
+- Status bar fit (chosen, needed so the date fits a 390 px portrait phone without clipping; checked down to 360 px wide): the wages text is now "(-380)" instead of "(-380 due)" (the colour still marks it as wages due), the gap between items is 3 px instead of 5, and each infamy pip is 6 px wide instead of 8. Gold, wages and infamy are kept. The bar stays one thin row.
 
 Title screen (owner statement 2026-12-28; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Title Screen"):
 
@@ -129,7 +139,7 @@ Not decided by the owner; do not invent answers:
 - Resolved by the owner (2026-12-28): map navigation is pinch to zoom and tap and drag to pan (built, not tested on a device)
 - Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge): chosen and built (min = whole city fits, max = 2.5 pixels per map unit, pan clamped to the map; see [frontend.md](../design/frontend.md)); owner may change
 - How big the final city is (the owner said at least 20 zones for now; the MOCK map has 28)
-- What the time speeds mean once a timer or game loop exists: partly answered (a game day is 1 second at 1x, [game-clock.md](game-clock.md)); the 2x factor and how time relates to the month are not stated
+- Game clock: built; month rollover, pay timing, calendar details (leap years), behaviour while the app is in the background and auto-pause on events are open ([game-clock.md](game-clock.md)); the 2x factor is chosen
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does when there is no save
 - Title screen art and music
 - Level-up screen: full screen or modal, and whether the tab bar stays visible (the owner stated only that Save and Cancel are pinned to the bottom)

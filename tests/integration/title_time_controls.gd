@@ -135,7 +135,7 @@ func test_time_controls(size: Vector2i, tag: String) -> void:
 	# TC-01: floating at the top right of the map, inside it, not in the status bar.
 	check("TC-01 " + tag, tc.get_parent() == map and mr.encloses(tr) and tr.position.y - mr.position.y < 12.0 and mr.end.x - tr.end.x < 12.0 and not status.is_ancestor_of(tc),
 		"time controls %s inside map %s, at its top right corner, not in the status bar" % [tr, mr])
-	# The status bar still holds only gold, wages, infamy, month.
+	# The status bar still holds no buttons (it holds date, gold, wages, infamy).
 	check("TC-02 " + tag, status.find_children("*", "Button", true, false).is_empty(), "status bar has no buttons (unchanged)")
 
 	var btns := []

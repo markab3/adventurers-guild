@@ -60,7 +60,7 @@ Raised by the owner statements of 2026-12-26 in [main-ui.md](../features/main-ui
 - Whether the mission dialog should preselect a character, and whether a team mission may be sent below its required size (chosen: Send is disabled until the required number is ticked)
 - Zoom limits (minimum and maximum zoom, whether panning is clamped to the map edge). Chosen and built 2026-12-28: minimum = whole city fits, maximum = 2.5 pixels per map unit, pan clamped to the map, tap = press moving 10 pixels or less; owner may change. Gestures untested on a device
 - How big the final city is (the owner said at least 20 zones for now; the MOCK map has 28)
-- What the time speeds (play, pause, 2x) mean once a timer or game loop exists (partly answered 2026-12-28: a game day is 1 second at 1x; see item 1g)
+- What the time speeds (play, pause, 2x) mean: answered and built 2026-12-28 (a game day is 1 second at 1x, 2x chosen as double; see item 1g)
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does with no save (see also item 9)
 - Title screen art and music
 - Whether a tap on empty space (outside every district) should clear the selection (currently it keeps it)
@@ -114,8 +114,9 @@ Raised by the owner statement of 2026-12-28 ([missions.md](../features/missions.
 - Reward amounts and kinds
 - The list and likelihood of failure consequences; how long imprisonment or wounds last; how imprisoned characters are freed; how much control is lost
 - Per-mission skill requirements (the lockpicking and intimidation heist is the owner's example only)
-- Game clock speed: the task card for this spec lists "real seconds per game day" under both stated (a day is 1 second at 1x) and not stated; recorded as 1 second at 1x per the card in [game-clock.md](../features/game-clock.md). Owner to confirm, and to say what 2x is
-- How long a month is in game days, and whether months roll over automatically
+- Game clock speed: now owner-stated verbatim (1 second per game day at 1x, [game-clock.md](../features/game-clock.md)). Built 2026-12-28 with chosen values for the rest: 2x = two days per second, start 1 January 1312, 365-day years with the usual month lengths and no leap years, one tick clamped to 1 real second, the clock runs on every tab, never auto-pauses. Owner to confirm or change
+- Game clock, still open: what happens while the app is in the background or closed (nothing catches up today); whether the clock auto-pauses on events (dialog, mission result, level-up)
+- How long a month is in game days (built calendar: the usual 31/28/31/30/31/30/31/31/30/31/30/31, chosen), whether months roll over automatically and when pay, income and the hires refresh happen (nothing happens at month end today)
 - Whether extra characters change success or yield, and by how much
 - Whether control and intel gate mission availability numerically
 - Level 2 district recruits with an extra skill (owner: "we will get to that"); whether an item can grant an extra stat point (owner: "perhaps")

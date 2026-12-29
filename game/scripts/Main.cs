@@ -1,4 +1,5 @@
 using AdventurersGuild.Core;
+using AdventurersGuild.Map;
 using AdventurersGuild.Mock;
 using AdventurersGuild.Ui;
 using Godot;
@@ -12,6 +13,8 @@ namespace AdventurersGuild;
 public partial class Main : Control
 {
     Control[] _screens = System.Array.Empty<Control>();
+    GameClock _clock = null!;
+    Label _dateLabel = null!;
 
     public override void _Ready()
     {
@@ -40,12 +43,32 @@ public partial class Main : Control
 
         ShowMockStatus();
 
+        // The game clock shares the time controls' speed. This scene is only entered through New Game
+        // (title screen), so the clock starts ticking only after New Game. It ticks on every tab.
+        _clock = new GameClock(GetNode<TimeControls>("%TimeControls").State);
+        _dateLabel = GetNode<Label>("%DateLabel");
+        _clock.DayAdvanced += _ => ShowDate();
+        ShowDate();
+
         // Grain goes last so it sits over every surface; it ignores input.
         AddChild(StoneTheme.CreateGrainOverlay());
 
         ApplySafeArea();
         GetViewport().SizeChanged += ApplySafeArea;
     }
+
+    public override void _Process(double delta) => _clock.Tick(delta);
+
+    /// <summary>The date shown top left, for example "20 January 1312".</summary>
+    public string DateText => _dateLabel.Text;
+
+    /// <summary>Selects the clock speed from code (Paused 0, Play 1, Double 2); the time buttons follow.</summary>
+    public void SetSpeed(int speed) => _clock.Time.Set((TimeSpeed)speed);
+
+    /// <summary>Advances the clock as <c>_Process</c> does, for tests (real seconds, clamped per tick).</summary>
+    public void AdvanceClock(double realSeconds) => _clock.Tick(realSeconds);
+
+    void ShowDate() => _dateLabel.Text = _clock.Date.ToString();
 
     public override void _ExitTree()
     {
@@ -62,8 +85,7 @@ public partial class Main : Control
     void ShowMockStatus()
     {
         GetNode<Label>("%GoldLabel").Text = $"GOLD {MockData.Gold:N0}";
-        GetNode<Label>("%WagesLabel").Text = $"(-{MockData.WagesDue:N0} due)";
-        GetNode<Label>("%MonthLabel").Text = $"MONTH {MockData.Month}";
+        GetNode<Label>("%WagesLabel").Text = $"(-{MockData.WagesDue:N0})";
 
         var pips = GetNode<HBoxContainer>("%Pips");
         for (int i = 0; i < MockData.InfamyPipCount; i++)
@@ -71,7 +93,7 @@ public partial class Main : Control
             var pip = new Panel
             {
                 Name = $"Pip{i}",
-                CustomMinimumSize = new Vector2(8, 14),
+                CustomMinimumSize = new Vector2(6, 14),
                 MouseFilter = MouseFilterEnum.Ignore,
             };
             pip.AddThemeStyleboxOverride("panel", new StyleBoxFlat

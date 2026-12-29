@@ -18,7 +18,6 @@ public static class MockData
     public const int WagesDue = 380;
     public const int InfamyPips = 3;
     public const int InfamyPipCount = 6;
-    public const int Month = 4;
 
     // ---- City map (MOCK) ----
     // District geometry lives in game/data/mock_city_districts.json (also MOCK, see
