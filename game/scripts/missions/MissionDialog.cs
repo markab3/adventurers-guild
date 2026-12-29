@@ -9,37 +9,57 @@ using Godot;
 namespace AdventurersGuild.Missions;
 
 /// <summary>
-/// Modal dialog for choosing which characters go on a mission (mockups/mission.png): title, district,
-/// team-size line, scrollable character rows (portrait, name, role, relevant skill, selection tick),
-/// Cancel and Send. Ineligible rows are greyed out with the reason laid over them. Eligibility comes
-/// from <see cref="MissionEligibility"/> (Core); team size, roster and skill labels come from
-/// <see cref="MockData"/> (MOCK). Send marks the characters Away in mock state and closes; nothing is
-/// resolved (what happens after a mission is sent is undecided by the owner).
+/// Modal dialog for assigning characters to a mission. Top to bottom: title and district, the team-size and
+/// duration line, a requirement checklist (one line per skill requirement: carved check box, "Lockpicking 2", and
+/// the name of whoever covers it), the scrollable character list, Cancel and Start.
+/// <para>Busy, Wounded and Imprisoned characters are greyed with the reason laid over the row; available ones are
+/// selectable and show the skills that contribute to this mission. Selecting updates the checklist at once. Start is
+/// enabled only when <see cref="MissionCoverage"/> says the mission can start (every requirement covered, team size
+/// allowed); otherwise it shows what is missing. Start calls <see cref="MissionPlay.Start"/> (the Core runner).</para>
+/// All mission values (requirements, team sizes, durations) are MOCK data from the Core catalogue.
 /// </summary>
 public partial class MissionDialog : Control
 {
     public const string RowGroup = "character_row";
 
-    string _mission = "";
+    MissionDef _mission = null!;
+    string _districtId = "";
     string _district = "";
-    TeamSize _team = new(1, true);
+    string _districtType = "";
+    IReadOnlyDictionary<string, IReadOnlyList<SkillRequirement>> _contributions =
+        new Dictionary<string, IReadOnlyList<SkillRequirement>>();
     readonly List<(MockData.Character Character, Button Row, TickBox Tick)> _rows = new();
-    Button _send = null!;
+    readonly List<(TickBox Tick, Label Covered)> _checklist = new();
+    Button _start = null!;
+    Label _startLabel = null!;
+    Label _startNote = null!;
 
-    /// <summary>Raised on Send with the ids of the selected characters, just before the dialog closes.</summary>
-    public event Action<IReadOnlyList<string>>? Sent;
+    /// <summary>Raised on Start with the ids of the characters sent, just before the dialog closes.</summary>
+    public event Action<IReadOnlyList<string>>? Started;
 
     /// <summary>Opens the dialog over <paramref name="host"/> (a full-size Control) and returns it.</summary>
-    public static MissionDialog Open(Control host, string mission, string districtName)
+    public static MissionDialog Open(Control host, MissionDef mission, string districtId, string districtName, string districtType)
     {
-        var dialog = new MissionDialog { Name = "MissionDialog", _mission = mission, _district = districtName };
-        dialog._team = MockData.TeamFor(mission);
+        var dialog = new MissionDialog
+        {
+            Name = "MissionDialog",
+            _mission = mission,
+            _districtId = districtId,
+            _district = districtName,
+            _districtType = districtType,
+        };
         host.AddChild(dialog);
         return dialog;
     }
 
+    /// <summary>Ids of the selected characters, in the order the rows are listed.</summary>
     public IReadOnlyList<string> SelectedIds =>
         _rows.Where(r => r.Row.ButtonPressed).Select(r => r.Character.Id).ToList();
+
+    IReadOnlyList<MockData.Character> Selected =>
+        _rows.Where(r => r.Row.ButtonPressed).Select(r => r.Character).ToList();
+
+    static string Skill(SkillRequirement r) => $"{r.Skill} {r.MinLevel}";
 
     public override void _Ready()
     {
@@ -54,7 +74,7 @@ public partial class MissionDialog : Control
         var margin = new MarginContainer { Name = "Margin", MouseFilter = MouseFilterEnum.Ignore };
         margin.SetAnchorsPreset(LayoutPreset.FullRect);
         foreach (var side in new[] { "left", "right", "top", "bottom" })
-            margin.AddThemeConstantOverride("margin_" + side, side is "left" or "right" ? 10 : 24);
+            margin.AddThemeConstantOverride("margin_" + side, side is "left" or "right" ? 10 : 12);
         AddChild(margin);
 
         var frame = new PanelContainer { Name = "Frame" };
@@ -66,17 +86,18 @@ public partial class MissionDialog : Control
         // Header: mission name and district.
         var head = new PanelContainer { Name = "Header" };
         var headBox = new VBoxContainer();
-        headBox.AddChild(new Label { Name = "MissionTitle", Text = _mission, ThemeTypeVariation = "HeadingLabel" });
-        headBox.AddChild(new Label { Name = "DistrictLabel", Text = $"{_district} \u00b7 choose agents", ThemeTypeVariation = "HintLabel" });
+        headBox.AddChild(new Label { Name = "MissionTitle", Text = _mission.Name, ThemeTypeVariation = "HeadingLabel" });
+        headBox.AddChild(new Label { Name = "DistrictLabel", Text = $"{_district} \u00b7 takes {MissionProgress.Days(_mission.DurationDays)} (MOCK)", ThemeTypeVariation = "HintLabel" });
         head.AddChild(headBox);
         vbox.AddChild(head);
 
         vbox.AddChild(new Label
         {
             Name = "TeamLabel",
-            Text = _team.Describe(),
+            Text = TeamText(_mission),
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
+        vbox.AddChild(BuildChecklist());
 
         // Scrollable character list.
         var scroll = new ScrollContainer
@@ -89,10 +110,14 @@ public partial class MissionDialog : Control
         list.AddThemeConstantOverride("separation", 6);
         scroll.AddChild(list);
         vbox.AddChild(scroll);
+        _contributions = MissionCoverage.Contributions(_mission, MockData.Characters.Select(c => c.Agent));
         foreach (var c in MockData.Characters)
             list.AddChild(MakeRow(c));
 
-        // Footer: Cancel, Send.
+        // Footer: Cancel, Start (and a line for a refusal from the runner).
+        _startNote = new Label { Name = "StartNote", Visible = false, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _startNote.AddThemeColorOverride("font_color", StoneTheme.Warn);
+        vbox.AddChild(_startNote);
         var foot = new HBoxContainer { Name = "Footer" };
         foot.AddThemeConstantOverride("separation", 8);
         var cancel = new Button
@@ -103,38 +128,108 @@ public partial class MissionDialog : Control
             CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight),
         };
         cancel.Pressed += Close;
-        _send = new Button
+        _start = new Button
         {
-            Name = "SendButton",
+            Name = "StartButton",
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsStretchRatio = 2,
-            CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight),
+            CustomMinimumSize = new Vector2(0, 60),
         };
-        StyleGold(_send);
-        _send.Pressed += OnSend;
+        StyleGold(_start);
+        // The button's own text stays empty: a label inside it wraps the "what is missing" text onto two lines.
+        _startLabel = new Label
+        {
+            Name = "StartLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        _startLabel.SetAnchorsPreset(LayoutPreset.FullRect);
+        _startLabel.OffsetLeft = 6;
+        _startLabel.OffsetRight = -6;
+        _startLabel.AddThemeFontSizeOverride("font_size", 14);
+        _start.AddChild(_startLabel);
+        _start.Pressed += OnStart;
         foot.AddChild(cancel);
-        foot.AddChild(_send);
+        foot.AddChild(_start);
         vbox.AddChild(foot);
 
-        UpdateSend();
+        UpdateSelection();
     }
+
+    /// <summary>"2 to 4 agents. Extra agents may improve success or yield." (the last sentence only when the team size can vary).</summary>
+    public static string TeamText(MissionDef m)
+    {
+        string head = m.TeamMin == m.TeamMax
+            ? (m.TeamMin == 1 ? "1 agent required." : $"{m.TeamMin} agents required.")
+            : $"{m.TeamMin} to {m.TeamMax} agents.";
+        return m.TeamMax > m.TeamMin ? head + " Extra agents may improve success or yield." : head;
+    }
+
+    Control BuildChecklist()
+    {
+        var panel = new PanelContainer { Name = "Checklist" };
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 4);
+        panel.AddChild(box);
+        box.AddChild(new Label { Name = "ChecklistHeading", Text = "Requirements", ThemeTypeVariation = "HintLabel" });
+        if (_mission.Requirements.Count == 0)
+        {
+            box.AddChild(new Label { Name = "NoRequirements", Text = "No skill requirements", ThemeTypeVariation = "HintLabel" });
+            return panel;
+        }
+        for (int i = 0; i < _mission.Requirements.Count; i++)
+        {
+            var req = _mission.Requirements[i];
+            var line = new HBoxContainer { Name = $"Req_{i}", MouseFilter = MouseFilterEnum.Ignore };
+            line.AddThemeConstantOverride("separation", 8);
+            var tick = new TickBox { Name = "Tick", SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            line.AddChild(tick);
+            line.AddChild(new Label { Name = "ReqLabel", Text = Skill(req), SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(150, 0) });
+            var covered = new Label
+            {
+                Name = "CoveredByLabel",
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                ClipText = true,
+            };
+            line.AddChild(covered);
+            box.AddChild(line);
+            _checklist.Add((tick, covered));
+        }
+        box.AddChild(new Label
+        {
+            Name = "ChecklistHint",
+            Text = "One character per skill at that level or better. Levels do not add up.",
+            ThemeTypeVariation = "HintLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        });
+        return panel;
+    }
+
+    /// <summary>The reason a character cannot be picked, or null when available.</summary>
+    static string? Unavailable(MockData.Character c) =>
+        c.Agent.Status.IsAvailable ? null : MissionPlay.StatusText(c);
 
     Button MakeRow(MockData.Character c)
     {
-        var result = MissionEligibility.Check(c.ToAgentState(), _mission);
+        string? reason = Unavailable(c);
+        bool available = reason == null;
         var row = new Button
         {
             Name = "Row_" + c.Id,
             ToggleMode = true,
-            Disabled = !result.IsEligible,
+            Disabled = !available,
             CustomMinimumSize = new Vector2(0, 72),
             ClipContents = true,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
         row.AddToGroup(RowGroup);
         row.SetMeta("character", c.Id);
-        row.SetMeta("eligible", result.IsEligible);
-        row.SetMeta("reason", result.Reason ?? "");
+        row.SetMeta("eligible", available);
+        row.SetMeta("reason", reason ?? "");
         StyleRow(row);
 
         var content = new HBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
@@ -144,7 +239,7 @@ public partial class MissionDialog : Control
         content.OffsetTop = 7;
         content.OffsetBottom = -7;
         content.AddThemeConstantOverride("separation", 10);
-        if (!result.IsEligible) content.Modulate = new Color(1, 1, 1, 0.35f);
+        if (!available) content.Modulate = new Color(1, 1, 1, 0.35f);
 
         content.AddChild(new PortraitView { Name = "Portrait", PortraitId = c.PortraitId });
 
@@ -156,17 +251,19 @@ public partial class MissionDialog : Control
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
         info.AddChild(new Label { Name = "NameLabel", Text = c.Name, ThemeTypeVariation = "HeadingLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
+        // The skills of this character that count for the mission, at the character's own level.
+        var counts = _contributions.TryGetValue(c.Id, out var reqs) ? reqs : Array.Empty<SkillRequirement>();
         string detail = c.Role;
-        if (MockData.SkillToShow(_mission) is { } skill)
-            detail += $" \u00b7 {skill} {(c.Skills.TryGetValue(skill, out var lvl) ? lvl : 0)}";
+        if (counts.Count > 0)
+            detail += " \u00b7 " + string.Join(", ", counts.Select(r => $"{r.Skill} {c.Agent.SkillLevel(r.Skill)}"));
         info.AddChild(new Label { Name = "DetailLabel", Text = detail, ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
         content.AddChild(info);
 
-        var tick = new TickBox { Name = "Tick", SizeFlagsVertical = SizeFlags.ShrinkCenter, Visible = result.IsEligible };
+        var tick = new TickBox { Name = "Tick", SizeFlagsVertical = SizeFlags.ShrinkCenter, Visible = available };
         content.AddChild(tick);
         row.AddChild(content);
 
-        if (!result.IsEligible)
+        if (!available)
         {
             // Reason laid over the row, as a dark band across its middle.
             var band = new PanelContainer { Name = "ReasonBand", MouseFilter = MouseFilterEnum.Ignore };
@@ -179,17 +276,17 @@ public partial class MissionDialog : Control
             band.OffsetTop = -18;
             band.OffsetBottom = 18;
             band.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.07f, 0.06f, 0.05f, 0.9f) });
-            var reason = new Label
+            var label = new Label
             {
                 Name = "ReasonLabel",
-                Text = result.Reason,
+                Text = reason,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 MouseFilter = MouseFilterEnum.Ignore,
                 ClipText = true,
             };
-            reason.AddThemeColorOverride("font_color", StoneTheme.Warn);
-            band.AddChild(reason);
+            label.AddThemeColorOverride("font_color", StoneTheme.Warn);
+            band.AddChild(label);
             row.AddChild(band);
         }
 
@@ -202,7 +299,7 @@ public partial class MissionDialog : Control
     {
         if (on)
         {
-            if (_team.Max == 1)
+            if (_mission.TeamMax == 1)
             {
                 // Single-agent mission: choosing another character moves the selection.
                 foreach (var r in _rows.Where(r => r.Row != row && r.Row.ButtonPressed))
@@ -211,31 +308,58 @@ public partial class MissionDialog : Control
                     r.Tick.Checked = false;
                 }
             }
-            else if (_rows.Count(r => r.Row.ButtonPressed) > _team.Max)
+            else if (_rows.Count(r => r.Row.ButtonPressed) > _mission.TeamMax)
             {
-                // Team is full and extras are not allowed.
+                // The team is full.
                 row.SetPressedNoSignal(false);
                 return;
             }
         }
         tick.Checked = row.ButtonPressed;
-        UpdateSend();
+        UpdateSelection();
     }
 
-    void UpdateSend()
+    /// <summary>Refreshes the checklist and the Start button from the current selection.</summary>
+    void UpdateSelection()
     {
-        int n = SelectedIds.Count;
-        _send.Text = n > 1 ? "Send Agents" : "Send Agent";
-        _send.Disabled = !_team.IsSatisfiedBy(n);
+        var picked = Selected.Select(c => c.Agent).ToList();
+        var report = MissionCoverage.Evaluate(_mission, picked);
+        for (int i = 0; i < _checklist.Count; i++)
+        {
+            var cov = report.Requirements[i];
+            _checklist[i].Tick.Checked = cov.IsCovered;
+            _checklist[i].Covered.Text = cov.IsCovered ? string.Join(", ", cov.CoveredBy.Select(a => a.Name)) : "not covered";
+            _checklist[i].Covered.AddThemeColorOverride("font_color", cov.IsCovered ? StoneTheme.Gold : StoneTheme.Warn);
+        }
+
+        var missing = new List<string>();
+        if (!_mission.AllowsDistrictType(_districtType)) missing.Add($"Not possible in a {_districtType} district");
+        if (!report.TeamSizeOk)
+            missing.Add(picked.Count < _mission.TeamMin
+                ? (_mission.TeamMin == 1 ? "Needs at least 1 agent" : $"Needs at least {_mission.TeamMin} agents")
+                : $"Takes at most {_mission.TeamMax} agents");
+        var uncovered = report.Requirements.Where(r => !r.IsCovered).Select(r => Skill(r.Requirement)).ToList();
+        if (uncovered.Count > 0) missing.Add("Missing " + string.Join(", ", uncovered));
+
+        bool can = report.CanStart && missing.Count == 0;
+        _start.Disabled = !can;
+        _startLabel.Text = can ? (picked.Count > 1 ? "Start with Agents" : "Start with Agent") : string.Join(" \u00b7 ", missing);
+        _startLabel.AddThemeColorOverride("font_color", can ? new Color("1b1308") : StoneTheme.Warn);
+        _startNote.Visible = false;
     }
 
-    void OnSend()
+    void OnStart()
     {
-        var ids = SelectedIds;
-        if (!_team.IsSatisfiedBy(ids.Count)) return;
-        foreach (var id in ids)
-            MockData.SendAway(id, _mission, _district);
-        Sent?.Invoke(ids);
+        var team = Selected;
+        var result = MissionPlay.Start(_mission, team, _districtId, _district, _districtType);
+        if (!result.Started)
+        {
+            // The runner refused (it re-checks everything); keep the dialog open and say why.
+            _startNote.Text = result.Reason ?? "Could not start";
+            _startNote.Visible = true;
+            return;
+        }
+        Started?.Invoke(team.Select(c => c.Id).ToList());
         Close();
     }
 
@@ -267,6 +391,9 @@ public partial class MissionDialog : Control
         b.AddThemeStyleboxOverride("hover", StoneTheme.Raised(new Color("c9a85a"), 8));
         b.AddThemeStyleboxOverride("pressed", StoneTheme.Pressed(StoneTheme.GoldDark));
         b.AddThemeStyleboxOverride("hover_pressed", StoneTheme.Pressed(StoneTheme.GoldDark));
+        // A disabled Start shows what is missing: dark stone with readable text.
+        b.AddThemeStyleboxOverride("disabled", StoneTheme.Raised(StoneTheme.StoneDark, 8));
+        b.AddThemeColorOverride("font_disabled_color", StoneTheme.Warn);
         b.AddThemeColorOverride("font_color", new Color("1b1308"));
         b.AddThemeColorOverride("font_hover_color", new Color("1b1308"));
         b.AddThemeColorOverride("font_pressed_color", new Color("1b1308"));

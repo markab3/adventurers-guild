@@ -33,10 +33,26 @@ public partial class GuildScreen : ListScreen
             List.AddChild(MakeRow(c));
     }
 
-    static string StatusOf(MockData.Character c) =>
-        c.IsAway ? (string.IsNullOrWhiteSpace(c.AwayDetail) ? "Away" : $"Away: {c.AwayDetail}")
-        : c.IsInjured ? (string.IsNullOrWhiteSpace(c.InjuryDetail) ? "Injured" : $"Injured, {c.InjuryDetail}")
-        : "Idle";
+    public override void _Ready()
+    {
+        base._Ready();
+        MissionPlay.Changed += OnMissionChanged;
+    }
+
+    public override void _ExitTree() => MissionPlay.Changed -= OnMissionChanged;
+
+    // A game day passed or a mission started or finished: statuses, days left and pending level-ups may have changed.
+    // The list is only rebuilt while it is shown and no level-up screen is open (an open level-up keeps its choices).
+    void OnMissionChanged()
+    {
+        if (!Visible || _levelUp != null) return;
+        int scroll = Scroll.ScrollVertical;
+        Rebuild();
+        Callable.From(() => Scroll.ScrollVertical = scroll).CallDeferred();   // keep the reading position
+    }
+
+    /// <summary>"Idle", "Busy: Burglary in Noble Quarter", "Wounded, 6 days left" or "Imprisoned, 10 days left".</summary>
+    static string StatusOf(MockData.Character c) => MissionPlay.StatusText(c);
 
     /// <summary>
     /// The character information shown on a Guild row and again at the top of the level-up screen: portrait, name,

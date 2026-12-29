@@ -4,7 +4,7 @@
 
 ## Summary
 
-Skeleton. Contains only owner-stated facts (2026-12-25 and 2026-12-28); everything else is TBD or MOCK. The 2026-12-28 owner statement on assignment, requirements, the timer and outcomes is recorded verbatim below ("Owner Statement: assigning characters, timer and outcomes") and summarised in "Mission requirements, assignment, timer and outcomes". Mission durations count in game days of the [game clock](game-clock.md). Nothing in this file is built yet beyond what "Implemented so far" says.
+Skeleton. Contains only owner-stated facts (2026-12-25 and 2026-12-28); everything else is TBD or MOCK. The 2026-12-28 owner statement on assignment, requirements, the timer and outcomes is recorded verbatim below ("Owner Statement: assigning characters, timer and outcomes") and summarised in "Mission requirements, assignment, timer and outcomes". Mission durations count in game days of the [game clock](game-clock.md). The mission logic and the playable UI are built on MOCK numbers (see "Built in the UI").
 
 ## Owner Statements
 
@@ -120,9 +120,9 @@ Only what the owner stated:
 
 Numbers, thresholds, durations, costs, risk and outcomes: TBD.
 
-Implemented so far (UI card 4): only the owner-stated eligibility rules (Pickpocket needs Thievery 1+ (chosen replacement for Pickpocketing, see above); away or injured characters cannot be sent) in `MissionEligibility` (Core). Team sizes shown in the mission dialog are MOCK placeholders, not the TBD values above.
+Built in the UI (playable missions card, 2026-12-28): the assignment dialog (requirement checklist, character rows, Start that shows what is missing), Start through the Core `MissionRunner` on the game clock, Busy characters on the Guild screen, a running-missions row in the map's action pane with progress and game days left, result cards on finish (success or failure, reward, wounded or imprisoned characters, control lost, pending level-ups), wounded and imprisoned status with days left, and district control reflected in the district panel and on the map. UI details are chosen, owner may change: [main-ui.md](main-ui.md) "Mission dialog", [frontend.md](../design/frontend.md) "Mission Dialog". Every number (duration, chance, reward, team size, recovery days, control lost, extra-character bonus) stays MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json`; which missions a district lists and whether they are locked stays MOCK in `game/scripts/mock/MockData.cs`; no rule was added. The pickpocket-only `MissionEligibility` check in Core is no longer used by the UI (the skill requirement on the mission replaced it; the Core class and its tests remain until the owner or a cleanup card removes them).
 
-Built (mission logic card, 2026-12-28): the mission model, coverage, character status and runner as pure Core logic with xUnit tests; ALL numbers are MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json` (durations in game days, chances, rewards, team sizes, failure weights, recovery days, control loss, extra-character bonus: none owner-stated). The UI (assignment dialog, Send) is **not yet wired** to it; the dialog still uses `MissionEligibility` and MOCK status. See [data-model.md](../design/data-model.md) "Built as Core logic".
+Built (mission logic card, 2026-12-28): the mission model, coverage, character status and runner as pure Core logic with xUnit tests; ALL numbers are MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json` (durations in game days, chances, rewards, team sizes, failure weights, recovery days, control loss, extra-character bonus: none owner-stated). The UI is wired to it by the playable missions card (see above). See [data-model.md](../design/data-model.md) "Built as Core logic".
 
 ## Data
 

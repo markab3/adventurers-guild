@@ -91,9 +91,9 @@ func _initialize() -> void:
 	var chips := mira.find_child("Skills", true, false).get_children().map(func(c): return c.name)
 	check("LS-02", chips.has("Chip_Thievery") and chips.has("Chip_Stealth"), "skill chips %s" % [chips])
 	var sela_status: String = guild.find_child("Row_sela", true, false).find_child("RoleStatusLabel", true, false).text
-	check("LS-02", "Away" in sela_status, "away status shown '%s'" % sela_status)
+	check("LS-02", sela_status.ends_with("Busy: Burglary in Noble Quarter"), "busy status shown '%s'" % sela_status)
 	var jory_status: String = guild.find_child("Row_jory", true, false).find_child("RoleStatusLabel", true, false).text
-	check("LS-02", "Injured" in jory_status, "injured status shown '%s'" % jory_status)
+	check("LS-02", jory_status.ends_with("Wounded, 24 days left"), "wounded status shown '%s'" % jory_status)
 
 	# LS-03: Hires shows 3 city candidates plus 1 from the controlled slums (MOCK), each with fee, wage and Hire.
 	await tap_node(vpc, scene.get_node("%HiresTab"))

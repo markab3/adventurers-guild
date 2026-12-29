@@ -77,6 +77,17 @@ public sealed class MissionRunner
         return Math.Clamp(Math.Max(mission.SuccessChance, Math.Min(chance, _settings.MaxSuccessChance)), 0, 1);
     }
 
+    /// <summary>
+    /// Registers a character who is already Wounded or Imprisoned (for example at the start of a game) so that
+    /// <see cref="Advance"/> frees them on their date. Does nothing for an Available or Busy character or one already tracked.
+    /// </summary>
+    public void Track(MissionAgent agent)
+    {
+        ArgumentNullException.ThrowIfNull(agent);
+        if (agent.Status.Until == null || _recovering.Contains(agent)) return;
+        _recovering.Add(agent);
+    }
+
     /// <summary>Subscribes <see cref="Advance"/> to the clock's DayAdvanced notification.</summary>
     public void Attach(GameClock clock)
     {

@@ -82,6 +82,13 @@ public partial class MapView : Control
         Refresh();
     }
 
+    /// <summary>Replaces the display data (for example a changed control value) and redraws. Camera and selection stay as they are.</summary>
+    public void UpdateDisplay(IReadOnlyDictionary<string, DistrictDisplay> display)
+    {
+        _display = display;
+        QueueRedraw();
+    }
+
     /// <summary>
     /// Sets the zoom and puts a map point at the centre of the view. Applied when the view has a size
     /// if it has none yet. Zoom is clamped to the camera limits.

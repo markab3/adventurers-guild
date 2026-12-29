@@ -1,4 +1,4 @@
-# Integration check: mission rules the owner stated (REQ-001, REQ-002) driven through the real UI (cases MI-01..MI-06).
+# Integration check: mission requirements and availability driven through the real UI (cases MI-01..MI-05).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/missions_reqs.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
@@ -74,34 +74,29 @@ func _initialize() -> void:
 	var doran: Button = dlg.find_child("Row_doran", true, false)
 	check("MI-01", not doran.disabled and doran.find_child("ReasonLabel", true, false) == null, "Doran (Thievery 1) enabled, no reason")
 	await tap_node(vpc, doran)
-	var send: Button = dlg.find_child("SendButton", true, false)
-	check("MI-01", doran.button_pressed and not send.disabled, "Doran selected, Send enabled")
+	var send: Button = dlg.find_child("StartButton", true, false)
+	check("MI-01", doran.button_pressed and not send.disabled, "Doran selected, Start enabled")
 	await tap_node(vpc, send)
-	check("MI-01", dialog(scene) == null, "Send closed the dialog")
+	check("MI-01", dialog(scene) == null, "Start closed the dialog")
 
-	# MI-01b: the sent character is Away afterwards and is refused for any other mission (away rule).
+	# MI-01b: the started character is Busy afterwards and cannot be picked for any other mission.
 	await tap_node(vpc, rows["Gather Intel"])
 	dlg = dialog(scene)
 	var d2: Button = dlg.find_child("Row_doran", true, false)
 	var band = d2.find_child("ReasonLabel", true, false)
-	check("MI-01b", d2.disabled and band != null and band.text == "Away on a mission: Pickpocket, Market Square", "Doran away for Gather Intel: '%s'" % (band.text if band else "<none>"))
+	check("MI-01b", d2.disabled and band != null and band.text == "Busy: Pickpocket in Market Square", "Doran busy for Gather Intel: '%s'" % (band.text if band else "<none>"))
 	await tap_node(vpc, d2)
-	check("MI-01b", not d2.button_pressed and dlg.find_child("SendButton", true, false).disabled, "tapping the greyed row selects nothing, Send stays disabled")
+	check("MI-01b", not d2.button_pressed and dlg.find_child("StartButton", true, false).disabled, "tapping the greyed row selects nothing, Start stays disabled")
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
-	# MI-02: Thievery level 0 (Brakk) is refused for Pickpocket and cannot be sent.
+	# MI-02: the Pickpocket skill rule is now the mission's Thievery 1 requirement (MOCK): Brakk (Thievery 0) can be picked
+	# but does not cover it, so Start stays disabled and says what is missing.
 	await tap_node(vpc, rows["Pickpocket"])
 	dlg = dialog(scene)
 	var brakk: Button = dlg.find_child("Row_brakk", true, false)
-	var br = brakk.find_child("ReasonLabel", true, false)
-	check("MI-02", brakk.disabled and br != null and br.text == "Needs Thievery 1+ (has 0)", "Brakk refused: '%s'" % (br.text if br else "<none>"))
 	await tap_node(vpc, brakk)
-	check("MI-02", not brakk.button_pressed and dlg.find_child("SendButton", true, false).disabled, "tap on the refused row selects nothing, Send disabled")
-	# Same character is fine for a mission with no stated skill rule (no invented thresholds).
-	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
-	await tap_node(vpc, rows["Gather Intel"])
-	dlg = dialog(scene)
-	check("MI-02", not dlg.find_child("Row_brakk", true, false).disabled, "Brakk is eligible for Gather Intel (no stated rule)")
+	var start_text: String = dlg.find_child("StartLabel", true, false).text
+	check("MI-02", brakk.button_pressed and dlg.find_child("StartButton", true, false).disabled and start_text == "Missing Thievery 1", "Brakk picked, Start disabled: '%s'" % start_text)
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
 	# MI-03: Pickpocket needs no minimum control: unlocked in districts at control 0, 18, 72, 95 (MOCK values).

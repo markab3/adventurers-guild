@@ -1,5 +1,6 @@
 using AdventurersGuild.Core;
 using AdventurersGuild.Map;
+using AdventurersGuild.Missions;
 using AdventurersGuild.Mock;
 using AdventurersGuild.Ui;
 using Godot;
@@ -50,6 +51,12 @@ public partial class Main : Control
         _clock.DayAdvanced += _ => ShowDate();
         ShowDate();
 
+        // New Game: a fresh mission session on this clock (roster restored, runner attached). Finished missions
+        // show as result cards over the content area; mission gold rewards show in the status bar.
+        MissionPlay.Begin(_clock);
+        MissionPlay.Changed += ShowGold;
+        GetNode<Control>("%Content").AddChild(new ResultToasts());
+
         // Grain goes last so it sits over every surface; it ignores input.
         AddChild(StoneTheme.CreateGrainOverlay());
 
@@ -73,7 +80,10 @@ public partial class Main : Control
     public override void _ExitTree()
     {
         GetViewport().SizeChanged -= ApplySafeArea;
+        MissionPlay.Changed -= ShowGold;
     }
+
+    void ShowGold() => GetNode<Label>("%GoldLabel").Text = $"GOLD {MissionPlay.Gold:N0}";
 
     /// <summary>Shows exactly one of Map, Guild, Hires, Holdings (0..3).</summary>
     public void ShowScreen(int index)

@@ -131,7 +131,7 @@ func _initialize() -> void:
 		wage_sum += c["wage"]
 	check("GR-07", aside1 == "10 agents, %d gold per month" % wage_sum, "header '%s' (expected total %d)" % [aside1, wage_sum])
 
-	# GR-08: a hired character is offered in the mission dialog, eligible for Pickpocket only with Thievery 1+ (REQ-001).
+	# GR-08: a hired character is offered in the mission dialog, selectable, and its Thievery level shows only when it counts for Pickpocket.
 	var market: Dictionary = districts["market_square"]
 	await tap_node(vpc, scene.get_node("%MapTab"))
 	var map: Control = scene.get_node("%MapArea")
@@ -159,11 +159,12 @@ func _initialize() -> void:
 		var reason := ""
 		if row != null and row.find_child("ReasonLabel", true, false) != null:
 			reason = row.find_child("ReasonLabel", true, false).text
-		var good: bool = row != null and (eligible == (has >= 1)) and (has >= 1 or reason == "Needs Thievery 1+ (has 0)")
-		check("GR-08 " + c["name"], good, "Thievery %d -> %s '%s'" % [has, "eligible" if eligible else "greyed", reason])
+		var detail: String = row.find_child("DetailLabel", true, false).text if row != null else ""
+		var good: bool = row != null and eligible and reason == "" and (("Thievery" in detail) == (has >= 1))
+		check("GR-08 " + c["name"], good, "Thievery %d -> %s, detail '%s'" % [has, "selectable" if eligible else "greyed", detail])
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
-	# GR-09: send a hired, eligible character away; the Guild list then shows Away for them.
+	# GR-09: send a hired, eligible character away; the Guild list then shows Busy for them.
 	var sendable := ""
 	for c in cands:
 		if c["skills"].get("Thievery", 0) >= 1:
@@ -177,13 +178,13 @@ func _initialize() -> void:
 		for b in dlg.find_children("*", "Button", true, false):
 			if b.is_in_group("character_row") and b.find_child("NameLabel", true, false).text == sendable:
 				await tap_node(vpc, b)
-		await tap_node(vpc, dlg.find_child("SendButton", true, false))
+		await tap_node(vpc, dlg.find_child("StartButton", true, false))
 		await tap_node(vpc, scene.get_node("%GuildTab"))
 		var st := ""
 		for r in rows(guild, "Row_"):
 			if r.find_child("NameLabel", true, false).text == sendable:
 				st = r.find_child("RoleStatusLabel", true, false).text
-		check("GR-09", "Away: Pickpocket, Market Square" in st, "%s shows '%s'" % [sendable, st])
+		check("GR-09", "Busy: Pickpocket in Market Square" in st, "%s shows '%s'" % [sendable, st])
 		check("GR-09", rows(guild, "Row_").size() == 10, "roster still %d agents after sending" % rows(guild, "Row_").size())
 
 	# GR-10: holdings. HQ tap changes nothing; the second storehouse drills down to its own inventory.

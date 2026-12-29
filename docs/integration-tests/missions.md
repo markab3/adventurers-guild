@@ -45,3 +45,23 @@ None. Observation, not a defect: mission lock flags and control values are MOCK,
 ## Update: mission logic in Core (2026-12-28, mission logic card)
 
 The mission model, coverage, status and runner now exist as pure Core logic. They are covered by xUnit (`tests/AdventurersGuild.Core.Tests/MissionTests.cs`: catalogue and MOCK data, non-cumulative coverage, one character covering two requirements, two characters covering two, CanStart size edges, busy/wounded/imprisoned exclusion, determinism with a seed, success path gold, counts and pending level-up, failure consequences, characters freed, runner driven by a real `GameClock` at 1x, 2x and paused). No Godot integration script exists for it because **the UI is not wired to the runner yet**: the dialog still runs the MOCK Send, so MI-06 (chance rises with control and intel) stays not executed (the MOCK chance ignores control, intel and infamy: formula TBD). A later UI card must add headless cases for assigning through the runner and for showing busy, wounded and imprisoned status.
+
+## Update: playable missions in the UI (2026-12-28, playable missions card, run by the implementer)
+
+The UI now runs on the Core mission logic (`MissionRunner` on the `GameClock`). Several older cases above describe the earlier MOCK behaviour and are superseded as follows (the scripts were updated in the same card; the old rows are kept as history):
+
+- MI-01b: the started character is **Busy**: reason `Busy: Pickpocket in Market Square` (was `Away on a mission: ...`); the button is now called Start (was Send).
+- MI-02: the Pickpocket rule is the mission's skill requirement `Thievery 1` (MOCK). Brakk (Thievery 0) is no longer greyed; he can be picked, but Start stays disabled and reads `Missing Thievery 1`.
+- MI-06 is still not executed: the MOCK success chance ignores control, intel and infamy (formula TBD).
+
+New and changed scripts (all headless, `godot --headless --path game --script "$PWD/tests/integration/<name>.gd"`):
+
+| Script | Cases | What it checks |
+|---|---|---|
+| `mission_dialog.gd` | MD-01..MD-11 | Dialog content, requirement checklist (one line, two lines for Heist), Busy and Wounded reasons, Start text for each missing thing, team size limits (1 to 2, 2 to 3, single agent), selection moves, Cancel, Start makes Busy |
+| `mission_play.gd` (new) | MP-01..MP-11 | MOCK start (Sela Busy, Jory Wounded 24 days, strip shows 1); start Pickpocket with Mira through the UI; strip rows with progress and days left; Paused for 30 s changes nothing; half a day fills a quarter of a 2-day mission; result card on the finishing day; gold, Guild status and strip agree with the card; Burglary finishes on day 6; Jory 24 -> 18 days; up to 150 Patrol missions in the Slums until a level-up arrow, a control loss (panel value follows) and a wounded status with remaining days were seen; no stuck Busy state |
+| `missions_reqs.gd`, `guild_roster_flow.gd`, `lists_screens.gd` | MI-01..MI-05, GR-08, GR-09, LS-02 | Updated for Start, Busy and Wounded texts |
+
+Results this pass (implementer, Linux host, headless dummy renderer): `dotnet test AdventurersGuildCore.sln` 238 passed; all 12 scripts in `tests/integration/` returned `RESULT: PASS`. The `mission_play.gd` outcomes use the MOCK seed (`MockData.MissionSeed`, 4217): Pickpocket by Mira failed and she was imprisoned for 10 days; Burglary by Sela failed and she was imprisoned for 10 days; the Patrol loop saw its level-up, control loss and wound inside 34 missions. The checks compare the card, status, gold and control with each other, so a different seed or MOCK table does not break them, except the MOCK recovery days (6 wounded, 10 imprisoned), the 5 control lost and the 24-day starting wound, which are asserted as MOCK values.
+
+Not executed (blocked by environment): phone, touch, rendering and layout on a real screen (the headless font metrics are larger than real ones, so the dialog's fit on 360 x 640 cannot be judged), iOS (impossible on this host). Not tested on a device.

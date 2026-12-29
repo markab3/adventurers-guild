@@ -30,8 +30,9 @@ The items above are placeholders that follow from ADR-001 (chosen, owner may cha
 - [x] Levels, the 24 skills and stat requirements as Core logic with xUnit (`Progression.cs`, `Skills.cs`, `Data/skills.json`)
 - [x] Level-up UI: level and mission counts on Guild rows, green upward arrow button (48 px, drawn in code), level-up screen with 24 skills, three circles each, greyed rows with reasons, draft, Save and Cancel pinned to the bottom, MOCK roster with two characters starting with a pending level-up. Headless tested only (`tests/integration/level_up_flow.gd`), **not tested on a device**. See [`../features/character-progression.md`](../features/character-progression.md) "Built UI"
 - [x] Mission requirements, assignment, game clock note and outcomes recorded in the docs (owner statement 2026-12-28, [`../features/missions.md`](../features/missions.md), [`../features/game-clock.md`](../features/game-clock.md), REQ-012 to REQ-014); docs only, **nothing built**. Everything not stated by the owner is TBD or MOCK ([`../notes/open-questions.md`](../notes/open-questions.md) item 1g)
-- [x] Mission logic in Core (`Missions.cs`, `MissionCoverage.cs`, `MissionRunner.cs`, MOCK data `Data/mock_missions.json`, xUnit `MissionTests.cs`): requirements, non-cumulative coverage, character status, runner on `GameClock.DayAdvanced`. All numbers MOCK. **UI not wired yet** (assignment dialog, Send, status display, result screen, DEBUG control removal: follow-up card)
-- [ ] Remove the temporary DEBUG-only attempt and success control (`GuildScreen.cs`, marked `DEBUG-ONLY`) once mission resolution exists; mission resolution itself is undecided by the owner and not built
+- [x] Mission logic in Core (`Missions.cs`, `MissionCoverage.cs`, `MissionRunner.cs`, MOCK data `Data/mock_missions.json`, xUnit `MissionTests.cs`): requirements, non-cumulative coverage, character status, runner on `GameClock.DayAdvanced`. All numbers MOCK. UI wired in the next item
+- [x] Playable missions (2026-12-28, [`../features/missions.md`](../features/missions.md), [`../features/main-ui.md`](../features/main-ui.md)): assignment dialog with requirement checklist and Start that shows what is missing, Start through the Core `MissionRunner` on the game clock, Busy, Wounded and Imprisoned status on the Guild screen, running-missions row in the map action pane, result cards, control change on the map. All numbers MOCK. Headless tested (`tests/integration/mission_play.gd`), **not tested on a device**. Chosen, owner may change: placement and look of the running row and result cards
+- [ ] Remove the temporary DEBUG-only attempt and success control (`GuildScreen.cs`, marked `DEBUG-ONLY`); missions now resolve, so the control is no longer needed, but it is kept until the owner or a card removes it
 - [ ] Owner answers the open UI questions (see [`../notes/open-questions.md`](../notes/open-questions.md) item 1c)
 
 ## Milestones
@@ -40,7 +41,7 @@ TBD. Milestones are defined once the owner specifies the game.
 
 ## REQ Implementation Status
 
-Specified from owner statements (2026-12-25 and 2026-12-28). REQ-012 to REQ-014 are specified only. REQ-008 to REQ-011 have Core logic with unit tests and a level-up UI (headless tested, not on a device); the others are not implemented. Numeric values are TBD.
+Specified from owner statements (2026-12-25 and 2026-12-28). REQ-012 to REQ-014 have Core logic and a UI (headless tested). REQ-008 to REQ-011 have Core logic with unit tests and a level-up UI (headless tested, not on a device); the others are not implemented. Numeric values are TBD.
 
 | REQ | Summary | Status |
 |---|---|---|
@@ -55,6 +56,6 @@ Specified from owner statements (2026-12-25 and 2026-12-28). REQ-012 to REQ-014 
 | REQ-009 | Skill levels need stat 10, 13, 16 | Core logic with unit tests; level-up UI built (headless tested, not on a device) |
 | REQ-010 | Skill levels taken in order | Core logic with unit tests; level-up UI built (headless tested, not on a device) |
 | REQ-011 | At most three levels per skill | Core logic with unit tests; level-up UI built (headless tested, not on a device) |
-| REQ-012 | Skill levels are not cumulative across characters | Specified, not implemented |
-| REQ-013 | A character on a mission is busy and cannot be assigned elsewhere | Specified, not implemented |
-| REQ-014 | A mission can be started only when every skill requirement is covered | Specified, not implemented |
+| REQ-012 | Skill levels are not cumulative across characters | Core logic with unit tests; checklist in the dialog (headless tested, not on a device) |
+| REQ-013 | A character on a mission is busy and cannot be assigned elsewhere | Core logic with unit tests; Busy shown and greyed in the dialog (headless tested, not on a device) |
+| REQ-014 | A mission can be started only when every skill requirement is covered | Core logic with unit tests; Start disabled until covered (headless tested, not on a device) |
