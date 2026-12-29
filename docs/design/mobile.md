@@ -4,7 +4,7 @@ Platform-specific design for Android and iOS. See also [frontend.md](frontend.md
 
 ## Touch Input
 
-Owner statement (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)): normal gesture-based map controls, pinch to zoom and tap and drag to pan. Not built yet. Zoom limits and how a tap to select a district is told apart from a drag are not decided (open questions, [../notes/open-questions.md](../notes/open-questions.md) item 1c). Everything else about touch input: TBD.
+Owner statement (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)): normal gesture-based map controls, pinch to zoom and tap and drag to pan. Built (2026-12-28), **not tested on a device**: one-finger drag pans, two-finger pinch zooms about the finger centre, mouse wheel and mouse drag work on desktop. Chosen, owner may change: a tap is a press that moves 10 pixels or less, a drag or pinch never selects, zoom is clamped between "whole city fits" and 2.5 pixels per map unit, pan cannot leave the map (details in [frontend.md](frontend.md) "City Map Screen"). Risk to check on a device: Godot also emulates a mouse from the first finger, so the map reads touch events for the pinch and ignores the single-pointer path while two fingers are down. Everything else about touch input: TBD.
 
 ## Screen Sizes and Orientation
 

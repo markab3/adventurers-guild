@@ -21,23 +21,30 @@ public sealed record DistrictDisplay(
     string? AgeLabel,
     bool IsHeadquarters);
 
-/// <summary>Everything one draw pass needs.</summary>
+/// <summary>
+/// Everything one draw pass needs. <see cref="Fit"/> is the current pan and zoom (map space to view
+/// space, from <see cref="MapCamera"/>); <see cref="ViewSize"/> is the size of the canvas in view pixels.
+/// </summary>
 public sealed record MapScene(
     CityMap Map,
     MapFit Fit,
+    Vector2 ViewSize,
     IReadOnlyDictionary<string, DistrictDisplay> Display,
     string? SelectedId);
 
 /// <summary>
-/// The look of the map. <see cref="MapView"/> owns input, layout and hit testing and hands drawing to
+/// The look of the map. <see cref="MapView"/> owns input, camera and hit testing and hands drawing to
 /// one of these, so the flat placeholder look can later be replaced by a medieval city map look
-/// without touching selection or the action pane.
+/// without touching selection, gestures or the action pane.
 /// </summary>
 public interface IMapRenderer
 {
-    /// <summary>Called when the map, the display data or the fit changes. Rebuild any caches.</summary>
+    /// <summary>Called when the map or the display data changes (not on every pan or zoom). Rebuild any caches.</summary>
     void Prepare(MapScene scene);
 
-    /// <summary>Draws the whole map onto <paramref name="canvas"/> in the canvas' local (view) space.</summary>
+    /// <summary>
+    /// Draws the whole map onto <paramref name="canvas"/> in the canvas' local (view) space, using
+    /// <see cref="MapScene.Fit"/>. Called again on every pan or zoom step, so keep it cheap.
+    /// </summary>
     void Draw(CanvasItem canvas, MapScene scene);
 }

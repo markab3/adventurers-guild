@@ -135,6 +135,7 @@ func _initialize() -> void:
 	var market: Dictionary = districts["market_square"]
 	await tap_node(vpc, scene.get_node("%MapTab"))
 	var map: Control = scene.get_node("%MapArea")
+	map.ShowAll()   # whole city in view so every label point is on screen
 	await tap(vpc, map.get_global_rect().position + map.MapToLocal(Vector2(market["label"][0], market["label"][1])))
 	var pp: Button
 	for b in scene.get_node("%ActionContent").find_children("*", "Button", true, false):

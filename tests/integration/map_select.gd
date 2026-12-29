@@ -1,26 +1,69 @@
-# Integration check: tap a district on the map, the action pane fills (cases MAP-01..MAP-08).
+# Integration check: tap a district on the map, the action pane fills (cases MAP-01..MAP-15).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/map_select.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
-# Taps are real mouse-press events pushed into the viewport (a phone tap arrives the same way).
+# Taps, drags and wheel are real mouse events, pinches are real screen-touch events, pushed into the viewport.
 # Expected pane values are the MOCK placeholders from game/scripts/mock/MockData.cs, not game rules.
 # Headless uses the dummy renderer: geometry, nodes and text are real, nothing is drawn.
 extends SceneTree
 
 const DATA := "res://data/mock_city_districts.json"
 var failures := 0
+var map_w := 360.0
+var map_h := 340.0
 
 func check(id: String, ok: bool, detail: String) -> void:
 	print("%s %s: %s" % ["PASS" if ok else "FAIL", id, detail])
 	if not ok:
 		failures += 1
 
-func tap(vpc: SubViewport, global_pos: Vector2) -> void:
+func mouse_button(vpc: SubViewport, pos: Vector2, button: int, pressed: bool) -> void:
 	var e := InputEventMouseButton.new()
-	e.button_index = MOUSE_BUTTON_LEFT
-	e.pressed = true
-	e.position = global_pos
-	e.global_position = global_pos
+	e.button_index = button
+	e.pressed = pressed
+	e.position = pos
+	e.global_position = pos
+	if pressed and button == MOUSE_BUTTON_LEFT:
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	vpc.push_input(e)
+	await process_frame
+
+func mouse_move(vpc: SubViewport, pos: Vector2, rel: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = pos
+	e.global_position = pos
+	e.relative = rel
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	vpc.push_input(e)
+	await process_frame
+
+# A tap is a press and a release at the same place (the map selects on release).
+func tap(vpc: SubViewport, global_pos: Vector2) -> void:
+	await mouse_button(vpc, global_pos, MOUSE_BUTTON_LEFT, true)
+	await mouse_button(vpc, global_pos, MOUSE_BUTTON_LEFT, false)
+
+# One-finger drag with the mouse: press, a few moves, release.
+func drag(vpc: SubViewport, from: Vector2, delta: Vector2, steps := 6) -> void:
+	await mouse_button(vpc, from, MOUSE_BUTTON_LEFT, true)
+	var pos := from
+	for i in steps:
+		pos += delta / steps
+		await mouse_move(vpc, pos, delta / steps)
+	await mouse_button(vpc, pos, MOUSE_BUTTON_LEFT, false)
+
+func touch(vpc: SubViewport, index: int, pos: Vector2, pressed: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.pressed = pressed
+	e.position = pos
+	vpc.push_input(e)
+	await process_frame
+
+func touch_drag(vpc: SubViewport, index: int, pos: Vector2, rel: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = index
+	e.position = pos
+	e.relative = rel
 	vpc.push_input(e)
 	await process_frame
 
@@ -36,6 +79,7 @@ func run_at(size: Vector2i, tag: String, districts: Array) -> void:
 	await process_frame
 	await process_frame
 	var map: Control = scene.get_node("%MapArea")
+	map.ShowAll()   # whole city in view so every label point is on screen
 	var pane: Control = scene.get_node("%ActionContent")
 	var legend: Control = scene.get_node("%Legend")
 	var origin := map.get_global_rect().position
@@ -69,8 +113,8 @@ func run_at(size: Vector2i, tag: String, districts: Array) -> void:
 		polys.append(poly)
 	var mismatches := 0
 	var tested := 0
-	for gx in range(2, 360, 7):
-		for gy in range(2, 340, 7):
+	for gx in range(2, int(map_w), 17):
+		for gy in range(2, int(map_h), 17):
 			var pt := Vector2(gx + 0.37, gy + 0.61)   # off the shared borders
 			var expect := ""
 			for i in districts.size():
@@ -97,9 +141,12 @@ func run_at(size: Vector2i, tag: String, districts: Array) -> void:
 func _initialize() -> void:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	var districts: Array = data["districts"]
+	map_w = data["width"]
+	map_h = data["height"]
 	await run_at(Vector2i(390, 844), "390x844", districts)
 	await run_at(Vector2i(360, 640), "360x640", districts)
 	await run_pane_checks(districts)
+	await run_gesture_checks(districts)
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)
 
@@ -122,6 +169,7 @@ func run_pane_checks(districts: Array) -> void:
 	await process_frame
 	await process_frame
 	var map: Control = scene.get_node("%MapArea")
+	map.ShowAll()   # whole city in view so every label point is on screen
 	var pane: Control = scene.get_node("%ActionContent")
 
 	# MAP-06: Market Square (mock: player, control 18, below the mock threshold, 2 of 6 intel, 2 locked missions).
@@ -168,3 +216,106 @@ func run_pane_checks(districts: Array) -> void:
 
 func get_nodes_in_group_of(root_node: Node, group: String) -> Array:
 	return root_node.find_children("*", "Button", true, false).filter(func(b): return b.is_in_group(group))
+
+# Map position under a local point, from the control's current pan and zoom.
+func map_at(map: Control, local: Vector2) -> Vector2:
+	var origin: Vector2 = map.MapToLocal(Vector2.ZERO)
+	return (local - origin) / float(map.ZoomScale)
+
+func approx(a: float, b: float, tol := 0.01) -> bool:
+	return absf(a - b) <= tol
+
+func run_gesture_checks(districts: Array) -> void:
+	var vpc := SubViewport.new()
+	vpc.size = Vector2i(390, 844)
+	root.add_child(vpc)
+	var scene: Control = load("res://scenes/main.tscn").instantiate()
+	vpc.add_child(scene)
+	await process_frame
+	await process_frame
+	var map: Control = scene.get_node("%MapArea")
+	var origin := map.get_global_rect().position
+	var centre: Vector2 = map.size / 2.0
+	var hq := find_district(districts, "thieves_warren")
+
+	# MAP-09: the city is bigger than the view at zoom 1; the map opens at zoom 1 on the headquarters.
+	check("MAP-09", map_w > map.size.x and map_h > map.size.y, "map %sx%s is larger than the view %s" % [map_w, map_h, map.size])
+	check("MAP-09", approx(map.ZoomScale, 1.0), "opens at zoom %s" % map.ZoomScale)
+	var hq_local: Vector2 = map.MapToLocal(Vector2(hq["label"][0], hq["label"][1]))
+	check("MAP-09", hq_local.distance_to(centre) < 1.5, "headquarters label at %s, view centre %s" % [hq_local, centre])
+
+	# MAP-10: a one-finger (mouse) drag pans the map by the finger movement and never selects.
+	var before: Vector2 = map.MapToLocal(Vector2(500, 500))
+	await drag(vpc, origin + centre, Vector2(-60, -40))
+	var after: Vector2 = map.MapToLocal(Vector2(500, 500))
+	check("MAP-10", (after - before).distance_to(Vector2(-60, -40)) < 1.0, "map moved by %s for a drag of (-60, -40)" % (after - before))
+	check("MAP-10", str(map.get("SelectedId")) == "" or map.get("SelectedId") == null, "drag selected nothing ('%s')" % map.get("SelectedId"))
+
+	# MAP-11: a press that moves only a little is still a tap and selects.
+	var target: Vector2 = map.MapToLocal(Vector2(hq["label"][0], hq["label"][1]))
+	await mouse_button(vpc, origin + target, MOUSE_BUTTON_LEFT, true)
+	await mouse_move(vpc, origin + target + Vector2(3, 2), Vector2(3, 2))
+	await mouse_button(vpc, origin + target + Vector2(3, 2), MOUSE_BUTTON_LEFT, false)
+	check("MAP-11", str(map.get("SelectedId")) == "thieves_warren", "3 pixel wobble still selects ('%s')" % map.get("SelectedId"))
+
+	# MAP-12: a drag that starts on a district and ends on it, or anywhere, never selects (another district first).
+	map.Select("slums")
+	var other: Vector2 = map.MapToLocal(Vector2(hq["label"][0], hq["label"][1]))
+	await drag(vpc, origin + other, Vector2(25, 0))
+	check("MAP-12", str(map.get("SelectedId")) == "slums", "drag from a district kept the selection ('%s')" % map.get("SelectedId"))
+
+	# MAP-13: pan is clamped, the map cannot be dragged off screen.
+	for i in 6:
+		await drag(vpc, origin + map.size * 0.1, map.size * 0.8)
+	var tl: Vector2 = map.MapToLocal(Vector2.ZERO)
+	check("MAP-13", approx(tl.x, 0.0) and approx(tl.y, 0.0), "dragged far down-right: map corner stops at %s" % tl)
+	for i in 8:
+		await drag(vpc, origin + map.size * 0.9, -map.size * 0.8)
+	var br: Vector2 = map.MapToLocal(Vector2(map_w, map_h))
+	check("MAP-13", approx(br.x, map.size.x) and approx(br.y, map.size.y), "dragged far up-left: far map corner stops at %s (view %s)" % [br, map.size])
+
+	# MAP-14: mouse wheel zooms about the cursor and the zoom is clamped.
+	map.FocusMap(Vector2(500, 550), 1.0)
+	var cursor := Vector2(100, 120)
+	var m_before := map_at(map, cursor)
+	await mouse_button(vpc, origin + cursor, MOUSE_BUTTON_WHEEL_UP, true)
+	var z1: float = map.ZoomScale
+	var m_after := map_at(map, cursor)
+	check("MAP-14", z1 > 1.0 and m_before.distance_to(m_after) < 0.01, "wheel up: zoom %s, map point under the cursor %s -> %s" % [z1, m_before, m_after])
+	for i in 30:
+		await mouse_button(vpc, origin + cursor, MOUSE_BUTTON_WHEEL_UP, true)
+	check("MAP-14", approx(map.ZoomScale, map.MaxZoomScale), "zoom clamped at max %s" % map.ZoomScale)
+	for i in 60:
+		await mouse_button(vpc, origin + cursor, MOUSE_BUTTON_WHEEL_DOWN, true)
+	var fit_ok: bool = approx(map.ZoomScale, map.MinZoomScale) and approx(map.MapToLocal(Vector2.ZERO).x, (map.size.x - map_w * map.ZoomScale) / 2.0, 0.5)
+	check("MAP-14", fit_ok, "zoom clamped at min %s (whole city fits, centred)" % map.ZoomScale)
+
+	# MAP-15: two fingers pinch about their centre and never select, even over a district.
+	map.FocusMap(Vector2(500, 550), 1.0)
+	map.Select("slums")
+	var c := centre
+	var a0 := c + Vector2(-40, 0)
+	var b0 := c + Vector2(40, 0)
+	var m_c := map_at(map, c)
+	await touch(vpc, 0, origin + a0, true)
+	await touch(vpc, 1, origin + b0, true)
+	var a1 := c + Vector2(-80, 0)
+	var b1 := c + Vector2(80, 0)
+	await touch_drag(vpc, 0, origin + a1, a1 - a0)
+	await touch_drag(vpc, 1, origin + b1, b1 - b0)
+	var z: float = map.ZoomScale
+	check("MAP-15", approx(z, 2.0, 0.15), "fingers moved apart 2x: zoom %s" % z)
+	check("MAP-15", map_at(map, c).distance_to(m_c) < 1.0, "map point under the pinch centre stays: %s -> %s" % [m_c, map_at(map, c)])
+	await touch(vpc, 1, origin + b1, false)
+	await touch(vpc, 0, origin + a1, false)
+	# the emulated mouse of finger 0 (a press and release over a district) must not select
+	await mouse_button(vpc, origin + a1, MOUSE_BUTTON_LEFT, true)
+	await touch(vpc, 0, origin + a1, true)
+	await touch(vpc, 1, origin + b1, true)
+	await mouse_button(vpc, origin + a1, MOUSE_BUTTON_LEFT, false)
+	await touch(vpc, 1, origin + b1, false)
+	await touch(vpc, 0, origin + a1, false)
+	check("MAP-15", str(map.get("SelectedId")) == "slums", "pinch did not change the selection ('%s')" % map.get("SelectedId"))
+
+	vpc.queue_free()
+	await process_frame
