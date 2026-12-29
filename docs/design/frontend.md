@@ -74,7 +74,7 @@ MissionDialog (full-rect Control, added under Main/Safe)
 ```
 
 - `ActionPaneView.MissionChosen(mission, district)` fires for unlocked rows; `MapScreen` opens `MissionDialog` over `%Safe`.
-- **Eligibility** is `MissionEligibility.Check(AgentState, mission)` in Core, unit tested. Real rules only: Pickpocket needs Pickpocketing 1+, away or injured is ineligible. Reason order: away, injured, skill. Detail text appended to the away and injured reasons comes from MOCK data.
+- **Eligibility** is `MissionEligibility.Check(AgentState, mission)` in Core, unit tested. Real rules only: Pickpocket needs Thievery 1+, away or injured is ineligible. Reason order: away, injured, skill. Detail text appended to the away and injured reasons comes from MOCK data.
 - **Team size** is `TeamSize` in Core (required count, extras allowed, `Describe()`, `IsSatisfiedBy`). Per-mission values are MOCK (`MockData.TeamFor`).
 - **Send** calls `MockData.SendAway`, which marks the character Away in the MOCK roster; no mission resolution exists. The MOCK roster, mission skills and team sizes live in `MockData.cs`.
 - Portraits are drawn by `PortraitView` (the owner's art, see List Screens), the tick in `TickBox`.

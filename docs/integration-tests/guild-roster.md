@@ -6,7 +6,7 @@ Feature specs: [`guild-roster.md`](../features/guild-roster.md) and [`guild-asse
 1. A screen lists all your characters (a list only; no detail view).
 2. A screen lists available hires: changes every month, base is 3 randomized candidates, possibly more from areas under your control.
 3. A screen lists holdings (buildings) with drill down into storehouses for inventory.
-4. REQ-001: a character with Pickpocketing 1+ can take the Pickpocket mission (used for the cross-feature checks GR-08 and GR-09).
+4. REQ-001: a character with Pickpocketing 1+ (chosen: Thievery 1+, see missions.md) can take the Pickpocket mission (used for the cross-feature checks GR-08 and GR-09).
 
 Not defined (open questions in the feature files, **not tested**): roster cap and starting roster, how recruitment works, removal/death/departure, the monthly refresh itself, fee payment, how many extras an area gives, other building types, storehouse capacity, items, HQ upgrades. All names, stats, wages, fees, items and slot counts are MOCK and only checked for consistency, never as rules. The monthly refresh and fee payment are not built, so there is nothing to test for them.
 
@@ -33,7 +33,7 @@ dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blam
 | GR-05 | Hiring everyone leaves an empty state | GR-04 | Tap Hire on every remaining row | No rows; message that no candidates are left | No rows; `No candidates left this month.` | Passed |
 | GR-06 | Hired characters reach the roster with the data shown on Hires | GR-05 | Open Guild; compare each hire's stats, skills and wage with its Hires row | 10 rows; stats, skills, wage equal | 10 rows; all 4 hires match | Passed |
 | GR-07 | Guild header total follows the roster | GR-06 | Read header | `10 agents, <380 + the 4 hire wages> gold per month` | `10 agents, 594 gold per month` (expected 594) | Passed |
-| GR-08 | A hired character is a real roster member in the mission dialog (REQ-001) | GR-06 | Map, select Market Square, tap Pickpocket; read each hire's row | 10 rows; hire eligible iff Pickpocketing 1+, else reason `Needs Pickpocketing 1+ (has 0)` | 10 rows; Marla Crane (3) eligible; the three with 0 greyed with that reason | Passed |
+| GR-08 | A hired character is a real roster member in the mission dialog (REQ-001) | GR-06 | Map, select Market Square, tap Pickpocket; read each hire's row | 10 rows; hire eligible iff Thievery 1+, else reason `Needs Thievery 1+ (has 0)` | 10 rows; Marla Crane (3) eligible; the three with 0 greyed with that reason | Passed |
 | GR-09 | A hire sent on a mission shows as Away in the Guild list | GR-08 | Send Marla Crane on Pickpocket; open Guild | Status `Away: Pickpocket, Market Square`; roster still 10 | As expected | Passed |
 | GR-10 | Holdings drill down: HQ is inert, each storehouse shows its own inventory | Fresh state | Holdings; tap HQ; open Warehouse Row; Back; open Slums | HQ opens nothing; Warehouse Row 2 items, `3 of 40 slots used` (MOCK); Slums 6 items | As expected | Passed |
 | GR-11 | Existing per-screen checks still pass | n/a | Run `lists_screens.gd` | All pass | `RESULT: PASS (0 failures)` | Passed |
@@ -50,6 +50,10 @@ dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blam
 Reproducibility: `guild_roster_flow.gd` ran three times with identical results (0 failures each). Other scripts re-run on the same commit and passed: `missions_reqs.gd`, `mission_dialog.gd`, `main_ui_layout.gd`, `map_select.gd`, `city_map_sections.gd`.
 
 Note: the script reads names, stats, skills and wages from the screens at run time and compares them across screens, so it does not depend on the MOCK seed values. It does assume the current MOCK counts (6 starting agents, 4 candidates, 3 buildings, the Warehouse Row and Slums inventory sizes) and will need updating if that MOCK data changes.
+
+| PR-01..PR-04 | MOCK roster and hired recruits hold only legal skills (owner stat rules); recruits have one level 1 skill | Fresh app, hire everyone | Run `tests/integration/progression_mock_data.gd`: read stats and skill chips of all 10 characters, compare with `skills.json` | Every skill is one of the 24, at a level the stat allows (10/13/16); each hired recruit has exactly one skill at level 1 | `RESULT: PASS (0 failures)` | Passed (headless; added by the progression logic card, run by the implementer) |
+
+Note (progression logic card): GR-08 above was recorded with the earlier MOCK skills; hires now hold one random skill, `MockData.HireSeed` changed from 2612 to 2610 so that one hire has Thievery, and `guild_roster_flow.gd` was re-run and passed with Thievery in place of Pickpocketing.
 
 ## Findings
 

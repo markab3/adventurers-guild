@@ -6,7 +6,7 @@
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # Candidates, names, stats, wages, fees, items and slot counts are MOCK placeholders (game/scripts/mock/MockData.cs).
 # Only owner statements are asserted: a list of all characters; hires are 3 base candidates plus more from controlled
-# areas; holdings list with drill down into storehouses; Pickpocket needs Pickpocketing 1+ (REQ-001).
+# areas; holdings list with drill down into storehouses; Pickpocket needs Thievery 1+ (REQ-001).
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
@@ -131,7 +131,7 @@ func _initialize() -> void:
 		wage_sum += c["wage"]
 	check("GR-07", aside1 == "10 agents, %d gold per month" % wage_sum, "header '%s' (expected total %d)" % [aside1, wage_sum])
 
-	# GR-08: a hired character is offered in the mission dialog, eligible for Pickpocket only with Pickpocketing 1+ (REQ-001).
+	# GR-08: a hired character is offered in the mission dialog, eligible for Pickpocket only with Thievery 1+ (REQ-001).
 	var market: Dictionary = districts["market_square"]
 	await tap_node(vpc, scene.get_node("%MapTab"))
 	var map: Control = scene.get_node("%MapArea")
@@ -154,23 +154,23 @@ func _initialize() -> void:
 		for b in crow:
 			if b.find_child("NameLabel", true, false).text == c["name"]:
 				row = b
-		var has: int = c["skills"].get("Pickpocketing", 0)
+		var has: int = c["skills"].get("Thievery", 0)
 		var eligible: bool = row != null and not row.disabled
 		var reason := ""
 		if row != null and row.find_child("ReasonLabel", true, false) != null:
 			reason = row.find_child("ReasonLabel", true, false).text
-		var good: bool = row != null and (eligible == (has >= 1)) and (has >= 1 or reason == "Needs Pickpocketing 1+ (has 0)")
-		check("GR-08 " + c["name"], good, "Pickpocketing %d -> %s '%s'" % [has, "eligible" if eligible else "greyed", reason])
+		var good: bool = row != null and (eligible == (has >= 1)) and (has >= 1 or reason == "Needs Thievery 1+ (has 0)")
+		check("GR-08 " + c["name"], good, "Thievery %d -> %s '%s'" % [has, "eligible" if eligible else "greyed", reason])
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
 	# GR-09: send a hired, eligible character away; the Guild list then shows Away for them.
 	var sendable := ""
 	for c in cands:
-		if c["skills"].get("Pickpocketing", 0) >= 1:
+		if c["skills"].get("Thievery", 0) >= 1:
 			sendable = c["name"]
 			break
 	if sendable == "":
-		print("SKIP GR-09: no hired candidate has Pickpocketing 1+ with the MOCK seed")
+		print("SKIP GR-09: no hired candidate has Thievery 1+ with the MOCK seed")
 	else:
 		await tap_node(vpc, pp)
 		dlg = scene.find_child("MissionDialog", true, false)

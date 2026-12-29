@@ -132,7 +132,7 @@ public static class MockData
 
     // ---- Characters and mission teams (MOCK) ----
     // Names, roles, skill levels, injuries and team sizes below are placeholders from the mockups.
-    // Only two eligibility rules are real (Pickpocket needs Pickpocketing 1+, away or injured characters
+    // Only two eligibility rules are real (Pickpocket needs Thievery 1+, away or injured characters
     // are ineligible) and those live in AdventurersGuild.Core.MissionEligibility, not here.
 
     /// <summary>MOCK character with mutable status so Send can mark it Away. Not the game's character model.</summary>
@@ -143,7 +143,13 @@ public static class MockData
         public required string Role { get; init; }
         /// <summary>Portrait id, 1..PortraitCount (game/assets/portraits/portrait_NN.png). Identity data, saved with the character.</summary>
         public required int PortraitId { get; init; }
-        public required IReadOnlyDictionary<string, int> Skills { get; init; }
+        /// <summary>
+        /// Level, mission counts, pending level-ups and skill levels (Core logic, docs/features/character-progression.md).
+        /// MOCK starting values; replaced by a new instance when a mission is recorded or a level-up is saved.
+        /// </summary>
+        public CharacterProgression Progress { get; set; } = CharacterProgression.NewHire();
+        /// <summary>Skill name to level (1..3); skills at level 0 are not listed. Read from <see cref="Progress"/>.</summary>
+        public IReadOnlyDictionary<string, int> Skills => Progress.SkillLevels;
         /// <summary>MOCK ability scores.</summary>
         public AbilityScores Scores { get; init; } = new(10, 10, 10, 10, 10, 10);
         /// <summary>MOCK monthly wage.</summary>
@@ -188,18 +194,18 @@ public static class MockData
         return new List<Character>
     {
         new() { Id = "mira", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(8, 17, 10, 11, 13, 14), MonthlyWage = 60,
-                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 3, ["Stealth"] = 2 } },
+                Progress = new(3, 6, 4, 1, 1, new Dictionary<string, int> { ["Thievery"] = 3, ["Stealth"] = 2 }) },
         new() { Id = "doran", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Burglar", Scores = new(11, 16, 11, 12, 11, 9), MonthlyWage = 75,
-                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 1, ["Lock Picking"] = 3, ["Stealth"] = 2 } },
+                Progress = new(2, 2, 1, 0, 0, new Dictionary<string, int> { ["Thievery"] = 1, ["Lockpicking"] = 3, ["Stealth"] = 2 }) },
         new() { Id = "brakk", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Strong-arm", Scores = new(17, 10, 16, 10, 9, 7), MonthlyWage = 70,
-                Skills = new Dictionary<string, int> { ["Intimidation"] = 3, ["Brawling"] = 2 } },
+                Progress = new(1, 0, 0, 0, 0, new Dictionary<string, int> { ["Intimidation"] = 3, ["Combat: Melee Weapons"] = 2 }) },
         new() { Id = "sela", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Burglar", Scores = new(9, 15, 10, 12, 11, 11), MonthlyWage = 80,
-                Skills = new Dictionary<string, int> { ["Lock Picking"] = 2, ["Stealth"] = 3 },
+                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 }),
                 IsAway = true, AwayDetail = "Burglary, Noble Qtr" },
-        new() { Id = "pim", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Fence", Scores = new(7, 9, 12, 15, 13, 16), MonthlyWage = 55,
-                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2, ["Appraisal"] = 3, ["Haggling"] = 3 } },
+        new() { Id = "pim", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Fence", Scores = new(7, 10, 12, 15, 13, 16), MonthlyWage = 55,
+                Progress = new(2, 3, 2, 1, 0, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 }) },
         new() { Id = "jory", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(9, 15, 8, 10, 12, 11), MonthlyWage = 40,
-                Skills = new Dictionary<string, int> { ["Pickpocketing"] = 2 },
+                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 }),
                 IsInjured = true, InjuryDetail = "recovers next month" },
         };
     }
@@ -252,9 +258,9 @@ public static class MockData
     /// </summary>
     static readonly IReadOnlyDictionary<string, string> MissionSkills = new Dictionary<string, string>
     {
-        ["Burglary"] = "Lock Picking",
+        ["Burglary"] = "Lockpicking",
         ["Shakedown"] = "Intimidation",
-        ["Fence Items"] = "Haggling",
+        ["Fence Items"] = "Persuasion",
     };
 
     /// <summary>Skill to show for a mission: the real owner-stated one, else a MOCK pick, else null.</summary>
@@ -268,7 +274,7 @@ public static class MockData
     // many extras) is a placeholder. There is no month cycle yet, so the list is generated once from a fixed seed.
 
     /// <summary>MOCK seed for this month's candidates (stands in for "this month").</summary>
-    public const int HireSeed = 2612;
+    public const int HireSeed = 2610;
 
     /// <summary>MOCK: number of extra candidates, standing in for one controlled area (the slums).</summary>
     public const int ExtraHireCount = 1;
@@ -283,13 +289,13 @@ public static class MockData
     public static readonly HirePool HirePool = new(
         Names: NamePool,
         Roles: new[] { "Pickpocket", "Burglar", "Strong-arm", "Lookout", "Fence" },
-        Skills: new[] { "Pickpocketing", "Stealth", "Lock Picking", "Intimidation", "Brawling", "Appraisal", "Haggling", "Observation" },
+        Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17,
         SkillCountMin: 1, SkillCountMax: 3,
         SkillLevelMin: 1, SkillLevelMax: 3,
         WageMin: 35, WageMax: 80,
         FeeMin: 60, FeeMax: 130,
-        PortraitCount: PortraitCount);
+        PortraitCount: PortraitCount) { Catalogue = SkillCatalogue.Default };
 
     /// <summary>A MOCK candidate with an id (the generator itself does not name ids).</summary>
     public sealed record MockHire(string Id, HireCandidate Candidate);
@@ -321,7 +327,7 @@ public static class MockData
             Name = c.Name,
             Role = c.Role,
             PortraitId = c.PortraitId,
-            Skills = c.Skills,
+            Progress = CharacterProgression.NewHire(c.Skills),
             Scores = c.Scores,
             MonthlyWage = c.Wage,
         };

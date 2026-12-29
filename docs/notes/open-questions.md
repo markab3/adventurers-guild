@@ -94,8 +94,8 @@ The owner supplied 54 portraits in six 3x3 sheets on 2026-12-28 (see [characters
 Raised by the owner statement of 2026-12-28 ([character-progression.md](../features/character-progression.md), [characters.md](../features/characters.md)). Chosen readings are in those files, owner may change. Not decided:
 
 - How many skill levels each character level gives (chosen: one, spent by one click on one skill)
-- How stats grow, if at all, and whether a stat that drops below a skill's requirement affects a skill already taken
-- Starting level and starting skills (chosen: level 1; skills of new characters not decided)
+- Resolved by the owner (2026-12-28): stats do not grow, they are static after the character is generated (so a stat can never drop below a skill requirement). Recorded in characters.md
+- Starting level and skills: owner (2026-12-28): every recruit starts at level 1 with one random skill their stats allow; district recruits may later come at level 2 with an extra skill (future work, not built)
 - Level cap (chosen: none; the owner said the top of the sequence is unlikely to be reached)
 - Whether the sequence 1, 2, 3, 5, 8, 13, 21, 34, 55 means successes per level since the last level-up (chosen) or cumulative totals
 - What counts as a mission attempt (sent, started, finished, failed, cancelled?)

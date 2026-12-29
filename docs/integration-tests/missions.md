@@ -17,13 +17,13 @@ Pass 2026-12-28 #1, on `hermes` at `9779f22`. Spec: [missions.md](../features/mi
 
 ## Cases
 
-Automated cases are in `tests/integration/missions_reqs.gd` (new). They tap the real scene in a 390x844 SubViewport: pick a district on the map, tap a mission row, tap character rows, Send and Cancel. The MOCK roster has Doran with Pickpocketing 1 (the boundary), Brakk with 0 and Mira with 3.
+Automated cases are in `tests/integration/missions_reqs.gd` (new). They tap the real scene in a 390x844 SubViewport: pick a district on the map, tap a mission row, tap character rows, Send and Cancel. The MOCK roster has Doran with Thievery 1 (the boundary), Brakk with 0 and Mira with 3.
 
 | ID | Purpose | Preconditions | Steps | Expected (source) | Observed / Status |
 |---|---|---|---|---|---|
-| MI-01 | A Pickpocketing-1 character can be assigned to Pickpocket in the market | App loaded; Doran has Pickpocketing 1 | Tap Market Square, tap Pickpocket, tap Doran, tap Send | Row enabled, Send enabled, dialog closes (REQ-001) | Passed. Caveat: the market's MOCK control is 18, not the lowest value |
+| MI-01 | A Thievery-1 character (REQ-001 says Pickpocketing; chosen: Thievery) can be assigned to Pickpocket in the market | App loaded; Doran has Thievery 1 | Tap Market Square, tap Pickpocket, tap Doran, tap Send | Row enabled, Send enabled, dialog closes (REQ-001) | Passed. Caveat: the market's MOCK control is 18, not the lowest value |
 | MI-01b | A character sent away is refused for other missions | MI-01 done | Tap Gather Intel, look at Doran, tap his row | Greyed with reason "Away on a mission: Pickpocket, Market Square"; tapping selects nothing; Send stays disabled (main-ui.md: ineligible characters) | Passed |
-| MI-02 | Pickpocketing level 0 is refused | Brakk has no Pickpocketing | Open Pickpocket, look at Brakk, tap the row | Disabled with reason "Needs Pickpocketing 1+ (has 0)"; no selection; Send disabled (missions.md "level 1 or more") | Passed. Brakk is enabled for Gather Intel (no stated rule, none invented): passed |
+| MI-02 | Thievery level 0 is refused | Brakk has no Thievery | Open Pickpocket, look at Brakk, tap the row | Disabled with reason "Needs Thievery 1+ (has 0)"; no selection; Send disabled (missions.md "level 1 or more") | Passed. Brakk is enabled for Gather Intel (no stated rule, none invented): passed |
 | MI-03 | Pickpocket needs no minimum control | Districts at control 0 (graveyard), 18 (market), 72 (slums) in the MOCK file | Select each, check the Pickpocket row; open the dialog in the graveyard | Unlocked at every value; dialog opens (REQ-001) | Passed at 0, 18, 72. The values are MOCK and nothing computes the lock from control, so this shows only that the UI does not gate Pickpocket |
 | MI-04 | Pickpocket is offered in the market only | none | List the districts that show Pickpocket | TBD: the spec names the market only as the example | Informational, no pass/fail: MOCK offers it in 9 of 11 districts (not docks, not thieves_warren). Spec undefined |
 | MI-05 | Shakedown is gated by high control | Market at MOCK control 18 | Tap Shakedown | Locked, opens nothing (REQ-002) | Passed for the one MOCK case. Below/at/above "high" not executed: value TBD, lock is a hard-coded MOCK flag |
