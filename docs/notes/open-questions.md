@@ -12,7 +12,7 @@ The owner premise (thieves guild management sim) is in `overview.md`. Not decide
 - The control threshold value
 - City watch (see item 1b for rival guilds)
 - Mission resolution and risk (see item 1a)
-- Skill level range and stat values
+- Stat values (the skill level range 0 to 3 and the stat thresholds for skills are decided, see item 1f)
 - The full list of section types and their yields beyond market, docks and slums
 - Pay amounts
 - How a month passes (real time or turn based)
@@ -88,6 +88,21 @@ The owner supplied 54 portraits in six 3x3 sheets on 2026-12-28 (see [characters
 - Final portrait set: whether 54 is the intended number, and replacing the MOCK name lists (`game/data/mock_character_names.json`)
 - Frame shape (chosen square because the art is square, mockups used 6:7) and portrait reuse rules (chosen: no repeats while unused portraits remain)
 - The sheets were 1024 or 1254 px wide, so each portrait is 322 to 400 px, not the 512 px the owner expected; they are used at native size. Whether the owner has larger originals is not stated.
+
+## 1f. Character levels and skills
+
+Raised by the owner statement of 2026-12-28 ([character-progression.md](../features/character-progression.md), [characters.md](../features/characters.md)). Chosen readings are in those files, owner may change. Not decided:
+
+- How many skill levels each character level gives (chosen: one, spent by one click on one skill)
+- How stats grow, if at all, and whether a stat that drops below a skill's requirement affects a skill already taken
+- Starting level and starting skills (chosen: level 1; skills of new characters not decided)
+- Level cap (chosen: none; the owner said the top of the sequence is unlikely to be reached)
+- Whether the sequence 1, 2, 3, 5, 8, 13, 21, 34, 55 means successes per level since the last level-up (chosen) or cumulative totals
+- What counts as a mission attempt (sent, started, finished, failed, cancelled?)
+- How a mission succeeds or fails (mission resolution, see item 1a). Until decided the counts have no source; a DEBUG-only control is specified for testing and is to be removed
+- **Conflict: Pickpocketing versus Thievery.** The 2026-12-25 statement (and REQ-001) uses a Pickpocketing skill; the 2026-12-28 skill list has none. Chosen: Pickpocket missions use Thievery level 1 or more, and the six MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling) are replaced by the 24 listed ones. Owner to confirm
+- Whether a staged skill click on the level-up screen can be undone before Save
+- Whether the level-up screen is full screen or a modal
 
 ## Deferred
 

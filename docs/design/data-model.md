@@ -56,6 +56,20 @@ Whatever else a character becomes (stats, skills: TBD), its identity is plain da
 
 Code: `CharacterIdentity`, `CharacterNamePool` and `CharacterGenerator` in `src/AdventurersGuild.Core/CharacterGenerator.cs`; `HireCandidate.PortraitId` and the MOCK `Character.PortraitId`. The earlier MOCK field `PortraitIndex` (0 to 5, picked a colour) was replaced.
 
+### Character progression (chosen, owner may change)
+
+Owner-stated: a character has a level, running counts of missions attempted and successfully completed, and skills of up to three levels. The field names, types and the pending-level-ups field are chosen. Spec only, not built.
+
+| Field | Meaning |
+|---|---|
+| `level` | Integer, at least 1. Characters start at 1 (chosen). No maximum (chosen) |
+| `missionsAttempted` | Running count, integer, 0 or more. No source until mission resolution exists |
+| `missionsSucceeded` | Running count of missions successfully completed, integer, 0 or more. Level-ups follow the thresholds in `docs/features/characters.md` (counted since the previous level-up, chosen) |
+| `pendingLevelUps` | Levels earned whose skill level has not been taken yet, integer, 0 or more. Greater than 0 shows the green arrow button (chosen) |
+| `skills` | Map from skill id to skill level, integer 0 to 3. A missing skill is 0. The 24 skills and their stat basis are in `docs/features/characters.md` (chosen: skill ids are the lower-case names) |
+
+Stat requirement for skill level 1, 2, 3: 10, 13, 16 in the skill's stat (owner). Levels are taken in order (owner), so a saved value of 2 implies level 1 was held.
+
 ## Persistence and Save Format
 
 TBD

@@ -11,6 +11,12 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Characters can be put to work on missions in different sections, depending on the section and the character's skill set.
 - Example: a character with Pickpocketing skill level 1 or more can be assigned to the market to pick pockets.
 
+## Skill conflict (open)
+
+The owner's 2026-12-25 statement above uses a Pickpocketing skill. The owner's skill list of 2026-12-28 ([characters.md](characters.md)) has 24 skills and **no Pickpocketing**; it has Thievery (Dex). Chosen, owner may change: until the owner says otherwise, Pickpocket mission eligibility uses Thievery level 1 or more, and the earlier MOCK skills (Pickpocketing, Lock Picking, Appraisal, Haggling, Observation, Brawling) are replaced by the 24 listed skills. The wording above and in REQ-001 is kept as the owner stated it. Not built; the code still uses Pickpocketing. See [open-questions.md](../notes/open-questions.md) item 1f.
+
+Mission attempts and successes feed character levels ([character-progression.md](character-progression.md)); how a mission succeeds is undecided.
+
 ## Owner Statement: districts, intel and control (2026-12-25, verbatim)
 
 > You have a level of intel and control in the different city districts that allow for more actions. You can pickpocket in the market with no infiltration or control, but you need a high level of control to do a shakedown of the merchants. Higher control and intel gives better chances of success as well. Higher intel gives you better chance to detect competitors' missions as well.
@@ -98,7 +104,8 @@ Not decided by the owner; do not invent answers. Full list in [open-questions.md
 
 - Mission resolution and risk
 - Mission duration and relation to the month, and how many missions per month
-- Skill thresholds beyond the example
+- Skill thresholds beyond the example (the stat requirements for skill levels are owner-stated, 10 / 13 / 16; which skills each mission needs is not)
+- Pickpocketing versus Thievery (skill conflict above)
 - Rewards and failure consequences (jail, injury, death, infamy?)
 - Numeric rules, including what "high" and "very high" mean
 - Per-mission team size and which missions accept extra characters

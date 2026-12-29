@@ -2,7 +2,7 @@
 
 Each requirement is numbered `REQ-xxx` and is followed by a testability criterion. Requirements that are design properties verifiable only by inspection are marked *Non-testable as stated*.
 
-Requirements below come only from owner statements (2026-12-25). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
+Requirements below come only from owner statements (2026-12-25; REQ-008 to REQ-011 from 2026-12-28). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
 
 ## Format
 
@@ -13,7 +13,7 @@ REQ-001: <What the system must do.>
 
 ## Functional Requirements
 
-REQ-001: A character with Pickpocketing skill level 1 or more can be assigned to the Pickpocket mission in the market, and that mission requires no minimum control level (owner: "with no infiltration or control"). Whether "infiltration" means intel is TBD, so no intel minimum is asserted either way. See [missions.md](../features/missions.md).
+REQ-001: A character with Pickpocketing skill level 1 or more can be assigned to the Pickpocket mission in the market (the 2026-12-28 skill list has no Pickpocketing: see [open-questions.md](../notes/open-questions.md) item 1f), and that mission requires no minimum control level (owner: "with no infiltration or control"). Whether "infiltration" means intel is TBD, so no intel minimum is asserted either way. See [missions.md](../features/missions.md).
   *Testable when:* with control at its lowest value in the market, a character with Pickpocketing level 1 can be assigned to Pickpocket there.
 
 REQ-002: A Shakedown mission requires a high level of control in the district. The numeric value of "high" is TBD.
@@ -33,6 +33,18 @@ REQ-006: Other guilds exist and are played by the computer. Their number and beh
 
 REQ-007: Characters who cannot be paid at the end of the month might leave. The chance, which characters and any warning are TBD. See [monthly-cycle.md](../features/monthly-cycle.md).
   *Testable when:* TBD (needs the owner's chance).
+
+REQ-008: A character gains a level by successfully completing missions, following the sequence 1, 2, 3, 5, 8, 13, 21, 34, 55 successful missions for successive levels, and the requirement stays 55 after that (owner, 2026-12-28: "Repeat at 55"). The owner's numbers are read as successes needed per level counted since the previous level-up (chosen, owner may change; see [characters.md](../features/characters.md)). See [character-progression.md](../features/character-progression.md).
+  *Testable when:* a character at level 1 with 0 successes reaches level 2 on the 1st success, level 3 after 2 more, then needs 3, 5, 8, 13, 21, 34 and 55 more for the next levels, and 55 more for each level after that (reading chosen).
+
+REQ-009: A skill's first level requires 10 in its stat, the second level 13 and the third level 16 (owner, 2026-12-28). Skills and their stats are listed in [characters.md](../features/characters.md).
+  *Testable when:* a character with the stat at 9 cannot take level 1 of a skill on that stat and with 10 can; with 12 cannot take level 2 and with 13 can; with 15 cannot take level 3 and with 16 can.
+
+REQ-010: Skill levels are taken in order: level 1 before level 2 before level 3 (owner, 2026-12-28).
+  *Testable when:* a character with a skill at level 0 cannot take level 2 or 3 of it, and at level 1 cannot take level 3, whatever the stat.
+
+REQ-011: A skill has at most three levels (owner, 2026-12-28: "Skills have up to three levels").
+  *Testable when:* a skill at level 3 cannot be raised further.
 
 ## Non-Functional Requirements
 
