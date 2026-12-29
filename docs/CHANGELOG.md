@@ -1,5 +1,9 @@
 # Changelog
 
+## Owner note on ChatGPT images recorded in the portrait provenance (2026-12-29)
+
+Docs only. `game/assets/portraits/SOURCE.md` has a new section quoting verbatim the text the owner pasted on 2026-12-29: what ChatGPT said about its own images (sets 4 and 6, portrait ids 28-36 and 46-54). It is stated there that this is not the OpenAI Terms of Use text, not legal advice and not checked against them; no licence or copyright status is asserted for the portraits. `docs/notes/open-questions.md` item 1e summarises what ChatGPT said and lists, as owner decisions answered by nobody here: the actual OpenAI Terms of Use, the Google and OpenAI texts being unverified, Google Play and Apple App Store AI-content disclosure rules, and whether the repository stays public with these images.
+
 ## Owner note on Gemini images recorded in the portrait provenance (2026-12-29)
 
 Docs only. `game/assets/portraits/SOURCE.md` has a new section quoting verbatim the text the owner pasted on 2026-12-29: what the Gemini assistant said about its own images. It is stated there that this is not the Gemini or Google terms of service, not legal advice and not checked against them; no licence or copyright status is asserted for the portraits. `docs/notes/open-questions.md` item 1e summarises what the assistant said and lists, as owner decisions answered by nobody here: the actual Google/Gemini terms, the ChatGPT image terms (nothing supplied for sets 4 and 6), Google Play and Apple App Store AI-content disclosure rules, and whether the repository stays public with these images.
