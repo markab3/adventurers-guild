@@ -32,6 +32,12 @@ Owner statement of 2026-12-28 on the game clock (verbatim; also in [game-clock.m
 
 > "If we do not already have a game clock/loop, I want to have one built. Show a date at the top left in format "20 January 1312". Start at 1312 for the year. A day should be the basis unit of time passed and should take 1 second of real time at 1x speed. Have the date display added and wire up the time speed buttons"
 
+Owner statements of 2026-12-29 (verbatim, from device screenshots):
+
+> "Time controls have boxy buttons behind the symbols. Can those not show? If they are required for UI purposes they are also not well aligned."
+
+> "When a character has a level up, the layout of the guild screen breaks. Maybe move the arrow button under the portrait?"
+
 Consequences recorded from these statements (no further design is implied):
 
 - **Title.** The game's title is "Underhanded Empire" going forward. The repository, solution, namespaces, Android package id and folders are not renamed (open question, item 1d in [open-questions.md](../notes/open-questions.md)).
@@ -82,7 +88,7 @@ Mission dialog (built on the Core mission logic with MOCK data; layout first per
 
 List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, chosen, owner may change; see [frontend.md](../design/frontend.md) "List Screens"):
 
-- Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA), level with missions attempted and succeeded, and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question). Owner 2026-12-28: a character who earned a level also shows a green upward arrow button on the row, opening the level-up screen (built 2026-12-28, headless tested only; chosen: a 48 px stone button, arrow drawn in code). Debug builds also show a DEBUG control on each row (temporary, see [character-progression.md](character-progression.md)).
+- Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA), level with missions attempted and succeeded, and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question). Owner 2026-12-28: a character who earned a level also shows a green upward arrow button on the row, opening the level-up screen (built 2026-12-28, headless tested only; chosen: a stone button, arrow drawn in code). **Changed 2026-12-29 (owner statement above):** the button sits **under the portrait** in the left column, as wide as the portrait (56 px) and 48 px high, so the text column is exactly as wide in every row with or without it and nothing is reserved on the right. Debug builds also show a DEBUG control on each row (temporary, see [character-progression.md](character-progression.md)).
 - Hires: this month's candidates, each with portrait, name, source, role, stats, skills, fee, wage and a Hire button that moves the character into the MOCK roster. Owner statement: changes every month, base is 3 randomized candidates, possibly more from areas under your control. The generator is plain Core logic with a seeded `Random` (same seed, same candidates; always 3 base; extras are a parameter). All names, stat ranges, wages, fees, the seed and the one extra candidate "from a controlled slum" are MOCK. Not implemented: the monthly refresh itself, fee payment, how many extras an area yields.
 - Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
 - Portraits are the owner's art (54 square images, see [characters.md](characters.md)), drawn in a square 56 px frame with a gold border (chosen; the mockups showed a 6:7 silhouette). Names and portraits are random per character; the MOCK name lists are in `game/data/mock_character_names.json`.
@@ -94,12 +100,21 @@ Level-up screen (owner statement 2026-12-28, verbatim in [character-progression.
 - Skills that cannot be taken are greyed with the reason, as in the mission dialog (chosen).
 - Chosen: the screen replaces the Guild list (not a modal), the status bar and tab bar stay, the footer sits above the tab bar inside the safe area margins.
 
+Guild screen layout fixes (owner statement 2026-12-29; chosen details, owner may change; headless tested at 360x740 and 390x844, **not tested on a device**):
+
+- Level-up arrow under the portrait (see above); the left column is the portrait width in every row.
+- Header ("N agents, M gold per month") **wraps onto a second line** when it does not fit next to the title (right-aligned); it is not shortened. The same header frame is used by Hires and Holdings.
+- Wage text is always the full "NNg/mo" and never cut; the name line shrinks (trimmed with an ellipsis) instead. Role and status wraps instead of being cut.
+- The six stat boxes use a 2 px inner margin so they fit inside the row padding with a margin on both sides at 360 and 390 px wide.
+- DEBUG control (debug builds only): the label, then the two buttons **stacked** one under the other at full width, so their text is never cut.
+- A 64 px empty pad (about the tab bar height) ends the list so the last row scrolls clear of result cards that float over the bottom of the screen. The tab bar itself is outside the scroll area.
+
 Time controls (owner statements 2026-12-28, see Owner Statements; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Time Controls"). **Not tested on a device**, only in headless Godot with pushed input events:
 
-- Three stone buttons, Pause, Play and 2x, floating at the top right of the map, over it (not in the status bar, which shows the date, gold, wages due and infamy). Glyphs (pause bars, one triangle, two triangles) are chosen.
-- Clickable and mutually exclusive; the selected one looks pressed in. Default Pause (chosen). Pressing the selected one again changes nothing.
+- **Changed 2026-12-29 (owner statement above): no visible boxes.** Only the glyphs, Pause, Play and 2x, float at the top right of the map, over it (not in the status bar, which shows the date, gold, wages due and infamy). No backing, border or button background; the buttons are invisible hit areas with empty styles in every state. Glyphs (pause bars, one triangle, two triangles) are chosen.
+- Clickable and mutually exclusive. Chosen, owner may change: the selected speed is its glyph in gold with a small gold underline bar; unselected glyphs are pale stone; every glyph has a faint dark shadow so it stays readable over any district colour. Pressed feedback is a brief glyph enlargement and brightening, no box. Default Pause (chosen). Pressing the selected one again changes nothing.
 - They set a `TimeSpeed` value (Paused, Play, Double) in `TimeState` in Core, which the game clock reads at once (see below). The pressed look follows the real speed, also when it is set from code.
-- Size (chosen): three 44 x 48 px buttons on a semi-opaque stone backing, 154 x 56 px in all, 6 px from the top and right edges of the map. That is about 6% of the map area at 390 x 844 and 9% at 360 x 640. The map hint "MOCK map" is at the bottom right and is not covered. The backing can cover the top right of the city; the map can be panned and zoomed so any district can still be reached.
+- Size (chosen): three invisible 48 x 48 px hit areas side by side with no gap (evenly spaced, one line, same height), 144 x 48 px in all, 6 px from the top and right edges of the map (the same inset as the map hint). That is about 5% of the map area at 390 x 844 and 7% at 360 x 640. The map hint "MOCK map" is at the bottom right and is not covered. The hit areas can cover the top right of the city; the map can be panned and zoomed so any district can still be reached.
 - A touch on the buttons does not pan, zoom or select a district underneath, and a finger resting on a button does not take part in a pinch.
 - Visible on the map screen only (chosen: the other screens have no map).
 

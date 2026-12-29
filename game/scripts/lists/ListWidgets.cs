@@ -16,7 +16,7 @@ public static class ListWidgets
         BgColor = new Color(0.08f, 0.07f, 0.06f, alpha),
         BorderColor = new Color("0d0b08"),
         BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
-        ContentMarginLeft = 4, ContentMarginRight = 4, ContentMarginTop = 1, ContentMarginBottom = 1,
+        ContentMarginLeft = 2, ContentMarginRight = 2, ContentMarginTop = 1, ContentMarginBottom = 1,
     };
 
     /// <summary>One raised stone card (a list row) with a margin; add content to the returned VBox-less panel via <see cref="CardBody"/>.</summary>

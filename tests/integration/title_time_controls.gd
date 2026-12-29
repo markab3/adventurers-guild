@@ -1,4 +1,4 @@
-# Integration check: title screen and floating time controls (cases TTL-01..TTL-12, TC-01..TC-09).
+# Integration check: title screen and floating time controls (cases TTL-01..TTL-12, TC-01..TC-11).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/title_time_controls.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
@@ -147,7 +147,27 @@ func test_time_controls(size: Vector2i, tag: String) -> void:
 			size_ok = false
 	check("TC-03 " + tag, size_ok, "three buttons, sizes %s (each >= %s)" % [btns.map(func(b): return b.size), MIN_TOUCH])
 	check("TC-03b " + tag, tc.mouse_filter == Control.MOUSE_FILTER_STOP and tr.size.x <= 160.0 and tr.size.y <= 62.0 and tr.size.x * tr.size.y < 0.1 * mr.size.x * mr.size.y,
-		"backing size %s stops mouse input and covers %.1f%% of the map area" % [tr.size, 100.0 * tr.size.x * tr.size.y / (mr.size.x * mr.size.y)])
+		"hit area %s stops mouse input and covers %.1f%% of the map area" % [tr.size, 100.0 * tr.size.x * tr.size.y / (mr.size.x * mr.size.y)])
+
+	# TC-10 (2026-12-29): no visible box. The control itself has no panel and every button style is empty in every state.
+	var styles_ok := tc.find_children("*", "PanelContainer", true, false).is_empty() and not (tc is PanelContainer)
+	var style_names := []
+	for b in btns:
+		for st in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+			if not (b.get_theme_stylebox(st) is StyleBoxEmpty):
+				styles_ok = false
+				style_names.append("%s.%s" % [b.name, st])
+	check("TC-10 " + tag, styles_ok, "no panel behind the glyphs and all button styleboxes are StyleBoxEmpty (non-empty: %s)" % [style_names])
+
+	# TC-11: three hit areas, each at least 44 px, on one line (same y and height), evenly spaced, last one at the map's right inset.
+	var r0: Rect2 = btns[0].get_global_rect()
+	var r1: Rect2 = btns[1].get_global_rect()
+	var r2: Rect2 = btns[2].get_global_rect()
+	var line_ok: bool = is_equal_approx(r0.position.y, r1.position.y) and is_equal_approx(r1.position.y, r2.position.y) and is_equal_approx(r0.size.y, r1.size.y) and is_equal_approx(r1.size.y, r2.size.y)
+	var even_ok: bool = absf((r1.position.x - r0.end.x) - (r2.position.x - r1.end.x)) < 0.5 and absf(r0.size.x - r2.size.x) < 0.5
+	var inset_ok: bool = absf((mr.end.x - r2.end.x) - 6.0) < 0.5 and absf((r0.position.y - mr.position.y) - 6.0) < 0.5
+	check("TC-11 " + tag, line_ok and even_ok and inset_ok and r0.size.x >= MIN_TOUCH and r1.size.x >= MIN_TOUCH and r2.size.x >= MIN_TOUCH,
+		"hit areas %s %s %s: one line %s, evenly spaced %s, 6 px inset from the map's top right %s" % [r0, r1, r2, line_ok, even_ok, inset_ok])
 
 	# TC-04: default Pause, exactly one pressed.
 	check("TC-04 " + tag, pressed_names(tc) == ["PauseButton"] and int(tc.SpeedValue) == 0, "default: %s, speed %s (Paused = 0)" % [pressed_names(tc), tc.SpeedValue])

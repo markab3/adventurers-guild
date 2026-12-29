@@ -136,16 +136,16 @@ theme_type_variation = &"HintLabel"
 text = "MOCK map"
 horizontal_alignment = 2
 
-[node name="TimeControls" type="PanelContainer" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
+[node name="TimeControls" type="Control" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -160.0
+offset_left = -150.0
 offset_top = 6.0
 offset_right = -6.0
-offset_bottom = 62.0
+offset_bottom = 54.0
 grow_horizontal = 0
 script = ExtResource("8")
 
