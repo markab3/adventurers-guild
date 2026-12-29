@@ -6,6 +6,8 @@
 
 Tool per set, per the owner: Gemini = set1, set2, set3, set5 (portrait ids 1-27 and 37-45); ChatGPT = set4, set6 (portrait ids 28-36 and 46-54). The owner described the sets but did not name set numbers; the mapping of set numbers was done by the concierge from the owner's description, matching the owner's counts (4 and 2) and the file properties (Gemini sheets 1024 px wide, 322 px tiles; ChatGPT sheets 1254 px wide, about 400 px tiles).
 
+The actual provider terms and store rules were looked up on 2026-12-29 and are quoted, with sources, in [docs/notes/terms-and-store-rules.md](../../../docs/notes/terms-and-store-rules.md). That note is a research summary, not legal advice, and concludes nothing about what is allowed.
+
 No licence or copyright status is asserted here. The licence and ownership terms, store disclosure rules for AI-generated content, and the fact that the repository is public are open questions for the owner (docs/notes/open-questions.md).
 
 | Portrait id | File | Source slice | Size (px) | Bytes |
