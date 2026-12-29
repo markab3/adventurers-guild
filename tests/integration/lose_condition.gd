@@ -68,6 +68,8 @@ func start_new_game() -> Node:
 	var title := current_scene
 	title.find_child("NewGameButton", true, false).emit_signal("pressed")
 	await frames()
+	current_scene.find_child("StartButton", true, false).emit_signal("pressed")   # the New Game settings screen
+	await frames()
 	return current_scene
 
 func _initialize() -> void:
@@ -166,6 +168,8 @@ func _initialize() -> void:
 	# LC-11: New Game afterwards starts a FRESH game: gold, roster, date, clock, hires, no cards, no popover.
 	title.find_child("NewGameButton", true, false).emit_signal("pressed")
 	await frames()
+	current_scene.find_child("StartButton", true, false).emit_signal("pressed")   # the New Game settings screen
+	await frames()
 	scene = current_scene
 	guild = scene.get_node("%GuildScreen")
 	hires = scene.get_node("%HiresScreen")
@@ -207,6 +211,8 @@ func _initialize() -> void:
 	await frames()
 	check("LC-14", current_scene.name == "Title", "OK on a debug-triggered popover returns to the title")
 	current_scene.find_child("NewGameButton", true, false).emit_signal("pressed")
+	await frames()
+	current_scene.find_child("StartButton", true, false).emit_signal("pressed")   # the New Game settings screen
 	await frames()
 	scene = current_scene
 	scene.ShowScreen(1)

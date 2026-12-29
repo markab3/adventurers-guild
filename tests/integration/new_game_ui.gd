@@ -50,6 +50,8 @@ func title_new_game() -> Node:
 	await frames()
 	current_scene.find_child("NewGameButton", true, false).emit_signal("pressed")
 	await frames()
+	current_scene.find_child("StartButton", true, false).emit_signal("pressed")   # the New Game settings screen
+	await frames()
 	return current_scene
 
 # DEBUG panel: new game with a fixed seed (reloads the main scene).

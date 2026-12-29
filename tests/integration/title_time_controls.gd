@@ -108,6 +108,10 @@ func test_title() -> void:
 	await process_frame
 	await process_frame
 	await process_frame
+	current_scene.find_child("StartButton", true, false).emit_signal("pressed")   # the New Game settings screen
+	await process_frame
+	await process_frame
+	await process_frame
 	var cs := current_scene
 	var map_ok: bool = cs != null and cs.scene_file_path == "res://scenes/main.tscn" and cs.get_node("%MapScreen").visible and cs.get_node("%MapTab").button_pressed
 	check("TTL-09", map_ok, "New Game leads to res://scenes/main.tscn with the Map tab and map screen showing (scene: %s)" % [cs.scene_file_path if cs else "none"])

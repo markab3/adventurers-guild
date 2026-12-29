@@ -200,6 +200,12 @@ public static class MockData
     /// </summary>
     public static int? PendingSeed { get; set; }
 
+    /// <summary>
+    /// Set by the New Game settings screen's Start to the full settings of the game about to start (takes precedence over
+    /// <see cref="PendingSeed"/>); taken and cleared by <c>MissionPlay.Begin</c>.
+    /// </summary>
+    public static NewGameSettings? PendingSettings { get; set; }
+
     /// <summary>A fresh seed from the system clock (owner: New Game creates random conditions; docs/features/new-game.md).</summary>
     public static int FreshSeed() => (int)((DateTime.UtcNow.Ticks ^ (DateTime.UtcNow.Ticks >> 32)) & int.MaxValue);
 
