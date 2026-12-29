@@ -116,11 +116,24 @@ Raised by the owner statement of 2026-12-28 ([missions.md](../features/missions.
 - Per-mission skill requirements (the lockpicking and intimidation heist is the owner's example only)
 - Game clock speed: now owner-stated verbatim (1 second per game day at 1x, [game-clock.md](../features/game-clock.md)). Built 2026-12-28 with chosen values for the rest: 2x = two days per second, start 1 January 1312, 365-day years with the usual month lengths and no leap years, one tick clamped to 1 real second, the clock runs on every tab, never auto-pauses. Owner to confirm or change
 - Game clock, still open: what happens while the app is in the background or closed (nothing catches up today); whether the clock auto-pauses on events (dialog, mission result, level-up)
-- How long a month is in game days (built calendar: the usual 31/28/31/30/31/30/31/31/30/31/30/31, chosen), whether months roll over automatically and when pay, income and the hires refresh happen (nothing happens at month end today)
+- How long a month is in game days (built calendar: the usual 31/28/31/30/31/30/31/31/30/31/30/31, chosen), whether months roll over automatically and when pay, income and the hires refresh happen (month end now pays wages at calendar month boundaries, item 1h; income and the hires refresh still do not happen)
 - Whether extra characters change success or yield, and by how much
 - Whether control and intel gate mission availability numerically
 - Level 2 district recruits with an extra skill (owner: "we will get to that"); whether an item can grant an extra stat point (owner: "perhaps")
 - The owner's "One the characters" is read as "Once the characters" (typo, quoted with [sic])
+
+## 1h. Guild gold, hiring cost and month-end pay
+
+Raised by the owner statement of 2026-12-29 ([guild-finances.md](../features/guild-finances.md), [monthly-cycle.md](../features/monthly-cycle.md)). Recorded as owner-stated: the gold is a real value, hiring decreases it, wages are deducted at month end, random characters are dropped until everyone left can be paid. Built with chosen interpretations (owner may change). Not decided:
+
+- Starting gold (MOCK 1,240) and the real wage and hire fee values (MOCK)
+- Dropped-character rules: which characters (chosen: uniformly random over the whole roster), whether the player may avoid or influence it, whether dropped characters can be rehired (chosen: gone for good), what a dropped character on an active mission does (chosen: leaves the mission; it continues, or ends with no outcome and no reward when nobody remains)
+- Whether the player gets a warning before month end
+- What happens at zero characters (the lose condition "no characters" is owner-stated in REQ-004 but not built; paying can empty the roster today and nothing happens)
+- Whether pay applies to imprisoned and wounded characters (chosen: yes, everyone on the roster is paid)
+- Month length in game days (chosen: calendar months of the built calendar; the owner never said)
+- Whether hire cost is the fee shown on the Hires screen (chosen: yes) and whether the Hire button is disabled or just refuses when gold is short (chosen for the UI card: disabled with "Not enough gold (need N)")
+- Whether failed missions or other events cost gold (chosen: no)
 
 ## Deferred
 

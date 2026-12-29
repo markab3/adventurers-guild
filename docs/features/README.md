@@ -15,6 +15,7 @@ One file per game system. Each file defines how that system behaves and is the a
 | [game-clock.md](game-clock.md) | Game days, date display, clock speed |
 | [guild-assets.md](guild-assets.md) | HQ, storehouses, items |
 | [monthly-cycle.md](monthly-cycle.md) | Month-end income and pay |
+| [guild-finances.md](guild-finances.md) | Guild gold, hiring cost, month-end wages and dropping |
 | [main-ui.md](main-ui.md) | Map left, control panel right |
 | [infamy.md](infamy.md) | Guild infamy level |
 | [victory-and-rivals.md](victory-and-rivals.md) | Rival guilds, win and lose conditions |

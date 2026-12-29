@@ -185,7 +185,7 @@ public class MissionRunnerTests
 
     static MissionDef Pickpocket => MissionCatalogue.Default.Get("pickpocket"); // MOCK: 1..2 agents, 2 days, 0.75, 40 gold
 
-    static MissionRunner Runner(Random rng, int gold = 100) => new(Settings, rng, gold);
+    static MissionRunner Runner(Random rng, int gold = 100) => new(Settings, rng, new GuildState(gold));
 
     [Fact]
     public void Start_MarksBusy_AndRecordsFinishDate()
@@ -249,7 +249,7 @@ public class MissionRunnerTests
         r.Start(Pickpocket, new[] { a }, Market, new GameDate(0));
         Assert.Empty(r.Advance(new GameDate(1)));
         Assert.Equal(StatusKind.Busy, a.Status.Kind);
-        Assert.Equal(100, r.Gold);
+        Assert.Equal(100, r.Guild.Gold);
         Assert.Single(r.Advance(new GameDate(2)));
     }
 
@@ -263,7 +263,7 @@ public class MissionRunnerTests
 
         Assert.True(result.Success);
         Assert.Equal(40, result.GoldGained);
-        Assert.Equal(140, r.Gold);
+        Assert.Equal(140, r.Guild.Gold);
         Assert.Null(result.Failure);
         Assert.Equal(StatusKind.Available, a.Status.Kind);
         Assert.Equal(1, a.Progress.MissionsAttempted);
@@ -320,7 +320,7 @@ public class MissionRunnerTests
         Assert.False(result.Success);
         Assert.Equal(FailureKind.Imprisoned, result.Failure);
         Assert.Equal(0, result.GoldGained);
-        Assert.Equal(100, r.Gold);
+        Assert.Equal(100, r.Guild.Gold);
         Assert.Equal(StatusKind.Available, a.Status.Kind);
         Assert.Equal(StatusKind.Imprisoned, b.Status.Kind);
         var until = new GameDate(2 + Settings.ImprisonedDays);
@@ -426,7 +426,7 @@ public class MissionRunnerTests
             day = day.AddDays(1);
             r.Advance(day);
         }
-        return (log, r.Gold, r.ControlLost(Museum.Id));
+        return (log, r.Guild.Gold, r.ControlLost(Museum.Id));
     }
 
     [Fact]
@@ -494,7 +494,7 @@ public class MissionRunnerTests
         clock.Time.Set(TimeSpeed.Double);
         clock.Tick(0.5);                                  // 2x: one more day, mission finishes
         Assert.Equal(StatusKind.Available, a.Status.Kind);
-        Assert.Equal(140, r.Gold);
+        Assert.Equal(140, r.Guild.Gold);
         Assert.Equal(1, a.Progress.MissionsSucceeded);
     }
 

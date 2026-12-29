@@ -63,7 +63,7 @@ public class MissionRunnerTrackTests
     {
         var a = new MissionAgent("a", "A", CharacterProgression.NewHire());
         a.Status = CharacterStatus.Wounded(new GameDate(5));
-        var runner = new MissionRunner(Settings, new System.Random(1));
+        var runner = new MissionRunner(Settings, new System.Random(1), new GuildState(0));
         runner.Track(a);
         runner.Track(a);   // a second call changes nothing
         runner.Advance(new GameDate(4));
@@ -76,7 +76,7 @@ public class MissionRunnerTrackTests
     public void Track_ignores_available_and_busy_characters()
     {
         var a = new MissionAgent("a", "A", CharacterProgression.NewHire());
-        var runner = new MissionRunner(Settings, new System.Random(1));
+        var runner = new MissionRunner(Settings, new System.Random(1), new GuildState(0));
         runner.Track(a);
         a.Status = CharacterStatus.Busy("m");
         runner.Track(a);

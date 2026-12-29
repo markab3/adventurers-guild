@@ -14,8 +14,8 @@ public static class MockData
 {
     public const string Label = "MOCK";
 
+    /// <summary>MOCK starting gold of the guild (owner has not stated one). The live value is <see cref="Guild"/>.Gold.</summary>
     public const int Gold = 1240;
-    public const int WagesDue = 380;
     public const int InfamyPips = 3;
     public const int InfamyPipCount = 6;
 
@@ -133,36 +133,35 @@ public static class MockData
     // Names, roles, skill levels and wages below are placeholders from the mockups. A character's mission status is
     // held by Character.Agent (Core MissionAgent) and changed by the mission runner.
 
-    /// <summary>MOCK character. Not the game's final character model; <see cref="Agent"/> carries status and progression for the mission logic.</summary>
+    /// <summary>
+    /// UI view of a <see cref="GuildMember"/> on the guild's roster (Core, <see cref="Guild"/>). Holds no data of its own:
+    /// identity, wage, scores, status and progression all live on the member.
+    /// </summary>
     public sealed class Character
     {
-        public required string Id { get; init; }
-        public required string Name { get; init; }
-        public required string Role { get; init; }
+        public Character(GuildMember member) { Member = member; }
+        public GuildMember Member { get; }
+        public string Id => Member.Id;
+        public string Name => Member.Name;
+        public string Role => Member.Role;
         /// <summary>Portrait id, 1..PortraitCount (game/assets/portraits/portrait_NN.png). Identity data, saved with the character.</summary>
-        public required int PortraitId { get; init; }
+        public int PortraitId => Member.PortraitId;
         /// <summary>
         /// Level, mission counts, pending level-ups and skill levels (Core logic, docs/features/character-progression.md).
-        /// MOCK starting values; replaced by a new instance when a mission is recorded or a level-up is saved.
+        /// Replaced by a new instance when a mission is recorded or a level-up is saved.
         /// </summary>
         public CharacterProgression Progress
         {
-            get => _agent?.Progress ?? _progress;
-            set { _progress = value; if (_agent != null) _agent.Progress = value; }
+            get => Member.Agent.Progress;
+            set => Member.Agent.Progress = value;
         }
-        CharacterProgression _progress = CharacterProgression.NewHire();
-        MissionAgent? _agent;
-        /// <summary>
-        /// The character as the mission logic sees it (status and progression). Created on first use; shares
-        /// <see cref="Progress"/>, so a mission result and a level-up are seen by both.
-        /// </summary>
-        public MissionAgent Agent => _agent ??= new MissionAgent(Id, Name, _progress);
+        /// <summary>The character as the mission logic sees it (status and progression).</summary>
+        public MissionAgent Agent => Member.Agent;
         /// <summary>Skill name to level (1..3); skills at level 0 are not listed. Read from <see cref="Progress"/>.</summary>
         public IReadOnlyDictionary<string, int> Skills => Progress.SkillLevels;
-        /// <summary>MOCK ability scores.</summary>
-        public AbilityScores Scores { get; init; } = new(10, 10, 10, 10, 10, 10);
-        /// <summary>MOCK monthly wage.</summary>
-        public int MonthlyWage { get; init; }
+        public AbilityScores Scores => Member.Scores;
+        /// <summary>Monthly wage (MOCK value for the starting roster; the hire's wage for a hired character).</summary>
+        public int MonthlyWage => Member.MonthlyWage;
     }
 
     // ---- Character names and portraits (MOCK) ----
@@ -181,43 +180,57 @@ public static class MockData
     /// <summary>MOCK first names and surnames, read from <see cref="NamesFile"/>. Declared before the roster and hires that use it.</summary>
     public static readonly CharacterNamePool NamePool = CharacterNamePool.FromJson(Godot.FileAccess.GetFileAsString(NamesFile));
 
-    static List<Character> MakeCharacters()
+    static GuildState MakeGuild()
     {
         var rng = new Random(RosterSeed);
         var takenPortraits = new List<int>();
         var takenNames = new List<string>();
-        CharacterIdentity w;
-        CharacterIdentity Next()
+        GuildMember Mk(string id, string role, AbilityScores scores, int wage, CharacterProgression progress)
         {
-            var id = CharacterGenerator.Create(rng, NamePool, PortraitCount, takenPortraits, takenNames);
-            takenPortraits.Add(id.PortraitId);
-            takenNames.Add(id.Name);
-            return id;
+            var who = CharacterGenerator.Create(rng, NamePool, PortraitCount, takenPortraits, takenNames);
+            takenPortraits.Add(who.PortraitId);
+            takenNames.Add(who.Name);
+            return new GuildMember(id, who.Name, role, who.PortraitId, scores, wage, progress);
         }
-        return new List<Character>
-    {
-        new() { Id = "mira", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(8, 17, 10, 11, 13, 14), MonthlyWage = 60,
-                Progress = new(3, 6, 4, 1, 1, new Dictionary<string, int> { ["Thievery"] = 3, ["Stealth"] = 2 }) },
-        new() { Id = "doran", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Burglar", Scores = new(11, 16, 11, 12, 11, 9), MonthlyWage = 75,
-                Progress = new(2, 2, 1, 0, 0, new Dictionary<string, int> { ["Thievery"] = 1, ["Lockpicking"] = 3, ["Stealth"] = 2 }) },
-        new() { Id = "brakk", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Strong-arm", Scores = new(17, 10, 16, 10, 9, 7), MonthlyWage = 70,
-                Progress = new(1, 0, 0, 0, 0, new Dictionary<string, int> { ["Intimidation"] = 3, ["Combat: Melee Weapons"] = 2 }) },
-        new() { Id = "sela", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Burglar", Scores = new(9, 15, 10, 12, 11, 11), MonthlyWage = 80,
-                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 }) },
-        new() { Id = "pim", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Fence", Scores = new(7, 10, 12, 15, 13, 16), MonthlyWage = 55,
-                Progress = new(2, 3, 2, 1, 1, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 }) },
-        new() { Id = "jory", Name = (w = Next()).Name, PortraitId = w.PortraitId, Role = "Pickpocket", Scores = new(9, 15, 8, 10, 12, 11), MonthlyWage = 40,
-                Progress = new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 }) },
+        var roster = new List<GuildMember>
+        {
+            Mk("mira", "Pickpocket", new(8, 17, 10, 11, 13, 14), 60,
+                new(3, 6, 4, 1, 1, new Dictionary<string, int> { ["Thievery"] = 3, ["Stealth"] = 2 })),
+            Mk("doran", "Burglar", new(11, 16, 11, 12, 11, 9), 75,
+                new(2, 2, 1, 0, 0, new Dictionary<string, int> { ["Thievery"] = 1, ["Lockpicking"] = 3, ["Stealth"] = 2 })),
+            Mk("brakk", "Strong-arm", new(17, 10, 16, 10, 9, 7), 70,
+                new(1, 0, 0, 0, 0, new Dictionary<string, int> { ["Intimidation"] = 3, ["Combat: Melee Weapons"] = 2 })),
+            Mk("sela", "Burglar", new(9, 15, 10, 12, 11, 11), 80,
+                new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 })),
+            Mk("pim", "Fence", new(7, 10, 12, 15, 13, 16), 55,
+                new(2, 3, 2, 1, 1, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 })),
+            Mk("jory", "Pickpocket", new(9, 15, 8, 10, 12, 11), 40,
+                new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 })),
         };
+        return new GuildState(Gold, roster);
     }
 
-    /// <summary>MOCK roster, in mockup order. Starting a mission changes the status of its characters (see <c>MissionPlay</c>).</summary>
-    public static List<Character> Characters { get; private set; } = MakeCharacters();
+    /// <summary>
+    /// The guild's authoritative state (Core): gold and the roster with wages and statuses. Replaces the old MOCK gold and
+    /// wage totals. <see cref="ResetCharacters"/> restores the MOCK starting guild (1,240 gold, six characters).
+    /// </summary>
+    public static GuildState Guild { get; private set; } = MakeGuild();
 
-    /// <summary>Restores the initial MOCK roster (used by tests).</summary>
+    readonly static Dictionary<GuildMember, Character> _views = new();
+
+    /// <summary>The roster as UI views, in roster order. A character dropped at month end is gone from this list.</summary>
+    public static IReadOnlyList<Character> Characters =>
+        Guild.Roster.Select(m =>
+        {
+            if (!_views.TryGetValue(m, out var c)) _views[m] = c = new Character(m);
+            return c;
+        }).ToList();
+
+    /// <summary>Restores the initial MOCK guild and candidate list (used by tests and New Game).</summary>
     public static void ResetCharacters()
     {
-        Characters = MakeCharacters();
+        Guild = MakeGuild();
+        _views.Clear();
         ResetHires();
     }
 
@@ -229,6 +242,9 @@ public static class MockData
 
     /// <summary>MOCK: random seed of the mission runner, so a new game plays out the same way each time.</summary>
     public const int MissionSeed = 4217;
+
+    /// <summary>MOCK: random seed of the month-end drops, so a new game plays out the same way each time.</summary>
+    public const int MonthEndSeed = 7301;
 
     /// <summary>MOCK: Sela starts the game already on this mission, in the district below (stands in for the old "Away" mockup row).</summary>
     public const string StartMissionId = "burglary";
@@ -283,27 +299,17 @@ public static class MockData
     public static void ResetHires() => Hires = MakeHires();
 
     /// <summary>
-    /// MOCK hire: moves the candidate into the MOCK roster. The fee is not taken from the gold shown in the
-    /// status bar (no budget model exists yet) and no rule limits who may be hired.
+    /// Hires a candidate through the Core <see cref="Guild"/>: the fee is deducted from the guild's gold and the character
+    /// joins the roster. When the guild cannot afford the fee nothing changes (the candidate stays on offer) and the
+    /// result carries the shortfall. Returns null for an unknown hire id.
     /// </summary>
-    public static Character? Hire(string hireId)
+    public static HireResult? Hire(string hireId)
     {
         var h = Hires.FirstOrDefault(x => x.Id == hireId);
         if (h == null) return null;
-        Hires.Remove(h);
-        var c = h.Candidate;
-        var ch = new Character
-        {
-            Id = "hired_" + h.Id,
-            Name = c.Name,
-            Role = c.Role,
-            PortraitId = c.PortraitId,
-            Progress = CharacterProgression.NewHire(c.Skills),
-            Scores = c.Scores,
-            MonthlyWage = c.Wage,
-        };
-        Characters.Add(ch);
-        return ch;
+        var result = Guild.TryHire(h.Candidate, "hired_" + h.Id);
+        if (result.Hired) Hires.Remove(h);
+        return result;
     }
 
     // ---- Holdings (MOCK) ----

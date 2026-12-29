@@ -29,7 +29,7 @@ Derived from `docs/features/README.md`, `docs/spec/overview.md` and the project 
 | infamy | Not covered | REQ-005 scale and effects TBD; no code |
 | victory-and-rivals | Not covered | REQ-004 and REQ-006 stated; no game state model or code |
 | guild-assets | Covered 2026-12-28 (pass 2026-12-28 #2), no findings open | Holdings list and storehouse drill down tested (GR-10, plus `lists_screens.gd`). Other buildings, capacity, items and HQ upgrades are undefined. See [guild-roster.md](guild-roster.md) |
-| monthly-cycle | Not covered | Spec TBD (income, pay) |
+| monthly-cycle | Partly covered 2026-12-29 (implementer, guild finances card) | Month-end pay and dropping tested as Core logic (xUnit, GR-22); gold and wages in the status bar after hiring (GR-21). Income from sections, result card UI and a played month end are not built or not run. See [guild-roster.md](guild-roster.md) |
 
 Open findings: none.
 
