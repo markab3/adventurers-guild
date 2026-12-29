@@ -94,4 +94,7 @@ func _initialize() -> void:
 			check("PR-04 " + name, one_at_1, "recruit has one level 1 skill (%d chips)" % chips.size())
 
 	print("RESULT: %s (%d failures)" % ["FAIL" if failures else "PASS", failures])
+	# Free the scene before quitting so no C# object is still referenced at shutdown (exit code 0 means pass).
+	vpc.free()
+	await process_frame
 	quit(1 if failures else 0)

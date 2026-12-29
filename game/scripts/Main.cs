@@ -55,7 +55,6 @@ public partial class Main : Control
         // show as result cards over the content area; mission gold rewards show in the status bar.
         MissionPlay.Begin(_clock);
         MissionPlay.Changed += ShowGold;
-        GetNode<Control>("%Content").AddChild(new ResultToasts());
 
         // Grain goes last so it sits over every surface; it ignores input.
         AddChild(StoneTheme.CreateGrainOverlay());
@@ -81,6 +80,7 @@ public partial class Main : Control
     {
         GetViewport().SizeChanged -= ApplySafeArea;
         MissionPlay.Changed -= ShowGold;
+        MissionPlay.End();
     }
 
     void ShowGold() => GetNode<Label>("%GoldLabel").Text = $"GOLD {MissionPlay.Gold:N0}";

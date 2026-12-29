@@ -1,4 +1,4 @@
-# Integration check: playable missions: start through the dialog, run on the game clock, results (cases MP-01..MP-12).
+# Integration check: playable missions: start through the dialog, run on the game clock, results (cases MP-01..MP-11).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/mission_play.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
@@ -208,7 +208,7 @@ func _initialize() -> void:
 	await tap_node(vpc, scene.get_node("%RunningMissions").find_child("RunningToggle", true, false))
 	check("MP-07", strip_text(scene).begins_with("Missions in progress (0)"), "nothing running: '%s'" % strip_text(scene))
 
-	# MP-08..MP-12: keep patrolling the Slums (MOCK: Patrol, no skill requirement, 85% success, failure is Wounded or ControlLoss)
+	# MP-08..MP-11: keep patrolling the Slums (MOCK: Patrol, no skill requirement, 85% success, failure is Wounded or ControlLoss)
 	# until a level-up and a control loss were seen (bounded). Each finished mission is checked against what the UI shows.
 	var control := 72   # MOCK control of the Slums
 	var order := ["brakk", "sela", "jory", "pim", "doran", "mira"]

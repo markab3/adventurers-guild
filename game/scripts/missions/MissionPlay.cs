@@ -57,6 +57,18 @@ public static class MissionPlay
         Changed?.Invoke();   // views built before the session began (the scene's children) pick it up
     }
 
+    /// <summary>
+    /// Ends the session when the main scene leaves the tree: drops the session's clock and runner (and with them the
+    /// handlers attached to the scene's clock) so nothing static keeps the scene's objects alive at shutdown.
+    /// </summary>
+    public static void End()
+    {
+        _clock = new GameClock();
+        _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Gold);
+        _districtNames.Clear();
+        _districts.Clear();
+    }
+
     /// <summary>The mission with this name, or null when the MOCK catalogue has none.</summary>
     public static MissionDef? Find(string missionName) => Catalogue.FindByName(missionName);
 
