@@ -20,8 +20,11 @@ Not part of CI. Headless uses the dummy renderer: nodes, text and state are real
 | NG-04 | Every district lists Gather Intel, open | Pass |
 | NG-05 | Holdings shows one holding, "Headquarters", in Slums | Pass |
 | NG-06 | No label on the Holdings screen contains "Thieves" | Pass |
+| NG-07 | `game/data/maps/` holds the map files (`old_city.json` named "Old City"); each has a name, at least 20 districts and unique district ids; the old `mock_city_districts.json` is gone (added by the configurable generator card, 2026-12-29) | Pass |
 
 Not covered through the UI: a successful Gather Intel raising intel (no MOCK roster character has Gather Information, so the mission cannot be started from the dialog); it is covered by the Core unit tests `GatherIntelWiringTests`. Changed cases in other scripts: `map_select.gd` MAP-06..MAP-08 (Market Square is now unknown with no intel; the rival note needs intel; the list is derived: 14 rows in a Market district), MAP-09 and MAP-11 (the headquarters is the Slums), `mission_play.gd` MP-09 (start control 60), `mission_dialog.gd` MD-10 (Bribe Guards is locked in the market, opened through `OpenMissionDialog`), `lists_screens.gd` LS-05..LS-06 and `guild_roster_flow.gd` GR-10 (Holdings shows only the Headquarters; LS-07 removed with the inventory drill-down).
+
+All 18 integration scripts were re-run after the configurable generator card (maps moved to `game/data/maps/`, two more MOCK rival guilds, `MapCatalogue`); all exit 0. The New Game settings screen does not exist yet, so the settings (enemy count, recruits, gold, seed text) are covered only by the Core unit tests (`NewGameSettingsTests`, `WorldTests`, `MapCatalogueTests`, `LowerIntelTests`); the title's New Game starts with the default settings (covered by NGU-01..NGU-06 below).
 
 ## New Game in the UI (2026-12-29, New Game UI card)
 

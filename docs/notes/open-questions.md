@@ -156,6 +156,18 @@ Owner statement of 2026-12-29 (verbatim in [new-game.md](../features/new-game.md
 - The starting control value (MOCK 60, above the MOCK threshold 50) and whether losing control below the threshold ends a hold on a district
 - Whether the hire candidates at New Game should include the MOCK extra from a controlled area
 
+### New Game settings and intel as contacts (owner statement 2026-12-29, later, verbatim in [new-game.md](../features/new-game.md))
+
+Approved by the owner: the intel interpretations (level 1 reveals the owner, +1 from a successful Gather Intel, own territory always known, starting intel 0); intel does not need to decay. Still open:
+
+- Which missions enemy guilds perform to lower the player's intel ("those particular missions"), by how much, and when the computer-played rivals act (built: only `WorldState.LowerIntel`, nothing calls it)
+- Enemy behaviour in general: how the rivals play, whether they get gold, holdings or recruits beyond the start
+- How many maps there will be, who authors them, and whether a map carries more than geometry and district names and types (chosen: a static list, one data file each in `game/data/maps/`)
+- The map selection data format (chosen: file name without `.json` = map id, optional top-level `"name"` = display name; the first id in alphabetical order is the default)
+- The ranges (chosen MOCK: enemy guilds 1 to 5, starting gold 0 to 10,000, starting recruits 1 to 8, all guilds the same), defaults (3, the only map, 1,240, 4, random seed), and whether rivals get the starting gold too
+- The reading of "a seed for a particular mission" as "a seed for a particular game", and the seed text rule (chosen: digits are the number, other text is hashed with FNV-1a to a non-negative number)
+- The settings screen's layout and controls, and whether the settings are remembered ([main-ui.md](../features/main-ui.md))
+
 ## Deferred
 
 Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).

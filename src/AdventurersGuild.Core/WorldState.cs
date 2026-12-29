@@ -198,6 +198,20 @@ public sealed class WorldState
         return IntelOf(districtId);
     }
 
+    /// <summary>
+    /// Lowers the player's intel in a district by <paramref name="amount"/>, never below 0 (owner 2026-12-29: enemy guilds can
+    /// disrupt your intel by performing particular missions). Nothing calls this yet: which missions, how much and when are
+    /// not defined. Snapshots are kept; with intel below the revealing level the district shows Unknown again.
+    /// Returns the new level. Throws for a negative amount.
+    /// </summary>
+    public int LowerIntel(string districtId, int amount)
+    {
+        Require(districtId);
+        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        SetIntel(districtId, IntelOf(districtId) - amount);
+        return IntelOf(districtId);
+    }
+
     /// <summary>The stored snapshot for a district, or null when none has been taken.</summary>
     public DistrictSnapshot? SnapshotOf(string districtId) => _snapshots.TryGetValue(districtId, out var s) ? s : null;
 

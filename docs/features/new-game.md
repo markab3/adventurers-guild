@@ -1,10 +1,10 @@
 # New Game
 
-**Status:** Built and headless tested (2026-12-29), not tested on a device. Core (world, generator, intel rule) is unit tested; the New Game button draws a fresh clock seed, the map, action pane, Holdings, Guild and Hires screens show the generated game, and a DEBUG panel shows the seed. All numbers are MOCK.
+**Status:** Built and headless tested (2026-12-29), not tested on a device. Core (world, generator, intel rule) is unit tested; the New Game button draws a fresh clock seed, the map, action pane, Holdings, Guild and Hires screens show the generated game, and a DEBUG panel shows the seed. The generator is configurable by `NewGameSettings` (enemy guilds, map, starting gold, starting recruits, seed; Core, unit tested, 2026-12-29); **the settings screen is not built** (a separate card), so New Game still starts with the default settings. All numbers are MOCK.
 
 ## Summary
 
-New Game creates random starting conditions. Every guild, the player's and each rival's, starts the same way: four level 1 characters, one territory and one holding (its headquarters). Who controls a district is hidden from the player until they have a level of intel there.
+New Game creates random starting conditions. Every guild, the player's and each rival's, starts the same way: level 1 characters (four by default), one territory and one holding (its headquarters). Who controls a district is hidden from the player until they have a level of intel there. Before the game starts the player is to be able to customise a short list of settings (see "New Game settings" below).
 
 ## Owner Statements
 
@@ -20,9 +20,24 @@ New Game creates random starting conditions. Every guild, the player's and each 
 
 Earlier owner statements this builds on: a recruit starts at level 1 with "a random skill that their stats allow" ([characters.md](characters.md), 2026-12-28); "Each character will get a random portrait and name when created" (same file); the map should "only show the last obtained information - which will diverge from reality" ([city-map.md](city-map.md)); Gather Intel: "Case the district and increase your Intel level" ([missions.md](missions.md)).
 
+## Owner Statement: intel as contacts, and the New Game settings screen (2026-12-29, later, verbatim)
+
+> "The Intel recommendations that you laid out there sound good. I think Intel should effectively represent the contacts and network that you have grown in an area rather than just a level of information. It doesn't necessarily need to decay though. Enemy guilds can disrupt your level of intel and drop it down if they do those particular missions"
+>
+> "Actually I like the idea of having a seed for a particular mission. I think after you click "New Game" we should probably show a screen that lets you customize some of the settings, like the number of different enemy organizations. It would let you select a map because maps, I expect, will be static. It would let you set your starting gold and starting number of recruits. That's probably it for now. I guess it would allow you to put in a seed and view the seed that's going to be used if you start a game"
+
+(Note: the owner's "a seed for a particular mission" is read as "a seed for a particular game"; recorded as written. Reading chosen, owner may change.)
+
+**Consequences.**
+
+- The intel interpretations laid out earlier are APPROVED by the owner: intel level 1 reveals the owner of a district, +1 from a successful Gather Intel, your own territory is always known, starting intel is 0.
+- Intel is described by the owner as the contacts and network the guild has grown in an area, not just a level of information. It does not need to decay (it does not).
+- Enemy guilds can lower the player's intel in a district by performing "those particular missions". Which missions, by how much and when the computer-played rivals act are NOT defined and NOT built; rivals still do not act. Core has `WorldState.LowerIntel(district, amount)` (floor 0) with unit tests so those future missions can use it; nothing calls it yet. Not a REQ: there is nothing testable until the missions are defined.
+- The New Game settings are the owner-stated list and nothing else ("That's probably it for now"): the number of enemy guilds, the map, starting gold, starting number of recruits, and a seed that can be typed and whose value is visible before starting.
+
 ## Requirements Satisfied
 
-REQ-020, REQ-021, REQ-022 (see [requirements.md](../spec/requirements.md))
+REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md)). REQ-020's "four characters" is the default of the recruits setting; with another setting every guild gets that many (REQ-023). REQ-020 itself is unchanged.
 
 ## Behaviour
 
@@ -43,6 +58,26 @@ Interpretations (all chosen, owner may change; the PR lists the same):
 13. **Mission availability.** The missions a district lists are derived from the mission catalogue for any district: every mission whose district types allow the district's type, locked by MOCK minimums of the player's control and intel there where the old MOCK lists stated one (Bribe Guards Control 10+, Make Contact with Supplier Control 20+, Tail Agent Intel 2+, Root Out Enemy Holding Intel 3+); Shakedown, Blackmail, Smuggle Contraband and Fence Items are listed but always locked with their old MOCK reason (their real requirement is undecided). Gather Intel has no minimum, so every district, however unknown, can be investigated.
 14. **The running game is the generated world.** The Guild screen shows the world's four player characters (all idle at the start: the MOCK "Sela on a mission" and "Jory wounded" situations belong to the old MOCK roster and are not applied), Hires the generated candidates, the status bar the MOCK 1,240 gold. A main scene started without New Game (the integration tests and a scene run from the editor) still gets the legacy MOCK start (six MOCK characters on world seed 1, `MockData.PendingSeed` unset); this is a test fixture, not a game mode, and goes away when those tests are moved to generated games.
 
+## New Game settings (owner statement 2026-12-29, later; Core built, screen not built)
+
+All interpretations below are chosen, owner may change; every number is MOCK.
+
+| Setting | Default | Range / rule | Notes |
+|---|---|---|---|
+| Enemy guilds (`EnemyGuildCount`) | 3 | 1 to 5, and at most (districts of the map - 1) | MOCK rivals in order: Crimson Hand, Silver Serpents, Iron Syndicate, Ashen Lanterns, Gilded Knives (the last two added for this; names and colours MOCK). N enemies use the first N |
+| Map (`MapId`) | the only map, `old_city` ("Old City") | an id in the map catalogue | Maps are static and listed by id and display name. Selecting a map changes only the geometry and districts. See "Maps" below |
+| Starting gold (`StartingGold`) | 1,240 | 0 to 10,000 | The player's gold. Rival gold is not modelled |
+| Starting recruits (`StartingRecruits`) | 4 | 1 to 8 | Applies to EVERY guild (the player's and each rival's), so all guilds still start the same way (the owner's earlier "every guild ... same way") |
+| Seed (`Seed`) | random | any non-negative number | See "Seed" below |
+
+**Validation.** `NewGameSettings.Problems(content)` lists the reasons a set of values is refused (unknown map, a value out of range, more enemies than the map has districts for or than rival guilds exist); `NewGameGenerator` refuses invalid settings with those reasons (`ArgumentException`); `NewGameSettings.Clamped(content)` moves every value to the nearest legal one (an unknown map becomes the default map) for the settings screen to use. Portrait check: every starting character needs its own portrait, and so do the hire candidates, so (enemy guilds + 1) x recruits + candidates (3 base + extras) must not exceed the 54 portraits. The ranges keep this true (6 x 8 + 3 = 51); the check is still made in case a range or the portrait set changes, and `Clamped` lowers the recruits until it holds.
+
+**Maps.** A map is one data file in `game/data/maps/` in the existing city file format ([data-model.md](../design/data-model.md)) with an optional top-level `"name"`. The file name without `.json` is the map id; the display name is `"name"` (the id when absent). Adding a map means dropping a file in that folder: the catalogue (`MapCatalogue`) is built from whatever is there, listed in id order, the first being the default. Every map file must be valid (a unit test checks all of them: valid polygons, no overlaps, at least 20 districts, unique ids). The only map is `old_city.json` ("Old City", the former `mock_city_districts.json`, MOCK). How the owner wants maps authored, how many there will be and whether a map carries more than geometry and districts is not decided (open questions).
+
+**Seed.** The seed is a number; the same settings plus the same seed give the identical world (unit tested). The screen (not built) is to work like this (chosen): a randomly drawn seed is shown from the start with a Reroll button; a text box lets the player type one; blank means "use the seed shown"; typed digits are that number; any other typed text is hashed to a number deterministically so that words work as seeds (`SeedText.ToSeed`: FNV-1a over the UTF-8 text, kept non-negative; digits too large for a number are hashed too); the resulting number is always shown, so the seed that WILL be used is visible before starting.
+
+**Defaults and the UI.** The settings screen is a separate card. Until it exists New Game (title button) starts with the default settings and a fresh clock seed, exactly as before; `MockData.StartGenerated(settings)` is the entry the screen will use.
+
 ## UI
 
 Built 2026-12-29 (looks are chosen, owner may change):
@@ -55,11 +90,13 @@ Built 2026-12-29 (looks are chosen, owner may change):
 
 ## Data
 
-Core (no Godot, xUnit tested): `WorldState` (districts from the city data, guilds with characters, territories and holdings, control per guild per district, the player's intel per district, snapshots), `NewGameGenerator.Generate(seed, settings)`, `WorldState.VisibleDistrictInfo(world, district)` returning `Known(owner, control, ageDays)` or `Unknown`, `MissionAvailability`, and the Gather Intel hook in `MissionRunner`. See [data-model.md](../design/data-model.md) "World state".
+Core (no Godot, xUnit tested): `WorldState` (districts from the city data, guilds with characters, territories and holdings, control per guild per district, the player's intel per district, snapshots), `NewGameSettings` and `NewGameContent`, `new NewGameGenerator(settings, content).Generate()`, `MapCatalogue`, `SeedText`, `WorldState.LowerIntel`, `WorldState.VisibleDistrictInfo(world, district)` returning `Known(owner, control, ageDays)` or `Unknown`, `MissionAvailability`, and the Gather Intel hook in `MissionRunner`. See [data-model.md](../design/data-model.md) "World state".
 
 ## Edge Cases
 
-- Fewer districts than guilds is refused by the generator.
+- Fewer districts than guilds is refused by the generator (with the settings: more enemies than the map has districts for).
+- Invalid settings (unknown map, value out of range, too many characters for the portraits) are refused with a reason; `Clamped` repairs them instead.
+- `LowerIntel` never goes below 0; lowering intel below the revealing level makes a district you do not own Unknown again (the snapshot is kept but not shown); your own territory stays known.
 - A starting character with no legal skill (every stat below 10) is redrawn, so each starting character has exactly one skill.
 - Control cannot go below 0 (a failed mission's control loss) or above the control scale; intel is capped at the pip count.
 - A district's territory owner is whoever holds it as territory; a guild losing control below the threshold does not yet change territory (no rule exists for gaining or losing territory).
@@ -78,7 +115,13 @@ Not decided by the owner; do not invent answers (also listed in [open-questions.
 - Whether rivals have holdings other than a headquarters
 - Whether the map shape (districts) is randomised or stays fixed (chosen: fixed city, random start positions)
 - Whether control below the threshold ends a guild's hold on a district
+- Which missions enemy guilds perform to lower the player's intel, by how much, and when the computer-played rivals act (the owner: "if they do those particular missions"; not defined, not built)
+- Enemy behaviour in general (how the rivals play)
+- How many maps there will be, who authors them and whether a map carries more than geometry and district names and types (chosen: a static list, one file each in `game/data/maps/`, id = file name)
+- The map selection data format (chosen: the file name is the id, an optional top-level `"name"` is the display name)
+- The ranges of the settings (chosen MOCK: enemies 1 to 5, gold 0 to 10,000, recruits 1 to 8), whether rivals get the same starting gold, and the reading of "a seed for a particular mission" as a seed for a particular game
+- The seed text rule (chosen: digits are the number, other text is hashed)
 
 ## Tests
 
-Unit: `tests/AdventurersGuild.Core.Tests/WorldTests.cs` (same seed identical, different seeds differ, four guilds each with four level 1 characters, one territory and one headquarters, no two guilds on one district over 300 seeds, every starting character legal over 200 seeds, no portrait repeats, visibility rule, snapshot date semantics, Gather Intel raises intel, mission availability for every district). Integration: [integration-tests/new-game.md](../integration-tests/new-game.md) (`new_game.gd` on the legacy start, `new_game_ui.gd` on the real New Game flow).
+Unit, settings and maps (2026-12-29): `NewGameSettingsTests.cs` (defaults, ranges, reasons, clamping, the portrait check, seed text to number), `MapCatalogueTests.cs` (loading by id, every shipped map valid), `LowerIntelTests.cs`, and in `WorldTests.cs` the enemy count, recruits, gold, map and same-settings-same-world cases. Unit: `tests/AdventurersGuild.Core.Tests/WorldTests.cs` (same seed identical, different seeds differ, four guilds each with four level 1 characters, one territory and one headquarters, no two guilds on one district over 300 seeds, every starting character legal over 200 seeds, no portrait repeats, visibility rule, snapshot date semantics, Gather Intel raises intel, mission availability for every district). Integration: [integration-tests/new-game.md](../integration-tests/new-game.md) (`new_game.gd` on the legacy start, `new_game_ui.gd` on the real New Game flow).

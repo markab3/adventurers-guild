@@ -38,7 +38,7 @@ Main (Control, Main.cs; applies the stone Theme)
 
 ### City Map Screen
 
-Chosen (owner may change). All values shown are MOCK (`game/scripts/mock/MockData.cs`, plus the MOCK district file `game/data/mock_city_districts.json`, format in [data-model.md](data-model.md)). Code in `game/scripts/map/`.
+Chosen (owner may change). All values shown are MOCK (`game/scripts/mock/MockData.cs`, plus the MOCK district file `game/data/maps/old_city.json`, format in [data-model.md](data-model.md)). Code in `game/scripts/map/`.
 
 ```
 MapScreen (MapScreen.cs: loads the district file, builds display data from MOCK state, wires tap to pane)

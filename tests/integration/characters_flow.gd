@@ -164,7 +164,7 @@ func _initialize() -> void:
 	# CH-02 (part): play missions to the end (Pickpocket by Mira, then 12 days) and compare the stats again.
 	scene.get_node("%MapTab").button_pressed = true
 	await process_frame
-	var districts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/mock_city_districts.json"))["districts"]
+	var districts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/old_city.json"))["districts"]
 	var market: Dictionary = {}
 	for d in districts:
 		if d["id"] == "market_square":

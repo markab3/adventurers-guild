@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Generates the MOCK city map: game/data/mock_city_districts.json.
+"""Generates the MOCK city map: game/data/maps/old_city.json.
 
 Reproducible: same SEED, same file. Standard library only.
 Run from the repo root:   python3 docs/mockups/gen_city.py
-Optional argument: output path (default game/data/mock_city_districts.json).
+Optional argument: output path (default game/data/maps/old_city.json).
 
 How the map is built (all values are MOCK placeholders, not game rules):
   1. Well spread seed points (best-candidate sampling), relaxed twice (Lloyd) so cells are even.
@@ -289,7 +289,7 @@ def build():
 
 
 def fmt(data):
-    lines = ["{", f'  "mock": true,', f'  "note": {json.dumps(data["note"])},',
+    lines = ["{", f'  "mock": true,', '  "name": "Old City",', f'  "note": {json.dumps(data["note"])},',
              f'  "width": {data["width"]},', f'  "height": {data["height"]},', '  "districts": [']
     for i, d in enumerate(data["districts"]):
         poly = ", ".join(f"[{x}, {y}]" for x, y in d["polygon"])
@@ -302,7 +302,7 @@ def fmt(data):
 
 
 if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "game/data/mock_city_districts.json"
+    path = sys.argv[1] if len(sys.argv) > 1 else "game/data/maps/old_city.json"
     text = fmt(build())
     with open(path, "w", newline="\n") as f:
         f.write(text)

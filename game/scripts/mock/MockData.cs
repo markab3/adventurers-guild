@@ -20,11 +20,14 @@ public static class MockData
     public const int InfamyPipCount = 6;
 
     // ---- City map (MOCK) ----
-    // District geometry lives in game/data/mock_city_districts.json (also MOCK, see
-    // docs/design/data-model.md). Everything below keys on its district ids.
+    // District geometry lives in the map files of game/data/maps/ (also MOCK, see docs/design/data-model.md).
+    // Everything below keys on the district ids of the default map, "Old City".
 
-    /// <summary>MOCK: where the district geometry file lives.</summary>
-    public const string DistrictFile = "res://data/mock_city_districts.json";
+    /// <summary>MOCK: the folder of map files; every "*.json" in it is a selectable map (file name = map id).</summary>
+    public const string MapsFolder = "res://data/maps";
+
+    /// <summary>MOCK: where the default map's geometry file lives (the only map for now).</summary>
+    public const string DistrictFile = MapsFolder + "/old_city.json";
 
     /// <summary>MOCK: the player's colour on the map.</summary>
     public const string PlayerColor = "8e44c9";
@@ -48,6 +51,9 @@ public static class MockData
         new("crimson", "Crimson Hand", "c0392b"),
         new("serpent", "Silver Serpents", "3f9a52"),
         new("syndic", "Iron Syndicate", "3d78b8"),
+        // Two more MOCK rivals so the New Game setting can go up to five enemy guilds.
+        new("lantern", "Ashen Lanterns", "e0a030"),
+        new("knives", "Gilded Knives", "2aa3a3"),
     };
 
     /// <summary>Id of the player's guild in the world.</summary>
@@ -58,9 +64,6 @@ public static class MockData
 
     /// <summary>MOCK: control a guild has in its own starting district (above <see cref="ControlThreshold"/>, so it counts as territory).</summary>
     public const int StartingControl = 60;
-
-    /// <summary>MOCK: characters each guild starts with. Owner: "four characters".</summary>
-    public const int StartingCharacters = 4;
 
     /// <summary>
     /// MOCK seed of the world the running game uses until the New Game wiring card draws a fresh seed from the system clock
@@ -82,10 +85,26 @@ public static class MockData
         _ => PlaceholderBonus,
     };
 
-    static CityMap? _city;
+    static MapCatalogue? _maps;
 
-    /// <summary>The city, read from <see cref="DistrictFile"/> (geometry, names and district types are data, not code).</summary>
-    public static CityMap City => _city ??= CityMap.FromJson(Godot.FileAccess.GetFileAsString(DistrictFile));
+    /// <summary>The selectable maps: every "*.json" file in <see cref="MapsFolder"/>, by id (geometry, names and district types are data, not code).</summary>
+    public static MapCatalogue Maps => _maps ??= LoadMaps();
+
+    static MapCatalogue LoadMaps()
+    {
+        var files = new List<(string, string)>();
+        foreach (var f in Godot.DirAccess.GetFilesAt(MapsFolder))
+        {
+            // Exported builds may list a file with a ".remap" suffix; the name without it is the resource.
+            string name = f.EndsWith(".remap") ? f[..^6] : f;
+            if (!name.EndsWith(".json")) continue;
+            files.Add((name[..^5], Godot.FileAccess.GetFileAsString(MapsFolder + "/" + name)));
+        }
+        return new MapCatalogue(files);
+    }
+
+    /// <summary>The default map (see <see cref="MapCatalogue.DefaultMapId"/>), the city the legacy MOCK start and the screens use.</summary>
+    public static CityMap City => Maps.Load(Maps.DefaultMapId);
 
     // ---- Characters (MOCK) ----
     // Names, roles, skill levels and wages below are placeholders from the mockups. A character's mission status is
@@ -188,9 +207,12 @@ public static class MockData
     /// Starts a generated game: builds the world from <paramref name="seed"/> (<see cref="NewGameGenerator"/>), makes the world's player
     /// guild the live <see cref="Guild"/> (four level 1 characters, 1,240 MOCK gold) and the generated candidates the hire list.
     /// </summary>
-    public static NewGame StartGenerated(int seed)
+    public static NewGame StartGenerated(int seed) => StartGenerated(DefaultSettings(seed));
+
+    /// <summary>Starts a generated game from these New Game settings (the settings screen card will call this).</summary>
+    public static NewGame StartGenerated(NewGameSettings settings)
     {
-        var game = GenerateWorld(seed);
+        var game = GenerateWorld(settings);
         Guild = game.World.Player.State!;
         _views.Clear();
         Hires = game.Hires.Select((c, i) => new MockHire($"hire{i}", c)).ToList();
@@ -295,13 +317,17 @@ public static class MockData
     // ---- New Game (MOCK) ----
 
     /// <summary>
-    /// The inputs of <see cref="NewGameGenerator"/>: the city, the MOCK guilds, the MOCK name, role, stat and skill pools,
-    /// four characters per guild, MOCK starting control and the MOCK starting gold. Holdings: the player's only holding is the
-    /// headquarters (no storehouses; the owner said they can come later).
+    /// The non-player-chosen inputs of <see cref="NewGameGenerator"/>: the maps, the MOCK guilds (the player, then up to five rivals),
+    /// the MOCK name, role, stat and skill pools and MOCK starting control. The player's choices (enemy count, map, gold, recruits,
+    /// seed) are <see cref="NewGameSettings"/>. Holdings: the player's only holding is the headquarters (no storehouses; the owner
+    /// said they can come later).
     /// </summary>
-    public static NewGameSettings NewGameSettings => new(
-        City, WorldSettings, Guilds, HirePool, StartingCharacters, StartingControl, Gold,
+    public static NewGameContent NewGameContent => new(
+        Maps, WorldSettings, Guilds, HirePool, StartingControl,
         NewGameExtraHireCount, ExtraHireSource, BaseHireSource);
+
+    /// <summary>The default New Game choices (3 enemies, the default map, 1,240 gold, 4 recruits) with this seed.</summary>
+    public static NewGameSettings DefaultSettings(int seed) => NewGameSettings.Default(NewGameContent, seed);
 
     /// <summary>
     /// MOCK: extra candidates at a New Game. None: the MOCK extra stood for a controlled Slums area, and a new guild holds one random
@@ -310,5 +336,8 @@ public static class MockData
     public const int NewGameExtraHireCount = 0;
 
     /// <summary>Generates a world for a seed (see <see cref="NewGameGenerator"/>).</summary>
-    public static NewGame GenerateWorld(int seed) => NewGameGenerator.Generate(seed, NewGameSettings);
+    public static NewGame GenerateWorld(int seed) => GenerateWorld(DefaultSettings(seed));
+
+    /// <summary>Generates a world for these New Game settings.</summary>
+    public static NewGame GenerateWorld(NewGameSettings settings) => new NewGameGenerator(settings, NewGameContent).Generate();
 }

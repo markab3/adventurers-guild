@@ -71,9 +71,19 @@ Chosen by the worker when building the mockups; these are not owner statements. 
 
 (Note: the owner's last sentence reads "For every guild every other guild should start the same way"; recorded as written. Meaning taken, chosen, owner may change: every guild, the player's and every rival, starts the same way.) How this is built and every interpretation: [new-game.md](new-game.md).
 
+## Owner Statement: intel as contacts, and the New Game settings screen (2026-12-29, later, verbatim)
+
+> "The Intel recommendations that you laid out there sound good. I think Intel should effectively represent the contacts and network that you have grown in an area rather than just a level of information. It doesn't necessarily need to decay though. Enemy guilds can disrupt your level of intel and drop it down if they do those particular missions"
+>
+> "Actually I like the idea of having a seed for a particular mission. I think after you click "New Game" we should probably show a screen that lets you customize some of the settings, like the number of different enemy organizations. It would let you select a map because maps, I expect, will be static. It would let you set your starting gold and starting number of recruits. That's probably it for now. I guess it would allow you to put in a seed and view the seed that's going to be used if you start a game"
+
+(Note: the owner's "a seed for a particular mission" is read as "a seed for a particular game"; recorded as written. Reading chosen, owner may change.)
+
+**New Game settings screen (not built; a separate card).** After the player taps New Game on the title screen a settings screen is shown before the game starts. Its contents are the owner-stated list and nothing else: number of enemy guilds, map (chosen from a list of static maps), starting gold, starting number of recruits, and a seed. The seed that will be used is always visible. Chosen, owner may change (details, ranges and defaults in [new-game.md](new-game.md) "New Game settings"): a randomly drawn seed is shown from the start with a Reroll button; typing replaces it; blank means use the seed shown; a typed non-number is hashed to a number so words work as seeds, and the resulting number is shown; a Start button begins the game with the values shown. Until the screen exists the title's New Game button starts a game with the default settings (3 enemy guilds, the only map, 1,240 gold, 4 recruits, a fresh random seed). Layout, look and control types are not designed (open question).
+
 ## Requirements Satisfied
 
-TBD (no requirements defined yet)
+REQ-023 (the New Game settings list); otherwise TBD (no other requirements defined yet)
 
 ## Behaviour
 
@@ -169,6 +179,7 @@ TBD
 Not decided by the owner; do not invent answers:
 
 - Screen contents beyond the owner statements above (mockups show placeholders)
+- The New Game settings screen: layout, controls and look (the owner stated only the list of settings and that the seed to be used is visible); whether settings are remembered between games
 - Orientation is resolved as portrait (chosen, owner may change): the owner's notes put the map on top and the action pane at the bottom. Landscape is not designed
 - Character detail view (the owner asked only for a list of characters)
 - What happens after a mission is sent

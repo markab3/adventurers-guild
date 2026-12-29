@@ -3,11 +3,11 @@
 #   godot --headless --path game --script "$PWD/tests/integration/city_map_sections.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # The map is now DATA: the districts are read from the same MOCK file the scene loads
-# (res://data/mock_city_districts.json, format in docs/design/data-model.md). The scene's map area
+# (res://data/maps/old_city.json, format in docs/design/data-model.md). The scene's map area
 # (%MapArea) must exist and be the MapView that draws them.
 extends SceneTree
 
-const DATA := "res://data/mock_city_districts.json"
+const DATA := "res://data/maps/old_city.json"
 
 var failures := 0
 

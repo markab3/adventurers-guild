@@ -73,11 +73,12 @@ public sealed class CityMap
 {
     readonly Dictionary<string, District> _byId = new();
 
-    public CityMap(double width, double height, IEnumerable<District> districts)
+    public CityMap(double width, double height, IEnumerable<District> districts, string? name = null)
     {
         if (width <= 0 || height <= 0) throw new ArgumentException("Map size must be positive.");
         Width = width;
         Height = height;
+        Name = name ?? "";
         var list = new List<District>();
         foreach (var d in districts)
         {
@@ -89,6 +90,8 @@ public sealed class CityMap
 
     public double Width { get; }
     public double Height { get; }
+    /// <summary>Display name from the file's optional top-level "name" (empty when absent).</summary>
+    public string Name { get; }
     /// <summary>Districts in file order.</summary>
     public IReadOnlyList<District> Districts { get; }
 
@@ -130,7 +133,8 @@ public sealed class CityMap
                 var label = ReadPoint(e.GetProperty("label"));
                 districts.Add(new District(id, name, shortName, type, pts, label));
             }
-            return new CityMap(w, h, districts);
+            string mapName = root.TryGetProperty("name", out var nm) && nm.ValueKind == JsonValueKind.String ? nm.GetString() ?? "" : "";
+            return new CityMap(w, h, districts, mapName);
         }
         catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or JsonException
                                        or ArgumentException)
