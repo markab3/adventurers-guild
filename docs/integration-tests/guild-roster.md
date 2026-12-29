@@ -61,3 +61,7 @@ Note (progression logic card): GR-08 above was recorded with the earlier MOCK sk
 ## Findings
 
 None. Observations (not defects, no spec to judge against): since 2026-12-29 hiring deducts the fee from the guild gold (GR-21); the Hires footnote says `Refreshes next month` but no refresh exists.
+
+## Update (2026-12-29, random New Game card)
+
+GR-10 (holdings with storehouse drill down) no longer applies: the MOCK storehouses and inventories are removed and Holdings shows only the Headquarters. `guild_roster_flow.gd` GR-10 and `lists_screens.gd` LS-05 and LS-06 now check the single Headquarters holding; LS-07 (Back from an inventory) was removed. See [new-game.md](new-game.md).

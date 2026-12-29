@@ -99,3 +99,7 @@ godot --headless --path game --script "$PWD/tests/integration/map_select.gd"
 Unit tests (`dotnet test`, 78 passed): `MapCameraTests` (round trip, zoom about a point, clamps, pinch, view resize, hit test after zoom and pan), `TapDetectorTests`, `LabelPlacementTests`, `CityMapDataTests` (at least 20 districts, unique ids and names, simple polygons with one orientation, no district is an axis-aligned rectangle, every interior edge shared by exactly two districts so no gaps, total area equals the map area and every sample point lies in exactly one district so no overlaps).
 
 Not executed, blocked by environment: real touch (pinch and drag with fingers) on a phone, the touch-to-mouse emulation interplay on a device, how the map looks and whether labels are readable and not cluttered when rendered (headless uses the dummy renderer), performance on a device. iOS: impossible on this host.
+
+## Update (2026-12-29, random New Game card)
+
+`map_select.gd` MAP-06 to MAP-08 changed: ownership, control and intel come from the generated world (MOCK seed 1) and a district without intel is unknown ("Unknown: need intel"), so the old expectations (Market Square control 18, Docks held by Crimson Hand "last known Month 2") no longer apply. See [new-game.md](new-game.md) for the new checks.

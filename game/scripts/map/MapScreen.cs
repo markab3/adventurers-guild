@@ -48,6 +48,7 @@ public partial class MapScreen : Control
         _view.DistrictSelected += OnDistrictSelected;
         _pane.MissionChosen += OnMissionChosen;
         MissionPlay.Finished += OnMissionFinished;
+        MissionPlay.Changed += OnSessionChanged;
         BuildLegend(GetNode<Container>("%LegendRow"));
     }
 
@@ -56,6 +57,7 @@ public partial class MapScreen : Control
         if (_view != null) _view.DistrictSelected -= OnDistrictSelected;
         if (_pane != null) _pane.MissionChosen -= OnMissionChosen;
         MissionPlay.Finished -= OnMissionFinished;
+        MissionPlay.Changed -= OnSessionChanged;
     }
 
     /// <summary>Opens the assignment dialog over the safe-area container (or the topmost control).</summary>
@@ -81,9 +83,18 @@ public partial class MapScreen : Control
     /// <summary>A mission lost control in a district: redraw the map and, when that district is open, its panel (MOCK control values).</summary>
     void OnMissionFinished(MissionResult result)
     {
-        if (result.ControlLost <= 0 || _view.Map == null) return;
+        if (_view.Map == null || (result.ControlLost <= 0 && !result.Success)) return;   // control lost, or a success that may have raised intel
         _view.UpdateDisplay(BuildDisplay(_view.Map));
         if (_shownId == result.DistrictId) OnDistrictSelected(result.DistrictId);
+    }
+
+    /// <summary>
+    /// The session changed (a new game began, a day passed): redraw the map from the world. The scene's children are ready
+    /// before <see cref="MissionPlay.Begin"/> runs, so the first draw may be of the previous world.
+    /// </summary>
+    void OnSessionChanged()
+    {
+        if (_view.Map != null) _view.UpdateDisplay(BuildDisplay(_view.Map));
     }
 
     Control TopControl()
@@ -96,28 +107,34 @@ public partial class MapScreen : Control
     void OnDistrictSelected(string id)
     {
         var d = _view.Map?.Find(id);
-        if (d != null) { _shownId = id; _pane.ShowDistrict(d, MissionPlay.StateFor(id)); }
+        if (d != null) { _shownId = id; _pane.ShowDistrict(d, MissionPlay.ViewOf(d)); }
     }
 
     static Dictionary<string, DistrictDisplay> BuildDisplay(CityMap map)
     {
         var result = new Dictionary<string, DistrictDisplay>();
+        var world = MissionPlay.World;
         foreach (var d in map.Districts)
         {
-            var s = MissionPlay.StateFor(d.Id);
-            var rival = MockData.FindRival(s.RivalId);
-            var (owner, color) = s.Owner switch
+            var v = MissionPlay.ViewOf(d);
+            // The intel rule decides what is drawn: Unknown until you own the district or have intel there.
+            if (v.Visibility is not DistrictVisibility.Known k)
             {
-                MockData.Owner.You => (DisplayOwner.You, new Color(MockData.PlayerColor)),
-                MockData.Owner.Rival when rival != null => (DisplayOwner.Rival, new Color(rival.Color)),
-                MockData.Owner.Unknown => (DisplayOwner.Unknown, Colors.Black),
+                result[d.Id] = new DistrictDisplay(DisplayOwner.Unknown, Colors.Black, 0, MockData.ControlMax, false, null, v.IsHeadquarters);
+                continue;
+            }
+            var guild = world.FindGuild(k.OwnerGuildId);
+            var (owner, color) = guild switch
+            {
+                { IsPlayer: true } => (DisplayOwner.You, new Color(guild.ColorId)),
+                not null => (DisplayOwner.Rival, new Color(guild.ColorId)),
                 _ => (DisplayOwner.Neutral, Colors.Transparent),
             };
+            string? age = k.AgeDays > 0 ? new GameDate(world.Today.DaysSinceStart - k.AgeDays).ToString() : null;
             result[d.Id] = new DistrictDisplay(
-                owner, color, s.Control, MockData.ControlMax,
-                s.Owner == MockData.Owner.You && s.Control >= MockData.ControlThreshold,
-                s.AgeMonth is int m ? $"M{m}" : null,
-                s.IsHeadquarters);
+                owner, color, k.Control, MockData.ControlMax,
+                owner == DisplayOwner.You && k.Control >= MockData.ControlThreshold,
+                age, v.IsHeadquarters);
         }
         return result;
     }
@@ -126,7 +143,7 @@ public partial class MapScreen : Control
     {
         AddEntry(row, "You", new Color(MockData.PlayerColor));
         foreach (var r in MockData.Rivals)
-            AddEntry(row, r.Name, new Color(r.Color));
+            AddEntry(row, r.Name, new Color(r.ColorId));
         var hint = new Label { Text = "hatched: old report" };
         hint.AddThemeFontSizeOverride("font_size", 11);
         hint.AddThemeColorOverride("font_color", new Color(0.85f, 0.8f, 0.69f, 0.7f));

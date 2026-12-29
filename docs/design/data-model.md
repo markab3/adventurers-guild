@@ -107,6 +107,7 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 
 | Field | Meaning |
 |---|---|
+| `minControl`, `minIntel`, `lockedReason` | Optional, MOCK. The player's control or intel in the district needed to start the mission, or a reason that keeps it always locked (see World state) |
 | `districtTypes` | District types (as in `mock_city_districts.json`) the mission may run in; empty means any. MOCK |
 | `requirements` | List of `{skill, minLevel}`; skill names must exist in `skills.json`; `minLevel` 1 to 3; may be empty |
 | `teamMin`, `teamMax` | Team size limits, `1 <= teamMin <= teamMax`. MOCK |
@@ -142,6 +143,27 @@ Owner-stated (verbatim in [guild-finances.md](../features/guild-finances.md)): t
 | `MonthEndResult` | `Month`, `Year` (the month paid for), `TotalDue` (before dropping), `Dropped` (members, in drop order), `TotalPaid`, `GoldBefore`, `GoldAfter`, `RosterEmpty` |
 
 `MissionRunner` holds no gold: it credits rewards to the `GuildState` it is given. In the game, `MockData.Guild` holds the `GuildState`, `MockData.Characters` are UI views of its roster, and `MissionPlay.Begin` wires `MonthEnd` to the clock.
+
+### World state (chosen, owner may change; built as Core logic 2026-12-29)
+
+Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game starts every guild with four level 1 characters, one territory and one holding (the headquarters); a level of intel is needed to know whether a rival controls a district. Everything below is chosen and every number is MOCK. Code: `WorldState.cs`, `NewGameGenerator.cs`, `MissionAvailability.cs` in `src/AdventurersGuild.Core`; tests `WorldTests.cs`.
+
+| Entity / field | Meaning |
+|---|---|
+| `WorldSettings` | `ControlThreshold` (MOCK 50), `ControlMax` (MOCK 100), `IntelMax` (the pip count, MOCK 6), `IntelToKnowOwner` (chosen 1). Supplied by the caller; Core holds no defaults (MOCK values in `MockData`) |
+| `WorldState` | The `CityMap` (district list: id, name, type; from `mock_city_districts.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
+| `GuildRecord` | `Id`, `Name`, `ColorId` (hex colour), `IsPlayer`, `Characters` (`GuildMember`s; the live roster for the player), `Territories` (district ids), `Holdings`. The player's record carries a `GuildState` (gold); a rival has none (rival gold is not modelled) |
+| `Holding` | `Id`, `Kind` (only `Headquarters`), `Name` (`Headquarters`), `DistrictId` |
+| Control | Per guild per district, 0..`ControlMax`; `ControlOf(guildId, districtId)`. Absent means 0 |
+| Intel | The player's intel per district, 0..`IntelMax`; `IntelOf(districtId)`. Raised by 1 per successful Gather Intel (`RaiseIntel`), no decay |
+| `DistrictSnapshot` | Owner guild id (or null), control and `TakenOn` (game date); taken when intel first reaches the revealing level, refreshed on `DayAdvanced` (`WorldState.Attach(clock)`) while intel is at that level or more |
+| `WorldState.VisibleDistrictInfo(world, district)` | Pure. `DistrictVisibility.Known(OwnerGuildId, Control, AgeDays)` for your own territory (live, age 0) and for a district with intel at the revealing level and a snapshot (age in days since the snapshot); otherwise `Unknown` |
+| `NewGameSettings` | City, world settings, the guild definitions (player first), the `HirePool` (names, roles, stat range, skill catalogue), characters per guild (4), starting control (MOCK 60), starting gold (MOCK 1,240), extra hire count and sources |
+| `NewGameGenerator.Generate(seed, settings)` | Returns `NewGame(World, Hires)`. Draw order from one `Random(seed)`: shuffle the districts (guild i gets the i-th), characters per guild through `HireGenerator` (one legal level 1 skill; redrawn when none is legal), then the fresh hire candidates. Same seed and settings, same world |
+| `MissionAvailability.For(catalogue, district, control, intel)` | The `MissionOffer`s of a district: every mission whose `districtTypes` allow the district type, with `Locked` and the requirement text from the MOCK `minControl`, `minIntel` and `lockedReason` fields of `mock_missions.json` |
+| `MissionRunner.World` | When set, a successful Gather Intel (`gather_intel`) raises the player's intel in its district by 1 and a control loss lowers the player's control there |
+
+In the game, `MissionPlay.World` holds the world (MOCK seed `MockData.WorldSeed` until the wiring card) and `MissionPlay.ViewOf(district)` builds what the map and action pane draw. The old per-district MOCK table, the MOCK buildings and the inventory data are removed from `MockData`.
 
 ## Persistence and Save Format
 

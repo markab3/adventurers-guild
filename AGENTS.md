@@ -77,6 +77,7 @@ docs/
 │   ├── monthly-cycle.md
 │   ├── guild-finances.md               # Gold, hiring cost, month-end wages, dropping
 │   ├── infamy.md
+│   ├── new-game.md                     # Random start, headquarters, intel visibility
 │   ├── victory-and-rivals.md
 │   └── main-ui.md
 ├── mockups/                            # Owner-approved UI mockups (placeholder values)
@@ -103,4 +104,5 @@ docs/
 | What the owner has not decided | `docs/notes/open-questions.md` |
 | How missions and the game clock work | `docs/features/missions.md`, `docs/features/game-clock.md` |
 | How gold, hiring cost and month-end pay work | `docs/features/guild-finances.md`, `docs/features/monthly-cycle.md` |
+| How a New Game starts and what the player may see of a district | `docs/features/new-game.md`, `docs/features/city-map.md` |
 | What the UI should look like | `docs/mockups/README.md`, `docs/features/main-ui.md` |

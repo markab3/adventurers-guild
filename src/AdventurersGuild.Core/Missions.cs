@@ -37,6 +37,15 @@ public sealed record MissionDef(
     int RewardGold,
     IReadOnlyList<FailureOption> FailureTable)
 {
+    /// <summary>MOCK gating: the player's control in the district needed to start this mission (0 = none stated).</summary>
+    public int MinControl { get; init; }
+
+    /// <summary>MOCK gating: the player's intel in the district needed to start this mission (0 = none stated).</summary>
+    public int MinIntel { get; init; }
+
+    /// <summary>MOCK: when set, the mission is listed but always locked with this reason (its real requirement is undecided).</summary>
+    public string? LockedReason { get; init; }
+
     /// <summary>True when the mission may be run in a district of this type (an empty list means any type).</summary>
     public bool AllowsDistrictType(string districtType) =>
         DistrictTypes.Count == 0 || DistrictTypes.Contains(districtType, StringComparer.Ordinal);
@@ -139,7 +148,12 @@ public sealed class MissionCatalogue
                     table.Add(new FailureOption(k, Int(f, "weight")));
                 }
             list.Add(new MissionDef(Str(e, "id"), Str(e, "name"), types, reqs, Int(e, "teamMin"), Int(e, "teamMax"),
-                Int(e, "durationDays"), Dbl(e, "successChance"), Int(e, "rewardGold"), table));
+                Int(e, "durationDays"), Dbl(e, "successChance"), Int(e, "rewardGold"), table)
+            {
+                MinControl = e.TryGetProperty("minControl", out _) ? Int(e, "minControl") : 0,
+                MinIntel = e.TryGetProperty("minIntel", out _) ? Int(e, "minIntel") : 0,
+                LockedReason = e.TryGetProperty("lockedReason", out _) ? Str(e, "lockedReason") : null,
+            });
         }
         return new MissionCatalogue(list, settings);
     }

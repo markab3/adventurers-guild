@@ -61,6 +61,16 @@ Chosen by the worker when building the mockups; these are not owner statements. 
 - Hatching marks stale rival information on the map.
 - Districts the player has no information about show "no information".
 
+## Owner Statement: random New Game, headquarters, four characters, intel (2026-12-29, verbatim)
+
+> "I also want to make the New Game button actually create random conditions. When you click on New Game it should start you out with a single territory and a single holding and that should be called your headquarters. I think right now it's labeled Thieves' Warren so change it to headquarters."
+>
+> "You should start out with four characters, each of them level 1, with random stats and random skills. The number of enemy guilds is fine but I also want to implement a system where you have to have a level of intel on a territory to know if it is controlled by a rival guild. Right now it just shows on the map."
+>
+> "For every guild every other guild should start the same way: four characters, one territory each, and that's it"
+
+(Note: the owner's last sentence reads "For every guild every other guild should start the same way"; recorded as written. Meaning taken, chosen, owner may change: every guild, the player's and every rival, starts the same way.) How this is built and every interpretation: [new-game.md](new-game.md).
+
 ## Requirements Satisfied
 
 TBD (no requirements defined yet)
@@ -90,7 +100,7 @@ List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, c
 
 - Guild: a plain scrolling list of all characters: portrait, name, role, status, monthly wage, the six D&D stats (STR DEX CON INT WIS CHA), level with missions attempted and succeeded, and skills as chips. A list only, no detail screen (owner statement; a detail view stays an open question). Owner 2026-12-28: a character who earned a level also shows a green upward arrow button on the row, opening the level-up screen (built 2026-12-28, headless tested only; chosen: a stone button, arrow drawn in code). **Changed 2026-12-29 (owner statement above):** the button sits **under the portrait** in the left column, as wide as the portrait (56 px) and 48 px high, so the text column is exactly as wide in every row with or without it and nothing is reserved on the right. Debug builds also show a DEBUG control on each row (temporary, see [character-progression.md](character-progression.md)).
 - Hires: this month's candidates, each with portrait, name, source, role, stats, skills, fee, wage and a Hire button that hires through `GuildState.TryHire` (fee deducted, character joins the roster; greyed with "Not enough gold (need N)" above it when gold is below the fee; the header shows "Your gold: N"; 2026-12-29, [guild-finances.md](guild-finances.md) "UI"). The status bar gold is live and the bracket beside it, "(-380)", is the total monthly wages due ("(-0)" with an empty roster). On the first day of a month a stone month-end result card shows the wages paid, any dropped characters and the gold before and after (same style as the mission result card, queued behind it). Owner statement: changes every month, base is 3 randomized candidates, possibly more from areas under your control. The generator is plain Core logic with a seeded `Random` (same seed, same candidates; always 3 base; extras are a parameter). All names, stat ranges, wages, fees, the seed and the one extra candidate "from a controlled slum" are MOCK. Not implemented: the monthly refresh itself, how many extras an area yields.
-- Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
+- Holdings: the list of the player's holdings. Since 2026-12-29 (owner statement above) it shows only the **Headquarters** (no storehouses, no inventory drill-down; not built, the owner can ask later), in the player's starting district. The map shows districts the player has no intel on as unknown (dark hatched, "no information"), and the action pane shows "Unknown: need intel" for the owner and control ([city-map.md](city-map.md), [new-game.md](new-game.md)). The New Game button wiring (fresh random seed), the DEBUG seed display and the final visuals of these screens are a separate card.
 - Portraits are the owner's art (54 square images, see [characters.md](characters.md)), drawn in a square 56 px frame with a gold border (chosen; the mockups showed a 6:7 silhouette). Names and portraits are random per character; the MOCK name lists are in `game/data/mock_character_names.json`.
 
 Level-up screen (owner statement 2026-12-28, verbatim in [character-progression.md](character-progression.md); built 2026-12-28, headless tested only, not on a device; layout details chosen, owner may change, described in [character-progression.md](character-progression.md) "Built UI"):

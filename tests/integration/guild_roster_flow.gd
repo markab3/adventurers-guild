@@ -1,12 +1,12 @@
 # Integration check: player flow across the Guild, Hires and Holdings screens (cases GR-01..GR-10).
 # Complements lists_screens.gd (per-screen layout checks) with end-to-end flows: hire everyone, data carried into the
-# roster, roster totals, a hired character in the mission dialog, hire edge cases, storehouse drill down.
+# roster, roster totals, a hired character in the mission dialog, hire edge cases, the single Headquarters holding.
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/guild_roster_flow.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # Candidates, names, stats, wages, fees, items and slot counts are MOCK placeholders (game/scripts/mock/MockData.cs).
 # Only owner statements are asserted: a list of all characters; hires are 3 base candidates plus more from controlled
-# areas; holdings list with drill down into storehouses; Pickpocket needs Thievery 1+ (REQ-001).
+# areas; holdings list with the Headquarters only; Pickpocket needs Thievery 1+ (REQ-001).
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
@@ -199,20 +199,12 @@ func _initialize() -> void:
 		check("GR-09", "Busy: Pickpocket in Market Square" in st, "%s shows '%s'" % [sendable, st])
 		check("GR-09", rows(guild, "Row_").size() == 10, "roster still %d agents after sending" % rows(guild, "Row_").size())
 
-	# GR-10: holdings. HQ tap changes nothing; the second storehouse drills down to its own inventory.
+	# GR-10: holdings. Only the Headquarters; tapping it opens nothing.
 	await tap_node(vpc, scene.get_node("%HoldingsTab"))
-	await tap_node(vpc, holdings.find_child("Building_hq", true, false))
-	check("GR-10", rows(holdings, "Building_").size() == 3 and holdings.find_child("BackButton", true, false) == null, "tapping the headquarters opens nothing")
-	await tap_node(vpc, holdings.find_child("Building_store_warehouse", true, false))
-	var inv := holdings.find_child("Inventory", true, false)
-	var items := []
-	if inv != null:
-		items = inv.get_children().map(func(c): return c.find_child("NameLabel", true, false).text + " " + c.find_child("CountLabel", true, false).text)
-	check("GR-10", holdings.find_child("Title", true, false).text == "Storehouse: Warehouse Row" and items.size() == 2, "Warehouse Row inventory %s" % [items])
-	check("GR-10", holdings.find_child("SlotsLabel", true, false).text == "3 of 40 slots used", "slots '%s' (MOCK)" % holdings.find_child("SlotsLabel", true, false).text)
-	await tap_node(vpc, holdings.find_child("BackButton", true, false))
-	await tap_node(vpc, holdings.find_child("Building_store_slums", true, false))
-	check("GR-10", holdings.find_child("Inventory", true, false).get_child_count() == 6, "Slums storehouse still shows its own 6 items after visiting the other")
+	var hq_rows := rows(holdings, "Building_")
+	check("GR-10", hq_rows.size() == 1 and hq_rows[0].find_child("NameLabel", true, false).text == "Headquarters", "one holding named Headquarters")
+	await tap_node(vpc, hq_rows[0])
+	check("GR-10", rows(holdings, "Building_").size() == 1 and holdings.find_child("BackButton", true, false) == null, "tapping the headquarters opens nothing")
 
 	print("RESULT: %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(1 if failures > 0 else 0)

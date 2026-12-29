@@ -26,7 +26,9 @@ Owner statement (2026-12-29), the no-characters half, verbatim:
 
 - Other guilds exist and compete with the player's guild for control of the whole city.
 - The other guilds are played by the computer.
-- Their number, names, headquarters, behaviour and how the computer plays them (AI behaviour): TBD.
+- Start (owner, 2026-12-29, statement below; built): the player plus the three existing MOCK rival guilds (Crimson Hand, Silver Serpents, Iron Syndicate; "The number of enemy guilds is fine"). Every guild starts the same way: four level 1 characters, one territory (a random district, never shared) and one holding, its headquarters in that territory. Rival gold is not modelled. See [new-game.md](new-game.md).
+- The player only sees who holds a district once they have intel there (chosen: level 1); see [city-map.md](city-map.md).
+- Rivals do not act yet: their territories do not change. How the computer plays them (AI behaviour): TBD. Whether rivals have holdings other than a headquarters: TBD.
 - The owner's missions refer to enemy holdings, agents and missions in districts (Root Out Enemy Holding, Call in Hit, Patrol, Tail Agent; see [missions.md](missions.md)). The owner did not describe how rivals hold districts beyond that.
 
 ## Win Conditions (active)
@@ -64,9 +66,19 @@ The owner first listed a third win condition, "have enough control over the city
 
 It is DEFERRED and is not an active win condition. Nothing about government control is designed here. Blackmail, Bribe Guards and Assassinate Official are NOT linked to government control; the owner did not say so.
 
+## Owner Statement: random New Game, headquarters, four characters, intel (2026-12-29, verbatim)
+
+> "I also want to make the New Game button actually create random conditions. When you click on New Game it should start you out with a single territory and a single holding and that should be called your headquarters. I think right now it's labeled Thieves' Warren so change it to headquarters."
+>
+> "You should start out with four characters, each of them level 1, with random stats and random skills. The number of enemy guilds is fine but I also want to implement a system where you have to have a level of intel on a territory to know if it is controlled by a rival guild. Right now it just shows on the map."
+>
+> "For every guild every other guild should start the same way: four characters, one territory each, and that's it"
+
+(Note: the owner's last sentence reads "For every guild every other guild should start the same way"; recorded as written. Meaning taken, chosen, owner may change: every guild, the player's and every rival, starts the same way.) How this is built and every interpretation: [new-game.md](new-game.md).
+
 ## Requirements Satisfied
 
-REQ-004, REQ-006, REQ-019 (no-characters lose condition)
+REQ-004, REQ-006, REQ-019 (no-characters lose condition), REQ-020, REQ-022 (start and intel, via [new-game.md](new-game.md))
 
 ## Data
 

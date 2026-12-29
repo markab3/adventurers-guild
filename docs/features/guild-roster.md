@@ -12,9 +12,19 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Screens (owner, 2026-12-26, see [main-ui.md](main-ui.md)): "a screen that just lists out all your characters; a screen listing available hires (this changes every month - base is 3 randomized candidates with possibly more from areas under your control)".
 - Level-up button and screen (owner, 2026-12-28), verbatim: "When a character earns a level, put a button with a green upward arrow on their profile row in the guild screen that lists characters. Clicking that button opens a screen that shows the information from the listing at the top and then lists all skills below. Skills have up to three levels. Show a circle for each level next to each skill and fill in with dark blue if the character already has that skill at that level. Click on a skill name to level it up. Have save and cancel buttons pinned to the bottom of the screen." Full statements in [character-progression.md](character-progression.md).
 
+## Owner Statement: random New Game, headquarters, four characters, intel (2026-12-29, verbatim)
+
+> "I also want to make the New Game button actually create random conditions. When you click on New Game it should start you out with a single territory and a single holding and that should be called your headquarters. I think right now it's labeled Thieves' Warren so change it to headquarters."
+>
+> "You should start out with four characters, each of them level 1, with random stats and random skills. The number of enemy guilds is fine but I also want to implement a system where you have to have a level of intel on a territory to know if it is controlled by a rival guild. Right now it just shows on the map."
+>
+> "For every guild every other guild should start the same way: four characters, one territory each, and that's it"
+
+(Note: the owner's last sentence reads "For every guild every other guild should start the same way"; recorded as written. Meaning taken, chosen, owner may change: every guild, the player's and every rival, starts the same way.) How this is built and every interpretation: [new-game.md](new-game.md).
+
 ## Requirements Satisfied
 
-REQ-009 to REQ-011 (via [character-progression.md](character-progression.md)); REQ-015 to REQ-018 (via [guild-finances.md](guild-finances.md))
+REQ-020 (via [new-game.md](new-game.md)); REQ-009 to REQ-011 (via [character-progression.md](character-progression.md)); REQ-015 to REQ-018 (via [guild-finances.md](guild-finances.md))
 
 ## Behaviour
 
@@ -23,6 +33,7 @@ REQ-009 to REQ-011 (via [character-progression.md](character-progression.md)); R
 - Guild gold, hiring cost and month-end wages (owner, 2026-12-29), verbatim: "If it is not already implemented I want to implement the actual data behind your guild. I want to have the gold that you have in your coffers be an actual value and when you hire someone it should decrease from the available gold. At the end of the month it should deduct the amount that your characters demand. If you don't have enough gold to pay everyone, pick a character at random and drop them from the list until you can afford to pay everyone you have" Full behaviour and the chosen interpretations: [guild-finances.md](guild-finances.md), [monthly-cycle.md](monthly-cycle.md).
 - Hiring costs the candidate's fee (MOCK value shown on the Hires screen), deducted once from the guild's gold when the hire succeeds; a hire the guild cannot afford is refused with the exact shortfall and nothing changes (built in Core 2026-12-29; interpretation chosen, owner may change). The Hire button is disabled with "Not enough gold (need N)" above it and the Hires header shows the guild's gold (built 2026-12-29, [guild-finances.md](guild-finances.md) "UI"). The hired character joins the roster with the candidate's name, portrait, stats, skills and wage.
 - Characters can leave the roster at month end: when gold cannot pay everyone, random characters are dropped until the rest can be paid (owner, 2026-12-29). The roster can become empty. Dropped characters are gone for good.
+- Starting roster (owner, 2026-12-29, statement above; built in Core, REQ-020): every guild, the player's and each rival's, starts with four characters at level 1 with random stats and one random legal level 1 skill each ("random skills" is read as each character having a random skill, chosen), with a random name and a portrait that is not repeated across all 16 starting characters. The running game still shows the MOCK six-character roster on the Guild screen until the New Game wiring card connects the generated characters ([new-game.md](new-game.md)).
 - Everything else: TBD.
 
 ## Data

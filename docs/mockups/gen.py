@@ -31,8 +31,8 @@ def outline(cs):
         if n==start: break
         path.append(n); prev,cur=cur,n
     return path
-names={"NOB":"Noble Quarter","TEM":"Temple District","MUS":"Museum Quarter","GRA":"Graveyard","MKT":"Market Square","TAN":"Tanneries","BAR":"Barracks","SLU":"Slums","HQ":"Thieves' Warren","WAR":"Warehouse Row","DOC":"Docks"}
-short={"NOB":"Noble Qtr","TEM":"Temple","MUS":"Museum","GRA":"Graveyard","MKT":"Market","TAN":"Tanneries","BAR":"Barracks","SLU":"Slums","HQ":"Warren","WAR":"Warehouses","DOC":"Docks"}
+names={"NOB":"Noble Quarter","TEM":"Temple District","MUS":"Museum Quarter","GRA":"Graveyard","MKT":"Market Square","TAN":"Tanneries","BAR":"Barracks","SLU":"Slums","HQ":"The Warrens","WAR":"Warehouse Row","DOC":"Docks"}
+short={"NOB":"Noble Qtr","TEM":"Temple","MUS":"Museum","GRA":"Graveyard","MKT":"Market","TAN":"Tanneries","BAR":"Barracks","SLU":"Slums","HQ":"Warrens","WAR":"Warehouses","DOC":"Docks"}
 # state: (kind, control, extra)
 state={"HQ":("me",95,""),"SLU":("me",72,""),"WAR":("me",58,""),"TAN":("me",40,""),"MKT":("me",18,""),
  "DOC":("rival:crimson",0,"M2"),"TEM":("rival:serpent",0,"M3"),"MUS":("rival:syndic",0,"M1"),"NOB":("unknown",0,""),"GRA":("neutral",0,""),"BAR":("neutral",0,"")}

@@ -19,6 +19,7 @@ One file per game system. Each file defines how that system behaves and is the a
 | [main-ui.md](main-ui.md) | Map left, control panel right |
 | [infamy.md](infamy.md) | Guild infamy level |
 | [victory-and-rivals.md](victory-and-rivals.md) | Rival guilds, win and lose conditions |
+| [new-game.md](new-game.md) | Random New Game: four-guild start, headquarters, intel visibility |
 
 These are skeletons: owner statements plus TBD. Do not create feature files for systems the owner has not specified.
 

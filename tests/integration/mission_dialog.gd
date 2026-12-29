@@ -165,7 +165,9 @@ func _initialize() -> void:
 	check("MD-10", dlg.find_child("Row_pim", true, false).button_pressed and not dlg.find_child("Row_doran", true, false).button_pressed, "single pick moves to the last tapped row")
 	check("MD-10", dlg.find_child("StartButton", true, false).disabled and dlg.find_child("StartLabel", true, false).text == "Missing Gather Information 1", "no character has Gather Information (MOCK): Start says '%s'" % dlg.find_child("StartLabel", true, false).text)
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
-	await tap_node(vpc, by_name["Bribe Guards"])
+	# Bribe Guards is locked in the market now (Control 10+ and the player has none there), so open it as the list would.
+	scene.get_node("%MapScreen").OpenMissionDialog("Bribe Guards", "market_square")
+	await process_frame
 	dlg = scene.find_child("MissionDialog", true, false)
 	check("MD-10", dlg.find_child("TeamLabel", true, false).text == "2 to 3 agents. Extra agents may improve success or yield.", "team line '%s'" % dlg.find_child("TeamLabel", true, false).text)
 	await tap_node(vpc, dlg.find_child("Row_pim", true, false))
