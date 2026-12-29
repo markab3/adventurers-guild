@@ -69,7 +69,16 @@ func _initialize() -> void:
 	# LS-02: a row has portrait, name, role and status, wage, six stats in order, skill chips.
 	var mira: Control = guild.find_child("Row_mira", true, false)
 	check("LS-02", mira.find_child("Portrait", true, false) != null, "portrait")
-	check("LS-02", mira.find_child("NameLabel", true, false).text == "Mira Quickfingers", "name")
+	check("LS-02", mira.find_child("NameLabel", true, false).text.strip_edges() != "", "name '%s' (random MOCK name, not fixed)" % mira.find_child("NameLabel", true, false).text)
+	# LS-09: every roster portrait is a valid, loadable id; all six differ (random, no repeats while unused remain).
+	var roster_ids := []
+	for r in grows:
+		var pid: int = r.find_child("Portrait", true, false).PortraitId
+		roster_ids.append(pid)
+		check("LS-09 " + r.name, pid >= 1 and pid <= 54 and load("res://assets/portraits/portrait_%02d.png" % pid) is Texture2D, "portrait id %d loads" % pid)
+	var uniq := {}
+	for p in roster_ids: uniq[p] = true
+	check("LS-09", uniq.size() == roster_ids.size(), "%d roster portraits all different" % roster_ids.size())
 	check("LS-02", mira.find_child("WageLabel", true, false).text == "60g/mo", "wage '%s' (MOCK)" % mira.find_child("WageLabel", true, false).text)
 	var rs: String = mira.find_child("RoleStatusLabel", true, false).text
 	check("LS-02", rs.begins_with("Pickpocket") and rs.ends_with("Idle"), "role and status '%s'" % rs)
@@ -98,14 +107,27 @@ func _initialize() -> void:
 		check("LS-03 " + r.name, r.find_child("Stats", true, false).get_child_count() == 6 and r.find_child("Skills", true, false).get_child_count() >= 1, "six stats and skill chips")
 	check("LS-03", city == 3 and slums == 1, "3 city + 1 slums candidates (city %d, slums %d)" % [city, slums])
 
+	# LS-10: hire cards show a valid portrait, different from every roster portrait and from each other.
+	var hire_ids := []
+	for r in hrows:
+		var hid: int = r.find_child("Portrait", true, false).PortraitId
+		hire_ids.append(hid)
+		check("LS-10 " + r.name, hid >= 1 and hid <= 54 and not roster_ids.has(hid), "hire portrait id %d valid and not in the roster" % hid)
+	var huniq := {}
+	for p in hire_ids: huniq[p] = true
+	check("LS-10", huniq.size() == hire_ids.size(), "%d hire portraits all different" % hire_ids.size())
+
 	# LS-04: Hire moves the candidate into the Guild list.
 	var first: Control = hrows[0]
+	var hired_portrait: int = first.find_child("Portrait", true, false).PortraitId
 	var hired_name: String = first.find_child("NameLabel", true, false).text
 	await tap_node(vpc, first.find_child("HireButton", true, false))
 	check("LS-04", rows(hires, "Hire_").size() == 3, "%d candidates left after hiring %s" % [rows(hires, "Hire_").size(), hired_name])
 	await tap_node(vpc, scene.get_node("%GuildTab"))
 	var names := rows(guild, "Row_").map(func(r): return r.find_child("NameLabel", true, false).text)
 	check("LS-04", names.size() == 7 and names.has(hired_name), "Guild lists %d characters including %s" % [names.size(), hired_name])
+	var hired_row: Control = rows(guild, "Row_").filter(func(r): return r.find_child("NameLabel", true, false).text == hired_name)[0]
+	check("LS-10", hired_row.find_child("Portrait", true, false).PortraitId == hired_portrait, "hiring keeps the portrait (id %d)" % hired_portrait)
 
 	# LS-05: Holdings lists the buildings: HQ not drillable, storehouses drillable.
 	await tap_node(vpc, scene.get_node("%HoldingsTab"))

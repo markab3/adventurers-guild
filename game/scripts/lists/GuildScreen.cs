@@ -36,7 +36,7 @@ public partial class GuildScreen : ListScreen
         hbox.AddThemeConstantOverride("separation", 10);
         card.AddChild(ListWidgets.Padded(hbox));
 
-        hbox.AddChild(new PortraitView { Name = "Portrait", Index = c.PortraitIndex, SizeFlagsVertical = SizeFlags.ShrinkBegin });
+        hbox.AddChild(new PortraitView { Name = "Portrait", PortraitId = c.PortraitId, SizeFlagsVertical = SizeFlags.ShrinkBegin });
 
         var col = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         col.AddThemeConstantOverride("separation", 3);

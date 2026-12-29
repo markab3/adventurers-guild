@@ -1,0 +1,16 @@
+{
+  "mock": true,
+  "note": "MOCK. Placeholder first names and surnames/epithets in a medieval fantasy tone, written by a worker, not by the owner. A character name is 'First Surname'. Replace or extend freely; nothing in the code depends on these values.",
+  "firstNames": [
+    "Mira", "Doran", "Brakk", "Sela", "Pim", "Jory", "Wren", "Garrick", "Tessaly", "Pip",
+    "Odo", "Marla", "Ketch", "Ysolde", "Bram", "Nell", "Aldric", "Berta", "Cade", "Dessa",
+    "Edric", "Fenna", "Gunnar", "Hilde", "Ivo", "Jenna", "Kestrel", "Lorcan", "Maeve", "Nico",
+    "Orla", "Perrin", "Quill", "Rook", "Sabine", "Tobin", "Una", "Vesper", "Wynn", "Yarrow"
+  ],
+  "surnames": [
+    "Quickfingers", "Vale", "Thorn", "Ashe", "Holloway", "Stone", "Venn", "the Quiet", "Fennick", "Crane",
+    "Marr", "Tolliver", "Ashgrove", "the Weasel", "Nightingale", "Blackwood", "Redcap", "Hollowell", "Grimsby", "Underhill",
+    "the Cutpurse", "Lockwright", "Shadowmere", "Ironside", "Coldwater", "Flint", "Brindle", "Mossback", "the Lame", "Tallow",
+    "Darkwater", "Rook", "Sparrow", "Wick", "Gallows", "Ratcatcher", "the Elder", "Kettleblack", "Skerry", "Pennyroyal"
+  ]
+}
