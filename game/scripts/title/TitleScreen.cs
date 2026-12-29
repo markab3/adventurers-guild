@@ -6,13 +6,15 @@ namespace AdventurersGuild.Title;
 /// <summary>
 /// Title screen shown at launch: "Underhanded Empire" engraved in stone, New Game (enters the map
 /// view, res://scenes/main.tscn) and Continue Game (does nothing yet: it looks disabled but is
-/// still pressable; chosen, owner may change). No way back to the title exists (open question).
+/// still pressable; chosen, owner may change). The only way back to the title is OK on the game-over popover
+/// (see <see cref="AdventurersGuild.Main"/>); New Game then starts a fresh game.
 /// Procedural look only: theme styleboxes and generated grain, no art.
 /// </summary>
 public partial class TitleScreen : Control
 {
     public const string GameTitle = "Underhanded Empire";
     public const string MainScene = "res://scenes/main.tscn";
+    public const string Scene = "res://scenes/title.tscn";
 
     /// <summary>Raised when Continue Game is pressed. Nothing listens; there is no save to continue.</summary>
     [Signal] public delegate void ContinuePressedEventHandler();

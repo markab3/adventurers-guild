@@ -41,7 +41,7 @@ See [guild-finances.md](guild-finances.md) and [data-model.md](../design/data-mo
 
 ## Edge Cases
 
-See [guild-finances.md](guild-finances.md): exact gold pays everyone, zero gold drops everyone (the roster can become empty; the no-characters lose condition is not built), two month ends in one jump pay twice.
+See [guild-finances.md](guild-finances.md): exact gold pays everyone, zero gold drops everyone (the roster can become empty; the guild is then dissolved, see [victory-and-rivals.md](victory-and-rivals.md)), two month ends in one jump pay twice.
 
 ## Open Questions
 
@@ -50,7 +50,7 @@ Not decided by the owner; do not invent answers:
 - How a month passes (real time or turn based): calendar months on the game clock were chosen, month length in game days is open
 - Pay amounts (MOCK values); starting gold (MOCK 1,240)
 - Whether the player gets a warning before month end
-- What happens at zero characters (lose condition not built)
+- What happens at zero characters beyond the built popover and return to the title (see [victory-and-rivals.md](victory-and-rivals.md))
 - Whether pay applies to imprisoned and wounded characters (chosen: yes)
 - What a dropped character on a mission does to the mission (chosen: see Behaviour)
 - Win/lose conditions: see [victory-and-rivals.md](victory-and-rivals.md)

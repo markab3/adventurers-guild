@@ -2,6 +2,7 @@ using AdventurersGuild.Core;
 using AdventurersGuild.Map;
 using AdventurersGuild.Missions;
 using AdventurersGuild.Mock;
+using AdventurersGuild.Title;
 using AdventurersGuild.Ui;
 using Godot;
 
@@ -55,12 +56,54 @@ public partial class Main : Control
         // show as result cards over the content area; mission gold rewards show in the status bar.
         MissionPlay.Begin(_clock);
         MissionPlay.Changed += ShowGold;
+        ShowGold();   // Begin made a fresh guild after the first ShowGold: a second game must not show the last game's gold
+
+        // Game over: the guild dissolves when its last character is gone (docs/features/victory-and-rivals.md). The clock is
+        // paused and locked at once; the popover waits until any month-end or mission result card has been dismissed.
+        // ResultToasts (a child, ready before this node) subscribed to MonthPaid first, so its card exists when the handler runs.
+        _toasts = GetNode<ResultToasts>("%ResultToasts");
+        _guild = MockData.Guild;
+        _guild.Dissolved += OnDissolved;
+        MissionPlay.MonthPaid += OnMonthPaid;
+        _toasts.Cleared += TryShowPopover;
 
         // Grain goes last so it sits over every surface; it ignores input.
         AddChild(StoneTheme.CreateGrainOverlay());
 
         ApplySafeArea();
         GetViewport().SizeChanged += ApplySafeArea;
+    }
+
+    GuildState _guild = null!;
+    ResultToasts _toasts = null!;
+    DissolvedPopover? _popover;
+    bool _dissolved;
+
+    /// <summary>True while the game-over popover is showing (for tests).</summary>
+    public bool PopoverShowing => _popover != null && IsInstanceValid(_popover);
+
+    /// <summary>True once the guild has dissolved (game over), whether or not the popover has appeared yet.</summary>
+    public bool GameOver => _dissolved;
+
+    void OnDissolved()
+    {
+        _dissolved = true;
+        _clock.Time.Lock();   // forced to Paused; the time buttons no longer change anything
+        // Android back does nothing while the game is over (chosen, owner may change). Restored when the scene leaves the tree.
+        GetTree().QuitOnGoBack = false;
+        // Not shown yet when a month-end card is about to appear (it is queued right after this event): look again next idle.
+        Callable.From(TryShowPopover).CallDeferred();
+    }
+
+    void OnMonthPaid(MonthEndResult _) => TryShowPopover();
+
+    /// <summary>Shows the popover once the guild is dissolved and no result card is showing or queued.</summary>
+    void TryShowPopover()
+    {
+        if (!_dissolved || PopoverShowing || !_toasts.IsClear) return;
+        _popover = new DissolvedPopover();
+        _popover.Confirmed += () => GetTree().ChangeSceneToFile(TitleScreen.Scene);   // the title; New Game starts fresh
+        AddChild(_popover);   // last child: over the content, the tab bar and the grain
     }
 
     public override void _Process(double delta) => _clock.Tick(delta);
@@ -80,6 +123,9 @@ public partial class Main : Control
     {
         GetViewport().SizeChanged -= ApplySafeArea;
         MissionPlay.Changed -= ShowGold;
+        MissionPlay.MonthPaid -= OnMonthPaid;
+        _guild.Dissolved -= OnDissolved;
+        if (_dissolved) GetTree().QuitOnGoBack = true;
         MissionPlay.End();
     }
 

@@ -18,6 +18,10 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 Lose condition as stated by the owner: you lose when you have no characters OR no holdings (buildings). Either one alone loses.
 
+Owner statement (2026-12-29), the no-characters half, verbatim:
+
+> "Add the lose condition for the situation where you run out of characters. If you hit that point it should show a popover thing that says, "You no longer have any more characters and your guild is dissolved." Have an OK button and when you press it it goes back to the main menu"
+
 ## Rival Guilds
 
 - Other guilds exist and compete with the player's guild for control of the whole city.
@@ -41,6 +45,19 @@ What "destroy" means for a guild, and what "control over" a district means numer
 
 Either one alone loses. Any grace period or warning, and exactly what counts as a holding (HQ, storehouses, other buildings; see [guild-assets.md](guild-assets.md)): TBD.
 
+### No characters: BUILT (2026-12-29, REQ-019; headless tested, **not tested on a device**)
+
+Built exactly as the owner statement above, with these choices (chosen, owner may change):
+
+- **When.** `GuildState.IsDissolved` becomes true when the roster has zero characters after the game has started: it is checked after every roster change that removes someone (month-end drops now; any future removal). It never reverts. `GuildState.Dissolved` is raised exactly once. A roster that is created empty is not a loss until a change empties it (the MOCK roster is never empty). Wounded, imprisoned and busy characters still count as characters.
+- **Game over state.** When the guild dissolves: the game clock is forced to Paused and `TimeState` is locked, so the Pause, Play and 2x buttons change nothing; running missions are discarded with no result and no reward (`MissionRunner` clears them and refuses to start or advance anything); `MonthEnd` does no further processing; `GuildState.TryHire` refuses with `HireOutcome.GameOver`. The map and tabs are covered by the popover's scrim, so touches do not reach them.
+- **The popover.** A modal stone panel centred over everything, behind a dark scrim that stops every touch, with the owner's sentence exactly (`You no longer have any more characters and your guild is dissolved.`) and one **OK** button (56 px high, at least 44). It appears **after** any month-end or mission result card has been dismissed: the month-end card that dropped the last character is shown first (it says `The guild has no characters left.`), then the popover when it is dismissed. With no card showing (the DEBUG control) it appears at once.
+- **OK** goes to the main menu: the only menu is the Underhanded Empire title screen (New Game and Continue Game as before). Continue Game stays a no-op. **New Game then starts a fresh game**: gold, roster, the clock back to 1 January 1312, running missions, the hire list and results all reset.
+- **Android back button** does nothing while the popover shows (`SceneTree.QuitOnGoBack` is switched off and restored when the scene leaves). Not tested on a device.
+- **DEBUG (debug builds only, marked for removal):** two buttons at the end of the Hires list, `Keep one` and `Empty roster`, remove characters through the guild's own `RemoveCharacter` so the path can be tried on a phone; the DEBUG set-gold control reaches the same state through a month end (gold 0).
+- **Not built:** the no-holdings half. Holdings are not modelled (the Holdings tab is MOCK), so that condition stays TBD.
+- Code: `GuildState.cs`, `MissionRunner.cs`, `MonthEnd.cs`, `TimeState.cs` (Core, xUnit `DissolveTests.cs`); `Main.cs`, `DissolvedPopover.cs`, `ResultToasts.cs` (game). Test record: [victory-and-rivals.md](../integration-tests/victory-and-rivals.md).
+
 ## Deferred
 
 The owner first listed a third win condition, "have enough control over the city government to win", then said: "Put government control off for now."
@@ -49,7 +66,7 @@ It is DEFERRED and is not an active win condition. Nothing about government cont
 
 ## Requirements Satisfied
 
-REQ-004, REQ-006
+REQ-004, REQ-006, REQ-019 (no-characters lose condition)
 
 ## Data
 
@@ -67,3 +84,7 @@ Not decided by the owner; do not invent answers (see also [open-questions.md](..
 - How the computer plays them (AI behaviour)
 - What it means to "destroy" a guild
 - Grace period or warning before a lose condition triggers
+- The no-holdings lose condition (holdings are not modelled yet)
+- Whether a loss shows a score or summary screen (today: only the popover, then the title)
+- Whether save data is kept or wiped when the guild is dissolved (there is no save yet; Continue Game is a no-op)
+- Whether the popover should wait for the month-end card (chosen: yes) or appear over it

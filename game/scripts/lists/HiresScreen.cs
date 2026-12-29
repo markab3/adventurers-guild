@@ -59,7 +59,10 @@ public partial class HiresScreen : ListScreen
         // Sets the guild's gold to a chosen value so the not-enough-gold paths (greyed Hire, month-end drops) can be
         // tried on a phone. Debug builds only (OS.IsDebugBuild); never shown in a release export.
         if (OS.IsDebugBuild())
+        {
             List.AddChild(MakeDebugGoldControl());
+            List.AddChild(MakeDebugRosterControl());
+        }
         // ---- END DEBUG-ONLY ----
     }
 
@@ -94,6 +97,38 @@ public partial class HiresScreen : ListScreen
         var g = MockData.Guild;
         if (value > g.Gold) g.AddGold(value - g.Gold);
         else if (value < g.Gold) g.Pay(g.Gold - value);
+    }
+
+    Control MakeDebugRosterControl()
+    {
+        var box = new VBoxContainer { Name = "DebugRoster", MouseFilter = MouseFilterEnum.Ignore };
+        box.AddThemeConstantOverride("separation", 4);
+        box.AddChild(new Label { Name = "DebugRosterLabel", Text = "DEBUG: shrink roster (lose condition)", ThemeTypeVariation = "StatusWarnLabel", MouseFilter = MouseFilterEnum.Ignore });
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 6);
+        var one = new Button { Name = "DebugRosterOne", Text = "Keep one", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        one.Pressed += () => SetRosterSize(1);
+        var none = new Button { Name = "DebugRosterEmpty", Text = "Empty roster", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        none.Pressed += () => SetRosterSize(0);
+        row.AddChild(one);
+        row.AddChild(none);
+        box.AddChild(row);
+        return box;
+    }
+
+    /// <summary>
+    /// DEBUG-ONLY (REMOVE): removes characters (last first) until at most <paramref name="keep"/> remain, through the guild's own
+    /// RemoveCharacter and the mission runner, as a month-end drop would. Keeping 0 dissolves the guild: the game-over popover appears.
+    /// </summary>
+    public static void SetRosterSize(int keep)
+    {
+        var g = MockData.Guild;
+        while (g.Roster.Count > System.Math.Max(0, keep))
+        {
+            var last = g.Roster[g.Roster.Count - 1];
+            MissionPlay.Runner.RemoveParticipant(last.Agent);
+            g.RemoveCharacter(last.Id);
+        }
     }
     // ---- END DEBUG-ONLY ----
 

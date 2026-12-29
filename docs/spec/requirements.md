@@ -68,6 +68,9 @@ REQ-017: At the end of the month the guild's gold is reduced by the amount its c
 REQ-018: If the guild cannot pay everyone at month end, a character is picked at random and dropped from the roster, repeated until the guild can afford to pay everyone left (owner, 2026-12-29: "pick a character at random and drop them from the list until you can afford to pay everyone you have"). See [guild-finances.md](../features/guild-finances.md).
   *Testable when:* with gold below the roster's wage sum, at month end randomly chosen characters are removed one at a time until the remaining wage sum is at most the gold, the remaining wage sum is then deducted, and gold is not negative; with a fixed random seed the same characters are dropped in the same order.
 
+REQ-019: When the player has no characters left the guild is dissolved: a popover says "You no longer have any more characters and your guild is dissolved." with an OK button, and OK goes back to the main menu (the title screen) (owner, 2026-12-29: "Add the lose condition for the situation where you run out of characters. If you hit that point it should show a popover thing that says, "You no longer have any more characters and your guild is dissolved." Have an OK button and when you press it it goes back to the main menu"). This is the no-characters half of REQ-004; the no-holdings half is not built. See [victory-and-rivals.md](../features/victory-and-rivals.md).
+  *Testable when:* after the last character leaves the roster the popover shows the exact sentence and one OK button; the game clock is paused and cannot be started; OK shows the title screen; New Game then starts with the initial gold, roster and date.
+
 ## Non-Functional Requirements
 
 TBD

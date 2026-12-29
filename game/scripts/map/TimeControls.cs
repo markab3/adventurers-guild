@@ -61,7 +61,7 @@ public partial class TimeControls : Control
         b.AddChild(glyph);
         b.ButtonDown += () => glyph.SetDown(true);
         b.ButtonUp += () => glyph.SetDown(false);
-        b.Pressed += () => State.Set(speed);
+        b.Pressed += () => { State.Set(speed); Sync(); };   // Sync: a locked state (game over) ignores the press, the toggle snaps back
         row.AddChild(b);
         return b;
     }

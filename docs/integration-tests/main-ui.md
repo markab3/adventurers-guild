@@ -54,7 +54,7 @@ Result: **passed** (headless, real mouse and screen-touch events pushed into a S
 | TTL-01..03 | Project settings | Main scene is `title.tscn`; display name and Android label "Underhanded Empire"; package id `com.markab3.adventurersguild` unchanged | as expected | Passed |
 | TTL-04..06 | Title layout | Text "Underhanded Empire" at 46 px, New Game and Continue Game at least 44 px high, all inside the viewport | label 260x156, buttons 76 px high (headless metrics inflated) | Passed |
 | TTL-07, 08 | Continue Game | Looks disabled (dimmed), pressable, does nothing | alpha 0.45, signal seen, title unchanged | Passed |
-| TTL-09, 10 | New Game | Scene changes to `main.tscn`, Map tab and map screen showing, title gone | as expected (no way back, open question) | Passed |
+| TTL-09, 10 | New Game | Scene changes to `main.tscn`, Map tab and map screen showing, title gone | as expected (no way back at the time; since 2026-12-29 the game-over popover returns to the title, see [victory-and-rivals.md](victory-and-rivals.md)) | Passed |
 | TC-01, 02 | Placement | Inside the map area at its top right, not in the status bar; status bar has no buttons | 154x56 at the top right of the map | Passed |
 | TC-03, 03b | Size | Three buttons, each at least 44 x 44; backing stops mouse input | 44x48 each; backing covers 5.8% of the map area at 390x844, 8.6% at 360x640 | Passed |
 | TC-04, 05 | Behaviour | Default Pause; clicking switches, one pressed at a time, pressing the selected one changes nothing; `TimeSpeed` follows (Paused 0, Play 1, Double 2) | as expected | Passed |

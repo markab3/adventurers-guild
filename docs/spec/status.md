@@ -51,7 +51,7 @@ Specified from owner statements (2026-12-25, 2026-12-28 and 2026-12-29). REQ-012
 | REQ-001 | Pickpocket in the market needs no minimum control | Specified, not implemented |
 | REQ-002 | Shakedown needs high control (value TBD) | Specified, not implemented |
 | REQ-003 | Higher control and intel improve success and detection | Specified, not implemented |
-| REQ-004 | Win: destroy all other guilds or control all districts; lose: no characters or no holdings | Specified, not implemented |
+| REQ-004 | Win: destroy all other guilds or control all districts; lose: no characters or no holdings | Specified, not implemented. Only the no-characters lose half is built (REQ-019); no-holdings is TBD (holdings not modelled) |
 | REQ-005 | Infamy makes missions harder, draws authorities | Specified, not implemented |
 | REQ-006 | Other guilds exist, computer plays them | Specified, not implemented |
 | REQ-007 | Unpaid characters might leave at month end | Defined by REQ-018; Core logic with unit tests (headless tested, not on a device) |
@@ -66,3 +66,4 @@ Specified from owner statements (2026-12-25, 2026-12-28 and 2026-12-29). REQ-012
 | REQ-016 | Hiring decreases gold by the fee | Core logic with unit tests; Hires screen uses it, Hire disabled with the reason when too poor (headless tested, not on a device) |
 | REQ-017 | Wages are deducted at month end | Core logic with unit tests; month-end result card built (headless tested, not on a device) |
 | REQ-018 | Random characters are dropped until the rest can be paid | Core logic with unit tests; month-end result card built (headless tested, not on a device) |
+| REQ-019 | No characters left: dissolved popover with OK, back to the title | Core logic with unit tests (`DissolveTests`); popover, game-over state and fresh New Game built (headless tested, not on a device) |

@@ -35,7 +35,8 @@ public sealed class GuildMember
     public CharacterStatus Status => Agent.Status;
 }
 
-public enum HireOutcome { Hired, NotEnoughGold }
+/// <summary>Hired; refused for gold; or refused because the guild is dissolved (the game is over).</summary>
+public enum HireOutcome { Hired, NotEnoughGold, GameOver }
 
 /// <summary>Result of <see cref="GuildState.TryHire"/>. <see cref="Shortfall"/> is fee minus gold when refused, else 0. <see cref="Member"/> is set when hired.</summary>
 public sealed record HireResult(HireOutcome Outcome, int Shortfall, GuildMember? Member)
@@ -73,6 +74,17 @@ public sealed class GuildState
     /// <summary>Raised after gold or the roster changed.</summary>
     public event Action? Changed;
 
+    /// <summary>
+    /// True once the roster has become empty after the game started: the no-characters lose condition (owner statement
+    /// 2026-12-29, docs/features/victory-and-rivals.md). This is the GameOver state; it never reverts. Checked after every
+    /// roster removal. Wounded, imprisoned and busy characters still count. A guild created with an empty roster is NOT
+    /// dissolved until a roster change empties it (chosen, owner may change).
+    /// </summary>
+    public bool IsDissolved { get; private set; }
+
+    /// <summary>Raised once, right after the removal that emptied the roster (after <see cref="Changed"/>).</summary>
+    public event Action? Dissolved;
+
     public GuildMember? Find(string id) => _roster.FirstOrDefault(m => m.Id == id);
 
     /// <summary>
@@ -84,6 +96,7 @@ public sealed class GuildState
     {
         ArgumentNullException.ThrowIfNull(candidate);
         ArgumentNullException.ThrowIfNull(id);
+        if (IsDissolved) return new HireResult(HireOutcome.GameOver, 0, null);
         if (Find(id) != null) throw new ArgumentException($"Id '{id}' is already on the roster.", nameof(id));
         if (candidate.Fee > Gold) return new HireResult(HireOutcome.NotEnoughGold, candidate.Fee - Gold, null);
 
@@ -120,7 +133,10 @@ public sealed class GuildState
         int i = _roster.FindIndex(m => m.Id == id);
         if (i < 0) return false;
         _roster.RemoveAt(i);
+        bool dissolve = _roster.Count == 0 && !IsDissolved;
+        if (dissolve) IsDissolved = true;
         Changed?.Invoke();
+        if (dissolve) Dissolved?.Invoke();
         return true;
     }
 

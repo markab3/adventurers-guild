@@ -130,7 +130,19 @@ Title screen (owner statement 2026-12-28; built with the choices below, chosen, 
 - New Game switches to the map view (the main screen, Map tab selected).
 - Continue Game does nothing. It is shown looking disabled (dimmed) but can still be pressed, with no effect (chosen).
 - The app display name (`project.godot`, so the window title) and the Android export preset label are "Underhanded Empire". The Android package id (`com.markab3.adventurersguild`), namespaces, solution and folder names are unchanged (item 1d in [open-questions.md](../notes/open-questions.md)).
-- No way back to the title from the game exists (open question below).
+- The only way back to the title is OK on the game-over popover (below). No menu button or Android back path exists (open question below).
+
+Game-over popover (owner statement 2026-12-29, verbatim; built, headless tested, **not tested on a device**; rules in [victory-and-rivals.md](victory-and-rivals.md)):
+
+> "Add the lose condition for the situation where you run out of characters. If you hit that point it should show a popover thing that says, "You no longer have any more characters and your guild is dissolved." Have an OK button and when you press it it goes back to the main menu"
+
+- "Main menu" is the Underhanded Empire title screen, the only menu that exists.
+- When the guild has no characters left, a modal popover (`DissolvedPopover.cs`) shows centred over everything: a stone panel with the exact text `You no longer have any more characters and your guild is dissolved.` and one OK button (56 px high), behind a dark scrim (72% black) that stops every touch, so the map, tabs and time controls cannot be used. The panel is 290 px wide so it fits 360 px phones (chosen).
+- It appears after any result card has been dismissed; if the month-end card that dropped the last character is showing, the popover comes immediately after it is dismissed (chosen, owner may change).
+- The game clock is forced to Paused and the time buttons do nothing while the game is over.
+- OK returns to the title (New Game, Continue Game). Continue Game stays a no-op. New Game starts a fresh game: gold 1,240, the six MOCK characters, 1 January 1312, clock paused, no running results.
+- The Android back button does nothing while the popover shows (chosen).
+- DEBUG (debug builds, marked for removal): `Keep one` and `Empty roster` buttons at the end of the Hires list.
 
 Everything else: TBD.
 
@@ -161,7 +173,7 @@ Not decided by the owner; do not invent answers:
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does when there is no save
 - Title screen art and music
 - Level-up screen: full screen or modal, and whether the tab bar stays visible (the owner stated only that Save and Cancel are pinned to the bottom)
-- Whether the player can return to the title screen from the game (e.g. a menu button or the Android back button); none exists
+- Whether the player can return to the title screen from the game other than by losing (e.g. a menu button or the Android back button); none exists (the Android back button does nothing on the game-over popover, chosen)
 - Whether the time controls stay visible when a mission dialog or other modal is open, on other screens, or hide, and what Pause means for the UI (nothing is paused today)
 - Where the time controls go if the status bar is meant to hold them after all (owner moved them over the map on 2026-12-28)
 - Package id, app name and repository rename for the new title (item 1d in [open-questions.md](../notes/open-questions.md))

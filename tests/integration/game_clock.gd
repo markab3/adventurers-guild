@@ -119,6 +119,11 @@ func test_clock() -> void:
 	check("GC-12", on_map == "5 February 1312" and on_guild == "8 February 1312", "Guild tab: '%s' -> '%s' (clock keeps running)" % [on_map, on_guild])
 
 	# Year rollover through the real scene: 365 days from the start is 1 January 1313.
+	# A year of month-end wages would empty the MOCK purse, dissolve the guild (game over) and lock the clock at Paused
+	# (docs/features/victory-and-rivals.md); this case is about the date, so the DEBUG gold control makes the guild rich first.
+	var debug_input: LineEdit = scene.get_node("%HiresScreen").find_child("DebugGoldInput", true, false)
+	debug_input.text = "1000000"
+	scene.get_node("%HiresScreen").find_child("DebugGoldSet", true, false).emit_signal("pressed")
 	scene.SetSpeed(2)
 	run_seconds(scene, 180)   # 360 days
 	run_seconds(scene, 0)

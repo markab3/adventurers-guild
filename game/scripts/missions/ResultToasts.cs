@@ -53,6 +53,17 @@ public partial class ResultToasts : Control
     /// <summary>Month-end results waiting behind a mission result card or another month-end card.</summary>
     public int QueuedMonthCards => _monthQueue.Count;
 
+    /// <summary>True when no result card is showing and none is queued.</summary>
+    public bool IsClear => Cards.Count == 0 && MonthCards.Count == 0 && _monthQueue.Count == 0;
+
+    /// <summary>Raised when a dismissal leaves no card showing and none queued (the game-over popover waits for this).</summary>
+    public event System.Action? Cleared;
+
+    void NotifyIfClear()
+    {
+        if (IsClear) Cleared?.Invoke();
+    }
+
     /// <summary>Same as <see cref="QueuedMonthCards"/>, callable from the GDScript integration tests (they cannot read C# properties).</summary>
     public int QueuedMonthCardCount() => _monthQueue.Count;
 
@@ -134,6 +145,7 @@ public partial class ResultToasts : Control
             _stack.RemoveChild(card);
             card.QueueFree();
             ShowNextMonthCard();
+            NotifyIfClear();
         };
         box.AddChild(ok);
         return card;
@@ -205,6 +217,7 @@ public partial class ResultToasts : Control
             _stack.RemoveChild(card);
             card.QueueFree();
             ShowNextMonthCard();   // a month-end card that waited behind the mission results
+            NotifyIfClear();
         };
         box.AddChild(ok);
         return card;

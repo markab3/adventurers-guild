@@ -137,7 +137,8 @@ Owner-stated (verbatim in [guild-finances.md](../features/guild-finances.md)): t
 | `GuildState.Roster` | List of `GuildMember`, in the order they joined |
 | `GuildMember` | `Id`, `Name`, `Role`, `PortraitId`, ability scores, `MonthlyWage` and a `MissionAgent` (status and progression, see above). Wage and scores come from the hire candidate (MOCK values) |
 | `GuildState.TotalMonthlyWages` | Sum of `MonthlyWage` over the whole roster, whatever the status |
-| `HireResult` | `Hired` or `NotEnoughGold` with `Shortfall` (fee minus gold) and the new member |
+| `GuildState.IsDissolved` / `Dissolved` | True once a removal leaves the roster empty (never before any change, never reverts); the event fires once. The GameOver state: `TimeState.Lock()`, runner discards missions, no month end, hiring refused (2026-12-29, REQ-019) |
+| `HireResult` | `Hired`, `NotEnoughGold` with `Shortfall` (fee minus gold), or `GameOver` (guild dissolved); and the new member |
 | `MonthEndResult` | `Month`, `Year` (the month paid for), `TotalDue` (before dropping), `Dropped` (members, in drop order), `TotalPaid`, `GoldBefore`, `GoldAfter`, `RosterEmpty` |
 
 `MissionRunner` holds no gold: it credits rewards to the `GuildState` it is given. In the game, `MockData.Guild` holds the `GuildState`, `MockData.Characters` are UI views of its roster, and `MissionPlay.Begin` wires `MonthEnd` to the clock.

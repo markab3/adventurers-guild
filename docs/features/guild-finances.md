@@ -12,7 +12,7 @@ Verbatim (owner, 2026-12-29):
 
 > "If it is not already implemented I want to implement the actual data behind your guild. I want to have the gold that you have in your coffers be an actual value and when you hire someone it should decrease from the available gold. At the end of the month it should deduct the amount that your characters demand. If you don't have enough gold to pay everyone, pick a character at random and drop them from the list until you can afford to pay everyone you have"
 
-Earlier owner statements that still apply (2026-12-25): "Characters must be paid at the end of each month." and "If you can't pay your characters they might leave at the end of the month." (the 2026-12-29 statement defines the rule: random characters are dropped until the rest can be paid). Lose condition (owner, [victory-and-rivals.md](victory-and-rivals.md), REQ-004): no characters OR no holdings. It is **not built**, but paying can empty the roster (see Edge Cases).
+Earlier owner statements that still apply (2026-12-25): "Characters must be paid at the end of each month." and "If you can't pay your characters they might leave at the end of the month." (the 2026-12-29 statement defines the rule: random characters are dropped until the rest can be paid). Lose condition (owner, [victory-and-rivals.md](victory-and-rivals.md), REQ-004): no characters OR no holdings. The no-characters half is **built** (2026-12-29, REQ-019): paying can empty the roster, and then the guild is dissolved (see Edge Cases and [victory-and-rivals.md](victory-and-rivals.md)); the no-holdings half is not built.
 
 ## Requirements Satisfied
 
@@ -46,7 +46,7 @@ Code: `Main.cs` (status bar), `HiresScreen.cs`, `GuildScreen.cs`, `ResultToasts.
 - **Status bar:** `GOLD 1,240` is the live gold; it changes on hire, mission reward and month end. The bracket next to it, `(-380)`, is the **total monthly wages due** from the roster (the next month end's bill), not a loss. The compact form is kept so it fits 360 and 390 px phones. With an **empty roster it shows `(-0)`** (chosen: the bracket is kept so the bar does not change shape).
 - **Hires screen:** the header (right side, where "Refreshes next month" was) shows `Your gold: N`; the "Refreshes next month" note moved to the footnote. Hire calls `TryHire`. On success the candidate leaves the list, joins the roster (Guild screen) and the gold drops by the fee. When gold is below the fee the Hire button is **disabled** (greyed) and a warning line directly **above it** reads `Not enough gold (need N)`, N being the candidate's fee (chosen reading of "need N"; the card text also gave "Not enough gold, need N", the docs' form with the bracket was kept). Gold equal to the fee allows the hire. The list refreshes at once when gold changes.
 - **Guild screen header:** `N agents, X gold per month` with X = `GuildState.TotalMonthlyWages`; it follows hires and month-end drops.
-- **Month-end result card:** on the first day of a new month a stone card (same style, stack position and Dismiss button as a mission result card, also on any tab) shows `Wages paid for <Month> <Year>: <amount>` (the month that ended, the amount actually paid after any drops, thousands separator), then for each dropped character, in the order dropped, their **portrait** and `<Name> left the guild: wages could not be paid`, then `Gold before: A, after: B`; when the roster is empty after paying it adds `The guild has no characters left.` (plain statement only; the lose condition is not built). The title is gold when nobody was dropped and warning-coloured otherwise.
+- **Month-end result card:** on the first day of a new month a stone card (same style, stack position and Dismiss button as a mission result card, also on any tab) shows `Wages paid for <Month> <Year>: <amount>` (the month that ended, the amount actually paid after any drops, thousands separator), then for each dropped character, in the order dropped, their **portrait** and `<Name> left the guild: wages could not be paid`, then `Gold before: A, after: B`; when the roster is empty after paying it adds `The guild has no characters left.` (this card is shown first; the game-over popover follows it, see [victory-and-rivals.md](victory-and-rivals.md)). The title is gold when nobody was dropped and warning-coloured otherwise.
 - **Queueing:** the card never shows while a mission result card is showing. It waits in a queue and appears when the last mission card is dismissed; one month-end card shows at a time, further ones wait behind it.
 - **The game keeps running** while the card shows (the owner did not ask for a pause; chosen, owner may change). Nothing pauses the clock.
 - **DEBUG control (temporary, REMOVE):** debug builds (`OS.IsDebugBuild`) show a "DEBUG: set guild gold" number box with a "Set gold" button at the end of the Hires list. It sets the gold to the typed value (0 or more) through `GuildState.AddGold`/`Pay`, so the greyed Hire and the month-end drops can be tried on a phone. Marked `DEBUG-ONLY` in `HiresScreen.cs`; never shown in a release export.
@@ -59,7 +59,7 @@ See [data-model.md](../design/data-model.md) "Guild state".
 ## Edge Cases
 
 - Gold exactly equal to the total: nobody is dropped and gold becomes 0.
-- Gold 0 or too low for anyone: every character is dropped, the roster becomes empty, gold stays at its value (never negative). `MonthEndResult.RosterEmpty` is true. The lose condition (no characters) is **not built**; nothing ends the game today.
+- Gold 0 or too low for anyone: every character is dropped, the roster becomes empty, gold stays at its value (never negative). `MonthEndResult.RosterEmpty` is true. The guild is then dissolved: `GuildState.IsDissolved`, the game-over state, the popover and the way back to the title are in [victory-and-rivals.md](victory-and-rivals.md). Hiring is refused (`HireOutcome.GameOver`) from then on, and there are no further month ends. Note: with the MOCK numbers and no income the starting gold covers only a few months of wages, so a long game ends this way.
 - An empty roster owes nothing.
 - Wounded and imprisoned characters recover on their date as before; a dropped one is no longer tracked.
 - Two month ends in one jump of the date pay twice, in order; the second sees the gold left by the first.
@@ -70,7 +70,7 @@ Not decided by the owner; do not invent answers (mirrored in [open-questions.md]
 
 - Starting gold; the real wage and fee values
 - Whether the player gets a warning before month end, and whether dropping can be avoided
-- What happens at zero characters (lose condition not built)
+- What happens at zero characters beyond the built popover and return to the title (summary or score screen, save data: see [victory-and-rivals.md](victory-and-rivals.md))
 - Whether wages apply to imprisoned and wounded characters (chosen: yes)
 - What a dropped character on a mission does to the mission (chosen: it continues, or ends with no outcome when empty)
 - Month length in game days (calendar months were chosen)
