@@ -122,9 +122,11 @@ Numbers, thresholds, durations, costs, risk and outcomes: TBD.
 
 Implemented so far (UI card 4): only the owner-stated eligibility rules (Pickpocket needs Thievery 1+ (chosen replacement for Pickpocketing, see above); away or injured characters cannot be sent) in `MissionEligibility` (Core). Team sizes shown in the mission dialog are MOCK placeholders, not the TBD values above.
 
+Built (mission logic card, 2026-12-28): the mission model, coverage, character status and runner as pure Core logic with xUnit tests; ALL numbers are MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json` (durations in game days, chances, rewards, team sizes, failure weights, recovery days, control loss, extra-character bonus: none owner-stated). The UI (assignment dialog, Send) is **not yet wired** to it; the dialog still uses `MissionEligibility` and MOCK status. See [data-model.md](../design/data-model.md) "Built as Core logic".
+
 ## Data
 
-TBD (see [data-model.md](../design/data-model.md))
+See [data-model.md](../design/data-model.md) ("Missions, active missions and character status").
 
 ## Edge Cases
 
