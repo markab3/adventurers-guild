@@ -38,96 +38,54 @@ public static class MockData
     /// <summary>MOCK: number of intel pips drawn.</summary>
     public const int IntelPipCount = 6;
 
-    public enum Owner { Neutral, You, Rival, Unknown }
-
-    public sealed record Rival(string Id, string Name, string Color);
-
-    /// <summary>A mission row. Availability and requirement text are MOCK, not rules.</summary>
-    public sealed record Mission(string Name, string Requirement, bool Locked);
-
-    /// <param name="RivalId">Owner is Rival: which rival (last known information).</param>
-    /// <param name="AgeMonth">Month the information was last obtained (rival districts only).</param>
-    public sealed record DistrictState(
-        Owner Owner, int Control, int Intel, string? RivalId, int? AgeMonth,
-        string Bonus, bool IsHeadquarters, Mission[] Missions);
-
-    public static readonly Rival[] Rivals =
+    /// <summary>
+    /// MOCK guilds: the player first, then the three rival guilds (owner 2026-12-29: "The number of enemy guilds is fine").
+    /// Names and colours are MOCK. Which districts they start in is NOT fixed any more: <see cref="NewGameGenerator"/> draws them.
+    /// </summary>
+    public static readonly GuildDefinition[] Guilds =
     {
+        new(PlayerId, "Your guild", PlayerColor),
         new("crimson", "Crimson Hand", "c0392b"),
         new("serpent", "Silver Serpents", "3f9a52"),
         new("syndic", "Iron Syndicate", "3d78b8"),
     };
 
-    public static Rival? FindRival(string? id) => Rivals.FirstOrDefault(r => r.Id == id);
+    /// <summary>Id of the player's guild in the world.</summary>
+    public const string PlayerId = "player";
+
+    /// <summary>The three rival guilds (everything after the player).</summary>
+    public static IEnumerable<GuildDefinition> Rivals => Guilds.Skip(1);
+
+    /// <summary>MOCK: control a guild has in its own starting district (above <see cref="ControlThreshold"/>, so it counts as territory).</summary>
+    public const int StartingControl = 60;
+
+    /// <summary>MOCK: characters each guild starts with. Owner: "four characters".</summary>
+    public const int StartingCharacters = 4;
+
+    /// <summary>
+    /// MOCK seed of the world the running game uses until the New Game wiring card draws a fresh seed from the system clock
+    /// at each New Game (docs/features/new-game.md). Tests of the generator use their own fixed seeds.
+    /// </summary>
+    public const int WorldSeed = 1;
+
+    /// <summary>MOCK numbers of the world: territory threshold, control scale, intel pips, intel level that reveals an owner.</summary>
+    public static readonly WorldSettings WorldSettings = new(ControlThreshold, ControlMax, IntelPipCount);
 
     const string PlaceholderBonus = "(bonus by district type, TBD)";
 
-    static Mission[] BasicMissions() => new[]
+    /// <summary>MOCK text of the bonus a controlled district gives, by district type (no bonus rule exists).</summary>
+    public static string BonusFor(District district) => district.DistrictType switch
     {
-        new Mission("Gather Intel", "No minimum", false),
-        new Mission("Pickpocket", "No minimum", false),
+        "Slums" => "Recruitment opportunities each month",
+        "Market" => "Money each month (amount TBD)",
+        "Docks" => "Contraband items each month",
+        _ => PlaceholderBonus,
     };
 
-    /// <summary>MOCK state by district id (ids from game/data/mock_city_districts.json).</summary>
-    public static readonly IReadOnlyDictionary<string, DistrictState> Districts =
-        new Dictionary<string, DistrictState>
-        {
-            ["thieves_warren"] = new(Owner.You, 95, 5, null, null, "Your headquarters", true, new[]
-            {
-                new Mission("Patrol", "No minimum", false),
-                new Mission("Fence Items", "Needs items in a storehouse", false),
-            }),
-            ["slums"] = new(Owner.You, 72, 4, null, null, "Recruitment opportunities each month", false, new[]
-            {
-                new Mission("Gather Intel", "No minimum", false),
-                new Mission("Pickpocket", "No minimum", false),
-                new Mission("Patrol", "No minimum", false),
-                new Mission("Bribe Guards", "Needs Control 10+", false),
-                new Mission("Root Out Enemy Holding", "Needs Intel 3+", false),
-            }),
-            ["warehouse_row"] = new(Owner.You, 58, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-            ["tanneries"] = new(Owner.You, 40, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-            ["market_square"] = new(Owner.You, 18, 2, null, null, "Money each month (amount TBD)", false, new[]
-            {
-                new Mission("Pickpocket", "No minimum", false),
-                new Mission("Gather Intel", "No minimum", false),
-                new Mission("Bribe Guards", "Needs Control 10+", false),
-                new Mission("Shakedown", "Needs high Control (TBD)", true),
-                new Mission("Blackmail", "Needs very high Intel (TBD)", true),
-                new Mission("Patrol", "Needs Control 10+", false),
-            }),
-            ["docks"] = new(Owner.Rival, 0, 1, "crimson", 2, "Contraband items each month", false, new[]
-            {
-                new Mission("Gather Intel", "No minimum", false),
-                new Mission("Make Contact with Supplier", "Needs Control 20+", true),
-                new Mission("Smuggle Contraband", "Needs a supplier contact", true),
-                new Mission("Tail Agent", "Needs Intel 2+", true),
-            }),
-            ["temple_district"] = new(Owner.Rival, 0, 0, "serpent", 3, PlaceholderBonus, false, BasicMissions()),
-            ["museum_quarter"] = new(Owner.Rival, 0, 0, "syndic", 1, PlaceholderBonus, false, BasicMissions()),
-            ["noble_quarter"] = new(Owner.Unknown, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-            ["graveyard"] = new(Owner.Neutral, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-            ["barracks"] = new(Owner.Neutral, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-            // The larger map (2026-12-28): more MOCK states spread over the districts. Districts without
-            // an entry are neutral (see StateFor).
-            ["beggars_row"] = new(Owner.You, 33, 1, null, null, PlaceholderBonus, false, BasicMissions()),
-            ["dyers_lane"] = new(Owner.You, 12, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-            ["shipyards"] = new(Owner.Rival, 0, 0, "crimson", 3, PlaceholderBonus, false, BasicMissions()),
-            ["customs_quay"] = new(Owner.Rival, 0, 0, "crimson", 2, PlaceholderBonus, false, BasicMissions()),
-            ["cathedral_close"] = new(Owner.Rival, 0, 0, "serpent", 4, PlaceholderBonus, false, BasicMissions()),
-            ["fish_market"] = new(Owner.Rival, 0, 0, "serpent", 2, PlaceholderBonus, false, BasicMissions()),
-            ["scholars_court"] = new(Owner.Rival, 0, 0, "syndic", 2, PlaceholderBonus, false, BasicMissions()),
-            ["gilded_row"] = new(Owner.Rival, 0, 0, "syndic", 1, PlaceholderBonus, false, BasicMissions()),
-            ["bathhouse_row"] = new(Owner.Rival, 0, 0, "syndic", 3, PlaceholderBonus, false, BasicMissions()),
-            ["theatre_quarter"] = new(Owner.Unknown, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-            ["old_wall_gate"] = new(Owner.Unknown, 0, 0, null, null, PlaceholderBonus, false, BasicMissions()),
-        };
+    static CityMap? _city;
 
-    /// <summary>MOCK state for an id, or a neutral placeholder when the id has no entry.</summary>
-    public static DistrictState StateFor(string id) =>
-        Districts.TryGetValue(id, out var s)
-            ? s
-            : new DistrictState(Owner.Neutral, 0, 0, null, null, PlaceholderBonus, false, BasicMissions());
+    /// <summary>The city, read from <see cref="DistrictFile"/> (geometry, names and district types are data, not code).</summary>
+    public static CityMap City => _city ??= CityMap.FromJson(Godot.FileAccess.GetFileAsString(DistrictFile));
 
     // ---- Characters (MOCK) ----
     // Names, roles, skill levels and wages below are placeholders from the mockups. A character's mission status is
@@ -236,8 +194,8 @@ public static class MockData
 
     // ---- Mission play (MOCK) ----
     // Mission definitions (names, skill requirements, team sizes, durations, rewards, chances) are MOCK data in
-    // src/AdventurersGuild.Core/Data/mock_missions.json (Core: MissionCatalogue). Which missions a district lists,
-    // and whether they are locked, stays in this file (Districts above). Status (Busy, Wounded, Imprisoned) lives on
+    // src/AdventurersGuild.Core/Data/mock_missions.json (Core: MissionCatalogue). Which missions a district lists is derived from it (Core MissionAvailability),
+    // and whether they are locked comes from the catalogue's MOCK minimums and the world's control and intel. Status (Busy, Wounded, Imprisoned) lives on
     // Character.Agent and is changed by the mission runner (see AdventurersGuild.Missions.MissionPlay).
 
     /// <summary>MOCK: random seed of the mission runner, so a new game plays out the same way each time.</summary>
@@ -311,32 +269,17 @@ public static class MockData
         if (result.Hired) Hires.Remove(h);
         return result;
     }
+    // ---- New Game (MOCK) ----
 
-    // ---- Holdings (MOCK) ----
+    /// <summary>
+    /// The inputs of <see cref="NewGameGenerator"/>: the city, the MOCK guilds, the MOCK name, role, stat and skill pools,
+    /// four characters per guild, MOCK starting control and the MOCK starting gold. Holdings: the player's only holding is the
+    /// headquarters (no storehouses; the owner said they can come later).
+    /// </summary>
+    public static NewGameSettings NewGameSettings => new(
+        City, WorldSettings, Guilds, HirePool, StartingCharacters, StartingControl, Gold,
+        ExtraHireCount, ExtraHireSource, BaseHireSource);
 
-    /// <summary>MOCK building. Kind is "Headquarters" or "Storehouse". Slot counts are placeholders, not a capacity rule.</summary>
-    public sealed record Building(string Id, string Kind, string Name, string District, int SlotsUsed, int SlotsTotal, IReadOnlyList<InventoryItem> Items);
-
-    /// <summary>MOCK inventory line: item name and count.</summary>
-    public sealed record InventoryItem(string Name, int Count);
-
-    /// <summary>MOCK buildings: a headquarters and two storehouses, with placeholder inventories.</summary>
-    public static readonly IReadOnlyList<Building> Buildings = new[]
-    {
-        new Building("hq", "Headquarters", "Thieves' Warren", "Thieves' Warren district", 0, 0, Array.Empty<InventoryItem>()),
-        new Building("store_slums", "Storehouse", "Storehouse", "Slums", 14, 40, new[]
-        {
-            new InventoryItem("Pouch of coin", 5),
-            new InventoryItem("Smuggled spirits (contraband)", 6),
-            new InventoryItem("Lockpick set", 4),
-            new InventoryItem("Silver candlesticks", 2),
-            new InventoryItem("Forged writ", 1),
-            new InventoryItem("Stolen ledger", 1),
-        }),
-        new Building("store_warehouse", "Storehouse", "Storehouse", "Warehouse Row", 3, 40, new[]
-        {
-            new InventoryItem("Crate of cloth", 3),
-            new InventoryItem("Barrel of lamp oil", 2),
-        }),
-    };
+    /// <summary>Generates a world for a seed (see <see cref="NewGameGenerator"/>).</summary>
+    public static NewGame GenerateWorld(int seed) => NewGameGenerator.Generate(seed, NewGameSettings);
 }

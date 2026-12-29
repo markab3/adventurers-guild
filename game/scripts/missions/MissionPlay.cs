@@ -46,7 +46,9 @@ public static class MissionPlay
         _districtNames.Clear();
         _districts.Clear();
         MockData.ResetCharacters();
-        _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild);
+        _world = MockData.GenerateWorld(MockData.WorldSeed).World;
+        _world.Attach(clock);   // refreshes the intel snapshots on each day
+        _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild, _world);
         _runner.MissionFinished += r => Finished?.Invoke(r);
         _runner.MissionCancelled += _ => Changed?.Invoke();
         _runner.Attach(clock);
@@ -78,6 +80,7 @@ public static class MissionPlay
         _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild);
         _districtNames.Clear();
         _districts.Clear();
+        _world = null;
     }
 
     /// <summary>The mission with this name, or null when the MOCK catalogue has none.</summary>
@@ -128,15 +131,30 @@ public static class MissionPlay
         st.Until is { } until ? $"{MissionProgress.Days(MissionProgress.DaysUntil(until, Today))} left" : "time unknown";
 
     /// <summary>
-    /// District control after missions: the MOCK control value minus control lost through failed missions (never below 0).
-    /// Only the control number changes; owner, intel and the rest stay MOCK.
+    /// What the map and action pane show of a district: what the player may see of it (Visibility, the intel
+    /// rule), the player's own control and intel there, the headquarters marker, the MOCK bonus text and the mission list
+    /// derived from the catalogue. Built from the <see cref="World"/>; holds no rules.
     /// </summary>
-    public static MockData.DistrictState StateFor(string districtId)
+    public sealed record DistrictView(
+        District District, DistrictVisibility Visibility, int PlayerControl, int Intel, bool IsHeadquarters,
+        string Bonus, IReadOnlyList<MissionOffer> Missions);
+
+    public static DistrictView ViewOf(District district)
     {
-        var s = MockData.StateFor(districtId);
-        int lost = _runner.ControlLost(districtId);
-        return lost == 0 ? s : s with { Control = Math.Max(0, s.Control - lost) };
+        var w = World;
+        bool hq = w.Player.Headquarters?.DistrictId == district.Id;
+        return new DistrictView(district, WorldState.VisibleDistrictInfo(w, district),
+            w.ControlOf(w.Player.Id, district.Id), w.IntelOf(district.Id), hq,
+            MockData.BonusFor(district), MissionAvailability.For(Catalogue, w, district));
     }
+
+    static WorldState? _world;
+
+    /// <summary>
+    /// The world of the running game: districts, guilds, control, intel and snapshots (Core <see cref="WorldState"/>).
+    /// Generated from the MOCK seed until the New Game wiring card draws a fresh seed; <see cref="Begin"/> regenerates it.
+    /// </summary>
+    public static WorldState World => _world ??= MockData.GenerateWorld(MockData.WorldSeed).World;
 
     /// <summary>The gold shown in the status bar: the Core guild state's gold (MOCK start, hire fees, rewards, month-end wages).</summary>
     public static int Gold => MockData.Guild.Gold;

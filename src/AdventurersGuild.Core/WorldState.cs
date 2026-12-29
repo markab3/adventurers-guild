@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AdventurersGuild.Core;
+
+/// <summary>
+/// MOCK-valued numbers the world needs. Core holds no defaults (none is a game rule); the caller supplies them
+/// (<c>MockData</c> in the game project, a test-only instance in the unit tests).
+/// </summary>
+/// <param name="ControlThreshold">Control at or above which a district counts as territory (MOCK).</param>
+/// <param name="ControlMax">Top of the control scale (MOCK).</param>
+/// <param name="IntelMax">Highest intel level, the number of intel pips (MOCK).</param>
+/// <param name="IntelToKnowOwner">Intel level in a district needed to see who controls it (chosen: 1; owner stated only that "a level of intel" is needed).</param>
+public sealed record WorldSettings(int ControlThreshold, int ControlMax, int IntelMax, int IntelToKnowOwner = 1);
+
+/// <summary>Display identity of a guild: id, name and colour id (a hex colour string). Names and colours are MOCK.</summary>
+public sealed record GuildDefinition(string Id, string Name, string ColorId);
+
+/// <summary>A holding of a guild. The only kind in this version is the headquarters (owner: "a single holding ... called your headquarters").</summary>
+public sealed record Holding(string Id, string Kind, string Name, string DistrictId)
+{
+    public const string HeadquartersKind = "Headquarters";
+    public const string HeadquartersName = "Headquarters";
+}
+
+/// <summary>
+/// One guild in the world: the player's or a rival's. Characters, the districts it holds as territory and its
+/// holdings. Rival gold is not modelled. For the player <see cref="State"/> carries gold and the roster.
+/// </summary>
+public sealed class GuildRecord
+{
+    readonly List<GuildMember> _characters;
+    readonly List<string> _territories = new();
+    readonly List<Holding> _holdings = new();
+
+    public GuildRecord(GuildDefinition definition, bool isPlayer, IEnumerable<GuildMember> characters, GuildState? state = null)
+    {
+        Definition = definition ?? throw new ArgumentNullException(nameof(definition));
+        IsPlayer = isPlayer;
+        _characters = characters.ToList();
+        State = state;
+    }
+
+    public GuildDefinition Definition { get; }
+    public string Id => Definition.Id;
+    public string Name => Definition.Name;
+    public string ColorId => Definition.ColorId;
+    public bool IsPlayer { get; }
+    /// <summary>The player's gold and roster; null for a rival (rival gold is not modelled).</summary>
+    public GuildState? State { get; }
+    /// <summary>The guild's characters (the live roster for the player).</summary>
+    public IReadOnlyList<GuildMember> Characters => State?.Roster ?? _characters;
+    /// <summary>District ids this guild holds as territory.</summary>
+    public IReadOnlyList<string> Territories => _territories;
+    public IReadOnlyList<Holding> Holdings => _holdings;
+    public Holding? Headquarters => _holdings.FirstOrDefault(h => h.Kind == Holding.HeadquartersKind);
+
+    internal void AddTerritory(string districtId) { if (!_territories.Contains(districtId)) _territories.Add(districtId); }
+    internal void AddHolding(Holding h) => _holdings.Add(h);
+}
+
+/// <summary>What the player's intel lets them see of a district: one of <see cref="Known"/> or <see cref="Unknown"/>.</summary>
+public abstract record DistrictVisibility
+{
+    private DistrictVisibility() { }
+
+    /// <summary>
+    /// The owner (a guild id, or null for nobody), the control value and how many game days old the information is
+    /// (0 = current: your own territory, or a snapshot taken today).
+    /// </summary>
+    public sealed record Known(string? OwnerGuildId, int Control, int AgeDays) : DistrictVisibility;
+
+    /// <summary>No information: the player has too little intel and no snapshot exists.</summary>
+    public sealed record Unknown : DistrictVisibility;
+}
+
+/// <summary>The last information the player obtained about a district, and the game date it was taken.</summary>
+public sealed record DistrictSnapshot(string? OwnerGuildId, int Control, GameDate TakenOn);
+
+/// <summary>
+/// The real state of the world: the district list (from the city data), every guild with its characters,
+/// territories and holdings, each guild's control per district and the player's intel per district, plus the
+/// snapshot store behind the intel visibility rule (docs/features/city-map.md, docs/features/new-game.md).
+/// Plain C#, no Godot. Rivals do not act in this version, so rival territory does not change.
+/// </summary>
+public sealed class WorldState
+{
+    readonly Dictionary<string, GuildRecord> _guildsById = new(StringComparer.Ordinal);
+    // district id -> guild id -> control. Absent means 0.
+    readonly Dictionary<string, Dictionary<string, int>> _control = new(StringComparer.Ordinal);
+    readonly Dictionary<string, int> _intel = new(StringComparer.Ordinal);
+    readonly Dictionary<string, DistrictSnapshot> _snapshots = new(StringComparer.Ordinal);
+
+    public WorldState(CityMap map, WorldSettings settings, IEnumerable<GuildRecord> guilds, int seed, GameDate today)
+    {
+        Map = map ?? throw new ArgumentNullException(nameof(map));
+        Settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        Seed = seed;
+        Today = today;
+        Guilds = guilds.ToList();
+        foreach (var g in Guilds)
+            if (!_guildsById.TryAdd(g.Id, g)) throw new ArgumentException($"Duplicate guild id '{g.Id}'.");
+        if (Guilds.Count(g => g.IsPlayer) != 1) throw new ArgumentException("Exactly one guild must be the player's.");
+        Player = Guilds.First(g => g.IsPlayer);
+    }
+
+    public CityMap Map { get; }
+    public WorldSettings Settings { get; }
+    /// <summary>The seed this world was generated from (shown in the DEBUG panel by the UI card).</summary>
+    public int Seed { get; }
+    /// <summary>The current game date as last told to the world (<see cref="RefreshSnapshots"/>).</summary>
+    public GameDate Today { get; private set; }
+    public IReadOnlyList<District> Districts => Map.Districts;
+    public IReadOnlyList<GuildRecord> Guilds { get; }
+    public GuildRecord Player { get; }
+    public IEnumerable<GuildRecord> Rivals => Guilds.Where(g => !g.IsPlayer);
+
+    public GuildRecord? FindGuild(string? id) => id != null && _guildsById.TryGetValue(id, out var g) ? g : null;
+
+    District Require(string districtId) =>
+        Map.Find(districtId) ?? throw new ArgumentException($"Unknown district '{districtId}'.", nameof(districtId));
+
+    // ---- Control and territory ----
+
+    /// <summary>The control a guild has in a district (0 when none).</summary>
+    public int ControlOf(string guildId, string districtId) =>
+        _control.TryGetValue(districtId, out var m) && m.TryGetValue(guildId, out var v) ? v : 0;
+
+    public void SetControl(string guildId, string districtId, int control)
+    {
+        Require(districtId);
+        if (!_guildsById.ContainsKey(guildId)) throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId));
+        if (!_control.TryGetValue(districtId, out var m)) _control[districtId] = m = new Dictionary<string, int>(StringComparer.Ordinal);
+        m[guildId] = Math.Clamp(control, 0, Settings.ControlMax);
+    }
+
+    /// <summary>Lowers the player's control in a district by <paramref name="amount"/> (never below 0): a failed mission's control loss.</summary>
+    public void LoseControl(string districtId, int amount)
+    {
+        if (amount <= 0) return;
+        SetControl(Player.Id, districtId, ControlOf(Player.Id, districtId) - amount);
+    }
+
+    /// <summary>Gives a guild a district as territory with a starting control value. Throws when another guild already holds it.</summary>
+    public void GrantTerritory(string guildId, string districtId, int control)
+    {
+        Require(districtId);
+        var owner = OwnerOf(districtId);
+        if (owner != null && owner.Id != guildId) throw new InvalidOperationException($"District '{districtId}' already belongs to {owner.Name}.");
+        var g = FindGuild(guildId) ?? throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId));
+        g.AddTerritory(districtId);
+        SetControl(guildId, districtId, control);
+    }
+
+    /// <summary>Adds a holding to a guild (the headquarters at the start).</summary>
+    public void AddHolding(string guildId, Holding holding)
+    {
+        Require(holding.DistrictId);
+        (FindGuild(guildId) ?? throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId))).AddHolding(holding);
+    }
+
+    /// <summary>The guild holding the district as territory, or null. At most one guild ever does.</summary>
+    public GuildRecord? OwnerOf(string districtId) => Guilds.FirstOrDefault(g => g.Territories.Contains(districtId));
+
+    /// <summary>The control shown for a district: the owner's control, else the highest control any guild has (0 when none).</summary>
+    public int ShownControl(string districtId)
+    {
+        var owner = OwnerOf(districtId);
+        if (owner != null) return ControlOf(owner.Id, districtId);
+        return Guilds.Select(g => ControlOf(g.Id, districtId)).DefaultIfEmpty(0).Max();
+    }
+
+    // ---- Intel and snapshots ----
+
+    /// <summary>The player's intel level in a district, 0..<see cref="WorldSettings.IntelMax"/>.</summary>
+    public int IntelOf(string districtId) => _intel.TryGetValue(districtId, out var v) ? v : 0;
+
+    /// <summary>Sets intel directly (tests, future features). No snapshot is taken; see <see cref="RaiseIntel"/>.</summary>
+    public void SetIntel(string districtId, int intel)
+    {
+        Require(districtId);
+        _intel[districtId] = Math.Clamp(intel, 0, Settings.IntelMax);
+    }
+
+    /// <summary>
+    /// Raises the player's intel in a district by <paramref name="amount"/>, capped at <see cref="WorldSettings.IntelMax"/>
+    /// (a successful Gather Intel mission raises it by 1). Once intel reaches the revealing level the snapshot is taken on
+    /// the spot, dated <paramref name="today"/>. Returns the new level.
+    /// </summary>
+    public int RaiseIntel(string districtId, int amount, GameDate today)
+    {
+        Require(districtId);
+        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        if (today.DaysSinceStart > Today.DaysSinceStart) Today = today;
+        SetIntel(districtId, IntelOf(districtId) + amount);
+        if (IntelOf(districtId) >= Settings.IntelToKnowOwner) TakeSnapshot(districtId, today);
+        return IntelOf(districtId);
+    }
+
+    /// <summary>The stored snapshot for a district, or null when none has been taken.</summary>
+    public DistrictSnapshot? SnapshotOf(string districtId) => _snapshots.TryGetValue(districtId, out var s) ? s : null;
+
+    void TakeSnapshot(string districtId, GameDate on) =>
+        _snapshots[districtId] = new DistrictSnapshot(OwnerOf(districtId)?.Id, ShownControl(districtId), on);
+
+    /// <summary>
+    /// Called on each game day (hook up with <see cref="Attach"/>): records the date and refreshes the snapshot of every
+    /// district where the player's intel is at the revealing level or more. Districts with less intel keep what they had
+    /// (nothing, since intel does not decay in this version).
+    /// </summary>
+    public void RefreshSnapshots(GameDate today)
+    {
+        Today = today;
+        foreach (var d in Map.Districts)
+            if (IntelOf(d.Id) >= Settings.IntelToKnowOwner) TakeSnapshot(d.Id, today);
+    }
+
+    /// <summary>Subscribes <see cref="RefreshSnapshots"/> to the clock's DayAdvanced notification.</summary>
+    public void Attach(GameClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        clock.DayAdvanced += RefreshSnapshots;
+    }
+
+    /// <summary>
+    /// What the player may see of a district. Your own territory is always known and current. Otherwise the district is
+    /// known when your intel there is at the revealing level and a snapshot exists (shown with its age); else Unknown.
+    /// Pure: reads the world, changes nothing.
+    /// </summary>
+    public static DistrictVisibility VisibleDistrictInfo(WorldState world, District district)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(district);
+        var owner = world.OwnerOf(district.Id);
+        if (owner != null && owner.IsPlayer)
+            return new DistrictVisibility.Known(owner.Id, world.ControlOf(owner.Id, district.Id), 0);
+        if (world.IntelOf(district.Id) >= world.Settings.IntelToKnowOwner && world.SnapshotOf(district.Id) is { } s)
+            return new DistrictVisibility.Known(s.OwnerGuildId, s.Control, Math.Max(0, world.Today.DaysSinceStart - s.TakenOn.DaysSinceStart));
+        return new DistrictVisibility.Unknown();
+    }
+}

@@ -1,5 +1,6 @@
 using AdventurersGuild.Core;
 using AdventurersGuild.Mock;
+using AdventurersGuild.Missions;
 using AdventurersGuild.Ui;
 using Godot;
 
@@ -9,7 +10,7 @@ namespace AdventurersGuild.Map;
 /// The bottom action pane of the map screen. Shows an overview hint until a district is selected,
 /// then: name, type tag, control bar with threshold tick, intel pips, controlled-bonus line and the
 /// mission list (locked entries greyed, with the reason text). All values come from the
-/// <see cref="MockData.DistrictState"/> passed in (MOCK); this class holds no rules.
+/// <see cref="MissionPlay.DistrictView"/> passed in (built from the world and the intel visibility rule); this class holds no rules.
 /// Tapping an unlocked mission row raises <see cref="MissionChosen"/>.
 /// </summary>
 public partial class ActionPaneView : VBoxContainer
@@ -39,7 +40,7 @@ public partial class ActionPaneView : VBoxContainer
         AddChild(panel);
     }
 
-    public void ShowDistrict(District district, MockData.DistrictState state)
+    public void ShowDistrict(District district, MissionPlay.DistrictView view)
     {
         Clear();
         var panel = new PanelContainer { Name = "DistrictPanel" };
@@ -61,18 +62,24 @@ public partial class ActionPaneView : VBoxContainer
         box.AddChild(head);
 
         // Control level with threshold marker.
+        var world = MissionPlay.World;
+        var known = view.Visibility as DistrictVisibility.Known;
+        var guild = world.FindGuild(known?.OwnerGuildId);
+        int shownControl = known?.Control ?? 0;
         string controlText;
-        if (state.Owner == MockData.Owner.Unknown)
-            controlText = "No information";
-        else if (state.Owner == MockData.Owner.You)
-            controlText = $"Control {state.Control}  ({(state.Control >= MockData.ControlThreshold ? "territory" : "below threshold")})";
+        if (known == null)
+            controlText = "Unknown: need intel";   // the owner and the control are hidden without intel (docs/features/city-map.md)
+        else if (guild is { IsPlayer: true })
+            controlText = $"Control {shownControl}  ({(shownControl >= MockData.ControlThreshold ? "territory" : "below threshold")})";
+        else if (known.AgeDays > 0)
+            controlText = $"Control {shownControl}  (last known)";
         else
-            controlText = $"Control {state.Control}  (last known)";
+            controlText = $"Control {shownControl}";
         box.AddChild(new Label { Name = "ControlLabel", Text = controlText, ThemeTypeVariation = "HintLabel" });
         box.AddChild(new ControlBar
         {
             Name = "ControlBar",
-            Value = state.Control,
+            Value = shownControl,
             Max = MockData.ControlMax,
             Threshold = MockData.ControlThreshold,
             CustomMinimumSize = new Vector2(0, 14),
@@ -84,18 +91,20 @@ public partial class ActionPaneView : VBoxContainer
         var pips = new HBoxContainer { Name = "IntelPips", SizeFlagsVertical = SizeFlags.ShrinkCenter };
         pips.AddThemeConstantOverride("separation", 2);
         for (int i = 0; i < MockData.IntelPipCount; i++)
-            pips.AddChild(MakePip(i < state.Intel));
+            pips.AddChild(MakePip(i < view.Intel));
         intel.AddChild(pips);
         box.AddChild(intel);
 
         // Rival note: information is the last obtained, not live.
-        var rival = MockData.FindRival(state.RivalId);
-        if (state.Owner == MockData.Owner.Rival && rival != null)
+        if (guild is { IsPlayer: false })
         {
+            string when = known!.AgeDays > 0
+                ? $"last known {new GameDate(world.Today.DaysSinceStart - known.AgeDays)}"
+                : "known today";
             var note = new Label
             {
                 Name = "RivalNote",
-                Text = $"Held by {rival.Name}, last known Month {state.AgeMonth}. Information may be out of date.",
+                Text = $"Held by {guild.Name}, {when}. Information may be out of date.",
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
             };
             note.AddThemeColorOverride("font_color", new Color("e2b36f"));
@@ -109,7 +118,7 @@ public partial class ActionPaneView : VBoxContainer
         var bonus = new Label
         {
             Name = "BonusLabel",
-            Text = state.Bonus,
+            Text = view.Bonus,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         };
         bonus.AddThemeColorOverride("font_color", StoneTheme.Gold);
@@ -118,10 +127,10 @@ public partial class ActionPaneView : VBoxContainer
 
         // Missions.
         AddChild(new Label { Name = "MissionsHeading", Text = "Missions", ThemeTypeVariation = "HeadingLabel" });
-        foreach (var m in state.Missions)
+        foreach (var m in view.Missions)
         {
             var row = MakeMissionRow(m);
-            string mission = m.Name;
+            string mission = m.Mission.Name;
             row.Pressed += () => MissionChosen?.Invoke(mission, district.Name);
             AddChild(row);
         }
@@ -166,16 +175,16 @@ public partial class ActionPaneView : VBoxContainer
         return pip;
     }
 
-    static Button MakeMissionRow(MockData.Mission m)
+    static Button MakeMissionRow(MissionOffer m)
     {
         var row = new Button
         {
-            Name = "Mission_" + m.Name.Replace(' ', '_'),
+            Name = "Mission_" + m.Mission.Name.Replace(' ', '_'),
             CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight),
             Disabled = m.Locked,
             ClipContents = true,
         };
-        row.SetMeta("mission", m.Name);
+        row.SetMeta("mission", m.Mission.Name);
         row.SetMeta("locked", m.Locked);
         row.AddToGroup(MissionRowGroup);
         if (m.Locked) row.Modulate = new Color(1, 1, 1, 0.6f);
@@ -188,7 +197,7 @@ public partial class ActionPaneView : VBoxContainer
         var name = new Label
         {
             Name = "MissionName",
-            Text = m.Name,
+            Text = m.Mission.Name,
             MouseFilter = MouseFilterEnum.Ignore,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,

@@ -139,6 +139,23 @@ Raised by the owner statement of 2026-12-29 ([guild-finances.md](../features/gui
 - Whether hire cost is the fee shown on the Hires screen (chosen: yes) and whether the Hire button is disabled or just refuses when gold is short (built: disabled with "Not enough gold (need N)", N = the fee; also chosen: the month-end card does not pause the game, the empty status-bar bracket shows (-0), the card queues behind mission result cards)
 - Whether failed missions or other events cost gold (chosen: no)
 
+## 1i. New Game, starting world and intel visibility
+
+Owner statement of 2026-12-29 (verbatim in [new-game.md](../features/new-game.md)). Built with these choices, none decided by the owner:
+
+- Which intel level reveals who controls a district (chosen: 1 or more; the owner said only "a level of intel")
+- How intel rises elsewhere (Tail Agent, Scry, Patrol, other missions?) and by how much (built: only a successful Gather Intel, +1, capped at the 6 pips)
+- Whether intel decays (chosen: no), and so whether snapshots go stale
+- Whether the neighbours of a known district are visible
+- How the computer plays the rivals (today rivals do not act and never change)
+- How many starting skills a character has (chosen: one random legal level 1 skill; "random skills" read as one each)
+- The player's starting gold (chosen: unchanged MOCK 1,240); whether rivals have gold
+- Whether rivals have holdings other than a headquarters (chosen: no)
+- Whether the map shape is randomised or fixed (chosen: fixed city, random start districts)
+- The meaning of the owner's last sentence "For every guild every other guild should start the same way" (taken: every guild starts the same way, the player's and every rival's)
+- The starting control value (MOCK 60, above the MOCK threshold 50) and whether losing control below the threshold ends a hold on a district
+- Whether the hire candidates at New Game should include the MOCK extra from a controlled area
+
 ## Deferred
 
 Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).

@@ -34,3 +34,7 @@ Open `index.html` in a browser. Pick a screen with a hash route:
 | `map.svg.html` | Generated placeholder city map (illustrative layout only) |
 | `map.png`, `map-market.png`, `map-slums.png`, `mission.png`, `roster.png`, `hires.png`, `holdings.png`, `storehouse.png` | One screenshot per route |
 | `sheet1-map-and-mission.png`, `sheet2-lists.png` | Contact sheets: map and mission screens; list screens |
+
+## Note (2026-12-29): headquarters rename and storehouses
+
+The owner statement of 2026-12-29 ([new-game.md](../features/new-game.md)) renamed the headquarters to "Headquarters" and the old headquarters district to "The Warrens". The mockup HTML, `gen.py` and `gen_city.py` use the new names. The PNG screenshots were not regenerated and still show the old "Thieves' Warren" label. The mockup `#storehouse` route shows a screen the game no longer has: storehouses and their inventory are not built (the owner can ask for them later); the Holdings screen in the game lists only the Headquarters.

@@ -48,7 +48,7 @@ DISTRICTS = {
     "dyers_lane": ("Dyers' Lane", "Dyers", "Tanneries", 0.30, 0.64),
     "slums": ("Slums", "Slums", "Slums", 0.40, 0.72),
     "beggars_row": ("Beggars' Row", "Beggars", "Slums", 0.22, 0.82),
-    "thieves_warren": ("Thieves' Warren", "Warren", "Slums", 0.48, 0.60),
+    "the_warrens": ("The Warrens", "Warrens", "Slums", 0.48, 0.60),
     "warehouse_row": ("Warehouse Row", "Warehouses", "Warehouses", 0.62, 0.72),
     "granary_row": ("Granary Row", "Granary", "Warehouses", 0.78, 0.80),
     "docks": ("Docks", "Docks", "Docks", 0.60, 0.95),

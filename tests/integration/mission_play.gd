@@ -217,7 +217,7 @@ func _initialize() -> void:
 
 	# MP-08..MP-11: keep patrolling the Slums (MOCK: Patrol, no skill requirement, 85% success, failure is Wounded or ControlLoss)
 	# until a level-up and a control loss were seen (bounded). Each finished mission is checked against what the UI shows.
-	var control := 72   # MOCK control of the Slums
+	var control := 60   # starting control in the player's own district (MOCK, MockData.StartingControl)
 	var order := ["brakk", "sela", "jory", "pim", "doran", "mira"]
 	var seen_levelup := false
 	var seen_control := false

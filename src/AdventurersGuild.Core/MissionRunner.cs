@@ -50,8 +50,22 @@ public sealed class MissionRunner
     readonly List<MissionAgent> _recovering = new();
     readonly Dictionary<string, int> _controlLost = new(StringComparer.Ordinal);
 
-    public MissionRunner(MissionSettings settings, Random rng, GuildState guild)
+    /// <summary>Id of the Gather Intel mission in the catalogue: a success raises the player's intel in its district.</summary>
+    public const string GatherIntelMissionId = "gather_intel";
+
+    /// <summary>Intel a successful Gather Intel mission adds (chosen, owner may change; owner: "increase your Intel level").</summary>
+    public const int GatherIntelAmount = 1;
+
+    /// <summary>
+    /// The world whose intel and control this runner changes (optional). A successful Gather Intel mission raises the player's
+    /// intel in the district by <see cref="GatherIntelAmount"/>; a failed mission's control loss lowers the player's control there.
+    /// No other mission changes intel.
+    /// </summary>
+    public WorldState? World { get; set; }
+
+    public MissionRunner(MissionSettings settings, Random rng, GuildState guild, WorldState? world = null)
     {
+        World = world;
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
         Guild = guild ?? throw new ArgumentNullException(nameof(guild));
@@ -202,6 +216,8 @@ public sealed class MissionRunner
         {
             gold = mission.RewardGold;
             Guild.AddGold(gold);
+            if (mission.Id == GatherIntelMissionId && World?.Map.Find(m.District.Id) != null)
+                World.RaiseIntel(m.District.Id, GatherIntelAmount, today);
         }
         else
         {
@@ -210,6 +226,7 @@ public sealed class MissionRunner
             {
                 controlLost = _settings.ControlLossAmount;
                 _controlLost[m.District.Id] = ControlLost(m.District.Id) + controlLost;
+                if (World?.Map.Find(m.District.Id) != null) World.LoseControl(m.District.Id, controlLost);
             }
             else if (failure != null)
             {

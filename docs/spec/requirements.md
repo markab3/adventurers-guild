@@ -71,6 +71,15 @@ REQ-018: If the guild cannot pay everyone at month end, a character is picked at
 REQ-019: When the player has no characters left the guild is dissolved: a popover says "You no longer have any more characters and your guild is dissolved." with an OK button, and OK goes back to the main menu (the title screen) (owner, 2026-12-29: "Add the lose condition for the situation where you run out of characters. If you hit that point it should show a popover thing that says, "You no longer have any more characters and your guild is dissolved." Have an OK button and when you press it it goes back to the main menu"). This is the no-characters half of REQ-004; the no-holdings half is not built. See [victory-and-rivals.md](../features/victory-and-rivals.md).
   *Testable when:* after the last character leaves the roster the popover shows the exact sentence and one OK button; the game clock is paused and cannot be started; OK shows the title screen; New Game then starts with the initial gold, roster and date.
 
+REQ-020: At the start of a game every guild, the player's and each rival's, has four characters and one territory (owner, 2026-12-29: "For every guild every other guild should start the same way: four characters, one territory each, and that's it"; "You should start out with four characters, each of them level 1, with random stats and random skills"). The meaning "every guild starts the same way" is a reading, chosen. See [new-game.md](../features/new-game.md).
+  *Testable when:* after a New Game, each guild in the world has exactly four characters and exactly one territory, no district is the territory of two guilds, and every one of the player's characters is level 1.
+
+REQ-021: The player starts with one holding, called the headquarters (owner, 2026-12-29: "it should start you out with a single territory and a single holding and that should be called your headquarters"). See [guild-assets.md](../features/guild-assets.md).
+  *Testable when:* after a New Game the player has exactly one holding, named "Headquarters", and the Holdings screen lists only it; no text names it "Thieves' Warren".
+
+REQ-022: To know whether a rival guild controls a district the player needs a level of intel in it (owner, 2026-12-29: "you have to have a level of intel on a territory to know if it is controlled by a rival guild. Right now it just shows on the map"). The level is not stated (chosen: 1; owner may change). See [city-map.md](../features/city-map.md).
+  *Testable when:* with intel 0 in a district the player does not hold, the map and the district panel do not reveal whether a rival controls it; once the player has the required intel level in it they do.
+
 ## Non-Functional Requirements
 
 TBD

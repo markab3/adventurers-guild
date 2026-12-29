@@ -4,7 +4,7 @@
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # Names, stats, wages, fees, items and slot counts are MOCK placeholders from game/scripts/mock/MockData.cs.
 # The only owner statements checked: a list of all characters; hires are 3 base candidates plus more from controlled
-# areas; holdings list with drill down into storehouses. Headless uses the dummy renderer: nodes, text and state
+# areas; holdings list showing only the headquarters. Headless uses the dummy renderer: nodes, text and state
 # are real, nothing is drawn.
 extends SceneTree
 
@@ -131,23 +131,17 @@ func _initialize() -> void:
 	var hired_row: Control = rows(guild, "Row_").filter(func(r): return r.find_child("NameLabel", true, false).text == hired_name)[0]
 	check("LS-10", hired_row.find_child("Portrait", true, false).PortraitId == hired_portrait, "hiring keeps the portrait (id %d)" % hired_portrait)
 
-	# LS-05: Holdings lists the buildings: HQ not drillable, storehouses drillable.
+	# LS-05: Holdings shows only the Headquarters (owner 2026-12-29): called "Headquarters", in the player's starting district.
 	await tap_node(vpc, scene.get_node("%HoldingsTab"))
 	var brows := rows(holdings, "Building_")
-	check("LS-05", holdings.visible and brows.size() == 3, "%d buildings" % brows.size())
-	check("LS-05", not holdings.find_child("Building_hq", true, false).get_meta("drill_down"), "headquarters has no drill down")
-	check("LS-05", holdings.find_child("Building_store_slums", true, false).get_meta("drill_down"), "storehouse drills down")
+	check("LS-05", holdings.visible and brows.size() == 1, "%d holdings" % brows.size())
+	var hq_row: Control = brows[0]
+	check("LS-05", hq_row.find_child("NameLabel", true, false).text == "Headquarters", "holding named '%s'" % hq_row.find_child("NameLabel", true, false).text)
+	check("LS-05", hq_row.find_child("DetailLabel", true, false).text == "Slums", "headquarters is in '%s' (MOCK seed 1 starts the player there)" % hq_row.find_child("DetailLabel", true, false).text)
+	check("LS-05", not hq_row.get_meta("drill_down"), "headquarters has no drill down")
 
-	# LS-06: tapping a storehouse shows its inventory with a Back button.
-	await tap_node(vpc, holdings.find_child("Building_store_slums", true, false))
-	var inv := holdings.find_child("Inventory", true, false)
-	check("LS-06", inv != null and inv.get_child_count() == 6, "inventory with %d items (MOCK)" % (inv.get_child_count() if inv else -1))
-	check("LS-06", holdings.find_child("BackButton", true, false) != null, "Back button present")
-	check("LS-06", holdings.find_child("Title", true, false).text.begins_with("Storehouse"), "title '%s'" % holdings.find_child("Title", true, false).text)
-
-	# LS-07: Back returns to the buildings list.
-	await tap_node(vpc, holdings.find_child("BackButton", true, false))
-	check("LS-07", rows(holdings, "Building_").size() == 3 and holdings.find_child("Inventory", true, false) == null, "Back shows the buildings list again")
+	# LS-06: no storehouses and no inventory (not built; the owner said they can come later).
+	check("LS-06", holdings.find_child("Inventory", true, false) == null and holdings.find_child("BackButton", true, false) == null and holdings.find_child("Building_store_slums", true, false) == null, "no storehouse rows, no inventory, no Back button")
 
 	# LS-08: tabs still switch back to the map.
 	await tap_node(vpc, scene.get_node("%MapTab"))

@@ -177,7 +177,8 @@ func run_pane_checks(districts: Array) -> void:
 	map.ShowAll()   # whole city in view so every label point is on screen
 	var pane: Control = scene.get_node("%ActionContent")
 
-	# MAP-06: Market Square (mock: player, control 18, below the mock threshold, 2 of 6 intel, 2 locked missions).
+	# MAP-06: Market Square is a district the player has no intel on (MOCK seed 1 starts the player in the Slums): the owner and
+	# the control are hidden (owner statement 2026-12-29: a level of intel is needed to know who controls a district).
 	await tap_district(vpc, map, find_district(districts, "market_square"))
 	var nl := pane.find_child("NameLabel", true, false)
 	check("MAP-06", nl != null and nl.text == "Market Square", "name heading")
@@ -185,34 +186,46 @@ func run_pane_checks(districts: Array) -> void:
 	var tag_text: String = panel.find_child("TagText", true, false).text
 	check("MAP-06", tag_text == "MARKET", "type tag '%s'" % tag_text)
 	var bar = panel.find_child("ControlBar", true, false)
-	check("MAP-06", bar != null and bar.Value == 18 and bar.Threshold == 50 and bar.Max == 100, "control bar value %s, threshold tick %s, max %s (MOCK)" % [bar.Value, bar.Threshold, bar.Max])
+	check("MAP-06", bar != null and bar.Value == 0 and bar.Threshold == 50 and bar.Max == 100, "control bar value %s, threshold tick %s, max %s (MOCK)" % [bar.Value, bar.Threshold, bar.Max])
 	var pips := panel.find_child("IntelPips", true, false)
 	var on := pips.get_children().filter(func(p): return p.get_meta("on")).size()
-	check("MAP-06", pips.get_child_count() == 6 and on == 2, "intel pips: %d of %d lit" % [on, pips.get_child_count()])
+	check("MAP-06", pips.get_child_count() == 6 and on == 0, "intel pips: %d of %d lit (starting intel is 0)" % [on, pips.get_child_count()])
 	var ctl: String = panel.find_child("ControlLabel", true, false).text
-	check("MAP-06", ctl.contains("18") and ctl.contains("below threshold"), "control text '%s'" % ctl)
+	check("MAP-06", ctl == "Unknown: need intel", "control text '%s'" % ctl)
 	var bonus: String = panel.find_child("BonusLabel", true, false).text
 	check("MAP-06", bonus == "Money each month (amount TBD)", "controlled-bonus line '%s'" % bonus)
+	# The list is derived from the mission catalogue for the district type (17 missions, 3 of them Noble or Museum only).
 	var rows := get_nodes_in_group_of(pane, "mission_row")
-	check("MAP-06", rows.size() == 6, "%d mission rows" % rows.size())
+	check("MAP-06", rows.size() == 14, "%d mission rows" % rows.size())
 	var locked := rows.filter(func(r): return r.get_meta("locked"))
 	var locked_names := locked.map(func(r): return r.get_meta("mission"))
-	check("MAP-06", locked.size() == 2 and locked_names.has("Shakedown") and locked_names.has("Blackmail"), "locked rows: %s" % [locked_names])
+	check("MAP-06", locked.size() == 8 and locked_names.has("Shakedown") and locked_names.has("Blackmail") and locked_names.has("Bribe Guards") and locked_names.has("Tail Agent"), "locked rows: %s" % [locked_names])
+	var gather := rows.filter(func(r): return r.get_meta("mission") == "Gather Intel")
+	check("MAP-06", gather.size() == 1 and not gather[0].get_meta("locked") and not gather[0].disabled, "Gather Intel is open in a district with no intel")
 	var all_disabled := locked.all(func(r): return r.disabled)
 	var open_enabled := rows.filter(func(r): return not r.get_meta("locked")).all(func(r): return not r.disabled)
 	check("MAP-06", all_disabled and open_enabled, "locked rows disabled, open rows enabled")
-	var reason: String = locked[0].find_child("MissionReason", true, false).text
-	check("MAP-06", reason == "Needs high Control (TBD)", "locked row shows its reason '%s'" % reason)
+	var reasons := {}
+	for r in locked:
+		reasons[r.get_meta("mission")] = r.find_child("MissionReason", true, false).text
+	check("MAP-06", reasons["Shakedown"] == "Needs high Control (TBD)" and reasons["Bribe Guards"] == "Needs Control 10+" and reasons["Tail Agent"] == "Needs Intel 2+", "locked rows show their reasons %s" % [reasons])
 
-	# MAP-07: a rival district shows LAST KNOWN information with its age.
-	await tap_district(vpc, map, find_district(districts, "docks"))
+	# MAP-07: a rival-held district is NOT revealed without intel: no rival note, nothing says who holds it.
+	# (MOCK seed 1: Crimson Hand starts in the Smithy Close.) Revealing it needs a successful Gather Intel (case MAP-16).
+	await tap_district(vpc, map, find_district(districts, "smithy_close"))
 	var note := pane.find_child("RivalNote", true, false)
-	check("MAP-07", note != null and note.text.contains("Crimson Hand") and note.text.contains("last known Month 2"), "rival note: '%s'" % (note.text if note else "<none>"))
+	var ctl_rival: String = pane.find_child("ControlLabel", true, false).text
+	check("MAP-07", note == null and ctl_rival == "Unknown: need intel", "rival district hides its owner: note %s, control text '%s'" % [note, ctl_rival])
 
 	# MAP-08: an unknown district says so; no rival note.
 	await tap_district(vpc, map, find_district(districts, "noble_quarter"))
 	var ctl2: String = pane.find_child("ControlLabel", true, false).text
-	check("MAP-08", ctl2 == "No information" and pane.find_child("RivalNote", true, false) == null, "unknown district pane: '%s'" % ctl2)
+	check("MAP-08", ctl2 == "Unknown: need intel" and pane.find_child("RivalNote", true, false) == null, "unknown district pane: '%s'" % ctl2)
+
+	# MAP-08b: the player's own starting district is always known, with no intel (owner: a level of intel is needed to know a RIVAL's district).
+	await tap_district(vpc, map, find_district(districts, "slums"))
+	var ctl_own: String = pane.find_child("ControlLabel", true, false).text
+	check("MAP-08", ctl_own.contains("60") and ctl_own.contains("territory"), "own starting district is known: '%s'" % ctl_own)
 
 	# Selecting by id (the API a later screen would use) and swapping the renderer keep selection.
 	check("MAP-08", map.Select("slums") and str(map.get("SelectedId")) == "slums" and not map.Select("nope"), "Select(id) works; unknown id rejected")
@@ -241,7 +254,7 @@ func run_gesture_checks(districts: Array) -> void:
 	var map: Control = scene.get_node("%MapArea")
 	var origin := map.get_global_rect().position
 	var centre: Vector2 = map.size / 2.0
-	var hq := find_district(districts, "thieves_warren")
+	var hq := find_district(districts, "slums")
 
 	# MAP-09: the city is bigger than the view at zoom 1; the map opens at zoom 1 on the headquarters.
 	check("MAP-09", map_w > map.size.x and map_h > map.size.y, "map %sx%s is larger than the view %s" % [map_w, map_h, map.size])
@@ -261,7 +274,7 @@ func run_gesture_checks(districts: Array) -> void:
 	await mouse_button(vpc, origin + target, MOUSE_BUTTON_LEFT, true)
 	await mouse_move(vpc, origin + target + Vector2(3, 2), Vector2(3, 2))
 	await mouse_button(vpc, origin + target + Vector2(3, 2), MOUSE_BUTTON_LEFT, false)
-	check("MAP-11", str(map.get("SelectedId")) == "thieves_warren", "3 pixel wobble still selects ('%s')" % map.get("SelectedId"))
+	check("MAP-11", str(map.get("SelectedId")) == "slums", "3 pixel wobble still selects ('%s')" % map.get("SelectedId"))
 
 	# MAP-12: a drag that starts on a district and ends on it, or anywhere, never selects (another district first).
 	map.Select("slums")

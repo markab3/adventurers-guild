@@ -83,7 +83,7 @@ Which missions are single-agent, which need a team, which accept extra character
 
 ## Requirements Satisfied
 
-REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014
+REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel)
 
 ## Behaviour
 
@@ -93,6 +93,11 @@ Only what the owner stated:
 - Higher control and higher intel give a better chance of success. Higher intel also gives a better chance to detect competitors' missions.
 - Infamy makes missions harder (see [infamy.md](infamy.md)).
 - Extra characters on some missions improve success rate or yield.
+
+Built 2026-12-29 (chosen, owner may change; see [new-game.md](new-game.md)):
+
+- A successful **Gather Intel** mission raises the player's intel in that district by 1, capped at the MOCK pip count (6); no other mission changes intel yet (owner: "Case the district and increase your Intel level"). A failed Gather Intel changes no intel.
+- The missions a district lists are derived from the mission catalogue for any district, not hand-written per district: every mission whose district types allow the district's type, locked until the player's control and intel there meet the MOCK minimums in `mock_missions.json` (`minControl`, `minIntel`) or always locked with a MOCK reason (`lockedReason`). Every district lists Gather Intel with no minimum.
 
 ### Mission table
 
