@@ -31,7 +31,7 @@ public partial class GuildScreen : ListScreen
         CloseLevelUp();
         Clear();
         var chars = MockData.Characters;
-        Aside.Text = $"{chars.Count} agents, {chars.Sum(c => c.MonthlyWage)} gold per month";
+        Aside.Text = $"{chars.Count} agents, {MockData.Guild.TotalMonthlyWages} gold per month";   // the real total (GuildState)
         foreach (var c in chars)
             List.AddChild(MakeRow(c));
         // The tab bar sits below the scroll area, but result cards float over the bottom of the screen on every tab;

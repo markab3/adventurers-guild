@@ -32,9 +32,112 @@ public partial class ResultToasts : Control
         _stack.OffsetBottom = -6;
         AddChild(_stack);
         MissionPlay.Finished += OnFinished;
+        MissionPlay.MonthPaid += OnMonthPaid;
     }
 
-    public override void _ExitTree() => MissionPlay.Finished -= OnFinished;
+    public override void _ExitTree()
+    {
+        MissionPlay.Finished -= OnFinished;
+        MissionPlay.MonthPaid -= OnMonthPaid;
+    }
+
+    // ---- Month-end card (chosen, owner may change): same stone card style and Dismiss button as a mission result.
+    // It never shows while a mission result card is showing; it waits in a queue (oldest first) and appears when the
+    // last mission card is dismissed. Only one month-end card shows at a time. The game keeps running meanwhile.
+    public const string MonthCardGroup = "month_end_toast";
+    readonly Queue<MonthEndResult> _monthQueue = new();
+
+    /// <summary>The month-end cards currently shown (0 or 1).</summary>
+    public IReadOnlyList<Control> MonthCards => _stack.GetChildren().OfType<Control>().Where(c => c.IsInGroup(MonthCardGroup)).ToList();
+
+    /// <summary>Month-end results waiting behind a mission result card or another month-end card.</summary>
+    public int QueuedMonthCards => _monthQueue.Count;
+
+    /// <summary>Same as <see cref="QueuedMonthCards"/>, callable from the GDScript integration tests (they cannot read C# properties).</summary>
+    public int QueuedMonthCardCount() => _monthQueue.Count;
+
+    void OnMonthPaid(MonthEndResult r)
+    {
+        _monthQueue.Enqueue(r);
+        ShowNextMonthCard();
+    }
+
+    void ShowNextMonthCard()
+    {
+        if (_monthQueue.Count == 0 || Cards.Count > 0 || MonthCards.Count > 0) return;
+        _stack.AddChild(MakeMonthCard(_monthQueue.Dequeue()));
+    }
+
+    /// <summary>The text lines of a month-end card, in order (also used by tests). First is the headline.</summary>
+    public static List<string> MonthLines(MonthEndResult r)
+    {
+        var lines = new List<string>
+        {
+            $"Wages paid for {GameDate.NameOfMonth(r.Month)} {r.Year}: {r.TotalPaid:N0}",
+        };
+        foreach (var d in r.Dropped)
+            lines.Add($"{d.Name} left the guild: wages could not be paid");
+        lines.Add($"Gold before: {r.GoldBefore:N0}, after: {r.GoldAfter:N0}");
+        if (r.RosterEmpty)
+            lines.Add("The guild has no characters left.");
+        return lines;
+    }
+
+    Control MakeMonthCard(MonthEndResult r)
+    {
+        var card = new PanelContainer { Name = $"MonthEndToast_{_count++}", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        card.AddToGroup(MonthCardGroup);
+        card.SetMeta("month", r.Month);
+        card.SetMeta("year", r.Year);
+        var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        box.AddThemeConstantOverride("separation", 3);
+        var pad = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        foreach (var side in new[] { "left", "top", "right", "bottom" })
+            pad.AddThemeConstantOverride("margin_" + side, 8);
+        pad.AddChild(box);
+        card.AddChild(pad);
+
+        var lines = MonthLines(r);
+        var title = new Label { Name = "MonthTitle", Text = lines[0], ThemeTypeVariation = "HeadingLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        title.AddThemeColorOverride("font_color", r.Dropped.Count == 0 ? StoneTheme.Gold : StoneTheme.Warn);
+        box.AddChild(title);
+
+        // Each dropped character: portrait and the line (lines[1..1+Dropped.Count]).
+        for (int i = 0; i < r.Dropped.Count; i++)
+        {
+            var row = new HBoxContainer { Name = $"Dropped_{r.Dropped[i].Id}", MouseFilter = MouseFilterEnum.Ignore };
+            row.AddThemeConstantOverride("separation", 8);
+            row.AddChild(new PortraitView { Name = "Portrait", PortraitId = r.Dropped[i].PortraitId });
+            row.AddChild(new Label
+            {
+                Name = "DroppedLabel",
+                Text = lines[1 + i],
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
+            box.AddChild(row);
+        }
+        for (int i = 1 + r.Dropped.Count; i < lines.Count; i++)
+            box.AddChild(new Label
+            {
+                Name = i == 1 + r.Dropped.Count ? "GoldLine" : "EmptyLine",
+                Text = lines[i],
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                ThemeTypeVariation = i == 1 + r.Dropped.Count ? "HintLabel" : "Label",
+            });
+
+        var ok = new Button { Name = "DismissButton", Text = "Dismiss", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        ok.Pressed += () =>
+        {
+            _stack.RemoveChild(card);
+            card.QueueFree();
+            ShowNextMonthCard();
+        };
+        box.AddChild(ok);
+        return card;
+    }
 
     /// <summary>The cards currently shown, oldest first.</summary>
     public IReadOnlyList<Control> Cards => _stack.GetChildren().OfType<Control>().Where(c => c.IsInGroup(CardGroup)).ToList();
@@ -101,6 +204,7 @@ public partial class ResultToasts : Control
         {
             _stack.RemoveChild(card);
             card.QueueFree();
+            ShowNextMonthCard();   // a month-end card that waited behind the mission results
         };
         box.AddChild(ok);
         return card;

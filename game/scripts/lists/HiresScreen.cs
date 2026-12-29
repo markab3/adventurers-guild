@@ -8,17 +8,39 @@ namespace AdventurersGuild.Lists;
 /// <summary>
 /// Hires tab: this month's candidates. Owner: the list "changes every month - base is 3 randomized candidates
 /// with possibly more from areas under your control". The candidates are generated in Core
-/// (<c>HireGenerator</c>) and held in MOCK state. Hire moves the candidate into the MOCK roster (no fee is
-/// charged: no budget model exists yet).
+/// (<c>HireGenerator</c>) and held in MOCK state. Hire calls <c>GuildState.TryHire</c>: on success the fee is
+/// deducted and the candidate joins the roster; when gold is below the fee the Hire button is disabled with the
+/// reason "Not enough gold (need N)" above it, N being the fee (docs/features/guild-finances.md). The header shows
+/// the guild's gold.
 /// </summary>
 public partial class HiresScreen : ListScreen
 {
     protected override string HeadingText => "Available Hires";
 
+    public override void _Ready()
+    {
+        base._Ready();
+        MissionPlay.Changed += OnGuildChanged;
+    }
+
+    public override void _ExitTree() => MissionPlay.Changed -= OnGuildChanged;
+
+    // Gold changed (hire, reward, month end, debug): refresh affordability and the header while the tab is shown.
+    void OnGuildChanged()
+    {
+        if (!Visible) return;
+        int scroll = Scroll.ScrollVertical;
+        Rebuild();
+        Callable.From(() => Scroll.ScrollVertical = scroll).CallDeferred();   // keep the reading position
+    }
+
+    /// <summary>The reason shown over a disabled Hire button (chosen wording, owner may change). N is the fee.</summary>
+    public static string NotEnoughGoldText(int fee) => $"Not enough gold (need {fee:N0})";
+
     protected override void Rebuild()
     {
         Clear();
-        Aside.Text = "Refreshes next month";
+        Aside.Text = $"Your gold: {MockData.Guild.Gold:N0}";
         foreach (var h in MockData.Hires)
             List.AddChild(MakeRow(h));
         List.AddChild(new Label
@@ -26,13 +48,54 @@ public partial class HiresScreen : ListScreen
             Name = "Footnote",
             Text = MockData.Hires.Count == 0
                 ? "No candidates left this month."
-                : "Three candidates each month, plus more from territory you control.",
+                : "Refreshes next month. Three candidates each month, plus more from territory you control.",
             ThemeTypeVariation = "HintLabel",
             HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             MouseFilter = MouseFilterEnum.Ignore,
         });
+
+        // ---- DEBUG-ONLY (REMOVE once real income and costs exist; see docs/features/guild-finances.md) ----
+        // Sets the guild's gold to a chosen value so the not-enough-gold paths (greyed Hire, month-end drops) can be
+        // tried on a phone. Debug builds only (OS.IsDebugBuild); never shown in a release export.
+        if (OS.IsDebugBuild())
+            List.AddChild(MakeDebugGoldControl());
+        // ---- END DEBUG-ONLY ----
     }
+
+    // ---- DEBUG-ONLY (REMOVE with the control above) ----
+    Control MakeDebugGoldControl()
+    {
+        var box = new VBoxContainer { Name = "DebugGold", MouseFilter = MouseFilterEnum.Ignore };
+        box.AddThemeConstantOverride("separation", 4);
+        box.AddChild(new Label { Name = "DebugLabel", Text = "DEBUG: set guild gold", ThemeTypeVariation = "StatusWarnLabel", MouseFilter = MouseFilterEnum.Ignore });
+        var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 6);
+        var input = new LineEdit
+        {
+            Name = "DebugGoldInput",
+            Text = MockData.Guild.Gold.ToString(),
+            VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number,
+            CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+        };
+        var set = new Button { Name = "DebugGoldSet", Text = "Set gold", CustomMinimumSize = new Vector2(96, StoneTheme.MinTouchHeight) };
+        set.Pressed += () => { if (int.TryParse(input.Text.Trim(), out int v)) SetGold(v); };
+        row.AddChild(input);
+        row.AddChild(set);
+        box.AddChild(row);
+        return box;
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): sets the guild gold to <paramref name="value"/> (0 or more) through the guild's own Pay/AddGold.</summary>
+    public static void SetGold(int value)
+    {
+        value = System.Math.Max(0, value);
+        var g = MockData.Guild;
+        if (value > g.Gold) g.AddGold(value - g.Gold);
+        else if (value < g.Gold) g.Pay(g.Gold - value);
+    }
+    // ---- END DEBUG-ONLY ----
 
     Control MakeRow(MockData.MockHire h)
     {
@@ -58,10 +121,24 @@ public partial class HiresScreen : ListScreen
         col.AddChild(ListWidgets.StatGrid(c.Scores));
         col.AddChild(ListWidgets.SkillChips(c.Skills));
 
+        // Over the Hire button: why it is greyed.
+        bool affordable = c.Fee <= MockData.Guild.Gold;
+        if (!affordable)
+            col.AddChild(new Label
+            {
+                Name = "ReasonLabel",
+                Text = NotEnoughGoldText(c.Fee),
+                ThemeTypeVariation = "StatusWarnLabel",
+                HorizontalAlignment = HorizontalAlignment.Right,
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                MouseFilter = MouseFilterEnum.Ignore,
+            });
+
         var bottom = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         bottom.AddChild(new Label { Name = "CostLabel", Text = $"Fee {c.Fee}g \u00b7 {c.Wage}g/month", ThemeTypeVariation = "StatusLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         var hire = new Button { Name = "HireButton", Text = "Hire", CustomMinimumSize = new Vector2(96, StoneTheme.MinTouchHeight) };
         ListWidgets.StyleGold(hire);
+        hire.Disabled = !affordable;
         string id = h.Id;
         hire.Pressed += () => OnHire(id);
         bottom.AddChild(hire);
@@ -71,7 +148,7 @@ public partial class HiresScreen : ListScreen
 
     void OnHire(string id)
     {
-        MockData.Hire(id);
+        MockData.Hire(id);   // GuildState.TryHire: refused (nothing changes) when gold is below the fee
         Rebuild();
     }
 }

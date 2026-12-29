@@ -1,6 +1,6 @@
 # Guild Finances
 
-**Status:** Core logic built with xUnit (2026-12-29); the UI work (disabled Hire, month-end result card, live wages) is a separate card.
+**Status:** Core logic built with xUnit (2026-12-29); the UI is built (2026-12-29): live status bar gold and wages, Hire disabled with the reason, gold on the Hires header, the month-end result card, the real total on the Guild header. Headless tested, **not tested on a device**.
 
 ## Summary
 
@@ -21,7 +21,7 @@ REQ-015, REQ-016, REQ-017, REQ-018 (and REQ-007, which the new statement defines
 ## Interpretations (chosen, owner may change)
 
 1. **End of the month** is the game calendar month boundary: the game date moves from the last day of a month to the first day of the next (31 January to 1 February, 28 February to 1 March, 31 December 1312 to 1 January 1313), using the existing calendar ([game-clock.md](game-clock.md), `GameDate`, no leap years). It fires once per month, in order if several days pass at once, and not at game start. The month paid for is the month that just ended.
-2. **Hire cost** is the candidate's hire fee shown on the Hires screen (MOCK value). A hire is refused when gold is below the fee; the result carries the exact shortfall. The Hire button being disabled with the reason "Not enough gold (need N)" is the UI card's job.
+2. **Hire cost** is the candidate's hire fee shown on the Hires screen (MOCK value). A hire is refused when gold is below the fee; the result carries the exact shortfall. The Hire button is disabled with the reason "Not enough gold (need N)" (see UI below; N is the candidate's fee).
 3. **Wage** is each character's monthly wage (MOCK values). The month-end amount is the sum over **everyone on the roster**, including busy, wounded and imprisoned characters.
 4. **Payment.** `total` = sum of wages. While gold < total and the roster is not empty: pick one character uniformly at random with the injected seeded `Random` (`Next(rosterCount)` over the roster in order), remove them from the roster, recompute `total`. Then deduct the remaining total from gold. Gold never goes below zero. Dropped characters are gone for good (no rehire list; a similar person may appear as a hire by chance).
 5. **A dropped character on an active mission** is removed from it. If no participant remains the mission ends with no outcome and no reward (`MissionRunner.MissionCancelled`); otherwise it continues with the remaining participants (its success chance is computed from the remaining team size). Imprisoned and wounded characters stay on the roster and are paid.
@@ -37,7 +37,20 @@ Code: `src/AdventurersGuild.Core/GuildState.cs`, `MonthEnd.cs`; `MissionRunner` 
 - `TryHire` returns `HireResult(Outcome, Shortfall, Member)`: `Hired` deducts the fee exactly once and adds the character with the candidate's name, role, portrait, scores, skills and wage; `NotEnoughGold` changes nothing and reports `fee - gold`.
 - `MonthEnd(guild, rng, start, runner)`: `Attach(clock)` subscribes to `GameClock.DayAdvanced`; `OnDayAdvanced(date)` compares each new day with the previous one and runs `PayMonth(month, year)` for every month boundary crossed; the `MonthPaid` event gives the UI a `MonthEndResult`.
 - `MonthEndResult`: month and year paid for, `TotalDue` (before dropping), `Dropped` (in the order dropped), `TotalPaid`, `GoldBefore`, `GoldAfter`, `RosterEmpty`.
-- The game wires it in `MissionPlay.Begin` with MOCK seed `MockData.MonthEndSeed`; the status bar gold and wages come from `MockData.Guild` (`GuildState`). Hiring on the Hires screen now deducts the fee; a hire the guild cannot afford does nothing (no message yet).
+- The game wires it in `MissionPlay.Begin` with MOCK seed `MockData.MonthEndSeed`; the status bar gold and wages come from `MockData.Guild` (`GuildState`). Hiring on the Hires screen deducts the fee; a hire the guild cannot afford does nothing (the button is disabled, see UI).
+
+## UI (built 2026-12-29; chosen, owner may change; headless tested, not on a device)
+
+Code: `Main.cs` (status bar), `HiresScreen.cs`, `GuildScreen.cs`, `ResultToasts.cs`. Everything reads `MockData.Guild` (the `GuildState`); screens refresh when `GuildState.Changed` fires (hire, reward, month end, debug set-gold).
+
+- **Status bar:** `GOLD 1,240` is the live gold; it changes on hire, mission reward and month end. The bracket next to it, `(-380)`, is the **total monthly wages due** from the roster (the next month end's bill), not a loss. The compact form is kept so it fits 360 and 390 px phones. With an **empty roster it shows `(-0)`** (chosen: the bracket is kept so the bar does not change shape).
+- **Hires screen:** the header (right side, where "Refreshes next month" was) shows `Your gold: N`; the "Refreshes next month" note moved to the footnote. Hire calls `TryHire`. On success the candidate leaves the list, joins the roster (Guild screen) and the gold drops by the fee. When gold is below the fee the Hire button is **disabled** (greyed) and a warning line directly **above it** reads `Not enough gold (need N)`, N being the candidate's fee (chosen reading of "need N"; the card text also gave "Not enough gold, need N", the docs' form with the bracket was kept). Gold equal to the fee allows the hire. The list refreshes at once when gold changes.
+- **Guild screen header:** `N agents, X gold per month` with X = `GuildState.TotalMonthlyWages`; it follows hires and month-end drops.
+- **Month-end result card:** on the first day of a new month a stone card (same style, stack position and Dismiss button as a mission result card, also on any tab) shows `Wages paid for <Month> <Year>: <amount>` (the month that ended, the amount actually paid after any drops, thousands separator), then for each dropped character, in the order dropped, their **portrait** and `<Name> left the guild: wages could not be paid`, then `Gold before: A, after: B`; when the roster is empty after paying it adds `The guild has no characters left.` (plain statement only; the lose condition is not built). The title is gold when nobody was dropped and warning-coloured otherwise.
+- **Queueing:** the card never shows while a mission result card is showing. It waits in a queue and appears when the last mission card is dismissed; one month-end card shows at a time, further ones wait behind it.
+- **The game keeps running** while the card shows (the owner did not ask for a pause; chosen, owner may change). Nothing pauses the clock.
+- **DEBUG control (temporary, REMOVE):** debug builds (`OS.IsDebugBuild`) show a "DEBUG: set guild gold" number box with a "Set gold" button at the end of the Hires list. It sets the gold to the typed value (0 or more) through `GuildState.AddGold`/`Pay`, so the greyed Hire and the month-end drops can be tried on a phone. Marked `DEBUG-ONLY` in `HiresScreen.cs`; never shown in a release export.
+- Tests: `tests/integration/gold_ui.gd` (GU-01..GU-11), `docs/integration-tests/guild-finances.md`.
 
 ## Data
 

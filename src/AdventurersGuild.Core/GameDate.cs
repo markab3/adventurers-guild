@@ -44,6 +44,10 @@ public readonly record struct GameDate
 
     public string MonthName => MonthNames[Locate().month];
 
+    /// <summary>English name of a month number 1 (January) to 12.</summary>
+    public static string NameOfMonth(int month) =>
+        month is >= 1 and <= 12 ? MonthNames[month - 1] : throw new ArgumentOutOfRangeException(nameof(month));
+
     public GameDate AddDays(int days) => new(DaysSinceStart + days);
 
     /// <summary>Formatted like "20 January 1312": day without leading zero, full English month name, year.</summary>
