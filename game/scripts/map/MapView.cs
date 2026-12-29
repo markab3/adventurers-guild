@@ -197,6 +197,7 @@ public partial class MapView : Control
                     if (st.Pressed)
                     {
                         if (!new Rect2(Vector2.Zero, Size).HasPoint(local)) return;
+                        if (OverChildControl(local)) return;   // e.g. the time controls: never part of a pinch
                         _touches[st.Index] = local;
                         if (_touches.Count == 2) StartPinch();
                     }
@@ -213,6 +214,16 @@ public partial class MapView : Control
                     break;
                 }
         }
+    }
+
+    /// <summary>True if a visible child that stops the mouse (the floating time controls) covers the point.</summary>
+    bool OverChildControl(Vector2 local)
+    {
+        foreach (var child in GetChildren())
+            if (child is Control { Visible: true, MouseFilter: MouseFilterEnum.Stop } c
+                && new Rect2(c.Position, c.Size).HasPoint(local))
+                return true;
+        return false;
     }
 
     Vector2 ToLocalPoint(Vector2 viewportPos) => GetGlobalTransformWithCanvas().AffineInverse() * viewportPos;

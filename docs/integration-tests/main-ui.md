@@ -37,6 +37,35 @@ godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
 | MUI-14 | Map selection and gestures | Tap a district, drag, wheel, pinch (see `city-map.md` MAP-01..MAP-15) | The action pane fills on a tap; a drag or pinch never selects | Pane fills for the tapped district; drag, wheel and pinch behave as specified | Passed in headless Godot with pushed input events (2026-12-28). Real fingers on a device: not executed, blocked by environment |
 | MUI-15 | Guild, Hires and Holdings screens (card 5) | `godot --headless --path game --script tests/integration/lists_screens.gd` (cases LS-01..LS-08) | Guild list of 6 rows with six stats and chips and no buttons; Hires 3 city + 1 slums with Hire; Hire moves a character to the Guild list; Holdings drill down and Back | All checks PASS (MOCK values). Look and touch scrolling not executed | Passed (headless only); rendering and touch blocked by environment |
 
+## Pass: time controls and title screen (2026-12-28, run by implementer, branch `aguiv2title` on `hermes` 9766af9)
+
+Spec basis: owner statements of 2026-12-28 in `main-ui.md` (time controls top right, floating over the map; title screen with New Game and Continue Game). Sizes, defaults and glyphs are chosen, owner may change. Script: `tests/integration/title_time_controls.gd`.
+
+```bash
+dotnet build game
+godot --headless --path game --script "$PWD/tests/integration/title_time_controls.gd"   # exit 0 = pass
+dotnet test AdventurersGuildCore.sln   # TimeStateTests (Core)
+```
+
+Result: **passed** (headless, real mouse and screen-touch events pushed into a SubViewport at 390x844 and 360x640; dummy renderer, so nothing is drawn). Mutation check: with the `MapView` guard against fingers on child controls removed, TC-07 and TC-08 failed, as intended.
+
+| ID | Purpose | Expected | Observed | Status |
+|---|---|---|---|---|
+| TTL-01..03 | Project settings | Main scene is `title.tscn`; display name and Android label "Underhanded Empire"; package id `com.markab3.adventurersguild` unchanged | as expected | Passed |
+| TTL-04..06 | Title layout | Text "Underhanded Empire" at 46 px, New Game and Continue Game at least 44 px high, all inside the viewport | label 260x156, buttons 76 px high (headless metrics inflated) | Passed |
+| TTL-07, 08 | Continue Game | Looks disabled (dimmed), pressable, does nothing | alpha 0.45, signal seen, title unchanged | Passed |
+| TTL-09, 10 | New Game | Scene changes to `main.tscn`, Map tab and map screen showing, title gone | as expected (no way back, open question) | Passed |
+| TC-01, 02 | Placement | Inside the map area at its top right, not in the status bar; status bar has no buttons | 154x56 at the top right of the map | Passed |
+| TC-03, 03b | Size | Three buttons, each at least 44 x 44; backing stops mouse input | 44x48 each; backing covers 5.8% of the map area at 390x844, 8.6% at 360x640 | Passed |
+| TC-04, 05 | Behaviour | Default Pause; clicking switches, one pressed at a time, pressing the selected one changes nothing; `TimeSpeed` follows (Paused 0, Play 1, Double 2) | as expected | Passed |
+| TC-06 | No effect underneath | A click and a drag on a button over a district (`museum_quarter`) selects nothing and leaves zoom and pan unchanged | as expected | Passed |
+| TC-07 | No pinch from a button | A finger on a button plus a finger on the map does not zoom | zoom unchanged | Passed |
+| TC-08 | Map still works | Tapping a district away from the controls selects it | `old_wall_gate` selected | Passed |
+| TC-09 | Map screen only | Visible on Map, hidden on Guild and Holdings | as expected | Passed |
+| TC-10 | Look, glyphs, readability over district colours, real touch on a phone, pressed-in look | Looks right and works with real fingers | Not executed: dummy renderer headless, no device, emulator or Xvfb | Not executed, blocked by environment |
+
+Changes to existing scripts: `main_ui_layout.gd` MUI-08 now expects the title as the project main scene (owner change: the game launches on the title); `map_select.gd` MAP-02 skips district label points that lie under the time controls (3 skips across the two sizes, printed as `SKIP`), because those points are no longer tappable by design. Their hit test is still covered by MAP-04.
+
 ## Notes
 
 - Debug APK export (`godot --headless --export-debug Android`) completed and the APK verifies with `apksigner`; it was never installed or run on a device.

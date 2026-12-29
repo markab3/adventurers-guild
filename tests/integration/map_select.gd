@@ -91,6 +91,11 @@ func run_at(size: Vector2i, tag: String, districts: Array) -> void:
 	# MAP-02: tapping each district's label point selects exactly that district and the pane names it.
 	for d in districts:
 		var local: Vector2 = map.MapToLocal(Vector2(d["label"][0], d["label"][1]))
+		# The floating time controls (top right of the map) swallow taps by design: a label point under
+		# them cannot be tapped. Their hit test is still covered by MAP-04; see title_time_controls.gd TC-06.
+		if scene.get_node("%TimeControls").get_global_rect().has_point(origin + local):
+			print("SKIP MAP-02 %s %s: label point is under the time controls" % [tag, d["id"]])
+			continue
 		await tap(vpc, origin + local)
 		var labels := pane_labels(pane)
 		check("MAP-02 %s %s" % [tag, d["id"]], str(map.get("SelectedId")) == d["id"] and labels.has(d["name"]),

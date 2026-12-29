@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1"]
 [ext_resource type="Script" path="res://scripts/map/MapScreen.cs" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/lists/GuildScreen.cs" id="5"]
 [ext_resource type="Script" path="res://scripts/lists/HiresScreen.cs" id="6"]
 [ext_resource type="Script" path="res://scripts/lists/HoldingsScreen.cs" id="7"]
+[ext_resource type="Script" path="res://scripts/map/TimeControls.cs" id="8"]
 
 [sub_resource type="ButtonGroup" id="TabGroup"]
 
@@ -136,6 +137,19 @@ mouse_filter = 2
 theme_type_variation = &"HintLabel"
 text = "MOCK map"
 horizontal_alignment = 2
+
+[node name="TimeControls" type="PanelContainer" parent="Safe/VBox/Content/MapScreen/Layout/MapArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = 62.0
+grow_horizontal = 0
+script = ExtResource("8")
 
 [node name="Legend" type="PanelContainer" parent="Safe/VBox/Content/MapScreen/Layout"]
 unique_name_in_owner = true

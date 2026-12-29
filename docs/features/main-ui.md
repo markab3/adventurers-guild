@@ -77,7 +77,22 @@ List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, c
 - Holdings: list of buildings (headquarters, storehouses); tapping a storehouse shows its inventory with a Back button. Buildings, slot counts and items are MOCK.
 - Portraits are the generic procedural silhouette; no art was produced.
 
-Not built yet (owner statements of 2026-12-28, see Owner Statements): the time controls (play, pause, 2x; top right, floating over the map; clickable and switchable, no effect until a timer or game loop exists) and the title screen (New Game to the map view, Continue Game does nothing for now).
+Time controls (owner statements 2026-12-28, see Owner Statements; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Time Controls"). **Not tested on a device**, only in headless Godot with pushed input events:
+
+- Three stone buttons, Pause, Play and 2x, floating at the top right of the map, over it (not in the status bar, which still shows gold, wages due, infamy and month). Glyphs (pause bars, one triangle, two triangles) are chosen.
+- Clickable and mutually exclusive; the selected one looks pressed in. Default Pause (chosen). Pressing the selected one again changes nothing.
+- They set a `TimeSpeed` value (Paused, Play, Double) in `TimeState` in Core and do nothing else: there is no timer or game loop, and what the speeds mean is undecided.
+- Size (chosen): three 44 x 48 px buttons on a semi-opaque stone backing, 154 x 56 px in all, 6 px from the top and right edges of the map. That is about 6% of the map area at 390 x 844 and 9% at 360 x 640. The map hint "MOCK map" is at the bottom right and is not covered. The backing can cover the top right of the city; the map can be panned and zoomed so any district can still be reached.
+- A touch on the buttons does not pan, zoom or select a district underneath, and a finger resting on a button does not take part in a pinch.
+- Visible on the map screen only (chosen: the other screens have no map).
+
+Title screen (owner statement 2026-12-28; built with the choices below, chosen, owner may change; see [frontend.md](../design/frontend.md) "Title Screen"):
+
+- The game launches on the title: the text "Underhanded Empire" large (46 px) on a carved stone plaque in the engraved heading style of the theme (procedural, no art), a New Game button and a Continue Game button.
+- New Game switches to the map view (the main screen, Map tab selected).
+- Continue Game does nothing. It is shown looking disabled (dimmed) but can still be pressed, with no effect (chosen).
+- The app display name (`project.godot`, so the window title) and the Android export preset label are "Underhanded Empire". The Android package id (`com.markab3.adventurersguild`), namespaces, solution and folder names are unchanged (item 1d in [open-questions.md](../notes/open-questions.md)).
+- No way back to the title from the game exists (open question below).
 
 Everything else: TBD.
 
@@ -107,4 +122,7 @@ Not decided by the owner; do not invent answers:
 - What the time speeds mean once a timer or game loop exists (what play, pause and 2x change; how time relates to the month)
 - Save and continue behaviour: what Continue Game loads, what New Game does to an existing save, and what Continue does when there is no save
 - Title screen art and music
+- Whether the player can return to the title screen from the game (e.g. a menu button or the Android back button); none exists
+- Whether the time controls stay visible when a mission dialog or other modal is open, on other screens, or hide, and what Pause means for the UI (nothing is paused today)
+- Where the time controls go if the status bar is meant to hold them after all (owner moved them over the map on 2026-12-28)
 - Package id, app name and repository rename for the new title (item 1d in [open-questions.md](../notes/open-questions.md))
