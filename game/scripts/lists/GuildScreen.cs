@@ -18,6 +18,9 @@ public partial class GuildScreen : ListScreen
     /// <summary>Size of the level-up button in pixels (at least the 44 px touch minimum).</summary>
     public const int LevelUpButtonSize = 48;
 
+    /// <summary>Empty space after the last row, about the height of the tab bar (chosen).</summary>
+    public const int BottomPad = 64;
+
     protected override string HeadingText => "Your Guild";
 
     LevelUpScreen? _levelUp;
@@ -31,6 +34,9 @@ public partial class GuildScreen : ListScreen
         Aside.Text = $"{chars.Count} agents, {chars.Sum(c => c.MonthlyWage)} gold per month";
         foreach (var c in chars)
             List.AddChild(MakeRow(c));
+        // The tab bar sits below the scroll area, but result cards float over the bottom of the screen on every tab;
+        // reserve their height so the last row can always be scrolled clear of them.
+        List.AddChild(new Control { Name = "BottomPad", CustomMinimumSize = new Vector2(0, BottomPad), MouseFilter = MouseFilterEnum.Ignore });
     }
 
     public override void _Ready()
@@ -66,18 +72,23 @@ public partial class GuildScreen : ListScreen
         hbox.AddThemeConstantOverride("separation", 10);
         card.AddChild(ListWidgets.Padded(hbox));
 
-        hbox.AddChild(new PortraitView { Name = "Portrait", PortraitId = c.PortraitId, SizeFlagsVertical = SizeFlags.ShrinkBegin });
+        // Left column: portrait on top; a pending level-up arrow button goes directly under it (MakeRow). The
+        // column is the portrait width whether or not the button is there, so the text column never changes width.
+        var left = new VBoxContainer { Name = "LeftColumn", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkBegin };
+        left.AddThemeConstantOverride("separation", 4);
+        left.AddChild(new PortraitView { Name = "Portrait", PortraitId = c.PortraitId });
+        hbox.AddChild(left);
 
         var col = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         col.AddThemeConstantOverride("separation", 3);
         hbox.AddChild(col);
 
         var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        top.AddChild(new Label { Name = "NameLabel", Text = c.Name, ThemeTypeVariation = "HeadingLabel", ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        top.AddChild(new Label { Name = "NameLabel", Text = c.Name, ThemeTypeVariation = "HeadingLabel", ClipText = true, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         top.AddChild(new Label { Name = "WageLabel", Text = $"{c.MonthlyWage}g/mo", ThemeTypeVariation = "StatusLabel", MouseFilter = MouseFilterEnum.Ignore });
         col.AddChild(top);
 
-        col.AddChild(new Label { Name = "RoleStatusLabel", Text = $"{c.Role} \u00b7 {StatusOf(c)}", ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
+        col.AddChild(new Label { Name = "RoleStatusLabel", Text = $"{c.Role} \u00b7 {StatusOf(c)}", ThemeTypeVariation = "HintLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore });
         var p = c.Progress;
         col.AddChild(new Label
         {
@@ -98,16 +109,16 @@ public partial class GuildScreen : ListScreen
 
         if (c.Progress.PendingLevelUps > 0)
         {
+            // Under the portrait in the left column, as wide as the portrait (owner 2026-12-29).
             var arrow = new Button
             {
                 Name = "LevelUpButton",
-                CustomMinimumSize = new Vector2(LevelUpButtonSize, LevelUpButtonSize),
-                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                CustomMinimumSize = new Vector2(PortraitView.FrameSize, LevelUpButtonSize),
                 TooltipText = $"Level up ({c.Progress.PendingLevelUps} to spend)",
             };
             arrow.AddChild(new GreenUpArrow { Name = "Arrow" });
             arrow.Pressed += () => OpenLevelUp(c);
-            hbox.AddChild(arrow);
+            hbox.GetNode("LeftColumn").AddChild(arrow);
         }
 
         // ---- DEBUG-ONLY (REMOVE once mission resolution exists; see docs/features/character-progression.md) ----
@@ -123,9 +134,10 @@ public partial class GuildScreen : ListScreen
     // ---- DEBUG-ONLY (REMOVE with the control above) ----
     Control MakeDebugControl(MockData.Character c)
     {
-        var box = new HBoxContainer { Name = "DebugControl", MouseFilter = MouseFilterEnum.Ignore };
+        // Stacked (label, then the two buttons one under the other) so the button text is never cut.
+        var box = new VBoxContainer { Name = "DebugControl", MouseFilter = MouseFilterEnum.Ignore };
         box.AddThemeConstantOverride("separation", 4);
-        box.AddChild(new Label { Name = "DebugLabel", Text = "DEBUG", ThemeTypeVariation = "StatusWarnLabel", SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+        box.AddChild(new Label { Name = "DebugLabel", Text = "DEBUG", ThemeTypeVariation = "StatusWarnLabel", MouseFilter = MouseFilterEnum.Ignore });
         box.AddChild(DebugButton("DebugAttemptButton", "+1 attempt", () => RecordDebug(c, false)));
         box.AddChild(DebugButton("DebugSuccessButton", "+1 attempt, success", () => RecordDebug(c, true)));
         return box;

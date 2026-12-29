@@ -32,8 +32,8 @@ public abstract partial class ListScreen : Control
         var head = new HBoxContainer { Name = "Header", MouseFilter = MouseFilterEnum.Ignore };
         Title = new Label { Name = "Title", Text = HeadingText, ThemeTypeVariation = "HeadingLabel" };
         head.AddChild(Title);
-        head.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        Aside = new Label { Name = "Aside", ThemeTypeVariation = "HintLabel" };
+        // Wraps onto a second line when it does not fit next to the title (e.g. "8 agents, 476 gold per month" at 360 px).
+        Aside = new Label { Name = "Aside", ThemeTypeVariation = "HintLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Right, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsStretchRatio = 2 };
         head.AddChild(Aside);
         Frame.AddChild(head);
 

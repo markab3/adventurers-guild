@@ -100,6 +100,36 @@ Changes to existing scripts: `main_ui_layout.gd` MUI-10 now expects the date ins
 - Debug APK export (`godot --headless --export-debug Android`) completed and the APK verifies with `apksigner`; it was never installed or run on a device.
 - The map area now draws the MOCK district file through `MapView` (see `city-map.md`, section "Map screen pass"); real map art is a later card.
 
+## Pass: borderless time controls and Guild layout (2026-12-29, run by implementer, branch `agfixlayout1` on `hermes` 0caf737)
+
+Spec basis: owner statements of 2026-12-29 in `main-ui.md` (no boxes behind the time control glyphs; level-up arrow under the portrait; clipping seen on a phone). Details chosen, owner may change. Scripts: `tests/integration/title_time_controls.gd` (TC-03b rewritten, TC-10 and TC-11 new) and the new `tests/integration/guild_layout.gd` (GL-00..GL-08, run at 360x740 and 390x844).
+
+```bash
+dotnet build game
+godot --headless --path game --script "$PWD/tests/integration/guild_layout.gd"
+godot --headless --path game --script "$PWD/tests/integration/title_time_controls.gd"
+```
+
+Result: **passed** (headless, dummy renderer: geometry is real, nothing is drawn, text metrics inflated). Mutation check: with the old `GuildScreen`, `ListScreen` and `ListWidgets` restored, `guild_layout.gd` reported 15 FAIL lines. All 14 `tests/integration/*.gd` scripts exit 0; `dotnet test` 238 passed.
+
+| ID | Purpose | Expected | Observed | Status |
+|---|---|---|---|---|
+| GL-00 | Rows with and without a pending level-up exist | Both kinds present (MOCK: Mira and Pim have one) | 2 with, 4 without | Passed |
+| GL-01 | Same text column width in every row | Identical width with and without the arrow | 242 px at 360, 272 px at 390, all rows | Passed |
+| GL-02 | Arrow under the portrait | Same parent column, directly below, same x and width as the portrait, at least 44 px high | 56 x 48 under the 56 x 56 portrait | Passed |
+| GL-03 | No label wider than its container | Labels inside the card; non-wrapping, non-clipping labels not wider than their box; header inside the viewport and not overlapping the title | none outside; header on 1 line headless | Passed |
+| GL-04 | Wage complete | Every wage ends with "g/mo" and is fully shown | 60g/mo, 75g/mo, 70g/mo, 80g/mo, 55g/mo, 40g/mo | Passed |
+| GL-05 | Stat boxes fit | Six cells, at least 4 px between grid and card edge on both sides, inside the viewport with margin | as expected at both sizes | Passed |
+| GL-06 | DEBUG buttons (debug builds) | Stacked, inside the card, text not cut | as expected | Passed |
+| GL-07 | Bottom row reachable | After scrolling to the end the last row ends above a 64 px bottom pad | 588 vs 658 at 360x740; 692 vs 762 at 390x844 | Passed |
+| GL-08 | No overflow to the right | List no wider than the scroll area, inside the viewport | 336 of 344 px at 360 | Passed |
+| TC-03b | Hit area | Mouse stop, 144 x 48, under 10% of the map | as expected | Passed |
+| TC-10 | No visible box | No `PanelContainer` on or under the time controls; every button stylebox (normal, hover, pressed, hover_pressed, disabled, focus) is `StyleBoxEmpty` | all empty | Passed |
+| TC-11 | Alignment | Three hit areas of at least 44 px, same y and height, evenly spaced, last one 6 px from the map's right edge, top 6 px from the map's top | as expected at 390x844 and 360x640 | Passed |
+| GL-09 / TC-12 | Look on a phone: glyph legibility over district colours, header wrap, wage and stat fit with the real font, touch | Looks as specified | Not executed: no device, emulator or renderer | Not executed, blocked by environment |
+
 ## Findings
+
+None.
 
 None.
