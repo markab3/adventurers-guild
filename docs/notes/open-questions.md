@@ -168,6 +168,18 @@ Approved by the owner: the intel interpretations (level 1 reveals the owner, +1 
 - The reading of "a seed for a particular mission" as "a seed for a particular game", and the seed text rule (chosen: digits are the number, other text is hashed with FNV-1a to a non-negative number)
 - The settings screen's layout and controls, and whether the settings are remembered ([main-ui.md](../features/main-ui.md))
 
+## 1j. Slums and docks districts, and the district proposal
+
+Owner statement of 2026-12-29 (verbatim in [section-types-and-yields.md](../features/section-types-and-yields.md), REQ-024 to REQ-026). The concierge's list of districts, the slums name and the suggested rewards and missions are in [district-proposals.md](district-proposals.md): a PROPOSAL, not decided, not built. Open:
+
+- **Contraband versus gold.** The 2026-12-25 statement says the docks grant "contraband items" at month end; the 2026-12-29 statement says holding the docks gives "30 gold a month". Which is the docks yield (or both)? REQ-025 records only the 30 gold.
+- **Smuggle team size.** The mock Smuggle Contraband mission needs a team of 2 to 3; the owner says the district is manned by "an agent or two" (1 to 2).
+- **Mission names.** The owner wrote "Contact Supplier" and "Smuggle"; the existing missions are "Make Contact with Supplier" and "Smuggle Contraband" ([missions.md](../features/missions.md)). Are they the same missions, and which names stand? Is "Purchase Contraband" still a mission?
+- **Supplier contact.** How a supplier contact is stored (per district, per supplier, per guild, per item type) and which item types it covers ("certain types of items") are not stated.
+- Slums: what "additional recruits" are (extra hire candidates or characters added), whether they come at month end, and the control threshold. "You don't have to do a different reward" is recorded as said; its meaning is unclear.
+- Docks: the control threshold for "hold", and whether Smuggle's item is chosen or random.
+- Whether any district, name, reward or mission in [district-proposals.md](district-proposals.md) is accepted (the proposal also contains a suggested name for the slums).
+
 ## Deferred
 
 Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).
