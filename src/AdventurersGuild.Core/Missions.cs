@@ -14,16 +14,18 @@ public sealed record SkillRequirement(string Skill, int MinLevel)
     public override string ToString() => $"{Skill} {MinLevel}+";
 }
 
-/// <summary>What can happen to the party when a mission fails. Owner: "imprisoned or wounded characters or decreased control in the area" (examples; the full list is TBD).</summary>
-public enum FailureKind { Imprisoned, Wounded, ControlLoss }
+/// <summary>
+/// The six outcomes of a failed mission (owner statement 2026-12-30), in order of severity: the most severe first, so the
+/// numeric order is the order of the bands in a mission's table (most severe closest to 0).
+/// </summary>
+public enum FailureOutcome { CharacterKilled, CharacterCaptured, CharacterWounded, FightBrokeOut, CloseCall, CleanGetaway }
 
-/// <summary>One row of a failure table: the consequence and its relative weight (weight 0 never happens).</summary>
-public sealed record FailureOption(FailureKind Kind, int Weight);
+/// <summary>One band of a mission's failure table: the outcome and the highest score (0 to 100) that still gives it. MOCK numbers.</summary>
+public sealed record FailureBand(FailureOutcome Outcome, int UpTo);
 
 /// <summary>
-/// A mission as data. Only <see cref="Id"/>, <see cref="Name"/> and the idea of requirements, a duration, a
-/// randomised success, a reward and failure consequences are owner-stated; EVERY number is MOCK (loaded from
-/// <c>Data/mock_missions.json</c>), none is a rule.
+/// A mission as data. Only <see cref="Id"/>, <see cref="Name"/> and the rules in docs/features/mission-resolution.md are
+/// owner-stated or chosen; EVERY number is MOCK (loaded from <c>Data/mock_missions.json</c>), none is a rule.
 /// </summary>
 public sealed record MissionDef(
     string Id,
@@ -31,12 +33,36 @@ public sealed record MissionDef(
     IReadOnlyList<string> DistrictTypes,
     IReadOnlyList<SkillRequirement> Requirements,
     int TeamMin,
-    int TeamMax,
     int DurationDays,
-    double SuccessChance,
-    int RewardGold,
-    IReadOnlyList<FailureOption> FailureTable)
+    int RewardGold)
 {
+    /// <summary>Most extra characters beyond <see cref="TeamMin"/> (owner statement 2026-12-30: "3 arbitrary extra characters").</summary>
+    public const int MaxExtras = 3;
+
+    /// <summary>The largest team: <see cref="TeamMin"/> plus <see cref="MaxExtras"/> (a rule, not data).</summary>
+    public int TeamMax => TeamMin + MaxExtras;
+
+    /// <summary>Base success chance in percent: 50, Gather Intel 80 (owner 2026-12-30).</summary>
+    public int BaseChance { get; init; } = 50;
+
+    /// <summary>MOCK optional skills: each one covered by any assigned character adds a flat 20 to the chance.</summary>
+    public IReadOnlyList<string> OptionalSkills { get; init; } = Array.Empty<string>();
+
+    /// <summary>MOCK failure band table, most severe first, last upper bound 100. Validated by the catalogue.</summary>
+    public IReadOnlyList<FailureBand> FailureBands { get; init; } = new[] { new FailureBand(FailureOutcome.CleanGetaway, 100) };
+
+    /// <summary>Districts (by id) the mission is also offered in, in addition to <see cref="DistrictTypes"/>.</summary>
+    public IReadOnlyList<string> DistrictIds { get; init; } = Array.Empty<string>();
+
+    /// <summary>Districts (by id) the mission is never offered in.</summary>
+    public IReadOnlyList<string> ExcludeDistrictIds { get; init; } = Array.Empty<string>();
+
+    /// <summary>Gold charged when the mission is started and not refunded (50 for both Establish missions, owner 2026-12-30).</summary>
+    public int Cost { get; init; }
+
+    /// <summary>The holding kind (<see cref="Holding.StorehouseKind"/> or <see cref="Holding.SafehouseKind"/>) a success adds to the district, or null.</summary>
+    public string? ProducesHolding { get; init; }
+
     /// <summary>MOCK gating: the player's control in the district needed to start this mission (0 = none stated).</summary>
     public int MinControl { get; init; }
 
@@ -46,18 +72,31 @@ public sealed record MissionDef(
     /// <summary>MOCK: when set, the mission is listed but always locked with this reason (its real requirement is undecided).</summary>
     public string? LockedReason { get; init; }
 
-    /// <summary>True when the mission may be run in a district of this type (an empty list means any type).</summary>
-    public bool AllowsDistrictType(string districtType) =>
-        DistrictTypes.Count == 0 || DistrictTypes.Contains(districtType, StringComparer.Ordinal);
+    /// <summary>
+    /// True when the mission may be run in this district: not in <see cref="ExcludeDistrictIds"/>, and either no district type and no
+    /// district id is listed (anywhere), or the type is in <see cref="DistrictTypes"/>, or the id is in <see cref="DistrictIds"/>.
+    /// </summary>
+    public bool AllowsDistrict(string districtId, string districtType)
+    {
+        if (ExcludeDistrictIds.Contains(districtId, StringComparer.Ordinal)) return false;
+        if (DistrictTypes.Count == 0 && DistrictIds.Count == 0) return true;
+        return DistrictTypes.Contains(districtType, StringComparer.Ordinal) || DistrictIds.Contains(districtId, StringComparer.Ordinal);
+    }
+
+    /// <summary>The outcome whose band contains <paramref name="score"/> (0 to 100): the first band whose upper bound is at or above it.</summary>
+    public FailureOutcome OutcomeFor(int score)
+    {
+        foreach (var b in FailureBands)
+            if (score <= b.UpTo) return b.Outcome;
+        return FailureBands[^1].Outcome;
+    }
 }
 
-/// <summary>MOCK tuning values shared by all missions (not rules): recovery times, control loss, extra-agent bonus.</summary>
+/// <summary>MOCK tuning values shared by all missions (not rules): recovery times and control loss.</summary>
 public sealed record MissionSettings(
     int WoundedDays,
     int ImprisonedDays,
-    int ControlLossAmount,
-    double ExtraAgentChanceBonus,
-    double MaxSuccessChance);
+    int ControlLossAmount);
 
 /// <summary>The mission definitions plus the MOCK settings. Data lives in <c>Data/mock_missions.json</c> (embedded).</summary>
 public sealed class MissionCatalogue
@@ -80,21 +119,42 @@ public sealed class MissionCatalogue
         }
         if (settings.WoundedDays < 1 || settings.ImprisonedDays < 1) throw new FormatException("Recovery days must be at least 1.");
         if (settings.ControlLossAmount < 0) throw new FormatException("ControlLossAmount must not be negative.");
-        if (settings.ExtraAgentChanceBonus < 0) throw new FormatException("ExtraAgentChanceBonus must not be negative.");
-        if (settings.MaxSuccessChance is < 0 or > 1) throw new FormatException("MaxSuccessChance must be 0..1.");
     }
 
     static void Validate(MissionDef m)
     {
         if (string.IsNullOrWhiteSpace(m.Id) || string.IsNullOrWhiteSpace(m.Name)) throw new FormatException("A mission needs an id and a name.");
-        if (m.TeamMin < 1 || m.TeamMax < m.TeamMin) throw new FormatException($"Mission '{m.Id}' has an invalid team size.");
+        if (m.TeamMin < 1) throw new FormatException($"Mission '{m.Id}' has an invalid team size.");
         if (m.DurationDays < 1) throw new FormatException($"Mission '{m.Id}' must last at least 1 game day.");
-        if (m.SuccessChance is < 0 or > 1) throw new FormatException($"Mission '{m.Id}' success chance must be 0..1.");
+        if (m.BaseChance is < 0 or > 100) throw new FormatException($"Mission '{m.Id}' base chance must be 0..100.");
         if (m.RewardGold < 0) throw new FormatException($"Mission '{m.Id}' reward must not be negative.");
+        if (m.Cost < 0) throw new FormatException($"Mission '{m.Id}' cost must not be negative.");
+        if (m.ProducesHolding is not (null or Holding.StorehouseKind or Holding.SafehouseKind))
+            throw new FormatException($"Mission '{m.Id}' produces unknown holding '{m.ProducesHolding}'.");
         foreach (var r in m.Requirements)
             if (r.MinLevel < 1 || r.MinLevel > SkillRules.MaxSkillLevel)
                 throw new FormatException($"Mission '{m.Id}' requirement '{r.Skill}' level must be 1..{SkillRules.MaxSkillLevel}.");
-        if (m.FailureTable.Any(f => f.Weight < 0)) throw new FormatException($"Mission '{m.Id}' has a negative failure weight.");
+        ValidateBands(m);
+    }
+
+    /// <summary>
+    /// A failure table must be non-empty, list each outcome at most once, most severe first (the enum order), with strictly rising
+    /// upper bounds from 0 upward, the last being 100: so the bands cover 0 to 100 with no gap and no overlap.
+    /// </summary>
+    static void ValidateBands(MissionDef m)
+    {
+        var bands = m.FailureBands;
+        if (bands.Count == 0) throw new FormatException($"Mission '{m.Id}' has no failure bands.");
+        for (int i = 0; i < bands.Count; i++)
+        {
+            if (!Enum.IsDefined(bands[i].Outcome)) throw new FormatException($"Mission '{m.Id}' has an unknown failure outcome.");
+            if (bands[i].UpTo is < 0 or > 100) throw new FormatException($"Mission '{m.Id}' band bound {bands[i].UpTo} must be 0..100.");
+            if (i > 0 && bands[i].Outcome <= bands[i - 1].Outcome)
+                throw new FormatException($"Mission '{m.Id}' failure bands must be ordered most severe first, each outcome once.");
+            if (i > 0 && bands[i].UpTo <= bands[i - 1].UpTo)
+                throw new FormatException($"Mission '{m.Id}' failure band bounds must rise.");
+        }
+        if (bands[^1].UpTo != 100) throw new FormatException($"Mission '{m.Id}' failure bands must reach 100.");
     }
 
     static readonly Lazy<MissionCatalogue> _default = new(() =>
@@ -112,12 +172,16 @@ public sealed class MissionCatalogue
     public MissionDef Get(string id) => Find(id) ?? throw new ArgumentException($"Unknown mission '{id}'.", nameof(id));
     public MissionDef? FindByName(string name) => Missions.FirstOrDefault(m => m.Name == name);
 
-    /// <summary>Throws <see cref="FormatException"/> naming the first mission requirement whose skill is not in the skill catalogue.</summary>
+    /// <summary>Throws <see cref="FormatException"/> naming the first mission requirement or optional skill whose skill is not in the skill catalogue.</summary>
     public void ValidateSkills(SkillCatalogue skills)
     {
         foreach (var m in Missions)
+        {
             foreach (var r in m.Requirements)
                 if (!skills.Contains(r.Skill)) throw new FormatException($"Mission '{m.Id}' needs unknown skill '{r.Skill}'.");
+            foreach (var o in m.OptionalSkills)
+                if (!skills.Contains(o)) throw new FormatException($"Mission '{m.Id}' has unknown optional skill '{o}'.");
+        }
     }
 
     /// <summary>Reads the file format described in docs/design/data-model.md. Throws <see cref="FormatException"/> on bad data.</summary>
@@ -127,29 +191,32 @@ public sealed class MissionCatalogue
         var root = doc.RootElement;
         if (!root.TryGetProperty("settings", out var s)) throw new FormatException("Missing 'settings'.");
         if (!root.TryGetProperty("missions", out var arr) || arr.ValueKind != JsonValueKind.Array) throw new FormatException("Missing array 'missions'.");
-        var settings = new MissionSettings(
-            Int(s, "woundedDays"), Int(s, "imprisonedDays"), Int(s, "controlLossAmount"),
-            Dbl(s, "extraAgentChanceBonus"), Dbl(s, "maxSuccessChance"));
+        var settings = new MissionSettings(Int(s, "woundedDays"), Int(s, "imprisonedDays"), Int(s, "controlLossAmount"));
         var list = new List<MissionDef>();
         foreach (var e in arr.EnumerateArray())
         {
-            var types = e.TryGetProperty("districtTypes", out var t) && t.ValueKind == JsonValueKind.Array
-                ? t.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>();
             var reqs = new List<SkillRequirement>();
             if (e.TryGetProperty("requirements", out var rs) && rs.ValueKind == JsonValueKind.Array)
                 foreach (var r in rs.EnumerateArray()) reqs.Add(new SkillRequirement(Str(r, "skill"), Int(r, "minLevel")));
-            var table = new List<FailureOption>();
-            if (e.TryGetProperty("failureTable", out var ft) && ft.ValueKind == JsonValueKind.Array)
-                foreach (var f in ft.EnumerateArray())
+            var bands = new List<FailureBand>();
+            if (e.TryGetProperty("failureBands", out var fb) && fb.ValueKind == JsonValueKind.Array)
+                foreach (var f in fb.EnumerateArray())
                 {
-                    string kind = Str(f, "kind");
-                    if (!Enum.TryParse<FailureKind>(kind, false, out var k) || !Enum.IsDefined(k))
-                        throw new FormatException($"Unknown failure kind '{kind}'.");
-                    table.Add(new FailureOption(k, Int(f, "weight")));
+                    string name = Str(f, "outcome");
+                    if (!Enum.TryParse<FailureOutcome>(name, false, out var o) || !Enum.IsDefined(o))
+                        throw new FormatException($"Unknown failure outcome '{name}'.");
+                    bands.Add(new FailureBand(o, Int(f, "upTo")));
                 }
-            list.Add(new MissionDef(Str(e, "id"), Str(e, "name"), types, reqs, Int(e, "teamMin"), Int(e, "teamMax"),
-                Int(e, "durationDays"), Dbl(e, "successChance"), Int(e, "rewardGold"), table)
+            list.Add(new MissionDef(Str(e, "id"), Str(e, "name"), Strings(e, "districtTypes"), reqs, Int(e, "teamMin"),
+                Int(e, "durationDays"), Int(e, "rewardGold"))
             {
+                BaseChance = Int(e, "baseChance"),
+                OptionalSkills = Strings(e, "optionalSkills"),
+                FailureBands = bands,
+                DistrictIds = Strings(e, "districtIds"),
+                ExcludeDistrictIds = Strings(e, "excludeDistrictIds"),
+                Cost = e.TryGetProperty("cost", out _) ? Int(e, "cost") : 0,
+                ProducesHolding = e.TryGetProperty("producesHolding", out _) ? Str(e, "producesHolding") : null,
                 MinControl = e.TryGetProperty("minControl", out _) ? Int(e, "minControl") : 0,
                 MinIntel = e.TryGetProperty("minIntel", out _) ? Int(e, "minIntel") : 0,
                 LockedReason = e.TryGetProperty("lockedReason", out _) ? Str(e, "lockedReason") : null,
@@ -158,12 +225,12 @@ public sealed class MissionCatalogue
         return new MissionCatalogue(list, settings);
     }
 
+    static List<string> Strings(JsonElement e, string key) =>
+        e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>();
     static string Str(JsonElement e, string key) =>
         e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : throw new FormatException($"Missing text '{key}'.");
     static int Int(JsonElement e, string key) =>
         e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : throw new FormatException($"Missing integer '{key}'.");
-    static double Dbl(JsonElement e, string key) =>
-        e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : throw new FormatException($"Missing number '{key}'.");
 }
 
 /// <summary>What a character is doing. Owner: busy while on a mission; imprisoned and wounded are named as failure examples.</summary>

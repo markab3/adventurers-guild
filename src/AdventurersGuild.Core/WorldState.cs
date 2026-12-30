@@ -17,11 +17,19 @@ public sealed record WorldSettings(int ControlThreshold, int ControlMax, int Int
 /// <summary>Display identity of a guild: id, name and colour id (a hex colour string). Names and colours are MOCK.</summary>
 public sealed record GuildDefinition(string Id, string Name, string ColorId);
 
-/// <summary>A holding of a guild. The only kind in this version is the headquarters (owner: "a single holding ... called your headquarters").</summary>
+/// <summary>
+/// A holding of a guild: id, kind and district. A new game gives the headquarters only (owner: "a single holding ... called your
+/// headquarters"); the Establish Storehouse and Establish Safehouse missions add the other two kinds (owner 2026-12-30).
+/// </summary>
 public sealed record Holding(string Id, string Kind, string Name, string DistrictId)
 {
     public const string HeadquartersKind = "Headquarters";
     public const string HeadquartersName = "Headquarters";
+    public const string StorehouseKind = "Storehouse";
+    public const string SafehouseKind = "Safehouse";
+
+    /// <summary>The id of a Storehouse or Safehouse in a district: one of each per district, so kind and district make it unique.</summary>
+    public static string IdFor(string guildId, string kind, string districtId) => $"{guildId}_{kind.ToLowerInvariant()}_{districtId}";
 }
 
 /// <summary>
@@ -55,6 +63,9 @@ public sealed class GuildRecord
     public IReadOnlyList<string> Territories => _territories;
     public IReadOnlyList<Holding> Holdings => _holdings;
     public Holding? Headquarters => _holdings.FirstOrDefault(h => h.Kind == Holding.HeadquartersKind);
+
+    /// <summary>True when the guild has a holding of this kind in the district.</summary>
+    public bool HasHolding(string kind, string districtId) => _holdings.Any(h => h.Kind == kind && h.DistrictId == districtId);
 
     internal void AddTerritory(string districtId) { if (!_territories.Contains(districtId)) _territories.Add(districtId); }
     internal void AddHolding(Holding h) => _holdings.Add(h);
