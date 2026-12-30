@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+
+namespace AdventurersGuild.Core;
+
+/// <summary>
+/// What controlling one district gives at each month end: <see cref="Gold"/> added to the guild's gold and
+/// <see cref="ExtraRecruits"/> candidates added to the next hire list. <see cref="Label"/> is the display name used on the
+/// month-end card and as the source tag of the extra candidates.
+/// </summary>
+public sealed record DistrictReward(string DistrictId, string Label, int Gold, int ExtraRecruits);
+
+/// <summary>
+/// The per-district monthly reward table. DATA, not code: <c>Data/district_rewards.json</c> (embedded). Owner statements
+/// (2026-12-29): the slums give 2 additional recruits per month, the docks 30 gold a month. No other district has an entry.
+/// Control means the player's control at or above <see cref="WorldSettings.ControlThreshold"/>.
+/// </summary>
+public sealed class DistrictRewardTable
+{
+    public const string ResourceName = "AdventurersGuild.Core.district_rewards.json";
+
+    readonly Dictionary<string, DistrictReward> _byDistrict;
+
+    public DistrictRewardTable(IEnumerable<DistrictReward> rewards)
+    {
+        Rewards = rewards.ToList();
+        _byDistrict = new Dictionary<string, DistrictReward>(StringComparer.Ordinal);
+        foreach (var r in Rewards)
+        {
+            if (string.IsNullOrWhiteSpace(r.DistrictId)) throw new FormatException("A reward has no districtId.");
+            if (r.Gold < 0 || r.ExtraRecruits < 0) throw new FormatException($"Reward for '{r.DistrictId}' is negative.");
+            if (!_byDistrict.TryAdd(r.DistrictId, r)) throw new FormatException($"Duplicate reward for district '{r.DistrictId}'.");
+        }
+    }
+
+    public IReadOnlyList<DistrictReward> Rewards { get; }
+
+    public DistrictReward? For(string districtId) => _byDistrict.TryGetValue(districtId, out var r) ? r : null;
+
+    static readonly Lazy<DistrictRewardTable> _default = new(() =>
+    {
+        using var stream = typeof(DistrictRewardTable).Assembly.GetManifestResourceStream(ResourceName)
+            ?? throw new InvalidOperationException($"Embedded resource {ResourceName} is missing.");
+        using var reader = new System.IO.StreamReader(stream);
+        return FromJson(reader.ReadToEnd());
+    });
+
+    /// <summary>The table from the embedded <c>district_rewards.json</c>.</summary>
+    public static DistrictRewardTable Default => _default.Value;
+
+    /// <summary>Reads <c>{"rewards": [{"districtId": "...", "label": "...", "gold": 30, "extraRecruits": 2}, ...]}</c>; gold and extraRecruits default to 0, label to the district id.</summary>
+    public static DistrictRewardTable FromJson(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (!doc.RootElement.TryGetProperty("rewards", out var arr) || arr.ValueKind != JsonValueKind.Array)
+            throw new FormatException("Missing array 'rewards'.");
+        var list = new List<DistrictReward>();
+        foreach (var e in arr.EnumerateArray())
+        {
+            string id = e.TryGetProperty("districtId", out var d) ? d.GetString() ?? "" : "";
+            string label = e.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
+            int gold = e.TryGetProperty("gold", out var g) ? g.GetInt32() : 0;
+            int recruits = e.TryGetProperty("extraRecruits", out var x) ? x.GetInt32() : 0;
+            list.Add(new DistrictReward(id, label.Length == 0 ? id : label, gold, recruits));
+        }
+        return new DistrictRewardTable(list);
+    }
+
+    /// <summary>The rewards the player earns at this month end: one per rewarded district where the player's control is at or above the threshold, in table order.</summary>
+    public IReadOnlyList<DistrictReward> EarnedBy(WorldState world)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        return Rewards.Where(r => world.Map.Find(r.DistrictId) != null
+            && world.ControlOf(world.Player.Id, r.DistrictId) >= world.Settings.ControlThreshold).ToList();
+    }
+}
+
+/// <summary>
+/// The hire list for the month that just began (owner, 2026-12-26: base is 3 randomized candidates, possibly more from areas
+/// under your control): the three base candidates plus <see cref="MonthEndResult.ExtraRecruits"/> extras tagged with
+/// <see cref="MonthEndResult.ExtraRecruitSource"/>. The seed is mixed with the month and year so each month differs and a
+/// replay gives the same list.
+/// </summary>
+public static class MonthlyHires
+{
+    public static IReadOnlyList<HireCandidate> Generate(
+        MonthEndResult month, int baseSeed, HirePool pool, GuildState guild, string baseSource = "City")
+    {
+        ArgumentNullException.ThrowIfNull(month);
+        ArgumentNullException.ThrowIfNull(guild);
+        int seed = unchecked(baseSeed * 31 + month.Year * 12 + month.Month);
+        return HireGenerator.Generate(seed, pool, month.ExtraRecruits, month.ExtraRecruitSource ?? "Territory", baseSource,
+            guild.Roster.Select(m => m.PortraitId), guild.Roster.Select(m => m.Name));
+    }
+}

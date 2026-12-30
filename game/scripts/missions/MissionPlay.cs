@@ -77,8 +77,13 @@ public static class MissionPlay
         _runner.MissionCancelled += _ => Changed?.Invoke();
         _runner.Attach(clock);
         // Month end after the runner, so missions finishing on the first of a month are resolved before wages are paid.
-        _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner);
-        _monthEnd.MonthPaid += r => MonthPaid?.Invoke(r);
+        _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner, _world, DistrictRewardTable.Default);
+        _monthEnd.MonthPaid += r =>
+        {
+            MockData.RegenerateHires(r);   // the hire list changes every month: 3 base candidates plus the Slums' extras
+            Changed?.Invoke();
+            MonthPaid?.Invoke(r);
+        };
         _monthEnd.Attach(clock);
         MockData.Guild.Changed += () => Changed?.Invoke();   // gold or roster changed (hire, reward, wages)
         clock.DayAdvanced += _ => Changed?.Invoke();

@@ -36,6 +36,19 @@ The script uses the DEBUG set-gold control on the Hires screen (debug builds onl
 
 Existing scripts re-run: all 15 `tests/integration/*.gd` exit 0. `mission_play.gd`'s `dismiss_all` helper was extended to also dismiss month-end cards, because that script plays past 1 February and the new card covers the action pane (expected behaviour change, no assertion was loosened). `dotnet test`: 272 passed.
 
+## District rewards at month end (2026-12-29, run by implementer)
+
+Script `tests/integration/district_rewards.gd` (DEBUG panel "new game with seed": seed 119 starts in the Slums, seed 62 in the Docks; default settings). Result: passed.
+
+| ID | Case | Expected | Actual | Result |
+|---|---|---|---|---|
+| DR-01/02 | 30 days, then the 31st | No month-end card before 1 February; one card on 1 February | As expected | Passed |
+| DR-03/04 | Slums start | Card has `Slums: 2 extra recruits available`, no Docks line; gold = start gold minus wages | Lines: wages 218, gold 1,240 to 1,022, Slums line | Passed |
+| DR-05 | Slums start, Hires screen after month end | 5 candidates: 3 tagged CITY, 2 tagged SLUMS | As expected | Passed |
+| DR-06 | Docks start | Card has `Docks: +30 gold`, no Slums line; gold = start + 30 - wages; Hires has 3 candidates | Wages 223, gold 1,240 to 1,047 | Passed |
+
+Not executed: phone look of the extra card lines, touch, device (no device or emulator on this host); iOS impossible here.
+
 ## Not executed
 
 - The release export has no DEBUG control; only a debug build was exported and it was not run on a device.
