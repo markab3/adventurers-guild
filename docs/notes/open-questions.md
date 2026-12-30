@@ -283,6 +283,14 @@ Owner statement (2026-12-30, verbatim in [rival-ai.md](../features/rival-ai.md))
 - Whether the zero-sum control contest and the amounts of the four control missions are right (MOCK)
 - Readings chosen while building the control contest (2026-12-30): a tie for the highest control holds nobody; equal controls are taken from in guild order; control the others lack comes from unclaimed control; an eliminated rival still collects income; Museum (no district in the shipped map) has income 0; `OwnerOf` and the map owner display still follow the start territory, not `HolderOf`
 
+Built 2026-12-30 (card "Computer player"), chosen, owner may change (details in [rival-ai.md](../features/rival-ai.md)):
+
+- Rivals avoid districts where another rival already runs a control mission (they see each other's missions). Without it all rivals chase Pearl and, control being zero-sum, none reaches the threshold.
+- Rival growth is slow with the MOCK control gains (about one extra district per rival per year); the gains and the district incomes are MOCK and the owner's to set.
+- Rivals never start Establish missions, use no locked mission, and fill spare characters by gold reward; a spare character who can start nothing joins a mission as an extra.
+- Territories change but the map and the player's snapshot still follow the start territory (`OwnerOf`) until a card switches them to `HolderOf`.
+- Running rival missions live in the runners, not in the world: a save file will have to store them.
+
 ## Deferred
 
 Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).
