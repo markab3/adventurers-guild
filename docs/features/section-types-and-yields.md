@@ -62,15 +62,35 @@ No type, reward, mission or yield is set for these districts. The owner-confirme
 
 **Market versus Off Market (owner, 2026-12-29):** two districts. Market is "the bustling central marketplace" that "sits between the docks and industry and the main gate"; Off Market is "the area south of the market where things get seedy. Stolen goods and black market transactions happen there, among some otherwise legitimate trade." The owner stated no rewards or missions for either. Which missions run in which (the only owner-stated market missions are Pickpocket, no control needed, and Shakedown of merchants, high control, both from 2026-12-25 and both said of "the market") is TBD: whether they belong to Market, Off Market or both is not stated.
 
-**Missions per district type (2026-12-30).** Owner: "Don't show all missions for all districts - only the ones allowed for the district." The table of which missions each district type lists (owner-stated and chosen rows) is in [missions.md](missions.md). Off Market has its own type `BlackMarket` (the run-down seedy area with black market stuff; Market stays the standard bustling market). Docks and the gates list Make Contact with Supplier and Smuggle Contraband; the Docks chain is not built yet. Slums list Pickpocket (and the chosen Fence Items) and no other special mission.
+**Missions per district type (2026-12-30).** Owner: "Don't show all missions for all districts - only the ones allowed for the district." The table of which missions each district type lists (owner-stated and chosen rows) is in [missions.md](missions.md). Off Market has its own type `BlackMarket` (the run-down seedy area with black market stuff; Market stays the standard bustling market). Docks and the gates list Make Contact with Supplier and Smuggle Contraband; the Docks chain is not built yet. Slums list Pickpocket (and the chosen Fence Items) and no other special mission. Update 2026-12-30: Scry is only in the Academy and Temple districts, and two Establish missions are added (below).
 
 **Gate missions (chosen 2026-12-30; rewards and yields TBD).** The owner: "Gates coming in to the city could have missions similar to docks - smuggling, etc." There are three gate districts (North Gate, South Gate, Main Gate). Which missions, rewards and yields: TBD. The docks' own reward and missions stated by the owner are above; no gate has been given any of them.
 
 **Not owner-stated for the 35 districts:** district types, rewards and mission lists. The mock map's types and the mission lists derived from them belong to the 28 MOCK districts; how they carry over to the 35 is open ([open-questions.md](../notes/open-questions.md) item 1l).
 
+## Owner Statements: Scry and the Establish missions per district (2026-12-30, verbatim)
+
+Quoted exactly as written. The rest of the 2026-12-30 statement (chance, failure outcomes) is in [missions.md](missions.md) and [mission-resolution.md](mission-resolution.md).
+
+> "Scry is only academy and temple district."
+
+> "Add "Establish Storehouse" mission to warehouse, docks, Marina, smugglers' Shore, and off market. This costs 50 gold and on success puts a Storehouse holding on the district."
+
+> "Add "Establish Safehouse" mission to all districts except citadel, ironhold and old guard. This costs 50 gold and on success puts a Safehouse holding in the district."
+
+Facts, by district (the ids are those of `game/data/maps/tor_caelis.json`; docs ahead of code, not built):
+
+| Mission | Offered in | Count |
+|---|---|---|
+| Scry | Academy (`academy`), Temple (`temple`) only. This supersedes the earlier chosen rule that Scry is offered everywhere (the table in [missions.md](missions.md)) | 2 of 35 |
+| Establish Storehouse | Warehouse (`warehouse`), Docks (`docks`), Marina (`marina`), Smugglers' Shore (`smugglers_shore`), Off Market (`off_market`) | 5 of 35 |
+| Establish Safehouse | Every district except Citadel (`citadel`), Ironhold (`ironhold`) and Old Guard (`old_guard`): North Gate, Northreach, Washer District, North Lighthouse, Mist View, Bridge, Watch Cliffs, South Shore, Warehouse, Potters' Rise, Docks, Artisans District, Smiths, Big Hill, The Heights, Main Gate, Market, Off Market, Commons, Traveller's Hearth, Basin, Pearl, Oerwall, The Stretch, Slums, Temple, Moonstone, Academy, Marina, South Gate, Smugglers' Shore, The Brambles | 32 of 35 |
+
+These three are listed by district id, not by district type (chosen, owner may change; data fields `districtIds` and `excludeDistrictIds`, [data-model.md](../design/data-model.md)). Cost, timing, limits and holdings: [guild-assets.md](guild-assets.md), [mission-resolution.md](mission-resolution.md). The district ids belong to the built-in city Tor-Caelis; a custom city file with other ids would not list these missions (open question, [open-questions.md](../notes/open-questions.md) item 1n).
+
 ## Requirements Satisfied
 
-REQ-001, REQ-002, REQ-024, REQ-025, REQ-026 (see [requirements.md](../spec/requirements.md))
+REQ-001, REQ-002, REQ-024, REQ-025, REQ-026, REQ-036, REQ-037, REQ-038 (see [requirements.md](../spec/requirements.md))
 
 ## Behaviour
 

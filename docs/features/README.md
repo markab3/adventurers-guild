@@ -13,6 +13,7 @@ One file per game system. Each file defines how that system behaves and is the a
 | [districts.md](districts.md) | The 35 districts: owner descriptions, flavor text |
 | [section-types-and-yields.md](section-types-and-yields.md) | Section types and monthly yields |
 | [missions.md](missions.md) | Assigning characters to work in sections, requirements, timer, outcomes |
+| [mission-resolution.md](mission-resolution.md) | Success chance formula, failure outcomes and bands, infamy on failure, Establish missions |
 | [game-clock.md](game-clock.md) | Game days, date display, clock speed |
 | [guild-assets.md](guild-assets.md) | HQ, storehouses, items |
 | [monthly-cycle.md](monthly-cycle.md) | Month-end income and pay |

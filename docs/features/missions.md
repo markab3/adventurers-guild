@@ -4,7 +4,7 @@
 
 ## Summary
 
-Skeleton. Contains only owner-stated facts (2026-12-25 and 2026-12-28); everything else is TBD or MOCK. The 2026-12-28 owner statement on assignment, requirements, the timer and outcomes is recorded verbatim below ("Owner Statement: assigning characters, timer and outcomes") and summarised in "Mission requirements, assignment, timer and outcomes". Mission durations count in game days of the [game clock](game-clock.md). The mission logic and the playable UI are built on MOCK numbers (see "Built in the UI").
+Skeleton. Contains only owner-stated facts (2026-12-25 and 2026-12-28); everything else is TBD or MOCK. The 2026-12-28 owner statement on assignment, requirements, the timer and outcomes is recorded verbatim below ("Owner Statement: assigning characters, timer and outcomes") and summarised in "Mission requirements, assignment, timer and outcomes". The 2026-12-30 owner statement on the success chance, failure outcomes, Scry and the two Establish missions is recorded verbatim below ("Owner Statement: success chance, failure outcomes, Scry and the Establish missions") and in [mission-resolution.md](mission-resolution.md); it supersedes the MOCK chance formula and the chosen "Scry anywhere" rule (docs ahead of code: not built yet). Mission durations count in game days of the [game clock](game-clock.md). The mission logic and the playable UI are built on MOCK numbers (see "Built in the UI").
 
 ## Owner Statements
 
@@ -68,12 +68,12 @@ Each point is marked **owner-stated** (from the statement above) or **TBD** (not
 | Starting | Once the characters are chosen, the mission can be started. Reading: the mission can be started only when every skill requirement is covered (REQ-014). | owner-stated; "only when" is a reading of "once chosen" plus the requirements |
 | Busy characters | Assigned characters are set as busy for the duration of the mission and cannot be used elsewhere (REQ-013). | owner-stated |
 | Timer | Each mission has a time to complete as the game clock ticks. Durations count in game days ([game-clock.md](game-clock.md)). | owner-stated; how long each mission takes is TBD (MOCK values: 10 to 30 game days, see "Owner Statement: mission length") |
-| Success roll | When the timer completes, the mission has a randomized chance for success. Higher control and intel give a better chance, infamy makes it harder, extra characters may improve it (earlier statements). | roll: owner-stated; the formula combining skills, control, intel, infamy and extra characters is TBD |
+| Success roll | When the timer completes, the mission has a randomized chance for success. Owner 2026-12-30: 50% generally, Gather Intel 80%, +20% per required-skill level above the minimum, +20% per optional skill covered, up to 3 extra characters at +10%, +5%, +5% ([mission-resolution.md](mission-resolution.md)). Earlier statements (higher control and intel help, infamy hurts) are not in that formula. | roll and the formula terms: owner-stated (REQ-027 to REQ-032); adding points, the clamp to 0 to 100 and the best-character reading are chosen, owner may change; control, intel and infamy effects on the chance: open question |
 | Rewards | On success, rewards may be obtained (money from a bank heist, for example). | owner-stated; amounts and kinds TBD |
-| Failure consequences | On failure, negative consequences are randomly applied, like imprisoned or wounded characters or decreased control in the area. | owner-stated as examples; the full list, likelihoods, how long imprisonment or wounds last, how imprisoned characters are freed and how much control is lost are TBD |
+| Failure consequences | On failure, negative consequences are randomly applied, like imprisoned or wounded characters or decreased control in the area. Owner 2026-12-30: a random outcome of Clean Getaway, Close Call, Fight Broke Out, Character Captured, Character Wounded, Character Killed, by a per-mission percentage band with the most severe closest to 0%; a Safehouse in the district adds 20% to the score ([mission-resolution.md](mission-resolution.md)). | owner-stated (REQ-033 to REQ-035); the effect of each outcome, the score roll and every band number are chosen or MOCK, owner may change; how long imprisonment or wounds last, how imprisoned characters are freed and how much control is lost are TBD |
 | Character status | Busy, imprisoned and wounded are character statuses (names chosen, owner may change; see [data-model.md](../design/data-model.md)). | busy owner-stated; imprisoned and wounded named by the owner as failure examples |
 
-Not stated, TBD: whether extra characters change success or yield and by how much; whether control and intel gate mission availability numerically (the earlier statement says missions are gated by district intel and control, with no numbers); what a mission attempt counts as for the progression counts ([character-progression.md](character-progression.md)).
+Not stated, TBD: whether extra characters raise yield (owner 2026-12-30: they raise the chance, +10%, +5%, +5%); whether control and intel gate mission availability numerically (the earlier statement says missions are gated by district intel and control, with no numbers); what a mission attempt counts as for the progression counts ([character-progression.md](character-progression.md)).
 
 ## Owner Statement: mission length (2026-12-29, verbatim)
 
@@ -126,7 +126,7 @@ Owner-stated rows are marked **owner**; everything else is **chosen, owner may c
 | Gather Intel | anywhere | **owner** ("missions that can be run anywhere, like patrol, gather intel, or bribe guards") |
 | Patrol | anywhere | **owner** (same sentence) |
 | Bribe Guards | anywhere | **owner** (same sentence) |
-| Scry | anywhere | chosen |
+| Scry | Academy and Temple districts only (by district id, not by type) | **owner** (2026-12-30: "Scry is only academy and temple district."; supersedes the earlier chosen "anywhere") |
 | Root Out Enemy Holding | anywhere | chosen |
 | Call in Hit | anywhere | chosen |
 | Tail Agent | anywhere | chosen |
@@ -141,13 +141,53 @@ Owner-stated rows are marked **owner**; everything else is **chosen, owner may c
 | Blackmail | Noble, Civic, Market, Temple, Academy, Military | chosen |
 | Assassinate Official | Noble, Civic | chosen |
 
-Consequences (all derived from the table): every district type lists at least Gather Intel, Patrol and Bribe Guards. A Residential district does not list Smuggle Contraband. A Slums district lists Pickpocket, Fence Items and the anywhere missions and nothing else. Docks list Make Contact with Supplier and Smuggle Contraband (Smuggle is greyed until the supplier-contact chain exists). A Market lists Pickpocket, Shakedown and Blackmail plus the anywhere missions. Slums "no special missions" (owner) is read as: none of the docks-style or noble missions; Fence Items is a chosen addition the owner may remove.
+Added 2026-12-30 (owner): Scry is listed only in the districts Academy and Temple; Establish Storehouse only in Warehouse, Docks, Marina, Smugglers' Shore and Off Market; Establish Safehouse in every district except Citadel, Ironhold and Old Guard (32 of 35). These missions are listed by district id, not by type; see [section-types-and-yields.md](section-types-and-yields.md). Docs ahead of code: the table rows above for the other missions are as built.
+
+Consequences (all derived from the table, before the 2026-12-30 owner statement): every district type lists at least Gather Intel, Patrol and Bribe Guards. A Residential district does not list Smuggle Contraband. A Slums district lists Pickpocket, Fence Items and the anywhere missions and nothing else. Docks list Make Contact with Supplier and Smuggle Contraband (Smuggle is greyed until the supplier-contact chain exists). A Market lists Pickpocket, Shakedown and Blackmail plus the anywhere missions. Slums "no special missions" (owner) is read as: none of the docks-style or noble missions; Fence Items is a chosen addition the owner may remove.
 
 The owner's Docks chain (Make Contact first, then Smuggle, the item coming from a contact, one or two agents) is **not built here**; it is the next card ([open-questions.md](../notes/open-questions.md) item 1l). Smuggle Contraband stays always locked with "Needs a supplier contact".
 
+## Owner Statement: success chance, failure outcomes, Scry and the Establish missions (2026-12-30, verbatim)
+
+Quoted exactly as written, typos included ("impoves", and the double space after "If it fails,"). Full rules, formula, worked examples, failure bands and outcome effects: [mission-resolution.md](mission-resolution.md).
+
+> "Missions should have a 50% chance of success generally. Gather Intel should be 80%. Levels of required skills above what is specified improve chances by 20% per level. Missions can have optional skills specified too. Covering those skills improves by 20%. 3 arbitrary extra characters can also be added regardless of skills. The first additional character on the mission improves chances by 10%. Second and third impoves by 5%."
+
+> "If a mission succeeds, apply the success effects. If it fails,  pick a random outcome from:
+> Clean Getaway
+> Close Call
+> Fight Broke Out
+> Character Captured
+> Character Wounded
+> Character Killed"
+
+> "Each mission has different chances of getting the various failure effects and not all missions have all effects. The effects should be associated with the mission with a percentage band with most severe closest to 0%. Having a Safehouse in the district of the mission adds 20% to your score when determining negative effects."
+
+> "All failures other than clean Getaway add 1 to infamy."
+
+> "Scry is only academy and temple district."
+
+> "Add "Establish Storehouse" mission to warehouse, docks, Marina, smugglers' Shore, and off market. This costs 50 gold and on success puts a Storehouse holding on the district."
+
+> "Add "Establish Safehouse" mission to all districts except citadel, ironhold and old guard. This costs 50 gold and on success puts a Safehouse holding in the district."
+
+Facts (a summary of the quotes, not extra rules): base chance 50%, Gather Intel 80%; +20% per required-skill level above the minimum; +20% per optional skill covered; up to 3 extra characters whatever their skills, +10%, +5%, +5%; success applies the success effects; failure picks one of six outcomes (Clean Getaway, Close Call, Fight Broke Out, Character Captured, Character Wounded, Character Killed) by a per-mission percentage band, most severe closest to 0%, not every mission having every outcome; a Safehouse in the mission's district adds 20% to the score for negative effects; Scry only in the Academy and Temple districts; Establish Storehouse (Warehouse, Docks, Marina, Smugglers' Shore, Off Market) and Establish Safehouse (every district except Citadel, Ironhold and Old Guard) cost 50 gold and on success put a holding in the district.
+
+Interpretations, all **chosen, owner may change** (detail and arithmetic in [mission-resolution.md](mission-resolution.md)); none is an owner statement:
+
+- The chances are percentage points added together: base 50 (Gather Intel 80, the Establish missions 50); for each required skill, +20 per level the best assigned character holds above the required minimum (levels run 0 to 3); each optional skill covered by any assigned character at level 1 or more gives a flat +20 (not per level).
+- A mission needs `teamMin` characters; each assigned character beyond that is an extra; at most 3 extras (the largest team is `teamMin` + 3, `teamMax` becomes `teamMin` + 3 by rule); first extra +10, second +5, third +5; extras count whatever their skills.
+- The result is clamped to 0 to 100. The owner stated no cap; the clamp is a choice. This formula REPLACES the old MOCK chance, the MOCK cap 0.95 and the MOCK extra-agent bonus.
+- Control and intel improving the chance and infamy making missions harder (earlier owner statements) are NOT in the owner's formula; they are not implemented in it and no term is added. Open question ([open-questions.md](../notes/open-questions.md) item 1n).
+- On failure, roll a score 0 to 100 (uniform, seeded); a Safehouse in the district adds 20 to it (capped at 100); the outcome is the band of the mission's ordered band table that contains the score; severity order Killed, Captured, Wounded, Fight Broke Out, Close Call, Clean Getaway; a mission lists only the outcomes it can have; bands cover 0 to 100; the band numbers are MOCK.
+- Outcome effects: Clean Getaway none; Close Call a message only; Fight Broke Out the district loses control (existing MOCK loss); Captured one random participant Imprisoned; Wounded one random participant Wounded; Killed one random participant removed from the roster permanently. Success effects: only those that already exist (MOCK reward gold, Gather Intel +1 intel, level progress, a holding for the Establish missions).
+- Establish cost 50 gold charged at Start, not refunded on failure, Start disabled with "Not enough gold (need 50)"; one Storehouse and one Safehouse per district at most, then listed greyed "Already established"; allowed whoever controls the district; MOCK requirements Persuasion 1 (Storehouse) and Streetwise 1 (Safehouse), team 1, 20 days.
+- Infamy: every failed mission whose outcome is not Clean Getaway adds exactly 1 infamy, once per failed mission (not per affected character); successes add 0; infamy is capped at the MOCK maximum 6 (the owner gave no scale); no other effect of infamy is defined, so none is built ([infamy.md](infamy.md); open question: what infamy does).
+- Scry in the Academy and Temple only supersedes the earlier chosen rule that Scry is offered everywhere.
+
 ## Requirements Satisfied
 
-REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel)
+REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel), REQ-027 to REQ-039 (success chance, infamy on failure, failure outcomes, Scry and Establish districts; [mission-resolution.md](mission-resolution.md))
 
 ## Behaviour
 
@@ -184,8 +224,10 @@ Built 2026-12-29 (chosen, owner may change; see [new-game.md](new-game.md)):
 | Patrol | Increase chances of detecting enemy missions, increase control. | TBD | TBD | TBD |
 | Call in Hit | Eliminate an enemy agent. | TBD | TBD | TBD |
 | Assassinate Official | Increase control? (owner's own question mark: open question) | TBD | TBD | TBD |
-| Scry | Use magic to find something or just increase Intel. | TBD (magic skill? open question) | TBD | TBD |
+| Scry | Use magic to find something or just increase Intel. | Academy and Temple districts only (owner, 2026-12-30); skill TBD (MOCK Arcane Spellcasting 1) | TBD | up to 3 extras (owner 2026-12-30, all missions) |
 | Tail Agent | Get notified when missions start or agents move. | TBD | TBD | TBD |
+| Establish Storehouse (owner 2026-12-30, new) | Puts a Storehouse holding on the district on success. | Warehouse, Docks, Marina, Smugglers' Shore, Off Market; cost 50 gold (owner); MOCK Persuasion 1, 20 days (chosen) | 1 (MOCK, chosen) | up to 3 extras (owner) |
+| Establish Safehouse (owner 2026-12-30, new) | Puts a Safehouse holding in the district on success. | All districts except Citadel, Ironhold and Old Guard; cost 50 gold (owner); MOCK Streetwise 1, 20 days (chosen) | 1 (MOCK, chosen) | up to 3 extras (owner) |
 
 Numbers, thresholds, durations, costs, risk and outcomes: TBD.
 
@@ -205,13 +247,13 @@ TBD
 
 Not decided by the owner; do not invent answers. Full list in [open-questions.md](../notes/open-questions.md):
 
-- Mission resolution and risk: the success chance formula (how skills, control, intel, infamy and extra characters combine)
+- Mission resolution and risk: control, intel and infamy effects on the chance (not in the owner's 2026-12-30 formula); the cap on the chance (none stated); the real failure band numbers per mission (MOCK); what Close Call and Fight Broke Out do exactly; who is hit among several participants; Killed-character handling; whether extras raise yield; the Establish questions (cost timing, rival-controlled districts, limits, Storehouse contents). Full list: [open-questions.md](../notes/open-questions.md) item 1n
 - Mission duration and relation to the month, and how many missions per month (owner 2026-12-29: most around 20 or 30 days; the per-mission values are MOCK)
 - Skill thresholds beyond the example (the stat requirements for skill levels are owner-stated, 10 / 13 / 16; which skills each mission needs is not)
 - Pickpocketing versus Thievery (skill conflict above)
 - Rewards (amounts and kinds) and the list and likelihood of failure consequences; how long imprisonment or wounds last; how imprisoned characters are freed; how much control is lost
 - Per-mission skill requirements (the lockpicking and intimidation heist is the owner's example only)
-- Whether extra characters change success or yield, and by how much
+- Whether extra characters raise yield (the chance bonus is owner-stated, 2026-12-30)
 - Whether control and intel gate mission availability numerically
 - Game clock speed, month length and month rollover (see [game-clock.md](game-clock.md), [open-questions.md](../notes/open-questions.md) item 1g)
 - Numeric rules, including what "high" and "very high" mean

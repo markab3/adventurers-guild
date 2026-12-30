@@ -4,7 +4,7 @@
 
 ## Summary
 
-Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
+Skeleton. Contains only owner-stated facts (2026-12-25, 2026-12-29 and 2026-12-30); everything else is TBD or chosen (marked).
 
 ## Owner Statements
 
@@ -24,9 +24,32 @@ See also [section-types-and-yields.md](section-types-and-yields.md) (contraband 
 
 (Note: the owner's last sentence reads "For every guild every other guild should start the same way"; recorded as written. Meaning taken, chosen, owner may change: every guild, the player's and every rival, starts the same way.) How this is built and every interpretation: [new-game.md](new-game.md).
 
+## Owner Statement: Storehouse and Safehouse (2026-12-30, verbatim)
+
+Quoted exactly as written. The full 2026-12-30 statement (chance, failure outcomes, Scry) is in [missions.md](missions.md) and [mission-resolution.md](mission-resolution.md).
+
+> "Having a Safehouse in the district of the mission adds 20% to your score when determining negative effects."
+
+> "Add "Establish Storehouse" mission to warehouse, docks, Marina, smugglers' Shore, and off market. This costs 50 gold and on success puts a Storehouse holding on the district."
+
+> "Add "Establish Safehouse" mission to all districts except citadel, ironhold and old guard. This costs 50 gold and on success puts a Safehouse holding in the district."
+
+Facts (a summary of the quotes, not extra rules): a Storehouse and a Safehouse are holdings that stand in a district. A Storehouse is put on the district by a successful Establish Storehouse mission (Warehouse, Docks, Marina, Smugglers' Shore, Off Market; 50 gold). A Safehouse is put in the district by a successful Establish Safehouse mission (every district except Citadel, Ironhold and Old Guard; 50 gold). A Safehouse in a mission's district adds 20% to the score that decides negative effects when a mission fails. This agrees with the earlier owner statement "can have Storehouses to hold items".
+
+Interpretations, all **chosen, owner may change** (docs ahead of code, not built):
+
+- Both become holdings of the guild, each tied to a district, and are shown on the Holdings screen with name, kind and district. The Headquarters stays as it is.
+- At most one Storehouse and one Safehouse per district. Once one exists the mission is listed in that district greyed "Already established".
+- The 50 gold is charged when the Establish mission is started, not refunded on failure; Start is disabled with "Not enough gold (need 50)" when the gold is below 50.
+- An Establish mission is allowed in a district whoever controls it.
+- The Storehouse inventory is not built (items do not exist yet): its drill-down shows an empty inventory with the line "No inventory system yet".
+- A Safehouse has no other effect than the failure-score bonus (20 points added to the score, capped at 100; see [mission-resolution.md](mission-resolution.md)).
+- Holdings also count toward the future "no holdings" lose condition ([victory-and-rivals.md](victory-and-rivals.md); that condition is not built).
+- MOCK requirements: Establish Storehouse needs Persuasion 1, Establish Safehouse needs Streetwise 1, team 1, duration 20 days.
+
 ## Requirements Satisfied
 
-REQ-021 (see [requirements.md](../spec/requirements.md))
+REQ-021, REQ-037, REQ-038 (see [requirements.md](../spec/requirements.md))
 
 ## Behaviour
 
@@ -37,7 +60,7 @@ REQ-021 (see [requirements.md](../spec/requirements.md))
 
 ## Data
 
-TBD (see [data-model.md](../design/data-model.md))
+Holdings with a district: see [data-model.md](../design/data-model.md) "Mission resolution data" (a `Holding` has a kind and a `DistrictId`; kinds Headquarters, Storehouse, Safehouse). Everything else TBD.
 
 ## Edge Cases
 
@@ -49,6 +72,8 @@ Not decided by the owner; do not invent answers:
 
 - Whether rival guilds have holdings other than a headquarters (chosen: not at the start)
 - Other building types
-- Storehouse capacity and cost
+- Storehouse capacity, and what a Storehouse holds (the 50 gold cost is owner-stated, 2026-12-30)
+- Whether more than one Storehouse or Safehouse per district may exist (chosen: one of each); whether a Safehouse has effects besides the failure bonus (chosen: none)
+- Whether Establish may be run in a district a rival controls (chosen: allowed); when the 50 gold is charged (chosen: at Start)
 - Item catalogue and item use
 - HQ upgrades, if any

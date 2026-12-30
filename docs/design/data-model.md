@@ -155,9 +155,9 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 | `requirements` | List of `{skill, minLevel}`; skill names must exist in `skills.json`; `minLevel` 1 to 3; may be empty |
 | `teamMin`, `teamMax` | Team size limits, `1 <= teamMin <= teamMax`. MOCK |
 | `durationDays` | Game days (at least 1). MOCK; 10 to 30 at present (table in [missions.md](../features/missions.md)) |
-| `successChance` | 0 to 1. MOCK. Extra characters beyond `teamMin` add `settings.extraAgentChanceBonus` each, capped at `settings.maxSuccessChance` (a mission whose own chance is above the cap is not lowered). Control, intel and infamy do NOT enter the chance yet (formula TBD) |
+| `successChance` | **To be replaced** by `baseChance` and the formula in "Mission resolution data" below (owner 2026-12-30). As built today: 0 to 1. MOCK. Extra characters beyond `teamMin` add `settings.extraAgentChanceBonus` each, capped at `settings.maxSuccessChance` (a mission whose own chance is above the cap is not lowered). Control, intel and infamy do NOT enter the chance yet (formula TBD) |
 | `rewardGold` | Gold added to the guild on success. MOCK; extras do not change it |
-| `failureTable` | Weighted `Imprisoned`, `Wounded`, `ControlLoss`; exactly one is picked per failure. Empty or all-zero means no consequence |
+| `failureTable` | **To be replaced** by `failureBands` (below). As built today: weighted `Imprisoned`, `Wounded`, `ControlLoss`; exactly one is picked per failure. Empty or all-zero means no consequence |
 | `settings.woundedDays`, `imprisonedDays` | Game days until a wounded or imprisoned character is Available again. MOCK; how imprisoned characters are freed is TBD (they simply recover) |
 | `settings.controlLossAmount` | Control lost in the district on a `ControlLoss`. MOCK |
 
@@ -168,6 +168,26 @@ The 17 owner mission names are all in the file. MOCK requirements: Heist = Lockp
 **Coverage** (`MissionCoverage.Evaluate`): per requirement, the list of assigned characters who hold the skill at the level or more (never added up across characters; one character may cover several). `CanStart` needs every requirement covered, `teamMin <= team <= teamMax` and everyone Available; `Problems` gives the reasons. `Contributions` maps each roster character to the requirements they could cover alone (for the dialog).
 
 **Runner** (`MissionRunner`): `Start(mission, team, district, today)` validates (district type, no duplicate character, coverage, size, availability), marks the team Busy and records `finish = today + durationDays`. `Advance(date)` (hooked to `GameClock.DayAdvanced` with `Attach`) first frees recovered characters, then resolves every mission with `finish <= date` in start order. Rolls from the injected `Random`: `NextDouble() < chance` is success; on failure `NextDouble()` picks the weighted consequence and, for Wounded or Imprisoned, `Next(teamSize)` picks ONE victim. Success: gold credited to the `GuildState` (the runner holds no gold; see "Guild state" below), attempt and success counted for every participant through `CharacterProgression.RecordMission` (so a pending level-up appears at the thresholds). Failure: attempt counted. Result record `MissionResult` (success, chance, roll, gold, failure kind, control lost, per-character outcome, level-up gained, summary text). Control lost is accumulated per district (`ControlLost(districtId)`); the caller applies it.
+
+#### Mission resolution data (spec ahead of code, 2026-12-30; chosen, owner may change; every number MOCK unless the owner stated it)
+
+Owner statement verbatim in [missions.md](../features/missions.md) and [mission-resolution.md](../features/mission-resolution.md), which hold the rules and worked examples. This is the data shape the rules need. Nothing is built yet; until it is, the fields above (`successChance`, `teamMax`, `failureTable`, `settings.extraAgentChanceBonus`, `settings.maxSuccessChance`) are what the code does, and the build card replaces them as listed below.
+
+| Field | Meaning |
+|---|---|
+| `baseChance` | Percentage points, 0 to 100. 50 for every mission except Gather Intel (80; owner). Replaces `successChance` (0 to 1) |
+| `optionalSkills` | List of skill names from `skills.json` (may be empty). Each one that any assigned character holds at level 1 or more adds a flat 20 to the chance. Which missions have which optional skills is MOCK data chosen by the build card; the owner gave none |
+| `teamMin` | The characters the mission needs (kept). Each assigned character beyond it is an extra, at most 3 (+10, +5, +5) |
+| `teamMax` | Derived by rule as `teamMin` + 3; the stored field is dropped. The old MOCK values are replaced |
+| `failureBands` | Ordered list, most severe first, of `{ "outcome", "upTo" }`. `outcome` is one of `Killed`, `Captured`, `Wounded`, `FightBroke`, `CloseCall`, `CleanGetaway` (names chosen), in that order of severity; a mission lists only the outcomes it can have; `upTo` is the highest score (0 to 100) the band holds, increasing along the list; the last `upTo` is 100. Replaces `failureTable`. MOCK numbers: the table per mission in [mission-resolution.md](../features/mission-resolution.md) |
+| `districtIds` | Optional list of district ids. When present the mission is offered only in those districts (Scry: `academy`, `temple`; Establish Storehouse: `warehouse`, `docks`, `marina`, `smugglers_shore`, `off_market`). Empty or absent: no restriction by id |
+| `excludeDistrictIds` | Optional list of district ids where the mission is never offered (Establish Safehouse: `citadel`, `ironhold`, `old_guard`) |
+| `cost` | Optional gold charged when the mission is started (Establish Storehouse and Establish Safehouse: 50). Not refunded on failure (chosen). Start is refused with "Not enough gold (need 50)" when the gold is lower |
+| `establishes` | Optional holding kind added to the district on success: `Storehouse` or `Safehouse` (name chosen) |
+
+A mission is offered in a district when its `districtTypes` is empty or contains the district's type, AND `districtIds` is empty or contains the district's id, AND the district's id is not in `excludeDistrictIds`. A mission with `establishes` whose holding already exists in the district is listed greyed "Already established". The chance is `clamp(baseChance + required-skill levels above the minimum x 20 + optional skills covered x 20 + extras bonus, 0, 100)`, rolled as a uniform number from the seeded `Random`; on failure a score 0 to 100 is rolled, plus 20 (capped at 100) if the player has a Safehouse holding whose `DistrictId` is the mission's district, and the outcome is the first band whose `upTo` is at or above it. `settings.extraAgentChanceBonus` and `settings.maxSuccessChance` are dropped. `settings.woundedDays`, `imprisonedDays` and `controlLossAmount` stay (Captured imprisons, Wounded wounds, Fight Broke Out loses control). The runner removes the Killed participant from the roster (`GuildState`), the same path as a dropped character.
+
+**Holdings with a district.** `Holding` (World state below) already has `Kind` and `DistrictId`. Added kinds: `Storehouse` and `Safehouse` (chosen names), each with the id of the district it stands in; one of each kind per district at most (chosen). The guild's holdings are the Headquarters plus every established Storehouse and Safehouse; the Holdings screen lists name, kind and district. A Storehouse has no inventory data (items are not designed, [guild-assets.md](../features/guild-assets.md)).
 
 Recruit generation: a new recruit has level 1 and ONE random skill at level 1 among those whose stat is at least 10 (`HireGenerator`, tested over 300 seeds). When no stat reaches 10 no skill is legal and the recruit has no skill (chosen: never an illegal skill; the random stat ranges make this rare). Stats are never changed after generation.
 
@@ -197,7 +217,7 @@ Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game st
 | `WorldSettings` | `ControlThreshold` (MOCK 50), `ControlMax` (MOCK 100), `IntelMax` (the pip count, MOCK 6), `IntelToKnowOwner` (chosen 1). Supplied by the caller; Core holds no defaults (MOCK values in `MockData`) |
 | `WorldState` | The `CityMap` (district list: id, name, type; from `tor_caelis.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
 | `GuildRecord` | `Id`, `Name`, `ColorId` (hex colour), `IsPlayer`, `Characters` (`GuildMember`s; the live roster for the player), `Territories` (district ids), `Holdings`. The player's record carries a `GuildState` (gold); a rival has none (rival gold is not modelled) |
-| `Holding` | `Id`, `Kind` (only `Headquarters`), `Name` (`Headquarters`), `DistrictId` |
+| `Holding` | `Id`, `Kind` (`Headquarters` as built; `Storehouse` and `Safehouse` are specified 2026-12-30 and not built), `Name` (`Headquarters` as built), `DistrictId` |
 | Control | Per guild per district, 0..`ControlMax`; `ControlOf(guildId, districtId)`. Absent means 0 |
 | Intel | The player's intel per district (the contacts and network the guild has grown there, owner 2026-12-29), 0..`IntelMax`; `IntelOf(districtId)`. Raised by 1 per successful Gather Intel (`RaiseIntel`), lowered by `LowerIntel` (not called yet), no decay |
 | `DistrictSnapshot` | Owner guild id (or null), control and `TakenOn` (game date); taken when intel first reaches the revealing level, refreshed on `DayAdvanced` (`WorldState.Attach(clock)`) while intel is at that level or more |
