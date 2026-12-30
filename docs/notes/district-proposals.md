@@ -74,5 +74,5 @@ Recommended: **The Rookery** (a real historical word for a crowded thieves' slum
 
 - Accept, change or reject each name, reward and mission. Which of the 17 existing missions belong to which district type.
 - Reward kinds beyond gold, recruits and items: intel network level, faster healing, falling infamy, fewer imprisonments, less control loss are proposals only and not owner-stated mechanics.
-- Whether the map has all 37 (the current Old City has 28; new districts need new geometry).
+- Whether the map has all 37 (the then-current map, since renamed Tor-Caelis, had 28; new districts need new geometry).
 - Whether district names can differ per map, and how district types map to mission lists.

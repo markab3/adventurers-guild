@@ -1,5 +1,9 @@
 # Changelog
 
+## City name sweep: Tor-Caelis (2026-12-30)
+
+Docs only. Owner statement (2026-12-29): "City name shall be Tor-Caelis" (now verbatim in `city-map.md` and `new-game.md`). Searched the whole repo for "Old City", `old_city` and "old city": the earlier map cards had already renamed the map id, file, display name, code, data and tests, and the map-name open question was already marked resolved. Left on purpose: CHANGELOG history, the SUPERSEDED `map-districts-provisional.md`, lore sentences that say "the old city" (Basin, Citadel, city walls), the test asserting `old_city.json` is gone, and seed-text test strings. Fixed stale text in `open-questions.md` (item 1l) and `district-proposals.md`. No code or data changed, so no APK export.
+
 ## Slums recruits and Docks gold at month end (2026-12-29)
 
 Builds only the two monthly rewards the owner stated (2026-12-29): "There should be a slums district that, if you control it, provides 2 additional recruits per month." and "If you hold the docks you get 30 gold a month." Nothing from the concierge's proposal is built.
