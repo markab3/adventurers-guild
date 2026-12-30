@@ -202,6 +202,16 @@ The owner said Bribe Guards, Patrol, Blackmail and Assassinate Official increase
 
 The gain is taken from the other guilds' control in that district (highest first, floor 0), so the total never exceeds 100 ([city-map.md](city-map.md)). A failed mission gains nothing. Fight Broke Out still lowers the mission guild's control. The same rules apply to the player and to rival guilds. Whether Assassinate Official really raises control stays an open question (the owner's question mark).
 
+## Root Out Enemy Holding and Call in Hit: effects (2026-12-30, later; chosen, owner may change; DOCS ONLY, not built)
+
+Owner statements (above, verbatim): Root Out Enemy Holding, "Attempt to remove an enemy's holding from a district." Call in Hit, "Eliminate an enemy agent." The owner also said (2026-12-30, later, [victory-and-rivals.md](victory-and-rivals.md)): "Add the win condition for only 1 guild standing." The effects below are interpretations, **chosen, owner may change; none is an owner statement**. They hold for the player and for rivals alike; teams, skills, durations, chances and other numbers stay MOCK.
+
+- **Root Out Enemy Holding.** The mission targets ONE holding of another guild in the mission's district. On SUCCESS that holding is destroyed: removed from its guild (a Headquarters can be destroyed too; the Holdings screen of its guild loses it). On failure the usual outcomes apply. A guild left with no holdings is eliminated ([victory-and-rivals.md](victory-and-rivals.md)).
+- **Call in Hit.** The mission targets ONE other guild that has a presence in the mission's district (it holds control there or has a holding there) and, on SUCCESS, kills one random character of that guild: the character is removed for good (the "Character Killed" effect, [mission-resolution.md](mission-resolution.md)). A guild left with no characters is eliminated.
+- **Intel needed.** A guild can target a holding or a guild only where its own intel in the district is 1 or more (it then knows the holdings there). Without intel the mission is listed locked "Need intel here" (the same lock style as other locked missions). Rivals follow the same rule with their own intel ([rival-ai.md](rival-ai.md) interpretation 32).
+- **Rivals use them.** The Domination strategy ([rival-ai.md](rival-ai.md) interpretation 34) sends rivals on both missions against any other guild, the player included.
+- Open: which holding or guild the player picks (a choice in the assignment dialog is chosen but not designed), whether the target is warned, whether holdings are visible to enemies, balance: [open-questions.md](../notes/open-questions.md) item 1p.
+
 ## Requirements Satisfied
 
 REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel), REQ-027 to REQ-039 (success chance, infamy on failure, failure outcomes, Scry and Establish districts; [mission-resolution.md](mission-resolution.md))

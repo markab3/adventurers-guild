@@ -81,7 +81,7 @@ docs/
 │   ├── infamy.md
 │   ├── constabulary.md                 # Owner statement: works like a rival guild, no territory (docs only)
 │   ├── new-game.md                     # Random start, headquarters, intel visibility
-│   ├── rival-ai.md                     # Rival goals, Income strategy, rival gold and income (docs only)
+│   ├── rival-ai.md                     # Rival goals, Income strategy, rival gold and income; Domination default, wages, infamy, knowledge (docs only)
 │   ├── victory-and-rivals.md
 │   └── main-ui.md
 ├── city-files.md                       # City file format, export, validate, preview, import, create/edit steps
@@ -116,7 +116,7 @@ docs/
 | Suggested districts, rewards and missions (a proposal, not decided) | `docs/notes/district-proposals.md` |
 | What the AI image terms and store rules say (quotes with sources, not legal advice) | `docs/notes/terms-and-store-rules.md` |
 | How missions and the game clock work | `docs/features/missions.md`, `docs/features/mission-resolution.md`, `docs/features/game-clock.md` |
-| How rivals choose goals and play (Income strategy, docs only) | `docs/features/rival-ai.md`, `docs/features/victory-and-rivals.md` |
+| How rivals choose goals and play (Income built; Domination default, rival wages, infamy, knowledge, elimination and the win condition specified, docs only) | `docs/features/rival-ai.md`, `docs/features/victory-and-rivals.md` |
 | How gold, hiring cost and month-end pay work | `docs/features/guild-finances.md`, `docs/features/monthly-cycle.md` |
 | How a New Game starts and what the player may see of a district | `docs/features/new-game.md`, `docs/features/city-map.md` |
 | The owner's map statements, layout, map sketch and the 35 districts with their descriptions | `docs/features/city-map.md`, `docs/features/districts.md`, `docs/mockups/city-map-sketch.jpg` (old list, superseded: `docs/notes/map-districts-provisional.md`) |
