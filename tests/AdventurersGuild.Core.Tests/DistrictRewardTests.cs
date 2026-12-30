@@ -18,6 +18,7 @@ public class DistrictRewardTests
     static readonly WorldSettings Settings = new(Threshold, 100, 6);
     static CityMap Map => CityMapDataTests.Map.Value;
     static readonly DistrictRewardTable Table = DistrictRewardTable.Default;
+    static readonly DistrictIncomeTable Income = DistrictIncomeTable.Default;   // the Docks 30 gold lives here now (moved from the reward table)
 
     static (WorldState World, GuildState Guild) Make(int gold, params int[] wages)
     {
@@ -38,11 +39,12 @@ public class DistrictRewardTests
     }
 
     [Fact]
-    public void TheTable_HasExactlyTheTwoOwnerStatedEntries()
+    public void TheTable_HasExactlyTheSlumsEntry_AndDocksGoldIsInTheIncomeTable()
     {
-        Assert.Equal(2, Table.Rewards.Count);
+        Assert.Single(Table.Rewards);   // the docks 30 gold moved to the income table (paid once, to every guild that holds it)
         Assert.Equal(new DistrictReward("slums", "Slums", 0, 2), Table.For("slums"));
-        Assert.Equal(new DistrictReward("docks", "Docks", 30, 0), Table.For("docks"));
+        Assert.Null(Table.For("docks"));
+        Assert.Equal(30, Income.For(Map.Find("docks")!));
         Assert.All(Table.Rewards, r => Assert.NotNull(Map.Find(r.DistrictId)));
     }
 
@@ -62,7 +64,7 @@ public class DistrictRewardTests
     {
         var (w, g) = Make(1000, 100);
         w.SetControl("player", "docks", 80);
-        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table).PayMonth(1, 1312);
+        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         Assert.Equal(1000 + 30 - 100, g.Gold);
         Assert.Equal(30, r.RewardGold);
         Assert.Equal(1000, r.GoldBefore);
@@ -76,7 +78,7 @@ public class DistrictRewardTests
     {
         var (w, g) = Make(1000, 100);
         w.SetControl("player", "slums", 80);
-        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table).PayMonth(1, 1312);
+        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         Assert.Equal(2, r.ExtraRecruits);
         Assert.Equal("Slums", r.ExtraRecruitSource);
         Assert.Equal(0, r.RewardGold);
@@ -87,9 +89,9 @@ public class DistrictRewardTests
     public void NoControl_NoReward()
     {
         var (w, g) = Make(1000, 100);
-        w.SetControl("player", "market", 100);   // control elsewhere gives nothing
+        w.SetControl("player", "commons", 100);   // control of a Park district (no income, no reward) gives nothing; the market now pays income
         w.SetControl("a", "slums", 100);         // a rival's control gives the player nothing
-        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table).PayMonth(1, 1312);
+        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         Assert.Empty(r.Rewards);
         Assert.Equal(0, r.RewardGold);
         Assert.Equal(0, r.ExtraRecruits);
@@ -116,7 +118,7 @@ public class DistrictRewardTests
         var (w, g) = Make(1000, 100);
         w.SetControl("player", "docks", control);
         w.SetControl("player", "slums", control);
-        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table).PayMonth(1, 1312);
+        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         Assert.Equal(rewarded ? 30 : 0, r.RewardGold);
         Assert.Equal(rewarded ? 2 : 0, r.ExtraRecruits);
     }
@@ -129,13 +131,13 @@ public class DistrictRewardTests
         // wages 100 + 30 = 130; gold 110 would drop someone without the Docks' 30 (110 + 30 = 140 pays everyone).
         var (w, g) = Make(110, 100, 30);
         w.SetControl("player", "docks", 60);
-        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table).PayMonth(1, 1312);
+        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         Assert.Empty(r.Dropped);
         Assert.Equal(130, r.TotalPaid);
         Assert.Equal(10, g.Gold);
 
         var (w2, g2) = Make(110, 100, 30);   // no docks: someone leaves
-        var r2 = new MonthEnd(g2, new Random(1), GameDate.Start, null, w2, Table).PayMonth(1, 1312);
+        var r2 = new MonthEnd(g2, new Random(1), GameDate.Start, null, w2, Table, Income).PayMonth(1, 1312);
         Assert.NotEmpty(r2.Dropped);
     }
 
@@ -147,7 +149,7 @@ public class DistrictRewardTests
         var (w, g) = Make(1000, 100);
         w.SetControl("player", "docks", 60);
         w.SetControl("player", "slums", 60);
-        var me = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table);
+        var me = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income);
         var results = me.OnDayAdvanced(new GameDate(59));   // 1 January to 1 March: January and February end
         Assert.Equal(2, results.Count);
         Assert.All(results, r => { Assert.Equal(30, r.RewardGold); Assert.Equal(2, r.ExtraRecruits); });
@@ -160,7 +162,7 @@ public class DistrictRewardTests
     {
         var (w, g) = Make(1000, 100);
         w.SetControl("player", "docks", 60);
-        var me = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table);
+        var me = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income);
         Assert.Equal(30, me.PayMonth(1, 1312).RewardGold);
         w.LoseControl("docks", 20);   // 40, below the threshold
         Assert.Equal(0, me.PayMonth(2, 1312).RewardGold);
@@ -175,7 +177,7 @@ public class DistrictRewardTests
     {
         var (w, g) = Make(1000, 100);
         if (controlSlums) w.SetControl("player", "slums", 60);
-        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table).PayMonth(1, 1312);
+        var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         var hires = MonthlyHires.Generate(r, 99, WorldFixtures.Pool, g);
         Assert.Equal(expected, hires.Count);
         Assert.Equal(3, hires.Count(c => c.Source == "City"));
@@ -188,7 +190,7 @@ public class DistrictRewardTests
     {
         var (w, g) = Make(1000, 100);
         w.SetControl("player", "slums", 60);
-        var me = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table);
+        var me = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income);
         var jan = me.PayMonth(1, 1312);
         var feb = me.PayMonth(2, 1312);
         string Key(IEnumerable<HireCandidate> l) => string.Join("|", l.Select(c => c.Name + c.PortraitId));
@@ -219,7 +221,7 @@ public class DistrictRewardTests
         var guild = world.Player.State!;
         int goldBefore = guild.Gold;
         int wages = guild.TotalMonthlyWages;
-        var me = new MonthEnd(guild, new Random(1), GameDate.Start, null, world, Table);
+        var me = new MonthEnd(guild, new Random(1), GameDate.Start, null, world, Table, Income);
         var r = Assert.Single(me.OnDayAdvanced(new GameDate(31)));   // 1 February: January ends
         Assert.Equal(district, Assert.Single(r.Rewards).DistrictId);
         if (district == "docks") { Assert.Equal(30, r.RewardGold); Assert.Equal(goldBefore + 30 - wages, guild.Gold); }

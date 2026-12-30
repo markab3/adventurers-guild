@@ -1,5 +1,16 @@
 # Changelog
 
+## Rival world rules built (2026-12-30)
+
+Card "Rival world rules: control contest, rival gold and income, hidden goals" (card 2 of 4). Core logic with xUnit tests (`RivalWorldTests.cs`), no AI yet; spec in [`features/rival-ai.md`](features/rival-ai.md) (owner statement verbatim there).
+
+- **Control.** `WorldState.ChangeControl(guild, district, delta)` (zero-sum gain taken highest first, floor 0, never above 100, total at most 100) and `HolderOf(district)`. Bribe Guards, Patrol, Blackmail and Assassinate Official now add MOCK control on success (`controlGain` 10, 5, 10, 10 in `mock_missions.json`): **the player's missions really gain control now** (the map and action pane read it from the world). Fight Broke Out goes through the same call.
+- **Any guild.** `MissionRunner` takes an optional guild id; a rival's mission resolves by the same rules, a killed rival character leaves the rival roster, a rival with no characters is `IsEliminated`, the Safehouse bonus and Establish use the guild's own holdings and gold, infamy and intel are the player's only. Player behaviour unchanged.
+- **Gold and income.** Rivals have gold (New Game starting gold). New `Data/district_income.json` (MOCK by district type, Docks 30 owner-stated, `pearl` 40, validated at load); month end pays every holder, rivals included, and the player's card lists the player's income by district. The Docks 30 now comes only from this table (removed from `district_rewards.json`); the player's Docks result is identical (tested). **The player now also earns the MOCK incomes** (flagged for the owner, open-questions item 1p).
+- **Hidden goals.** `RivalGoal` and `GuildRecord.Goal`, drawn last from the seeded stream; no player-facing model or script mentions it (tests scan them).
+- **Tests changed (not weakened):** two assertions that rivals have no `GuildState`; `DistrictRewardTests` take the income table for the Docks gold and a Park district for "no reward"; three integration scripts account for the new incomes and control gain (see [`integration-tests/section-types-and-yields.md`](integration-tests/section-types-and-yields.md)).
+- **No UI change, no APK export.** `MissionPlay` passes the income table to `MonthEnd`. Not built: the computer player, the debug panel goal line, `OwnerOf`/map owner display following `HolderOf`.
+
 ## Rival goals and the computer player recorded (2026-12-30)
 
 Card "Record rival goals and the computer player in the spec". Docs only, nothing built. Owner statement (2026-12-30), verbatim in new `docs/features/rival-ai.md` and `victory-and-rivals.md`: rivals get a random goal (Territory, Domination, Income, Influence), not revealed to the player, keep all characters busy, and only Income is implemented for now. New REQ-041 to REQ-044 (owner-stated rules only).

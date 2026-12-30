@@ -215,7 +215,7 @@ Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game st
 |---|---|
 | `WorldSettings` | `ControlThreshold` (MOCK 50), `ControlMax` (MOCK 100), `IntelMax` (the pip count, MOCK 6), `IntelToKnowOwner` (chosen 1). Supplied by the caller; Core holds no defaults (MOCK values in `MockData`) |
 | `WorldState` | The `CityMap` (district list: id, name, type; from `tor_caelis.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
-| `GuildRecord` | `Id`, `Name`, `ColorId` (hex colour), `IsPlayer`, `Characters` (`GuildMember`s; the live roster for the player), `Territories` (district ids), `Holdings`. The player's record carries a `GuildState` (gold); a rival has none (rival gold is not modelled) |
+| `GuildRecord` | `Id`, `Name`, `ColorId` (hex colour), `IsPlayer`, `Characters` (`GuildMember`s; the live roster for the player), `Territories` (district ids), `Holdings`. Every guild record carries a `GuildState` (gold and roster; a rival's starts at the New Game starting gold), plus `Goal` (rivals only), `Gold` and `IsEliminated` |
 | `Holding` | `Id`, `Kind` (`Headquarters` as built; `Storehouse` and `Safehouse` are specified 2026-12-30 and not built), `Name` (`Headquarters` as built), `DistrictId` |
 | Control | Per guild per district, 0..`ControlMax`; `ControlOf(guildId, districtId)`. Absent means 0 |
 | Intel | The player's intel per district (the contacts and network the guild has grown there, owner 2026-12-29), 0..`IntelMax`; `IntelOf(districtId)`. Raised by 1 per successful Gather Intel (`RaiseIntel`), lowered by `LowerIntel` (not called yet), no decay |
@@ -228,11 +228,11 @@ Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game st
 | `SeedText.ToSeed(text)` | Seed box text to number: blank is null (use the seed shown), digits (fitting an int) are that number, anything else is `Hash` (FNV-1a over the UTF-8 text, non-negative) |
 | `WorldState.LowerIntel(districtId, amount)` | Lowers the player's intel in a district, floor 0, returns the new level; negative amount refused. For the future rival missions (owner: enemy guilds can lower your intel); nothing calls it yet. Snapshots are kept |
 | `MissionAvailability.For(catalogue, district, control, intel)` | The `MissionOffer`s of a district: every mission whose `districtTypes` allow the district type, with `Locked` and the requirement text from the MOCK `minControl`, `minIntel` and `lockedReason` fields of `mock_missions.json` |
-| `MissionRunner.World` | When set, a successful Gather Intel (`gather_intel`) raises the player's intel in its district by 1 and a control loss lowers the player's control there |
+| `MissionRunner.World` | When set: a successful Gather Intel (`gather_intel`, player only) raises the player's intel in its district by 1; a control mission success adds `ControlGain` control for the runner's guild; a Fight Broke Out lowers that guild's control there |
 
 In the game, `MissionPlay.World` holds the world (MOCK seed `MockData.WorldSeed` until the wiring card) and `MissionPlay.ViewOf(district)` builds what the map and action pane draw. The old per-district MOCK table, the MOCK buildings and the inventory data are removed from `MockData`.
 
-### Rival guild state and district income (specified 2026-12-30; chosen, owner may change; MOCK numbers; docs ahead of code)
+### Rival guild state and district income (built 2026-12-30, card "Rival world rules"; chosen, owner may change; MOCK numbers)
 
 Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md)): rivals have a randomly assigned goal, not revealed to the player. Field names and shapes below are chosen.
 
@@ -242,11 +242,12 @@ Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md)): rivals hav
 | `GuildRecord.Goal` | Rival guilds only (null for the player). Drawn at New Game from the seeded stream, uniform, repeats allowed; saved with the world; never shown to the player (DEBUG panel and test output only) |
 | `GuildRecord.Gold` | Rival gold (int, never negative), starting at `StartingGold`; the player's gold stays in `GuildState`. Rival wages and hiring are not modelled |
 | `GuildRecord.IsEliminated` | True when the guild has zero characters; it stops acting; its control stays |
-| `WorldState.Holder(districtId)` | The guild whose control there is at or above `ControlThreshold` and the highest, or none |
-| `WorldState.GainControl(guildId, districtId, amount)` | Adds control for the guild and takes the same amount from the other guilds, highest first, floor 0; total never above `ControlMax` |
-| `DistrictIncomeTable` | Data file by district type (monthly gold, MOCK; Docks 30 owner-stated; table in [section-types-and-yields.md](../features/section-types-and-yields.md)); applied at month end to every holder |
-| `Mission.ControlGain` | MOCK control added on success (Bribe Guards 10, Patrol 5, Blackmail 10, Assassinate Official 10; others 0), in `mock_missions.json` |
-| Rival AI | One decision pass per game day per rival using the injected seeded `Random`; the Income strategy is used for every goal until the others are designed |
+| `WorldState.HolderOf(districtId)` | The guild whose control there is at or above `ControlThreshold` and the highest, or none; a tie for the highest holds nobody (chosen) |
+| `WorldState.ChangeControl(guildId, districtId, delta)` | Returns the change applied to that guild. Negative: lowers only that guild, floor 0 (Fight Broke Out; `LoseControl` calls it for the player). Positive: adds (never above `ControlMax`) and takes the same amount from the other guilds, highest first (ties in guild order), floor 0; control the others lack comes from unclaimed control; the district total never exceeds `ControlMax` |
+| `DistrictIncomeTable` | `Data/district_income.json` (embedded): `byType` (every legal district type has an entry, 0 allowed; validated at load against `DistrictTypeCatalogue`, `ValidateFor(map)`) and `byDistrict` overrides (`pearl` 40); MOCK, Docks 30 owner-stated, table in [section-types-and-yields.md](../features/section-types-and-yields.md). `EarnedBy(world, guildId)` lists the held districts with income; paid at month end to every holder by `MonthEnd`. The Docks entry of `district_rewards.json` was removed (paid once) |
+| `MissionDef.ControlGain` (`controlGain` in `mock_missions.json`) | MOCK control added on success (Bribe Guards 10, Patrol 5, Blackmail 10, Assassinate Official 10; others 0), in `mock_missions.json` |
+| Rival AI | NOT built (next cards): one decision pass per game day per rival using the injected seeded `Random`; the Income strategy is used for every goal until the others are designed |
+| `MissionRunner(settings, rng, guild, world, guildId)` | `guildId` optional (default: the player); the runner's `GuildState` is that guild's. Own holdings only for the Safehouse bonus and Establish, own control for gains and losses, infamy and Gather Intel only for the player. `MissionResult.ControlGained` |
 
 ## Persistence and Save Format
 

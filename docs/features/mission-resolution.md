@@ -214,3 +214,15 @@ Not decided by the owner; do not invent answers. Full list: [open-questions.md](
 - What a Storehouse holds (items are not designed)
 - Killed-character handling (memorial, replacement)
 - The earlier "Make Contact then Smuggle" docks chain (still not built)
+
+## Any guild, control gains (built 2026-12-30, card "Rival world rules")
+
+The mission code works for ANY guild, the player's or a rival's, through a guild id: `MissionRunner(settings, rng, guild, world, guildId)` (default the player; one runner per guild; `guild` is that guild's `GuildState`). Nothing about the rules changes with the guild (chosen, owner may change; owner: rivals use the same rules, [rival-ai.md](rival-ai.md)):
+
+- Characters belong to that guild's roster; wounded, captured and killed work as before, and a killed character leaves THAT roster (a rival with no characters left is `IsEliminated`; the player's empty roster is still the GameOver lose condition).
+- The Safehouse failure bonus counts only that guild's OWN Safehouse in the district; an Establish success adds the holding to that guild; the 50 gold is charged to that guild's gold.
+- Infamy changes only for the player (rivals have none). A rival's Gather Intel changes nothing (rivals know the whole map).
+- Same seed and same inputs give the same resolution for a rival as for the player (tested).
+- `minControl`, `minIntel` and `lockedReason` are checked by `MissionAvailability` from the guild's own control and intel, not by `Start`; the rival AI card will apply them the same way.
+
+**Control effects.** A mission with `controlGain` in `mock_missions.json` (MOCK: Bribe Guards 10, Patrol 5, Blackmail 10, Assassinate Official 10; the owner said these missions increase control and gave no amounts) adds that much control for the mission's guild in the mission's district on SUCCESS, through `WorldState.ChangeControl` (zero-sum, taken from the other guilds highest first, floor 0, never above 100 in total; see [city-map.md](city-map.md)). The result carries `ControlGained` and the summary says "The guild gains N control in the district." (not shown on the card in the UI; the action pane and the map read the control from the world). A Fight Broke Out lowers that guild's control through the same call.

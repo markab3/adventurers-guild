@@ -281,6 +281,7 @@ Owner statement (2026-12-30, verbatim in [rival-ai.md](../features/rival-ai.md))
 - The win condition (destroy all other guilds, control all districts) is not built
 - Whether the player should earn the MOCK district incomes (chosen: yes), and the real income amounts (all MOCK except Docks 30)
 - Whether the zero-sum control contest and the amounts of the four control missions are right (MOCK)
+- Readings chosen while building the control contest (2026-12-30): a tie for the highest control holds nobody; equal controls are taken from in guild order; control the others lack comes from unclaimed control; an eliminated rival still collects income; Museum (no district in the shipped map) has income 0; `OwnerOf` and the map owner display still follow the start territory, not `HolderOf`
 
 ## Deferred
 

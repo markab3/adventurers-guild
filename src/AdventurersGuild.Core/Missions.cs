@@ -63,6 +63,9 @@ public sealed record MissionDef(
     /// <summary>The holding kind (<see cref="Holding.StorehouseKind"/> or <see cref="Holding.SafehouseKind"/>) a success adds to the district, or null.</summary>
     public string? ProducesHolding { get; init; }
 
+    /// <summary>MOCK: control the mission's guild gains in the district on SUCCESS (0 = none), taken from the other guilds there (<see cref="WorldState.ChangeControl"/>). The owner said these missions increase control and gave no amounts.</summary>
+    public int ControlGain { get; init; }
+
     /// <summary>MOCK gating: the player's control in the district needed to start this mission (0 = none stated).</summary>
     public int MinControl { get; init; }
 
@@ -129,6 +132,7 @@ public sealed class MissionCatalogue
         if (m.BaseChance is < 0 or > 100) throw new FormatException($"Mission '{m.Id}' base chance must be 0..100.");
         if (m.RewardGold < 0) throw new FormatException($"Mission '{m.Id}' reward must not be negative.");
         if (m.Cost < 0) throw new FormatException($"Mission '{m.Id}' cost must not be negative.");
+        if (m.ControlGain < 0) throw new FormatException($"Mission '{m.Id}' control gain must not be negative.");
         if (m.ProducesHolding is not (null or Holding.StorehouseKind or Holding.SafehouseKind))
             throw new FormatException($"Mission '{m.Id}' produces unknown holding '{m.ProducesHolding}'.");
         foreach (var r in m.Requirements)
@@ -217,6 +221,7 @@ public sealed class MissionCatalogue
                 ExcludeDistrictIds = Strings(e, "excludeDistrictIds"),
                 Cost = e.TryGetProperty("cost", out _) ? Int(e, "cost") : 0,
                 ProducesHolding = e.TryGetProperty("producesHolding", out _) ? Str(e, "producesHolding") : null,
+                ControlGain = e.TryGetProperty("controlGain", out _) ? Int(e, "controlGain") : 0,
                 MinControl = e.TryGetProperty("minControl", out _) ? Int(e, "minControl") : 0,
                 MinIntel = e.TryGetProperty("minIntel", out _) ? Int(e, "minIntel") : 0,
                 LockedReason = e.TryGetProperty("lockedReason", out _) ? Str(e, "lockedReason") : null,

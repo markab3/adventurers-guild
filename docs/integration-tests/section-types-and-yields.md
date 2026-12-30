@@ -2,6 +2,8 @@
 
 Pass 2026-12-30 #1, on `hermes` at `8cba273`. Spec: [section-types-and-yields.md](../features/section-types-and-yields.md), REQ-024 and REQ-025 (built), REQ-026 (not built), with the month-end rules in [monthly-cycle.md](../features/monthly-cycle.md).
 
+**Update 2026-12-30 (card "Rival world rules"):** the player now also earns the MOCK district incomes, so SY-01 in `district_rewards_flow.gd` was changed: a starting district other than Slums and Docks may show one income line ("<District>: +N gold") and the gold check includes it; the Docks (30) and Slums (2 recruits) cases are unchanged. `lose_condition.gd` LC-03 allows the start district's income as leftover gold, and `mission_play.gd` MP-09 expects the Patrol success to add 5 control (MOCK). SY-11 (control changing mid-game) can now be tested through missions. All 24 integration scripts re-run: only the six `lists_screens.gd` portrait-load failures (LS-09) remain, as before this card (headless).
+
 **Status: covered for the two owner-stated rewards that exist in code (Slums recruits, Docks gold). No findings.**
 
 Why this feature: it is the only feature in COVERAGE.md still marked "Not covered" whose behaviour has been built since the last pass (PR #47, district rewards). The implementer's own script (`district_rewards.gd`, DR-01..DR-06) checks one Slums seed and one Docks seed; this pass adds independent checks over many seeds and the boundaries. infamy has no code (REQ-005 TBD) and was not picked.

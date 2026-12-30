@@ -33,21 +33,30 @@ public sealed record Holding(string Id, string Kind, string Name, string Distric
 }
 
 /// <summary>
+/// What a rival guild is trying to achieve (owner statement 2026-12-30, docs/features/rival-ai.md). Assigned at New Game from
+/// the seeded stream, uniform, repeats allowed. NEVER shown to the player. Only the Income strategy exists; Territory,
+/// Domination and Influence use it as a placeholder (chosen, owner may change).
+/// </summary>
+public enum RivalGoal { Territory, Domination, Income, Influence }
+
+/// <summary>
 /// One guild in the world: the player's or a rival's. Characters, the districts it holds as territory and its
-/// holdings. Rival gold is not modelled. For the player <see cref="State"/> carries gold and the roster.
+/// holdings. <see cref="State"/> carries gold and the roster: the player's is passed in; a rival gets its own
+/// (<paramref name="startingGold"/>, the New Game starting gold). Rival wages and hiring are not modelled.
 /// </summary>
 public sealed class GuildRecord
 {
-    readonly List<GuildMember> _characters;
     readonly List<string> _territories = new();
     readonly List<Holding> _holdings = new();
 
-    public GuildRecord(GuildDefinition definition, bool isPlayer, IEnumerable<GuildMember> characters, GuildState? state = null)
+    public GuildRecord(GuildDefinition definition, bool isPlayer, IEnumerable<GuildMember> characters, GuildState? state = null,
+        RivalGoal? goal = null, int startingGold = 0)
     {
         Definition = definition ?? throw new ArgumentNullException(nameof(definition));
         IsPlayer = isPlayer;
-        _characters = characters.ToList();
-        State = state;
+        if (isPlayer && goal != null) throw new ArgumentException("The player has no goal.", nameof(goal));
+        State = state ?? (isPlayer ? null : new GuildState(startingGold, characters));
+        Goal = goal;
     }
 
     public GuildDefinition Definition { get; }
@@ -55,10 +64,22 @@ public sealed class GuildRecord
     public string Name => Definition.Name;
     public string ColorId => Definition.ColorId;
     public bool IsPlayer { get; }
-    /// <summary>The player's gold and roster; null for a rival (rival gold is not modelled).</summary>
+    /// <summary>The guild's gold and roster (null only for a player record built without one).</summary>
     public GuildState? State { get; }
-    /// <summary>The guild's characters (the live roster for the player).</summary>
-    public IReadOnlyList<GuildMember> Characters => State?.Roster ?? _characters;
+    /// <summary>The guild's gold (0 without a state).</summary>
+    public int Gold => State?.Gold ?? 0;
+    /// <summary>
+    /// A rival's goal; null for the player. HIDDEN from the player: no view model, card or message may show it (owner 2026-12-30:
+    /// "Goal is not revealed to the player"); only the DEBUG panel and tests read it.
+    /// </summary>
+    public RivalGoal? Goal { get; internal set; }
+    /// <summary>
+    /// True for a rival with no characters left: it stops acting (chosen, owner may change); its territory stays as it is.
+    /// Always false for the player, whose empty roster is the GameOver state (<see cref="GuildState.IsDissolved"/>).
+    /// </summary>
+    public bool IsEliminated => !IsPlayer && Characters.Count == 0;
+    /// <summary>The guild's characters (the live roster).</summary>
+    public IReadOnlyList<GuildMember> Characters => State?.Roster ?? Array.Empty<GuildMember>();
     /// <summary>District ids this guild holds as territory.</summary>
     public IReadOnlyList<string> Territories => _territories;
     public IReadOnlyList<Holding> Holdings => _holdings;
@@ -150,7 +171,62 @@ public sealed class WorldState
     public void LoseControl(string districtId, int amount)
     {
         if (amount <= 0) return;
-        SetControl(Player.Id, districtId, ControlOf(Player.Id, districtId) - amount);
+        ChangeControl(Player.Id, districtId, -amount);
+    }
+
+    /// <summary>
+    /// Changes a guild's control in a district and returns the change actually applied to that guild (chosen, owner may change).
+    /// A negative delta lowers only that guild's control, floor 0 (a failed mission's Fight Broke Out loss). A positive delta
+    /// raises it, capped so it never passes <see cref="WorldSettings.ControlMax"/>; the gain is taken from the OTHER guilds'
+    /// control in the district (zero-sum), highest first (equal values: guild list order), floor 0 each. When the others hold
+    /// less than the gain, the rest comes from unclaimed control, so a district's total never exceeds the scale maximum.
+    /// </summary>
+    public int ChangeControl(string guildId, string districtId, int delta)
+    {
+        Require(districtId);
+        if (!_guildsById.ContainsKey(guildId)) throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId));
+        int own = ControlOf(guildId, districtId);
+        if (delta == 0) return 0;
+        if (delta < 0)
+        {
+            int lowered = (int)Math.Max(0L, (long)own + delta);
+            SetControl(guildId, districtId, lowered);
+            return lowered - own;
+        }
+        int gain = Math.Min(delta, Math.Max(0, Settings.ControlMax - own));
+        if (gain == 0) return 0;
+        int toTake = gain;
+        foreach (var other in Guilds.Where(g => g.Id != guildId).OrderByDescending(g => ControlOf(g.Id, districtId)).ToList())
+        {
+            if (toTake == 0) break;
+            int theirs = ControlOf(other.Id, districtId);
+            int take = Math.Min(toTake, theirs);
+            if (take <= 0) continue;
+            SetControl(other.Id, districtId, theirs - take);
+            toTake -= take;
+        }
+        SetControl(guildId, districtId, own + gain);
+        return gain;
+    }
+
+    /// <summary>
+    /// The guild that holds the district: the one with the highest control, when that control is at or above
+    /// <see cref="WorldSettings.ControlThreshold"/> and no other guild has the same highest value (a tie holds nobody; chosen,
+    /// owner may change). Null when nobody does. Derived from control alone, unlike <see cref="OwnerOf"/> (the starting territory).
+    /// </summary>
+    public GuildRecord? HolderOf(string districtId)
+    {
+        Require(districtId);
+        int best = 0;
+        GuildRecord? holder = null;
+        bool tie = false;
+        foreach (var g in Guilds)
+        {
+            int c = ControlOf(g.Id, districtId);
+            if (c > best) { best = c; holder = g; tie = false; }
+            else if (c == best && holder != null) tie = true;
+        }
+        return holder != null && !tie && best >= Settings.ControlThreshold ? holder : null;
     }
 
     /// <summary>Gives a guild a district as territory with a starting control value. Throws when another guild already holds it.</summary>
