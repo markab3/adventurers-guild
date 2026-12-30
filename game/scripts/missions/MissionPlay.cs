@@ -52,6 +52,7 @@ public static class MissionPlay
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         _districtNames.Clear();
         _districts.Clear();
+        _portraits.Clear();
         // New Game (title screen, DEBUG panel) leaves a fresh seed: the world, the four starting characters and the hire list are
         // generated from it. Without one (tests, a scene run from the editor) the legacy MOCK game starts.
         _generated = MockData.PendingSeed is not null || MockData.PendingSettings is not null;
@@ -98,6 +99,7 @@ public static class MissionPlay
             var sela = MockData.Characters.First(c => c.Id == MockData.StartMissionCharacterId).Agent;
             var def = Catalogue.Get(MockData.StartMissionId);
             _districtNames[MockData.StartMissionDistrictId] = "Pearl";
+            Remember(MockData.Characters.Where(c => c.Id == sela.Id));
             _runner.Start(def, new[] { sela }, new MissionDistrict(MockData.StartMissionDistrictId, "Noble"), clock.Date);
         }
         Changed?.Invoke();   // views built before the session began (the scene's children) pick it up
@@ -133,10 +135,25 @@ public static class MissionPlay
     {
         _districtNames[districtId] = districtName;
         var district = new MissionDistrict(districtId, districtType);
+        Remember(team);
         var result = _runner.Start(mission, team.Select(c => c.Agent).ToList(), district, _clock.Date);
         if (result.Started) Changed?.Invoke();
         return result;
     }
+
+    // A killed character leaves the roster before the result card is built; the card still shows the portrait, so the portraits
+    // of everyone sent on a mission are remembered here.
+    static readonly Dictionary<string, int> _portraits = new(StringComparer.Ordinal);
+
+    static void Remember(IEnumerable<MockData.Character> team)
+    {
+        foreach (var c in team) _portraits[c.Id] = c.PortraitId;
+    }
+
+    /// <summary>Portrait id of a character who is on, or was sent on, a mission (also after they were killed); 1 when unknown.</summary>
+    public static int PortraitOf(string characterId) =>
+        MockData.Characters.FirstOrDefault(c => c.Id == characterId)?.PortraitId
+        ?? (_portraits.TryGetValue(characterId, out var p) ? p : 1);
 
     /// <summary>The mission a character is currently on, or null.</summary>
     public static ActiveMission? ActiveFor(MockData.Character c) =>
@@ -171,7 +188,7 @@ public static class MissionPlay
     /// </summary>
     public sealed record DistrictView(
         District District, DistrictVisibility Visibility, int PlayerControl, int Intel, bool IsHeadquarters,
-        string Bonus, IReadOnlyList<MissionOffer> Missions);
+        string Bonus, IReadOnlyList<MissionOffer> Missions, IReadOnlyList<Holding> Holdings);
 
     public static DistrictView ViewOf(District district)
     {
@@ -179,7 +196,8 @@ public static class MissionPlay
         bool hq = w.Player.Headquarters?.DistrictId == district.Id;
         return new DistrictView(district, WorldState.VisibleDistrictInfo(w, district),
             w.ControlOf(w.Player.Id, district.Id), w.IntelOf(district.Id), hq,
-            MockData.BonusFor(district), MissionAvailability.For(Catalogue, w, district));
+            MockData.BonusFor(district), MissionAvailability.For(Catalogue, w, district),
+            w.Player.Holdings.Where(h => h.DistrictId == district.Id).ToList());
     }
 
     static WorldState? _world;

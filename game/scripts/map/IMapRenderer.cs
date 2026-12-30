@@ -19,7 +19,9 @@ public sealed record DistrictDisplay(
     int ControlMax,
     bool IsTerritory,
     string? AgeLabel,
-    bool IsHeadquarters);
+    bool IsHeadquarters,
+    bool HasStorehouse = false,
+    bool HasSafehouse = false);
 
 /// <summary>
 /// Everything one draw pass needs. <see cref="Fit"/> is the current pan and zoom (map space to view

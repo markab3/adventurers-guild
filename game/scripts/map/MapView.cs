@@ -56,6 +56,10 @@ public partial class MapView : Control
     public string DisplayAgeOf(string id) => _display.TryGetValue(id, out var d) ? d.AgeLabel ?? "" : "";
     /// <summary>True when the district is marked with the headquarters star.</summary>
     public bool DisplayIsHeadquarters(string id) => _display.TryGetValue(id, out var d) && d.IsHeadquarters;
+    /// <summary>True when the district is marked with the small Storehouse crate.</summary>
+    public bool DisplayHasStorehouse(string id) => _display.TryGetValue(id, out var d) && d.HasStorehouse;
+    /// <summary>True when the district is marked with the small Safehouse house.</summary>
+    public bool DisplayHasSafehouse(string id) => _display.TryGetValue(id, out var d) && d.HasSafehouse;
     public MapFit Fit => _camera?.Fit ?? new MapFit(1, 0, 0);
     /// <summary>Current zoom in view pixels per map unit (for tests).</summary>
     public double ZoomScale => _camera?.Scale ?? 1;

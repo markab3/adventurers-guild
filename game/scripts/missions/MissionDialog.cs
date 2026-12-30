@@ -33,6 +33,9 @@ public partial class MissionDialog : Control
     Button _start = null!;
     Label _startLabel = null!;
     Label _startNote = null!;
+    readonly List<(string Skill, TickBox Tick, Label Covered)> _optional = new();
+    Label _extrasLabel = null!;
+    Label _chanceLabel = null!;
 
     /// <summary>Raised on Start with the ids of the characters sent, just before the dialog closes.</summary>
     public event Action<IReadOnlyList<string>>? Started;
@@ -87,7 +90,7 @@ public partial class MissionDialog : Control
         var head = new PanelContainer { Name = "Header" };
         var headBox = new VBoxContainer();
         headBox.AddChild(new Label { Name = "MissionTitle", Text = _mission.Name, ThemeTypeVariation = "HeadingLabel" });
-        headBox.AddChild(new Label { Name = "DistrictLabel", Text = $"{_district} \u00b7 takes {MissionProgress.Days(_mission.DurationDays)} (MOCK)", ThemeTypeVariation = "HintLabel" });
+        headBox.AddChild(new Label { Name = "DistrictLabel", Text = $"{_district} \u00b7 takes {MissionProgress.Days(_mission.DurationDays)} (MOCK)" + (_mission.Cost > 0 ? $" \u00b7 costs {_mission.Cost} gold" : ""), ThemeTypeVariation = "HintLabel" });
         head.AddChild(headBox);
         vbox.AddChild(head);
 
@@ -106,10 +109,23 @@ public partial class MissionDialog : Control
             SizeFlagsVertical = SizeFlags.ExpandFill,
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         };
+        // The optional checklist scrolls with the list (the pinned part above stays short enough to leave room for the rows on a phone);
+        // the live chance line, which also names the optional skills covered, stays pinned above the footer.
+        var scrollBody = new VBoxContainer { Name = "ScrollBody", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        scrollBody.AddThemeConstantOverride("separation", 6);
+        scroll.AddChild(scrollBody);
+        if (_mission.OptionalSkills.Count > 0) scrollBody.AddChild(BuildOptionalChecklist());
         var list = new VBoxContainer { Name = "CharacterList", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 6);
-        scroll.AddChild(list);
+        scrollBody.AddChild(list);
         vbox.AddChild(scroll);
+
+        // Extra characters counter and the live success chance with its breakdown, pinned above the footer (owner 2026-12-30; format chosen).
+        _extrasLabel = new Label { Name = "ExtrasLabel", ThemeTypeVariation = "HintLabel" };
+        vbox.AddChild(_extrasLabel);
+        _chanceLabel = new Label { Name = "ChanceLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        _chanceLabel.AddThemeColorOverride("font_color", StoneTheme.Gold);
+        vbox.AddChild(_chanceLabel);
         _contributions = MissionCoverage.Contributions(_mission, MockData.Characters.Select(c => c.Agent));
         foreach (var c in MockData.Characters)
             list.AddChild(MakeRow(c));
@@ -208,6 +224,65 @@ public partial class MissionDialog : Control
         });
         return panel;
     }
+
+    /// <summary>
+    /// The optional skills as a second checklist (owner 2026-12-30: "Missions can have optional skills specified too"). Each line shows
+    /// whether it is covered and by whom; none is required to start. Layout chosen, owner may change.
+    /// </summary>
+    Control BuildOptionalChecklist()
+    {
+        var panel = new PanelContainer { Name = "OptionalChecklist" };
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 4);
+        panel.AddChild(box);
+        box.AddChild(new Label { Name = "OptionalHeading", Text = "Optional", ThemeTypeVariation = "HintLabel" });
+        for (int i = 0; i < _mission.OptionalSkills.Count; i++)
+        {
+            var line = new HBoxContainer { Name = $"Opt_{i}", MouseFilter = MouseFilterEnum.Ignore };
+            line.AddThemeConstantOverride("separation", 8);
+            var tick = new TickBox { Name = "Tick", SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            line.AddChild(tick);
+            line.AddChild(new Label { Name = "OptLabel", Text = _mission.OptionalSkills[i], SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(150, 0) });
+            var covered = new Label
+            {
+                Name = "CoveredByLabel",
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                ClipText = true,
+            };
+            line.AddChild(covered);
+            box.AddChild(line);
+            _optional.Add((_mission.OptionalSkills[i], tick, covered));
+        }
+        box.AddChild(new Label
+        {
+            Name = "OptionalHint",
+            Text = "Not needed to start. Each one covered by anyone at level 1 or more adds 20.",
+            ThemeTypeVariation = "HintLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        });
+        return panel;
+    }
+
+    /// <summary>
+    /// The plain chance line: "Success chance 85%: base 50, Lockpicking level +20, optional Disguise +20, extras +5". Only terms that
+    /// add something are listed; when the sum passes 100 or the clamp changes it, " -> capped at 100" follows. Format chosen, owner may change.
+    /// </summary>
+    public static string ChanceText(ChanceBreakdown b)
+    {
+        var parts = new List<string> { $"base {b.Base}" };
+        foreach (var r in b.Requirements.Where(r => r.Bonus > 0)) parts.Add($"{r.Requirement.Skill} level +{r.Bonus}");
+        foreach (var o in b.Optional.Where(o => o.Bonus > 0)) parts.Add($"optional {o.Skill} +{o.Bonus}");
+        if (b.ExtrasBonus > 0) parts.Add($"extras +{b.ExtrasBonus}");
+        string text = $"Success chance {b.Total}%: {string.Join(", ", parts)}";
+        if (b.Raw != b.Total) text += $" -> capped at {b.Total}";
+        return text;
+    }
+
+    /// <summary>"Extra characters 1 of 3": the characters assigned beyond the team size the mission needs.</summary>
+    public static string ExtrasText(int assigned, MissionDef m) =>
+        $"Extra characters {Math.Clamp(assigned - m.TeamMin, 0, MissionDef.MaxExtras)} of {MissionDef.MaxExtras}";
 
     /// <summary>The reason a character cannot be picked, or null when available.</summary>
     static string? Unavailable(MockData.Character c) =>
@@ -331,6 +406,17 @@ public partial class MissionDialog : Control
             _checklist[i].Covered.Text = cov.IsCovered ? string.Join(", ", cov.CoveredBy.Select(a => a.Name)) : "not covered";
             _checklist[i].Covered.AddThemeColorOverride("font_color", cov.IsCovered ? StoneTheme.Gold : StoneTheme.Warn);
         }
+
+        for (int i = 0; i < _optional.Count; i++)
+        {
+            var who = picked.Where(a => a.SkillLevel(_optional[i].Skill) >= 1).Select(a => a.Name).ToList();
+            _optional[i].Tick.Checked = who.Count > 0;
+            _optional[i].Covered.Text = who.Count > 0 ? string.Join(", ", who) : "not covered";
+            _optional[i].Covered.AddThemeColorOverride("font_color", who.Count > 0 ? StoneTheme.Gold : StoneTheme.Warn);
+        }
+        _extrasLabel.Text = ExtrasText(picked.Count, _mission);
+        // The chance never throws here: the row toggle keeps the team within the team size plus 3 extras.
+        _chanceLabel.Text = ChanceText(MissionChance.SuccessChance(_mission, picked, new MissionDistrict(_districtId, _districtType)));
 
         var missing = new List<string>();
         if (!_mission.AllowsDistrict(_districtId, _districtType)) missing.Add($"Not possible in a {_districtType} district");

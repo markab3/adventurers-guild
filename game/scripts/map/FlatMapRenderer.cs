@@ -133,7 +133,7 @@ public sealed class FlatMapRenderer : IMapRenderer
                 DisplayOwner.Rival when disp.AgeLabel != null => $"last known: {disp.AgeLabel}",
                 _ => null,
             };
-            bool hq = disp?.IsHeadquarters == true;
+            bool hq = HoldingMarks.Count(disp) > 0;   // the star and the holding marks need room above the label
             infos[d.Id] = (at, sub, hq);
 
             float w = font.GetStringSize(d.ShortName, HorizontalAlignment.Left, -1, LabelSize).X;
@@ -145,7 +145,7 @@ public sealed class FlatMapRenderer : IMapRenderer
             bool fits = poly.Length >= 3
                 && Corners(rect).All(p => Geometry2D.IsPointInPolygon(p, poly));
             float ownerRank = disp?.Owner switch { DisplayOwner.You => 5e8f, DisplayOwner.Rival => 2e8f, _ => 0f };
-            float priority = (hq ? 1e9f : 0f) + ownerRank
+            float priority = (disp?.IsHeadquarters == true ? 1e9f : 0f) + (hq ? 1e8f : 0f) + ownerRank
                 + c.Area * (float)(scene.Fit.Scale * scene.Fit.Scale);
             candidates.Add(new LabelCandidate(d.Id, rect.Position.X, rect.Position.Y, rect.Size.X, rect.Size.Y, fits, priority));
         }
@@ -156,7 +156,7 @@ public sealed class FlatMapRenderer : IMapRenderer
             var d = scene.Map.Find(id)!;
             DrawCentered(canvas, font, d.ShortName, at, LabelSize);
             if (sub != null) DrawCentered(canvas, font, sub, at + new Vector2(0, 11), AgeSize);
-            if (hq) DrawStar(canvas, at + new Vector2(0, -16), 6f);
+            if (hq) HoldingMarks.Draw(canvas, scene.Display[id], at + new Vector2(0, -16), LabelOutline);
         }
     }
 

@@ -169,33 +169,51 @@ public partial class ResultToasts : Control
         lines.Add($"{r.MissionName}: {(r.Success ? "success" : "failure")}");
         lines.Add($"{where} \u00b7 {r.FinishedOn}");
         if (r.Success)
+        {
             lines.Add(r.GoldGained > 0 ? $"Reward: {r.GoldGained} gold" : "Reward: none");
+            if (r.MissionId == MissionRunner.GatherIntelMissionId)
+                lines.Add($"Intel +{MissionRunner.GatherIntelAmount} in {where}");
+        }
         else if (r.Outcome is { } outcome)
-            lines.Add(outcome switch
-            {
-                FailureOutcome.CleanGetaway => "Clean getaway",
-                FailureOutcome.CloseCall => "Close call",
-                FailureOutcome.FightBrokeOut => "A fight broke out",
-                FailureOutcome.CharacterCaptured => "Character captured",
-                FailureOutcome.CharacterWounded => "Character wounded",
-                _ => "Character killed",
-            });
+        {
+            lines.Add(OutcomeName(outcome));
+            lines.Add($"Failure score: {r.Score}");
+            if (r.SafehouseApplied)
+                lines.Add($"Safehouse bonus +{MissionRunner.SafehouseScoreBonus}");
+            if (outcome != FailureOutcome.CleanGetaway)
+                lines.Add(r.InfamyChange > 0 ? $"Infamy +{r.InfamyChange}" : "Infamy stays at the maximum");
+        }
         if (r.HoldingAdded != null)
             lines.Add($"{r.HoldingAdded} established in {where}");
         if (r.ControlLost > 0)
             lines.Add($"Control lost in {where}: {r.ControlLost}");
-        if (r.Affected is { Outcome: CharacterOutcome.Killed } dead)
-            lines.Add($"{dead.Name} was killed");
-        foreach (var p in r.Participants)
-        {
-            if (p.Outcome == CharacterOutcome.Unharmed || p.AvailableOn is not { } back) continue;
-            int days = MissionProgress.DaysUntil(back, r.FinishedOn);
-            string what = p.Outcome == CharacterOutcome.Imprisoned ? "is imprisoned" : "is wounded";
-            lines.Add($"{p.Name} {what}, back in {MissionProgress.Days(days)} ({back})");
-        }
+        if (AffectedLine(r) is { } hit)
+            lines.Add(hit);
         foreach (var p in r.Participants.Where(p => p.GainedLevelUp))
             lines.Add($"{p.Name} can level up (Guild screen)");
         return lines;
+    }
+
+    /// <summary>The six failure outcomes in the owner's words (statement 2026-12-30).</summary>
+    public static string OutcomeName(FailureOutcome outcome) => outcome switch
+    {
+        FailureOutcome.CleanGetaway => "Clean Getaway",
+        FailureOutcome.CloseCall => "Close Call",
+        FailureOutcome.FightBrokeOut => "Fight Broke Out",
+        FailureOutcome.CharacterCaptured => "Character Captured",
+        FailureOutcome.CharacterWounded => "Character Wounded",
+        _ => "Character Killed",
+    };
+
+    /// <summary>The line about the one affected character (captured, wounded or killed), or null when no one was hit.</summary>
+    public static string? AffectedLine(MissionResult r)
+    {
+        if (r.Affected is not { } who) return null;
+        if (who.Outcome == CharacterOutcome.Killed) return $"{who.Name} was killed";
+        if (who.AvailableOn is not { } back) return null;
+        int days = MissionProgress.DaysUntil(back, r.FinishedOn);
+        string what = who.Outcome == CharacterOutcome.Imprisoned ? "is imprisoned" : "is wounded";
+        return $"{who.Name} {what}, back in {MissionProgress.Days(days)} ({back})";
     }
 
     Control MakeCard(MissionResult r)
@@ -216,16 +234,45 @@ public partial class ResultToasts : Control
         var title = new Label { Name = "ResultTitle", Text = lines[0], ThemeTypeVariation = "HeadingLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
         title.AddThemeColorOverride("font_color", r.Success ? StoneTheme.Gold : StoneTheme.Warn);
         box.AddChild(title);
+        string? outcomeName = r.Success || r.Outcome is not { } oc ? null : OutcomeName(oc);
+        string? affectedLine = AffectedLine(r);
         for (int i = 1; i < lines.Count; i++)
         {
+            string text = lines[i];
+            if (text == affectedLine)
+            {
+                // The one character hit: portrait and what happened to them (a killed character is already off the roster).
+                var who = new HBoxContainer { Name = "AffectedRow", MouseFilter = MouseFilterEnum.Ignore };
+                who.AddThemeConstantOverride("separation", 8);
+                who.AddChild(new PortraitView { Name = "Portrait", PortraitId = MissionPlay.PortraitOf(r.Affected!.CharacterId) });
+                var wl = new Label
+                {
+                    Name = "AffectedLabel",
+                    Text = text,
+                    AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                    SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                    SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                    MouseFilter = MouseFilterEnum.Ignore,
+                };
+                wl.AddThemeColorOverride("font_color", StoneTheme.Warn);
+                who.AddChild(wl);
+                box.AddChild(who);
+                continue;
+            }
             var l = new Label
             {
-                Name = i == 1 ? "ResultWhere" : "ResultLine",
-                Text = lines[i],
+                Name = i == 1 ? "ResultWhere"
+                    : text == outcomeName ? "OutcomeLabel"
+                    : text.StartsWith("Failure score") ? "ScoreLabel"
+                    : text.StartsWith("Safehouse bonus") ? "SafehouseLabel"
+                    : text.StartsWith("Infamy") ? "InfamyLabel"
+                    : "ResultLine",
+                Text = text,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                ThemeTypeVariation = i == 1 ? "HintLabel" : "Label",
+                ThemeTypeVariation = i == 1 ? "HintLabel" : text == outcomeName ? "HeadingLabel" : "Label",
             };
-            if (lines[i].Contains("level up")) l.AddThemeColorOverride("font_color", new Color("7fd17f"));
+            if (text.Contains("level up")) l.AddThemeColorOverride("font_color", new Color("7fd17f"));
+            if (text == outcomeName) l.AddThemeColorOverride("font_color", StoneTheme.Warn);
             box.AddChild(l);
         }
         var ok = new Button { Name = "DismissButton", Text = "Dismiss", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
