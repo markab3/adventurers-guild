@@ -87,6 +87,7 @@ public sealed class NewGameGenerator
             batch = batch.Take(count).ToList();
             if (batch.All(c => c.Skills.Count == 1)) break;
         }
+        batch = EnsureGatherInformation(rng, batch.ToList());
         var members = new List<GuildMember>();
         for (int i = 0; i < batch.Count; i++)
         {
@@ -97,6 +98,44 @@ public sealed class NewGameGenerator
                 CharacterProgression.NewHire(c.Skills)));
         }
         return members;
+    }
+
+    /// <summary>The skill every starting guild must be able to use (owner statement 2026-12-30, docs/features/new-game.md).</summary>
+    public const string RequiredStartingSkill = "Gather Information";
+
+    /// <summary>Attempts to re-roll one character's stats until the required stat reaches the level 1 minimum.</summary>
+    const int StatRerollLimit = 10000;
+
+    /// <summary>
+    /// Owner statement 2026-12-30: at least one initial character has Gather Information. Applied to every guild (chosen, owner
+    /// may change). When nobody has it, the character with the highest stat for the skill (Cha; the first one on a tie) gets it at
+    /// level 1 as their one starting skill, replacing the random one. When even that stat is below the level 1 minimum (10), that
+    /// one character's six stats are re-rolled from the same seeded stream until it is 10 or more. Stats are never changed after
+    /// this. Does nothing when the pool has no such skill or its stat range cannot reach the minimum.
+    /// </summary>
+    IReadOnlyList<HireCandidate> EnsureGatherInformation(Random rng, List<HireCandidate> batch)
+    {
+        var pool = _content.Pool;
+        if (batch.Count == 0 || pool.Catalogue == null || !pool.Skills.Contains(RequiredStartingSkill)
+            || !pool.Catalogue.TryGet(RequiredStartingSkill, out var def)) return batch;
+        if (batch.Any(c => c.Skills.ContainsKey(RequiredStartingSkill))) return batch;
+
+        int need = SkillRules.StatNeededFor(1);
+        if (pool.StatMax < need) return batch;
+
+        int best = 0;
+        for (int i = 1; i < batch.Count; i++)
+            if (batch[i].Scores.Get(def.Stat) > batch[best].Scores.Get(def.Stat)) best = i;
+
+        var scores = batch[best].Scores;
+        for (int attempt = 0; scores.Get(def.Stat) < need; attempt++)
+        {
+            if (attempt >= StatRerollLimit) throw new InvalidOperationException("Could not roll stats that allow " + RequiredStartingSkill + ".");
+            int Stat() => rng.Next(pool.StatMin, pool.StatMax + 1);
+            scores = new AbilityScores(Stat(), Stat(), Stat(), Stat(), Stat(), Stat());
+        }
+        batch[best] = batch[best] with { Scores = scores, Skills = new Dictionary<string, int> { [RequiredStartingSkill] = 1 } };
+        return batch;
     }
 
     static void ValidateContent(NewGameContent c)

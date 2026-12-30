@@ -47,6 +47,18 @@ The map is named **Tor-Caelis** (hyphenated as written): map id `tor_caelis`, fi
 
 The Map list of the settings screen is where imported cities appear and where the Export maps button is (chosen, owner may change; the settings screen is the only place that exists). See "Maps" below and [../city-files.md](../city-files.md).
 
+## Owner Statements (2026-12-30, verbatim)
+
+> "Infamy starts at 0 for a new game."
+
+> "At least one of the initial characters you start with should have Gather Information."
+
+**Consequences (built 2026-12-30; details chosen, owner may change).**
+
+- **Infamy starts at 0** in the New Game: `GuildState.Infamy` is 0 and the status bar lights no pip. See [infamy.md](infamy.md).
+- **Gather Information on every guild.** After a guild's starting characters are generated, if none of them has Gather Information, the character with the highest Cha gets it at level 1 as their one starting skill (it replaces their random skill; the first such character on a tie). Level 1 needs Cha 10 ([characters.md](characters.md)); if even the highest Cha is below 10, that one character's six stats are re-rolled from the same seeded stream until Cha is 10 or more. Stats never change after this ("stats are static after generation", owner 2026-12-28), characters stay level 1 with every count 0 and one skill. The owner wrote "you" (the player); applying the same rule to every guild keeps all guilds starting the same way (chosen). It also holds for any starting recruits setting from 1 to 8. The same settings and seed give the same characters. Code: `NewGameGenerator.EnsureGatherInformation`; tests `StartingGatherInformationTests`.
+- **Mission lists per district** follow the district type (owner 2026-12-30, [missions.md](missions.md)); a New Game works on every legal district type, including the new `BlackMarket` (Off Market).
+
 ## Requirements Satisfied
 
 REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md)). REQ-020's "four characters" is the default of the recruits setting; with another setting every guild gets that many (REQ-023). REQ-020 itself is unchanged.
@@ -128,6 +140,7 @@ Core (no Godot, xUnit tested): `WorldState` (districts from the city data, guild
 - Invalid settings (unknown map, value out of range, too many characters for the portraits) are refused with a reason; `Clamped` repairs them instead.
 - `LowerIntel` never goes below 0; lowering intel below the revealing level makes a district you do not own Unknown again (the snapshot is kept but not shown); your own territory stays known.
 - A starting character with no legal skill (every stat below 10) is redrawn, so each starting character has exactly one skill.
+- A guild with no Gather Information among its starting characters gets it on the highest-Cha character, re-rolling that character's stats until Cha is 10 or more when needed (owner 2026-12-30, see "Owner Statements (2026-12-30)"). A pool whose stat range cannot reach 10 leaves the random skills alone.
 - Control cannot go below 0 (a failed mission's control loss) or above the control scale; intel is capped at the pip count.
 - A district's territory owner is whoever holds it as territory; a guild losing control below the threshold does not yet change territory (no rule exists for gaining or losing territory).
 
@@ -141,6 +154,7 @@ Not decided by the owner; do not invent answers (also listed in [open-questions.
 - Whether neighbouring districts of a known district are visible
 - How the computer plays the rival guilds
 - How many starting skills a character has (chosen: one)
+- Whether the Gather Information rule applies to rival guilds too (chosen: yes, all guilds start the same way; the owner wrote "you")
 - The player's starting gold (chosen: unchanged MOCK 1,240) and whether rivals have gold
 - Whether rivals have holdings other than a headquarters
 - The settings screen's look and controls (chosen: steppers for guilds and recruits, a number box for gold, a button list for the map, see "Settings screen"), and whether settings are remembered between games (chosen: not remembered)

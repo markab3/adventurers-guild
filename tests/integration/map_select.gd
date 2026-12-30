@@ -194,12 +194,12 @@ func run_pane_checks(districts: Array) -> void:
 	check("MAP-06", ctl == "Unknown: need intel", "control text '%s'" % ctl)
 	var bonus: String = panel.find_child("BonusLabel", true, false).text
 	check("MAP-06", bonus == "Money each month (amount TBD)", "controlled-bonus line '%s'" % bonus)
-	# The list is derived from the mission catalogue for the district type (17 missions, 3 of them Noble or Museum only).
+	# The list is derived from the mission catalogue for the district type (owner 2026-12-30: only the missions allowed for the district): a Market lists Pickpocket, Blackmail and Shakedown plus the 7 anywhere missions.
 	var rows := get_nodes_in_group_of(pane, "mission_row")
-	check("MAP-06", rows.size() == 14, "%d mission rows" % rows.size())
+	check("MAP-06", rows.size() == 10 and not rows.any(func(r): return r.get_meta("mission") == "Smuggle Contraband"), "%d mission rows (Market: no Smuggle Contraband)" % rows.size())
 	var locked := rows.filter(func(r): return r.get_meta("locked"))
 	var locked_names := locked.map(func(r): return r.get_meta("mission"))
-	check("MAP-06", locked.size() == 8 and locked_names.has("Shakedown") and locked_names.has("Blackmail") and locked_names.has("Bribe Guards") and locked_names.has("Tail Agent"), "locked rows: %s" % [locked_names])
+	check("MAP-06", locked.size() == 5 and locked_names.has("Shakedown") and locked_names.has("Blackmail") and locked_names.has("Bribe Guards") and locked_names.has("Tail Agent"), "locked rows: %s" % [locked_names])
 	var gather := rows.filter(func(r): return r.get_meta("mission") == "Gather Intel")
 	check("MAP-06", gather.size() == 1 and not gather[0].get_meta("locked") and not gather[0].disabled, "Gather Intel is open in a district with no intel")
 	var all_disabled := locked.all(func(r): return r.disabled)

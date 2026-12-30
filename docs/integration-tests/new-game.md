@@ -96,3 +96,17 @@ Script: `tests/integration/custom_maps.gd` (CF-01..CF-10). Run: `godot --headles
 Other scripts re-run after this change: all 22 scripts in `tests/integration` pass (`new_game.gd` NG-07 now skips files whose name starts with `_`, because the city template `_template.json` is in the maps folder and is not a map; the check itself is unchanged). `lists_screens.gd` needs `godot --headless --path game --import` first in a fresh worktree (portraits not imported yet); after the import it passes. Unit tests: 473 pass (`CityFileTests`, `CustomMapTests`).
 
 Not executed (blocked by environment): Android file access (where `user://maps/` really is on a device, `adb push`, reading and writing there), the look of the greyed entries and the path hint on a phone, and anything iOS.
+
+## Infamy 0 and a Gather Information start (2026-12-30, infamy / starting skill / mission lists card, run by implementer)
+
+Owner statements: "Infamy starts at 0 for a new game." and "At least one of the initial characters you start with should have Gather Information." (verbatim in [new-game.md](../features/new-game.md)). Branch `agfxgame` on `hermes` 4cea3a6.
+
+| ID | Check | Result |
+|---|---|---|
+| NG-08 | A New Game starts with `GuildState.Infamy` 0 (40 seeds) | Pass (xUnit `InfamyTests`) |
+| NG-09 | The player's guild always starts with a character holding Gather Information 1, for 1 to 8 recruits and 150 seeds each (1,200 worlds) | Pass (xUnit `StartingGatherInformationTests`) |
+| NG-10 | Every guild (5 enemies) starts the same way; every holder has Cha 10 or more; every character is level 1 with all counts 0 and one skill that the stat rule allows | Pass (xUnit) |
+| NG-11 | Stats that cannot reach Cha 10 are re-rolled from the seeded stream, deterministically (same settings, same characters); a stat range that cannot reach 10 leaves the random skills alone | Pass (xUnit) |
+| NG-12 | The status bar shows 6 pips with 0 lit at a New Game (`main_ui_layout.gd` MUI-16) | Pass (headless) |
+
+Not executed: the Guild screen on a device; iOS.

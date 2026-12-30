@@ -20,7 +20,7 @@ import sys
 # One colour per district type (game/data/district_types.json). A type not listed gets grey.
 COLORS = {
     "Academy": "#a0c0e0", "Civic": "#c0c0d0", "Coast": "#b9c9c0", "Craft": "#c8a98a", "Docks": "#9fb4c4",
-    "Gate": "#c9b27c", "Inns": "#d0b090", "Market": "#e0c070", "Military": "#b89aa0", "Museum": "#d8b0b0",
+    "Gate": "#c9b27c", "Inns": "#d0b090", "BlackMarket": "#b89868", "Market": "#e0c070", "Military": "#b89aa0", "Museum": "#d8b0b0",
     "Noble": "#c8a8d8", "Park": "#a8c890", "Residential": "#d8cfb8", "Slums": "#9c8f86", "Temple": "#e8e0a0",
     "Warehouses": "#b0a58f",
 }

@@ -98,6 +98,8 @@ Owner statements above. Each skill has up to three levels and a stat basis. To t
 | Tracking | Wis | Wis 10 | Wis 13 | Wis 16 |
 | Traps | Dex | Dex 10 | Dex 13 | Dex 16 |
 
+**Starting guild (owner 2026-12-30, verbatim in [new-game.md](new-game.md)):** "At least one of the initial characters you start with should have Gather Information." So a new game's starting characters always include one with Gather Information 1, which needs Cha 10; the generator gives it to the highest-Cha character (replacing their one random skill) and re-rolls that character's stats until Cha is 10 or more when no one has it. Stats stay static afterwards. Chosen: the same rule for every guild.
+
 Owner update (2026-12-28), recorded (full text in Owner Statements above): stats are static after the character is initially generated (no stat growth; an item that grants an extra point to allocate is only a possibility, see [character-progression.md](character-progression.md)). Every recruit generally starts at level 1 with a random skill that their stats allow. Recruits at level 2 with an additional skill from districts that provide extra recruits: TBD, "we will get to that" (owner) Built: generated recruits have level 1, counts 0 and exactly one random level 1 skill their stats allow; no stat growth exists. Level 2 district recruits are future work.
 
 The MOCK starting roster keeps a few levelled skills and mission counts (placeholders) but every skill obeys the stat rule. Pim's MOCK Dex was raised from 9 to 10 so Pim can hold Thievery 1 and stay eligible for Pickpocket as before.

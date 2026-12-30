@@ -191,7 +191,7 @@
       "id": "off_market",
       "name": "Off Market",
       "shortName": "Off Market",
-      "type": "Market",
+      "type": "BlackMarket",
       "label": [1164, 680],
       "flavor": "Off Market is the area south of the market where things get seedy. Stolen goods and black market transactions happen there, among some otherwise legitimate trade.",
       "polygon": [[1059.6, 658.4], [1067.0, 631.9], [1084.3, 618.1], [1116.7, 592.3], [1121.6, 588.4], [1149.2, 591.5], [1176.0, 601.0], [1202.3, 609.4], [1234.5, 617.8], [1248.1, 649.5], [1263.0, 684.0], [1239.4, 711.1], [1206.7, 748.7], [1170.7, 790.3], [1169.3, 791.8], [1132.4, 778.1], [1111.9, 736.5], [1077.4, 701.9], [1059.7, 658.6]]

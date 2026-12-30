@@ -65,3 +65,19 @@ New and changed scripts (all headless, `godot --headless --path game --script "$
 Results this pass (implementer, Linux host, headless dummy renderer): `dotnet test AdventurersGuildCore.sln` 238 passed; all 12 scripts in `tests/integration/` returned `RESULT: PASS`. The `mission_play.gd` outcomes use the MOCK seed (`MockData.MissionSeed`, 4217): Pickpocket by Mira failed and she was imprisoned for 10 days; Burglary by Sela failed and she was imprisoned for 10 days; the Patrol loop saw its level-up, control loss and wound inside 34 missions. The checks compare the card, status, gold and control with each other, so a different seed or MOCK table does not break them, except the MOCK recovery days (30 wounded, 50 imprisoned since 2026-12-29; were 6 and 10) and the MOCK durations (Pickpocket 10, Burglary 20, Patrol 20), the 5 control lost and the 24-day starting wound, which are asserted as MOCK values.
 
 Not executed (blocked by environment): phone, touch, rendering and layout on a real screen (the headless font metrics are larger than real ones, so the dialog's fit on 360 x 640 cannot be judged), iOS (impossible on this host). Not tested on a device.
+
+## Missions listed per district type (2026-12-30, run by implementer)
+
+Owner statement: "Don't show all missions for all districts - only the ones allowed for the district." (verbatim in [missions.md](../features/missions.md), with the table of owner-stated and chosen rows). Branch `agfxgame` on `hermes` 4cea3a6.
+
+| ID | Check | Result |
+|---|---|---|
+| MI-08 | For every district type in `district_types.json` (17, including the new `BlackMarket`) the listed missions are exactly the anywhere missions plus those whose type list names it (written-out table and derived from the data) | Pass (xUnit `DistrictMissionListTests`) |
+| MI-09 | Every type lists Gather Intel, Patrol and Bribe Guards; Residential does not list Smuggle Contraband; Slums list Pickpocket, Fence Items and the anywhere missions only; Docks and gates list Make Contact with Supplier and Smuggle Contraband; Market lists Pickpocket and Shakedown | Pass (xUnit) |
+| MI-10 | Allowed but not unlocked missions are listed locked with the reason (Docks at control 0: Make Contact "Needs Control 20+", Smuggle "Needs a supplier contact"); Make Contact unlocks at control 20 | Pass (xUnit) |
+| MI-11 | Every one of the 35 Tor-Caelis districts lists exactly its type's missions; Off Market is `BlackMarket`, Market stays `Market`; the city-file validator accepts the map; a New Game works on a map using every legal type | Pass (xUnit) |
+| MI-12 | The map's action pane for a Market district lists 10 missions, none of them Smuggle Contraband, 5 locked (`map_select.gd` MAP-06) | Pass (headless) |
+
+All 24 integration scripts exit 0 after the change (one script, `map_select.gd` MAP-06, was updated for the new list: 14 rows with 8 locked became 10 rows with 5 locked, because the owner changed which missions a district lists). `dotnet test`: 530 passed, 0 failed.
+
+Not executed: the pane on a device; iOS.

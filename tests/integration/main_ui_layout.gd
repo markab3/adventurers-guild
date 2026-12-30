@@ -1,4 +1,4 @@
-# Integration check for docs/integration-tests/main-ui.md (cases MUI-01..MUI-10).
+# Integration check for docs/integration-tests/main-ui.md (cases MUI-01..MUI-10, MUI-16).
 # Layout: thin status bar on top, content area, four-button tab bar at the bottom (portrait).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
@@ -106,5 +106,7 @@ func _initialize() -> void:
 	var pips: Control = scene.get_node("%Pips")
 	check("MUI-10", gold.text.contains("1,240") and wages.text.contains("380") and date.text == "1 January 1312" and scene.get_node_or_null("%MonthLabel") == null and pips.get_child_count() == 6,
 		"status bar text: '%s' '%s' '%s', %d pips (gold, wages, infamy MOCK; date is the game clock; old MONTH item gone)" % [gold.text, wages.text, date.text, pips.get_child_count()])
+	var lit := pips.get_children().filter(func(p): return p.get_meta("on")).size()
+	check("MUI-16", lit == 0, "infamy starts at 0: %d of %d pips lit (owner 2026-12-30)" % [lit, pips.get_child_count()])
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)

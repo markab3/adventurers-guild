@@ -157,18 +157,24 @@ ERROR [UnknownType] $.districts[2].type (district 'market'): Unknown district ty
 
 ## District types and missions
 
-The legal types are listed in [`game/data/district_types.json`](../game/data/district_types.json) (written from the types the built-in city uses, plus `Museum`, which the mission catalogue names): `Academy`, `Civic`, `Coast`, `Craft`, `Docks`, `Gate`, `Inns`, `Market`, `Military`, `Museum`, `Noble`, `Park`, `Residential`, `Slums`, `Temple`, `Warehouses`. Names are case sensitive.
+The legal types are listed in [`game/data/district_types.json`](../game/data/district_types.json) (written from the types the built-in city uses, plus `Museum`, which the mission catalogue names, and `BlackMarket`, added 2026-12-30: the run-down seedy side of trade, the built-in Off Market, while `Market` is the standard bustling market): `Academy`, `BlackMarket`, `Civic`, `Coast`, `Craft`, `Docks`, `Gate`, `Inns`, `Market`, `Military`, `Museum`, `Noble`, `Park`, `Residential`, `Slums`, `Temple`, `Warehouses`. Names are case sensitive.
 
-A district's type decides which missions it offers. The mission catalogue (`src/AdventurersGuild.Core/Data/mock_missions.json`, MOCK) gives each mission a `districtTypes` list; an **empty list means any district**, otherwise the district's type must be in the list (`MissionAvailability`, `MissionDef.AllowsDistrictType`). Today:
+A district's type decides which missions it lists (owner 2026-12-30: "Don't show all missions for all districts - only the ones allowed for the district."). The mission catalogue (`src/AdventurersGuild.Core/Data/mock_missions.json`, MOCK) gives each mission a `districtTypes` list; an **empty list means any district**, otherwise the district's type must be in the list (`MissionAvailability`, `MissionDef.AllowsDistrictType`). A mission allowed in the district but not yet unlocked is listed greyed with the reason; a mission the type does not allow is not listed. The full table, with the owner-stated and chosen rows marked, is in [features/missions.md](features/missions.md). Summary (chosen, owner may change, except the owner-stated rows marked there):
 
-| Mission | Offered in districts of type |
+| Mission | Listed in districts of type |
 |---|---|
-| Burglary | `Noble` |
-| Assassinate Official | `Noble` |
-| Heist | `Museum`, `Noble` |
-| every other mission (Gather Intel, Bribe Guards, Pickpocket, Blackmail, Make Contact with Supplier, Purchase Contraband, Smuggle Contraband, Fence Items, Shakedown, Root Out Enemy Holding, Patrol, Call in Hit, Scry, Tail Agent) | any type |
+| Gather Intel, Patrol, Bribe Guards, Scry, Root Out Enemy Holding, Call in Hit, Tail Agent | any type |
+| Pickpocket | `Market`, `BlackMarket`, `Slums`, `Inns`, `Park`, `Temple`, `Gate`, `Docks` |
+| Burglary | `Noble`, `Residential` |
+| Heist | `Museum`, `Noble`, `Civic`, `Temple`, `Academy` |
+| Blackmail | `Noble`, `Civic`, `Market`, `Temple`, `Academy`, `Military` |
+| Make Contact with Supplier, Smuggle Contraband | `Docks`, `Gate`, `Coast` |
+| Purchase Contraband | `BlackMarket`, `Docks`, `Gate`, `Coast` |
+| Fence Items | `BlackMarket`, `Slums` |
+| Shakedown | `Market`, `Craft`, `Inns`, `Docks`, `Warehouses` |
+| Assassinate Official | `Noble`, `Civic` |
 
-So a custom district gets its missions from its type, exactly like a built-in one: put a `Noble` district in your city to have Burglary offered somewhere. To add a new type, add it to `district_types.json` (a type no mission names only offers the "any district" missions). A unit test checks that every type the mission catalogue names is in `district_types.json`.
+So a custom district gets its missions from its type, exactly like a built-in one: put a `Noble` district in your city to have Burglary listed somewhere. To add a new type, add it to `district_types.json` (a type no mission names only lists the anywhere missions). A unit test checks that every type the mission catalogue names is in `district_types.json`.
 
 ## Rewards
 

@@ -16,8 +16,8 @@ public static class MockData
 
     /// <summary>MOCK starting gold of the guild (owner has not stated one). The live value is <see cref="Guild"/>.Gold.</summary>
     public const int Gold = 1240;
-    public const int InfamyPips = 3;
-    public const int InfamyPipCount = 6;
+    /// <summary>Infamy pips drawn in the status bar: the MOCK infamy scale of the Core guild state. The lit count is <see cref="Guild"/>.Infamy (0 at New Game).</summary>
+    public const int InfamyPipCount = GuildState.InfamyMax;
 
     // ---- City map (MOCK) ----
     // District geometry lives in the map files of game/data/maps/ (also MOCK, see docs/design/data-model.md).
