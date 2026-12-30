@@ -1,6 +1,6 @@
 # Rival AI
 
-**Status:** Built, Income strategy only; the rival view (DEBUG panel, map and month-end card) is built too. Written 2026-12-30. Built (card "Rival world rules", 2026-12-30): the rival goal field, rival gold and district income, the control contest and guild-generic missions. Built (card "Computer player", 2026-12-30): the computer player itself, `RivalPlanner` in Core, with the Income strategy for every goal ([Built: the computer player](#built-the-computer-player-card-computer-player-2026-12-30) below). Built (card "Rival debug view, month-end income card and simulation check", 2026-12-30): the map follows the true holder, the DEBUG panel with the hidden goals, the month-end income card, the planner frame budget ([Built: the rival view](#built-the-rival-view-debug-panel-and-simulation-check-card-rival-debug-view-month-end-income-card-and-simulation-check-2026-12-30) below). NOT built: the Territory, Domination and Influence strategies and the win condition.
+**Status:** Update 2026-12-30 (later, card "Record Domination default, rival wages, infamy, knowledge and the win condition"; DOCS ONLY, nothing of it is built): three new owner statements change the rivals (default goal Domination, wages and infamy, not knowing the whole map) and add the win condition; they SUPERSEDE the chosen rules below that say otherwise, see "Owner Statement (2026-12-30, later)" and the interpretations 29 to 38. Until the code is changed the built text below describes the code as it is. Earlier status: Built, Income strategy only; the rival view (DEBUG panel, map and month-end card) is built too. Written 2026-12-30. Built (card "Rival world rules", 2026-12-30): the rival goal field, rival gold and district income, the control contest and guild-generic missions. Built (card "Computer player", 2026-12-30): the computer player itself, `RivalPlanner` in Core, with the Income strategy for every goal ([Built: the computer player](#built-the-computer-player-card-computer-player-2026-12-30) below). Built (card "Rival debug view, month-end income card and simulation check", 2026-12-30): the map follows the true holder, the DEBUG panel with the hidden goals, the month-end income card, the planner frame budget ([Built: the rival view](#built-the-rival-view-debug-panel-and-simulation-check-card-rival-debug-view-month-end-income-card-and-simulation-check-2026-12-30) below). NOT built: the Territory, Domination and Influence strategies and the win condition.
 
 ## Summary
 
@@ -19,6 +19,30 @@ The owner gave rivals one randomly assigned goal each and said to implement only
 
 Earlier owner statements that still apply ([victory-and-rivals.md](victory-and-rivals.md), [new-game.md](new-game.md)): the computer plays the other guilds; every guild starts the same way (four characters, one territory); the player needs intel in a district to know who holds it and sees only the last known information, which can diverge from reality; "Put government control off for now."
 
+## Owner Statement (2026-12-30, later, verbatim)
+
+Recorded from the owner, 2026-12-30, verbatim:
+
+> "Rivals get wages and infamy and should not know the whole map."
+>
+> "Add the win condition for only 1 guild standing."
+>
+> "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out"
+
+Facts only (a summary of the quotes, not extra rules): rivals have wages and infamy; rivals should not know the whole map; there is a win condition for only one guild standing; rival guilds default to the Domination goal, and they should aggressively try to knock everyone else out.
+
+**What this supersedes** (all of it was chosen by workers, never owner-stated; the owner's new statements replace it; code not yet changed):
+
+| Earlier chosen rule (still in the text below as built) | Now |
+|---|---|
+| Each rival gets a random goal (interpretation 1; the owner's earlier "randomly assigned goal") | The default goal of every rival is Domination (owner, above). The random assignment stays available as a setting (interpretation 33) |
+| Interpretation 3 and "Strategy by goal": every goal uses the Income strategy as a placeholder | Domination is now designed (interpretation 34) and is the default; Income stays for a rival whose goal is Income and as the fallback for earning; Territory and Influence still use Income as a placeholder |
+| Interpretation 5 and the built text: "Rivals have no infamy" | Rivals have infamy (owner: "Rivals get wages and infamy"; interpretation 31) |
+| Interpretation 6 and the built text: "Rivals know the whole map; they need no intel" | Rivals do NOT know the whole map (owner; interpretation 32) |
+| Interpretation 7: "Rival wages, hiring and recruits are NOT modelled; rival characters are never dropped for pay" | Rivals pay wages (owner; interpretation 30). Rival hiring is chosen to keep them alive (interpretation 35) |
+| Interpretation 13: a rival with zero characters is eliminated and its territory stays | A guild is eliminated when it has no characters or no holdings, its control is zeroed (interpretation 29) |
+| "The win condition ... is NOT built" | The win condition is now specified: exactly one guild standing ([victory-and-rivals.md](victory-and-rivals.md)); still not built |
+
 ## Stated by the owner (facts only)
 
 - Each rival has a randomly assigned goal, one of: Territory (win by maximizing the number of controlled districts), Domination (eliminate other guilds), Income (maximum income), Influence (gain influence with city government).
@@ -29,31 +53,46 @@ Earlier owner statements that still apply ([victory-and-rivals.md](victory-and-r
 
 ## Interpretations (chosen, owner may change)
 
-1. **Goals.** Four goal kinds: Territory, Domination, Income, Influence. Each rival guild gets one at New Game from the seeded stream (uniform random, repeats allowed). The goal is stored on the rival guild state and saved with the world.
+1. **Goals.** Four goal kinds: Territory, Domination, Income, Influence. Each rival guild gets one at New Game from the seeded stream (uniform random, repeats allowed). **Superseded 2026-12-30 (docs only): the default goal of every rival is Domination, see interpretation 33.** The goal is stored on the rival guild state and saved with the world.
 2. **Never shown.** The goal is not shown on the map, in the action pane, on any card or message, or in the New Game settings. It is visible only in the DEBUG panel (debug builds, marked for removal) and in test output.
-3. **Only Income is implemented.** Until the other goals are designed, a rival whose goal is Territory, Domination or Influence uses the Income strategy (a placeholder, stated in code, replaced later). Influence has no behaviour of its own.
+3. **Only Income is implemented.** (**Superseded 2026-12-30 (docs only): Domination is now specified and is the default, interpretation 34.**) Until the other goals are designed, a rival whose goal is Territory, Domination or Influence uses the Income strategy (a placeholder, stated in code, replaced later). Influence has no behaviour of its own.
 4. **Always busy.** Every game day each rival guild looks at its characters that are Available (not Busy, Wounded or Imprisoned) and tries to start a mission with them, so its characters are busy all the time whenever anything legal can be started. Preference order: missions that raise control in the district chosen for income (below); otherwise any legal mission that still gets the character busy (Gather Intel, Patrol and similar) so none stays idle.
-5. **Same rules as the player.** Rival missions obey the rules the player's do: skill requirements and coverage, team size (`teamMin` plus up to 3 extras), district availability by type or id, `minControl` and similar locks, durations in game days, success chance, failure outcomes, status effects (wounded, captured, killed) and Establish costs ([missions.md](missions.md), [mission-resolution.md](mission-resolution.md)). Rivals have no infamy (infamy is the player's: owner, "your organization", [infamy.md](infamy.md)).
-6. **Rival knowledge.** Rivals know the whole map; they need no intel.
-7. **Rival gold.** Each rival has gold, starting at the same starting gold as the player (the New Game setting), earning district income at month end exactly as the player does ([guild-finances.md](guild-finances.md)). It would spend 50 on Establish missions only if it ever started them; it does not. Rival wages, hiring and recruits are NOT modelled; rival characters are never dropped for pay.
+5. **Same rules as the player.** Rival missions obey the rules the player's do: skill requirements and coverage, team size (`teamMin` plus up to 3 extras), district availability by type or id, `minControl` and similar locks, durations in game days, success chance, failure outcomes, status effects (wounded, captured, killed) and Establish costs ([missions.md](missions.md), [mission-resolution.md](mission-resolution.md)). Rivals have no infamy (infamy is the player's: owner, "your organization", [infamy.md](infamy.md)). **Superseded 2026-12-30 (docs only): rivals have infamy, interpretation 31.**
+6. **Rival knowledge.** ~~Rivals know the whole map; they need no intel.~~ **Superseded 2026-12-30 (docs only): the owner said rivals "should not know the whole map"; see interpretation 32.**
+7. **Rival gold.** Each rival has gold, starting at the same starting gold as the player (the New Game setting), earning district income at month end exactly as the player does ([guild-finances.md](guild-finances.md)). It would spend 50 on Establish missions only if it ever started them; it does not. Rival wages, hiring and recruits are NOT modelled; rival characters are never dropped for pay. **Superseded 2026-12-30 (docs only): rivals pay wages (interpretation 30) and hire (interpretation 35).**
 8. **District income and holding.** The monthly gold income of a district comes from the MOCK table in [section-types-and-yields.md](section-types-and-yields.md). A guild **holds** a district when its control there is at or above the territory threshold (existing, MOCK 50) and is the highest control in that district ([city-map.md](city-map.md)). Income is paid at month end to every guild that holds the district, the player included.
 9. **Income strategy.** For each district the rival does not hold, score = (monthly income) divided by (control still needed to hold it: threshold minus current control, at least 1). The rival picks the best reachable district as its current target, assigns control-raising missions there that its available characters can cover and that the district allows, and re-evaluates when the target is held. A district may not be targeted by more of the rival's missions at once than it has available characters. Ties are broken by the seeded Random. The Headquarters district of any guild is never targeted unless it already is the rival's own.
 10. **Control from missions.** A mission that raises control adds control for the mission's guild in the mission's district on SUCCESS, by a MOCK amount in the mission data ([missions.md](missions.md)). The gain is taken from the other guilds' control in that district, highest first, floor 0, so total control per district never exceeds 100 (zero-sum). The existing control loss from Fight Broke Out reduces the mission guild's control. The existing `minControl` gating applies to everybody.
 11. **Determinism.** Every rival decision uses the injected seeded Random, so a world with the same seed and the same player actions plays out identically (to be tested).
 12. **Visibility.** Because rivals really change control, the player's snapshot of a district (intel based, existing) diverges from reality. The snapshot rules do not change. Rival actions are never reported to the player: the owner has not asked for notifications, and Tail Agent and Patrol detection are not built.
-13. **Elimination.** A rival with zero characters is eliminated: it stops acting and its territory stays with whatever control it has. The win condition (destroy all other guilds, control all districts) is NOT built.
+13. **Elimination.** A rival with zero characters is eliminated: it stops acting and its territory stays with whatever control it has. The win condition (destroy all other guilds, control all districts) is NOT built. **Superseded 2026-12-30 (docs only): a guild is eliminated when it has no characters or no holdings and its control is zeroed, interpretation 29; the win condition is specified in [victory-and-rivals.md](victory-and-rivals.md), not built.**
+
+## Interpretations added 2026-12-30, later (card "Record Domination default, rival wages, infamy, knowledge and the win condition"; chosen, owner may change; DOCS ONLY, none of it built)
+
+Everything here follows the owner statement "Owner Statement (2026-12-30, later, verbatim)" above and is **chosen, owner may change**; none of it is an owner statement. All numbers stay MOCK. The matching rules for the player are in [victory-and-rivals.md](victory-and-rivals.md), [missions.md](missions.md), [guild-assets.md](guild-assets.md), [guild-finances.md](guild-finances.md) and [infamy.md](infamy.md); fields in [data-model.md](../design/data-model.md).
+
+29. **Standing and elimination.** A guild is STANDING while it has at least one character AND at least one holding (the owner's lose rule for the player, "Lose when you have no characters OR no holdings (buildings)", now applied to every guild; the Headquarters counts as a holding, and so do Storehouses and Safehouses). A guild that stops being standing is ELIMINATED at once: it stops acting; its remaining characters are disbanded and its remaining holdings removed; its control in all districts is zeroed (the districts become neutral); it never returns. The constabulary is not a guild and does not count ([constabulary.md](constabulary.md)).
+30. **Rival wages.** Each rival guild pays its characters' wages at month end exactly as the player does: the same wage values, the same rule (when gold is short, pick a random character and drop them until the rest can be paid), and the same order (district income and rewards before wages). See [guild-finances.md](guild-finances.md).
+31. **Rival infamy.** Rivals have infamy exactly like the player: it starts at 0, adds 1 for every failed mission outcome except Clean Getaway, cap 10. It has no other effect yet; it is stored and shown in the DEBUG panel only (the future constabulary may use it). See [infamy.md](infamy.md).
+32. **Rival knowledge.** A rival does NOT know the whole map. It has per-district INTEL exactly like the player (0 everywhere at the start; its own territory and holdings are always known to it; a successful Gather Intel by that rival raises its intel there by 1; the same cap) and a last-known snapshot per district (owner, control, date) refreshed each game day while its intel there is 1 or more. The planner may use ONLY this knowledge: districts with intel 0 and no snapshot are unknown to it, and it does not know where enemy Headquarters are until it has gathered intel there. This replaces the earlier chosen "rivals know the whole map" (interpretation 6).
+33. **Rival goals.** The default goal of EVERY rival guild is Domination (owner). The goal field stays (Territory, Domination, Income, Influence) and is still never shown to the player. New Game assigns Domination to all rivals. A data setting `rivalGoalAssignment` (`AllDomination`, the default, or `Random`) keeps the earlier random assignment available for the future. The Income strategy stays implemented (used by a rival whose goal is Income, and as the rival's fallback for earning); Territory and Influence still use the Income strategy as a placeholder.
+34. **Domination strategy (aggressive).** Each game day each rival tries to keep all its available characters busy with, in this order: (1) Root Out Enemy Holding on a known holding of the weakest other guild it can reach (weakest = fewest holdings, then fewest characters; the player is included); (2) Call in Hit on a known guild present in a district where it has intel; (3) Gather Intel in the districts it knows least about, nearest first by distance from its Headquarters, to find holdings and guilds; (4) control-raising missions (Patrol, Bribe Guards) to hold territory; (5) any legal mission that keeps characters busy. It assembles teams to cover requirements and adds up to 3 extras when characters would otherwise be idle; missions it cannot cover (missing skills or team size) are skipped; it spends gold on nothing else. Deterministic with the seeded Random. Root Out Enemy Holding and Call in Hit: [missions.md](missions.md).
+35. **Rival hiring (chosen, owner may change or switch off; one data flag `rivalsHire`).** The owner did not mention rival hiring; it is added because wages and losses would otherwise starve every rival. At month end a rival with gold hires from a candidate list generated like the player's (3 base candidates, +2 when the rival holds the Slums), choosing first the candidates whose skills cover the skills its Domination plan lacks (Combat: Melee Weapons and Combat: Ranged Weapons, Gather Information, Stealth), paying the hire fee, never exceeding what it can pay wages for next month; a rival with gold never has fewer than 1 hire attempt per month. See [guild-finances.md](guild-finances.md).
+36. **Rival missions that fail** apply the usual outcomes to the rival's characters. Rivals have no Safehouses unless they build them; they do not in this card.
+37. **Win and tie.** The game is won the instant exactly one guild is standing; if the last two guilds fall in the same instant the player loses (the player's elimination is processed first). See [victory-and-rivals.md](victory-and-rivals.md).
+38. **Root Out Enemy Holding and Call in Hit** work the same for rivals and the player, and need intel 1 or more in the district: [missions.md](missions.md).
 
 ## Not built, not designed
 
-The Territory, Domination and Influence strategies; rival wages and hiring; rival infamy; notifications; the win condition. See [open-questions.md](../notes/open-questions.md) item 1p.
+The Territory and Influence strategies and notifications. Specified 2026-12-30 but NOT built (docs only): the Domination default and strategy, rival wages, hiring and infamy, rival intel, elimination and the win condition (interpretations 29 to 38). See [open-questions.md](../notes/open-questions.md) item 1p.
 
 ## Requirements Satisfied
 
-REQ-041, REQ-042, REQ-043, REQ-044 (see [requirements.md](../spec/requirements.md))
+REQ-041, REQ-042, REQ-043, REQ-044, REQ-045, REQ-046, REQ-048 (see [requirements.md](../spec/requirements.md))
 
 ## Data
 
-Rival guild state (goal, gold) and the income table: [data-model.md](../design/data-model.md).
+Rival guild state (goal, gold, standing, intel, snapshots, infamy) and the income table: [data-model.md](../design/data-model.md).
 
 ## Edge Cases
 
@@ -95,11 +134,11 @@ World rules in `src/AdventurersGuild.Core`, tested in `tests/AdventurersGuild.Co
 6. **Extras.** Only a character who can start nothing at all is added, as an extra, to a mission planned the same day that has room (one extra per mission in turn). Extras raise the success chance only (+10, +5, +5, [mission-resolution.md](mission-resolution.md)).
 7. **Start.** Every planned mission is started through `MissionRunner.Start` (the same validation, cost and locks as the player's). A refusal is counted (`RefusedTotal`, asserted 0 in tests), never retried within the day.
 
-Rivals know the whole map (the intel lock is treated as met), have no infamy, pay missions from their own gold and never use the player's characters or gold. They never start Establish missions in this version, so the 50 gold cost is only ever checked, never spent.
+Rivals know the whole map (the intel lock is treated as met; superseded 2026-12-30, docs only: interpretation 32), have no infamy (superseded: interpretation 31), pay missions from their own gold and never use the player's characters or gold. They never start Establish missions in this version, so the 50 gold cost is only ever checked, never spent.
 
 ### Strategy by goal
 
-`RivalPlanner.StrategyFor(goal)` returns `Income` for **every** goal, including none. This is a **placeholder** until the Territory, Domination and Influence strategies are designed; Influence stays without behaviour. The planner reads no goal anywhere else (a test scans its source), and a rival plays the same game whatever goal it has (a test hashes the world for all four goals). The goal is still hidden from the player.
+`RivalPlanner.StrategyFor(goal)` returns `Income` for **every** goal, including none (as built; the Domination default and strategy of 2026-12-30 are specified, not built: interpretations 33 and 34). This is a **placeholder** until the Territory, Domination and Influence strategies are designed; Influence stays without behaviour. The planner reads no goal anywhere else (a test scans its source), and a rival plays the same game whatever goal it has (a test hashes the world for all four goals). The goal is still hidden from the player.
 
 ### Interpretations added by this card (chosen, owner may change)
 

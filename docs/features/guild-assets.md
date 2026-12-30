@@ -47,6 +47,14 @@ Interpretations, all **chosen, owner may change** (docs ahead of code, not built
 - Holdings also count toward the future "no holdings" lose condition ([victory-and-rivals.md](victory-and-rivals.md); that condition is not built).
 - MOCK requirements: Establish Storehouse needs Persuasion 1, Establish Safehouse needs Streetwise 1, team 1, duration 20 days.
 
+## Holdings can be destroyed (2026-12-30, later; chosen, owner may change; DOCS ONLY, not built)
+
+Owner statements: Root Out Enemy Holding, "Attempt to remove an enemy's holding from a district." ([missions.md](missions.md)); "Lose when you have no characters OR no holdings (buildings)" and "Add the win condition for only 1 guild standing." ([victory-and-rivals.md](victory-and-rivals.md)). Interpretations, **chosen, owner may change**:
+
+- A holding can be destroyed by a successful Root Out Enemy Holding mission of another guild: it is removed from its guild. This applies to every holding kind, the Headquarters included, and to the player's holdings and the rivals'.
+- Every guild's holdings count toward standing: a guild with no holdings is eliminated (its remaining characters are disbanded, its control zeroed); the Headquarters, Storehouses and Safehouses all count. Rivals have holdings of the same kinds; they start with a Headquarters and do not build others in this card.
+- Whether enemies can see where holdings are: open (chosen: a guild knows the holdings in a district only while its intel there is 1 or more).
+
 ## Requirements Satisfied
 
 REQ-021, REQ-037, REQ-038 (see [requirements.md](../spec/requirements.md))
@@ -72,7 +80,8 @@ TBD
 
 Not decided by the owner; do not invent answers:
 
-- Whether rival guilds have holdings other than a headquarters (chosen: not at the start)
+- Whether rival guilds have holdings other than a headquarters (chosen: not at the start; they do not build any in this card)
+- Whether holdings are visible to enemies (chosen 2026-12-30: with intel 1 or more in the district)
 - Other building types
 - Storehouse capacity, and what a Storehouse holds (the 50 gold cost is owner-stated, 2026-12-30)
 - Whether more than one Storehouse or Safehouse per district may exist (chosen: one of each); whether a Safehouse has effects besides the failure bonus (chosen: none)

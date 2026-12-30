@@ -32,9 +32,15 @@ The maximum infamy is 10. This replaces the MOCK maximum of 6 that the status ba
 
 Owner statement (2026-12-30): the constabulary works like a rival guild but without territory and takes actions such as stepping up patrols and rooting out your holdings; recorded verbatim in [constabulary.md](constabulary.md). Not built. Whether infamy drives its actions is implied, owner to confirm, not stated.
 
+## Owner Statement: rivals have infamy (2026-12-30, later, verbatim)
+
+> "Rivals get wages and infamy and should not know the whole map."
+
+Reading, **chosen, owner may change** (DOCS ONLY, not built; supersedes the earlier chosen "rivals have no infamy" of [rival-ai.md](rival-ai.md)): rivals have infamy exactly like the player: it starts at 0, adds 1 for every failed mission outcome except Clean Getaway, once per failed mission, cap 10 (REQ-039, REQ-040). It has no other effect yet: it is stored per rival guild and shown in the DEBUG panel only; it changes no chance and is never shown to the player. The future constabulary may use it ([constabulary.md](constabulary.md)). The owner's "makes missions harder and directs authorities to you more often" stays undefined for every guild.
+
 ## Requirements Satisfied
 
-REQ-005, REQ-039, REQ-040
+REQ-005, REQ-039, REQ-040, REQ-045 (rival infamy; docs only, not built)
 
 ## Behaviour
 

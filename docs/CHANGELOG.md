@@ -1,5 +1,13 @@
 # Changelog
 
+## Domination default, rival wages, infamy, knowledge and the win condition recorded (2026-12-30)
+
+card "Record Domination default, rival wages, infamy, knowledge and the win condition". DOCS ONLY: nothing is built, no code or test changed. Owner statements of 2026-12-30 recorded verbatim in `features/rival-ai.md` and `features/victory-and-rivals.md`: "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out".
+
+- **Superseded earlier chosen rules** (`rival-ai.md`): rivals know the whole map, no rival wages or infamy, random goals, "zero characters: territory stays".
+- **Chosen interpretations (owner may change; each listed in the docs):** standing means at least one character and one holding, a guild that stops standing is eliminated at once (characters disbanded, holdings removed, control zeroed, constabulary does not count); the win is the instant exactly one guild stands, victory popover text "Every rival guild has fallen. Tor-Caelis is yours.", the player loses a same-instant tie; the player's no-holdings loss text "You no longer have any holdings and your guild is dissolved."; Root Out Enemy Holding destroys one holding, Call in Hit kills one random character of a guild present in the district, both need intel 1 or more; rivals pay wages like the player and have infamy like the player (no other effect yet); rivals have intel and snapshots and no whole-map knowledge; rival hiring behind the flag `rivalsHire` (chosen, the owner did not mention it); goal default Domination with the setting `rivalGoalAssignment`; the aggressive Domination strategy.
+- **Spec:** REQ-045 to REQ-049 (owner-stated testable rules only); `data-model.md` standing, intel, snapshots and the two settings; open questions in `notes/open-questions.md` item 1p (victory text, ties, constabulary, an eliminated guild's territory, other strategies, rival hiring, targeting, holdings visibility, telling the player, balance).
+
 ## Rival debug view, month-end income card and simulation check (2026-12-30)
 
 Card "Rival debug view, month-end income card and simulation check" (card 4 of 4). Spec: [`features/rival-ai.md`](features/rival-ai.md) "Built: the rival view" (owner statement verbatim there and in `victory-and-rivals.md`; everything else chosen, owner may change; all numbers MOCK). Headless tested, debug APK exported, **not tested on a device**.

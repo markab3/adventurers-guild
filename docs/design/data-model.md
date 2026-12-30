@@ -239,15 +239,32 @@ Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md)): rivals hav
 | Entity / field | Meaning |
 |---|---|
 | `RivalGoal` | Enum `Territory`, `Domination`, `Income`, `Influence` |
-| `GuildRecord.Goal` | Rival guilds only (null for the player). Drawn at New Game from the seeded stream, uniform, repeats allowed; saved with the world; never shown to the player (DEBUG panel and test output only) |
-| `GuildRecord.Gold` | Rival gold (int, never negative), starting at `StartingGold`; the player's gold stays in `GuildState`. Rival wages and hiring are not modelled |
-| `GuildRecord.IsEliminated` | True when the guild has zero characters; it stops acting; its control stays |
+| `GuildRecord.Goal` | Rival guilds only (null for the player). As built: drawn at New Game from the seeded stream, uniform, repeats allowed; saved with the world; never shown to the player (DEBUG panel and test output only). **Specified 2026-12-30 (docs only, not built): New Game assigns `Domination` to every rival unless the setting `rivalGoalAssignment` says `Random`** |
+| `GuildRecord.Gold` | Rival gold (int, never negative), starting at `StartingGold`; the player's gold stays in `GuildState`. As built: rival wages and hiring are not modelled (specified 2026-12-30, below) |
+| `GuildRecord.IsEliminated` | As built: true when the guild has zero characters; it stops acting; its control stays. **Specified 2026-12-30 (docs only, not built): see "Standing, rival knowledge and the win condition" below** |
 | `WorldState.HolderOf(districtId)` | The guild whose control there is at or above `ControlThreshold` and the highest, or none; a tie for the highest holds nobody (chosen) |
 | `WorldState.ChangeControl(guildId, districtId, delta)` | Returns the change applied to that guild. Negative: lowers only that guild, floor 0 (Fight Broke Out; `LoseControl` calls it for the player). Positive: adds (never above `ControlMax`) and takes the same amount from the other guilds, highest first (ties in guild order), floor 0; control the others lack comes from unclaimed control; the district total never exceeds `ControlMax` |
 | `DistrictIncomeTable` | `Data/district_income.json` (embedded): `byType` (every legal district type has an entry, 0 allowed; validated at load against `DistrictTypeCatalogue`, `ValidateFor(map)`) and `byDistrict` overrides (`pearl` 40); MOCK, Docks 30 owner-stated, table in [section-types-and-yields.md](../features/section-types-and-yields.md). `EarnedBy(world, guildId)` lists the held districts with income; paid at month end to every holder by `MonthEnd`. The Docks entry of `district_rewards.json` was removed (paid once) |
 | `MissionDef.ControlGain` (`controlGain` in `mock_missions.json`) | MOCK control added on success (Bribe Guards 10, Patrol 5, Blackmail 10, Assassinate Official 10; others 0), in `mock_missions.json` |
 | `RivalPlanner(world, catalogue, incomeTable, random)` | The computer player (built, card "Computer player"). `Attach(clock)` or `OnDayAdvanced(date)`: one `MissionRunner` per rival (the rival's `GuildState`, the world, its guild id; all share the injected seeded `Random`); each day every runner advances, then each non-eliminated rival, in guild order, plans (algorithm in [rival-ai.md](../features/rival-ai.md)). `StrategyFor(goal)` is `RivalStrategy.Income` for every goal (placeholder). `RunnerOf(guildId)`, `StartedBy(guildId)`, `RefusedTotal`, `Enabled` (default true; false = no new missions, DEBUG toggle), `SpreadPlanning` with `Pump(budgetMicroseconds)`, `Drain()` and `PendingPlans` (the game queues each rival's plan and works it within a per-frame budget; same results, tested), cost counters `DaysHandled`, `MeanDayMicroseconds`, `MaxDayMicroseconds`, `MaxPumpMicroseconds`, events `MissionStarted` (`RivalMissionStarted`) and `MissionFinished` for tests and tools only. No state of its own is saved: it reads the world, the rosters and the runners. Rivals' running missions live in their runners, not in the world snapshot |
 | `MissionRunner(settings, rng, guild, world, guildId)` | `guildId` optional (default: the player); the runner's `GuildState` is that guild's. Own holdings only for the Safehouse bonus and Establish, own control for gains and losses, infamy and Gather Intel only for the player. `MissionResult.ControlGained` |
+
+#### Standing, rival knowledge and the win condition (specified 2026-12-30, later; DOCS ONLY, not built; chosen, owner may change)
+
+Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md) and [victory-and-rivals.md](../features/victory-and-rivals.md)): "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out". Field names and shapes below are chosen.
+
+| Entity / field | Meaning |
+|---|---|
+| `GuildRecord.IsStanding` | True while the guild has at least one character AND at least one holding (the Headquarters, Storehouses and Safehouses count). Computed, not stored |
+| `GuildRecord.IsEliminated` | Stored. Set at once when the guild stops being standing; never reverts. On elimination: characters disbanded, holdings removed, the guild's control in all districts zeroed. The player's elimination is processed first when several happen in the same instant. The constabulary is not a guild |
+| `WorldState.StandingGuilds` / win check | After every change that can remove a character or a holding, if exactly one guild is standing the game ends: a victory when it is the player (popover "Every rival guild has fallen. Tor-Caelis is yours."), otherwise the player's loss popover has already shown |
+| `GuildRecord.Infamy` | Rival guilds: int 0 to 10, same rules as `GuildState.Infamy`; no other effect; DEBUG panel only |
+| `GuildRecord.Intel` | Rival guilds: per-district intel level, like the player's (0 at the start, its own territory and holdings always known, +1 on a successful Gather Intel, the same cap) |
+| `GuildRecord.Snapshots` | Rival guilds: last-known (owner, control, date) per district, refreshed each game day while that guild's intel there is 1 or more. The planner reads only intel and snapshots, never the true world |
+| `GuildRecord.Characters`, `Gold` | Rivals pay wages at month end through the same drop rule as the player (shared `MonthEnd` logic) |
+| Setting `rivalGoalAssignment` | `AllDomination` (default) or `Random` (the earlier assignment) |
+| Setting `rivalsHire` | Boolean, default on (chosen); rivals hire at month end from a candidate list generated like the player's |
+| `MissionDef` targets | Root Out Enemy Holding names one holding; Call in Hit names one guild; both need the acting guild's intel 1 or more in the district ([missions.md](../features/missions.md)) |
 
 ## Persistence and Save Format
 

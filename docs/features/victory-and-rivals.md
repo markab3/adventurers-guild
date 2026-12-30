@@ -1,6 +1,6 @@
 # Victory and Rivals
 
-**Status:** Draft
+**Status:** Draft. Update 2026-12-30 (later, card "Record Domination default, rival wages, infamy, knowledge and the win condition"): the win condition (one guild standing), the no-holdings loss and the elimination of rivals are specified; DOCS ONLY, none of it is built.
 
 ## Summary
 
@@ -29,7 +29,7 @@ Owner statement (2026-12-29), the no-characters half, verbatim:
 - Start (owner, 2026-12-29, statement below; built): the player plus the three existing MOCK rival guilds (Crimson Hand, Silver Serpents, Iron Syndicate; "The number of enemy guilds is fine"). Every guild starts the same way: four level 1 characters, one territory (a random district, never shared) and one holding, its headquarters in that territory. Rival gold is not modelled yet (specified 2026-12-30, [rival-ai.md](rival-ai.md)). See [new-game.md](new-game.md).
 - The player only sees who holds a district once they have intel there (chosen: level 1); see [city-map.md](city-map.md).
 - The number of enemy guilds is a New Game setting (owner, 2026-12-29, later, [new-game.md](new-game.md); chosen range 1 to 5, default 3, with two more MOCK rivals, Ashen Lanterns and Gilded Knives). Enemy guilds can lower your intel in a district by performing "those particular missions" (owner): which missions and how much is TBD; Core `WorldState.LowerIntel` exists, nothing calls it.
-- Rivals act (built 2026-12-30, card "Computer player"): once per game day each rival starts missions with its available characters and tries to raise control in the districts with the best income (Income strategy; the owner's rival goals of 2026-12-30, below and in [rival-ai.md](rival-ai.md)). Their territories can change and so can the player's, apart from headquarters districts, which they never target. Whether rivals have holdings other than a headquarters: TBD. Since the card "Rival debug view" (2026-12-30) the map shows a changed district only through the intel rules, the player never sees a rival goal or mission, and the DEBUG panel (debug builds) lists each rival with goal, gold, characters, districts and missions ([rival-ai.md](rival-ai.md)).
+- Rivals (specified 2026-12-30, later, docs only: they have wages and infamy, do not know the whole map, default to the Domination goal and try to eliminate every other guild; see [rival-ai.md](rival-ai.md)). Rivals act (built 2026-12-30, card "Computer player"): once per game day each rival starts missions with its available characters and tries to raise control in the districts with the best income (Income strategy; the owner's rival goals of 2026-12-30, below and in [rival-ai.md](rival-ai.md)). Their territories can change and so can the player's, apart from headquarters districts, which they never target. Whether rivals have holdings other than a headquarters: TBD. Since the card "Rival debug view" (2026-12-30) the map shows a changed district only through the intel rules, the player never sees a rival goal or mission, and the DEBUG panel (debug builds) lists each rival with goal, gold, characters, districts and missions ([rival-ai.md](rival-ai.md)).
 - The owner's missions refer to enemy holdings, agents and missions in districts (Root Out Enemy Holding, Call in Hit, Patrol, Tail Agent; see [missions.md](missions.md)). The owner did not describe how rivals hold districts beyond that.
 
 ## Rival goals (owner statement 2026-12-30, verbatim)
@@ -45,6 +45,16 @@ Owner statement (2026-12-29), the no-characters half, verbatim:
 
 Built 2026-12-30 (card "Computer player", Income strategy only; the other goals use it as a placeholder, see [rival-ai.md](rival-ai.md)). The interpretations (goal storage, never shown, only Income implemented with the other goals using it as a placeholder, rivals always busy, same mission rules, rival gold and income, zero-sum control, elimination) are all **chosen, owner may change** and are listed in [rival-ai.md](rival-ai.md). The Influence goal has no behaviour: government control is deferred ("Put government control off for now") and there is no city government mechanic. The win condition text below is unchanged; the win condition is not built.
 
+## Owner Statement (2026-12-30, later, verbatim): the win condition, Domination, rival wages and knowledge
+
+> "Rivals get wages and infamy and should not know the whole map."
+>
+> "Add the win condition for only 1 guild standing."
+>
+> "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out"
+
+Earlier owner statements that apply: Domination = "eliminate other guilds" ([rival-ai.md](rival-ai.md)); "Lose when you have no characters OR no holdings (buildings)"; the no-characters popover (built, text above); the win conditions "Destroy all other guilds, have control over all districts" (the government-control one is deferred, below). The interpretations below are **chosen, owner may change; none is an owner statement**; docs only, not built.
+
 ## Constabulary (2026-12-30)
 
 The owner described a constabulary that "works like a rival guild but without territory" (verbatim in [constabulary.md](constabulary.md)). Docs only, nothing built. The win condition text below is unchanged: whether the constabulary counts as one of "all other guilds", and whether it can be destroyed, is an open question ([open-questions.md](../notes/open-questions.md) item 1o).
@@ -56,14 +66,28 @@ Any one of:
 1. Destroy all other guilds.
 2. Have control over all districts.
 
-What "destroy" means for a guild, and what "control over" a district means numerically (the territory threshold is TBD, see [city-map.md](city-map.md)): TBD.
+What "control over" a district means numerically (the territory threshold is TBD, see [city-map.md](city-map.md)): TBD.
+
+### Win: only one guild standing (owner statement 2026-12-30, interpretations chosen, owner may change; DOCS ONLY, not built)
+
+The owner: "Add the win condition for only 1 guild standing." The control-over-all-districts condition is NOT built here (still open). Interpretations:
+
+1. **Standing.** A guild is STANDING while it has at least one character AND at least one holding (the Headquarters, Storehouses and Safehouses all count). It is ELIMINATED at once when it stops being standing: it stops acting; its remaining characters are disbanded and its remaining holdings removed; its control in all districts is zeroed (the districts become neutral); it never returns. The constabulary is not a guild and does not count. This is the owner's lose rule applied to every guild ([rival-ai.md](rival-ai.md) interpretation 29). "Destroy a guild" is read as eliminate it.
+2. **WIN.** The instant exactly one guild is standing. If it is the player: a victory popover with the chosen text "Every rival guild has fallen. Tor-Caelis is yours." (the owner gave no text) and one OK button; OK returns to the title screen; the game over state is as for the dissolved popover (clock paused, everything behind the popover inert).
+3. **A rival is the last guild standing.** The player was eliminated first, so the player's own loss popover has already shown.
+4. **Tie.** If the last two guilds fall in the same instant the player loses (the player's elimination is processed first).
+5. **How a guild falls.** Characters are lost to month-end wages, failed missions (Character Killed), and Call in Hit; holdings are lost to Root Out Enemy Holding ([missions.md](missions.md), [guild-assets.md](guild-assets.md)).
 
 ## Lose Conditions
 
 - You have no characters, or
 - You have no holdings (buildings).
 
-Either one alone loses. Any grace period or warning, and exactly what counts as a holding (HQ, storehouses, other buildings; see [guild-assets.md](guild-assets.md)): TBD.
+Either one alone loses. Any grace period or warning: TBD. What counts as a holding: chosen (2026-12-30), the Headquarters, Storehouses and Safehouses ([guild-assets.md](guild-assets.md)).
+
+### No holdings (owner statement above; text and timing chosen, owner may change; DOCS ONLY, not built)
+
+The owner stated the rule, not the text. Chosen: when the player's last holding is destroyed (Root Out Enemy Holding, [missions.md](missions.md)) the player is eliminated at once and a popover shows "You no longer have any holdings and your guild is dissolved." (parallel to the owner's no-characters wording) with one OK button; OK returns to the title screen. The game over state is the one of the no-characters popover above. If both conditions happen together the no-characters popover and text stand in for both (chosen: one popover only).
 
 ### No characters: BUILT (2026-12-29, REQ-019; headless tested, **not tested on a device**)
 
@@ -96,7 +120,7 @@ It is DEFERRED and is not an active win condition. Nothing about government cont
 
 ## Requirements Satisfied
 
-REQ-004, REQ-006, REQ-019 (no-characters lose condition), REQ-020, REQ-022 (start and intel, via [new-game.md](new-game.md)), REQ-041 to REQ-044 (rival goals and the computer player, [rival-ai.md](rival-ai.md))
+REQ-004, REQ-006, REQ-019 (no-characters lose condition), REQ-047, REQ-048, REQ-049 (win condition, Domination default, a guild out; docs only, not built), REQ-020, REQ-022 (start and intel, via [new-game.md](new-game.md)), REQ-041 to REQ-044 (rival goals and the computer player, [rival-ai.md](rival-ai.md))
 
 ## Data
 
@@ -112,10 +136,11 @@ Not decided by the owner; do not invent answers (see also [open-questions.md](..
 
 - Number and names of rival guilds
 - How the computer plays them: only the Income strategy is specified ([rival-ai.md](rival-ai.md)); the Territory, Domination and Influence strategies are TBD
-- What it means to "destroy" a guild
+- What it means to "destroy" a guild (chosen 2026-12-30: eliminated, no characters or no holdings, see above)
 - Grace period or warning before a lose condition triggers
-- The no-holdings lose condition (holdings are not modelled yet)
+- The no-holdings lose condition (holdings are not modelled yet); text and timing chosen 2026-12-30, not built
+- The victory popover text (owner gave none), ties, what happens to an eliminated guild's territory, how the player is told that a rival fell, whether enemies can see holdings, balance: [open-questions.md](../notes/open-questions.md) items 1b and 1p
 - Whether a loss shows a score or summary screen (today: only the popover, then the title)
 - Whether save data is kept or wiped when the guild is dissolved (there is no save yet; Continue Game is a no-op)
-- Whether the constabulary is one of the "other guilds" to destroy ([constabulary.md](constabulary.md))
+- Whether the constabulary is one of the "other guilds" to destroy ([constabulary.md](constabulary.md)); chosen 2026-12-30: no, it is not a guild and does not count for standing
 - Whether the popover should wait for the month-end card (chosen: yes) or appear over it

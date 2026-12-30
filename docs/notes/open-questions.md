@@ -43,7 +43,7 @@ Owner has stated (see [victory-and-rivals.md](../features/victory-and-rivals.md)
 
 - Number and names of rival guilds
 - How the computer plays them (AI behaviour); update 2026-12-30: only the Income strategy is specified, see item 1p
-- What "destroy" a guild means; what counts as a holding
+- What "destroy" a guild means; what counts as a holding (chosen 2026-12-30: eliminated when it has no characters or no holdings; the Headquarters, Storehouses and Safehouses count; see item 1p, "Update 2026-12-30, later")
 - Grace period or warning before losing
 - The no-holdings lose condition: holdings (buildings) are not modelled, so only the no-characters half is built (2026-12-29, REQ-019)
 - Whether a loss shows a score or summary screen (built: only the popover, then the title)
@@ -269,11 +269,11 @@ Owner statement (2026-12-30, verbatim in [constabulary.md](../features/constabul
 Owner statement (2026-12-30, verbatim in [rival-ai.md](../features/rival-ai.md)): rivals get a random goal (Territory, Domination, Income, Influence), not revealed to the player; they keep all characters busy, prioritizing missions that further their goal; only Income is implemented for now. Docs only, nothing built. All interpretations in [rival-ai.md](../features/rival-ai.md) are chosen. Not decided:
 
 - The Territory, Domination and Influence strategies (until then they use the Income strategy as a placeholder)
-- How Domination eliminates guilds (which missions, when a guild counts as eliminated)
+- How Domination eliminates guilds (chosen 2026-12-30, later: Root Out Enemy Holding and Call in Hit, a guild is eliminated with no characters or no holdings; see below)
 - Influence needs the deferred city government mechanic ("Put government control off for now")
-- Rival wages and hiring (rival characters are never dropped for pay; no recruits)
-- Rival infamy (chosen: rivals have none)
-- Rival intel (chosen: rivals know the whole map)
+- Rival wages and hiring (superseded 2026-12-30, docs only: wages are owner-stated, hiring is chosen; see below)
+- Rival infamy (superseded 2026-12-30, docs only: owner said rivals get infamy)
+- Rival intel (superseded 2026-12-30, docs only: owner said rivals should not know the whole map)
 - Notifications to the player about rival actions (chosen: none; Tail Agent and Patrol detection not built)
 - How many missions a rival can run at once (chosen: as many as it has available characters)
 - Whether rivals can run Establish missions (chosen: not in this version)
@@ -282,6 +282,19 @@ Owner statement (2026-12-30, verbatim in [rival-ai.md](../features/rival-ai.md))
 - Whether the player should earn the MOCK district incomes (chosen: yes), and the real income amounts (all MOCK except Docks 30)
 - Whether the zero-sum control contest and the amounts of the four control missions are right (MOCK)
 - Readings chosen while building the control contest (2026-12-30): a tie for the highest control holds nobody; equal controls are taken from in guild order; control the others lack comes from unclaimed control; an eliminated rival still collects income; Museum (no district in the shipped map) has income 0; `OwnerOf` and the map owner display still follow the start territory, not `HolderOf`
+
+Update 2026-12-30, later (card "Record Domination default, rival wages, infamy, knowledge and the win condition"; DOCS ONLY, nothing built). Owner statements (verbatim in [rival-ai.md](../features/rival-ai.md) and [victory-and-rivals.md](../features/victory-and-rivals.md)): "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out". Everything below is chosen, owner may change:
+
+- **Victory text.** The owner gave no text; chosen "Every rival guild has fallen. Tor-Caelis is yours." with one OK button back to the title. Also the no-holdings loss text (chosen "You no longer have any holdings and your guild is dissolved.") and whether both losses share one popover.
+- **Ties.** Chosen: if the last two guilds fall in the same instant the player loses (the player's elimination is processed first).
+- **Constabulary.** Chosen: it is not a guild and does not count for standing or the win (still open, item 1o).
+- **An eliminated guild's territory.** Chosen: its control is zeroed and its districts become neutral; its characters are disbanded and its holdings removed. (Replaces the earlier chosen "zero characters: it stops acting, its control stays".)
+- **The other strategies.** Territory and Influence still use the Income strategy as a placeholder; the Domination strategy is chosen (rival-ai.md interpretation 34); whether `rivalGoalAssignment` `Random` should return later.
+- **Rival hiring.** Chosen (owner did not mention it): rivals hire at month end from a candidate list like the player's, behind the data flag `rivalsHire`; the owner may change or switch it off.
+- **Call in Hit and Root Out Enemy Holding targeting.** Chosen: Call in Hit targets one other guild with a presence in the district (control or a holding) and kills one random character; Root Out Enemy Holding targets one holding in the district; both need the acting guild's intel 1 or more there; what the player picks and how is not designed.
+- **Whether holdings are visible to enemies.** Chosen: a guild knows the holdings in a district only while its own intel there is 1 or more.
+- **How the player is told that a rival fell.** Not decided; chosen for now: not told (no notification, in line with rival actions never being reported).
+- **Balance.** Aggressive Domination rivals against four-character guilds, MOCK success chances and wages may eliminate the player or each other very quickly or never; every number is MOCK and the owner's to tune.
 
 Built 2026-12-30 (card "Computer player"), chosen, owner may change (details in [rival-ai.md](../features/rival-ai.md)):
 
