@@ -11,6 +11,17 @@ Builds only the two monthly rewards the owner stated (2026-12-29): "There should
 - **Tests.** `DistrictRewardTests` (control gives the reward, no control none, threshold boundary, rewards before wages, two month ends in a row, extra candidate count, Slums and Docks exist in the map, a New Game that starts in the Slums or Docks pays at the first month end); `tests/integration/district_rewards.gd` (seed 119 Slums, seed 62 Docks). Headless tested, not tested on a device.
 - Docs: `section-types-and-yields.md` (behaviour, data), `monthly-cycle.md`, `guild-finances.md`, REQ-024 and REQ-025 (chosen details), `status.md`.
 
+## Coastal city map look and district flavor text (2026-12-29)
+
+Card "Coastal city map rendering and district flavor text". Owner statements honoured (verbatim in `docs/features/main-ui.md` and `city-map.md`): "I like water and walls.", the river "makes the map more immersive" (no gameplay effect), and "Each district should get this flavor text shown when you select it." The map name Tor-Caelis is unchanged.
+
+- **New renderer** `CoastalMapRenderer` behind `IMapRenderer`, now the default: sea with a soft shoreline and wave marks, a wide wavy river with a darker edge, a bridge at Bridge, cliff strokes along the west and south coast, a lighthouse, thick stone city walls with small towers and the three gate icons (North, Main on the east, South), and districts as parchment and stone land with a procedural building texture (no external art), owner colours, hatching for old rival information, a lighter dark overlay with hatching for Unknown, thin dark borders, optional light shade on high ground. `FlatMapRenderer` is kept; the DEBUG panel (debug builds only) has a "Flat map renderer" toggle. `IMapRenderer` gained `Detach` and `Counter` (default members); new `MapLayer` (`Node2D`, no input).
+- **Taps**: water, river, bridge, walls and gates never take a tap (the layers are `Node2D`); the district polygons alone decide the selection; a tap on open water selects nothing.
+- **Performance**: the picture is split into cached layers drawn in map space and only moved and scaled on pan and zoom; only the labels are redrawn per pan or zoom step; the district layer is redrawn on a display, selection or zoom-step change. Headless measurement (CPU time with the dummy renderer, not a device figure) is in `docs/integration-tests/city-map.md`.
+- **Flavor text**: the action pane shows the district's flavor text under the name and type tag in an italic stone-themed `FlavorLabel` (wrapped, in the scrolling pane); nothing extra for a district with no flavor; shown also for an Unknown district (chosen, owner may change: it is lore, not hidden information).
+- **Camera**: unchanged rules on the new 1400 x 1000 map (start zoom 1 on the starting territory, min zoom fits the map, max 2.5, clamped pan).
+- **Tests**: new `tests/integration/coastal_map.gd` (CST-01..CST-11); all 20 integration scripts and 400 unit tests pass; no existing test changed. Debug APK exported (Android debug export, signed, verified with `apksigner`), copied to `~/.hermes/kanban/artifacts/adventurers-guild-debug.apk` and `ag-share/`; **not tested on a device**.
+
 ## The 35-district Tor-Caelis map (2026-12-29)
 
 New city map as DATA (card "New city map data"). Owner statement (2026-12-29): "City name shall be Tor-Caelis", so the map is `game/data/maps/tor_caelis.json` (id `tor_caelis`, display name "Tor-Caelis"), replacing `old_city.json` ("Old City").

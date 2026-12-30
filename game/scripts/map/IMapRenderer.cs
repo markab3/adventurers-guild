@@ -47,4 +47,10 @@ public interface IMapRenderer
     /// <see cref="MapScene.Fit"/>. Called again on every pan or zoom step, so keep it cheap.
     /// </summary>
     void Draw(CanvasItem canvas, MapScene scene);
+
+    /// <summary>Called when this renderer is replaced: remove anything it added to the canvas. Default: nothing to remove.</summary>
+    void Detach() { }
+
+    /// <summary>A named work counter of the renderer (for example how often the static layer was redrawn); 0 when unknown. For tests and measurement only.</summary>
+    long Counter(string name) => 0;
 }

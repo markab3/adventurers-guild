@@ -116,3 +116,36 @@ for t in tests/integration/*.gd; do godot --headless --path game --script "$PWD/
 ```
 
 All integration scripts were re-run after the data change. Changes to the scripts: district ids moved to the new map (`market_square` to `market`, `noble_quarter` to `pearl`, `smithy_close` to `smiths`, `temple_district` to `temple`, `graveyard` and `gardens` to `commons`, `warehouse_row` to `warehouse`, `customs_quay` to `docks`), "Old City" to "Tor-Caelis", the MOCK world seed 1 to 119 (so the legacy start is still Slums with Crimson Hand in Smiths), the New Game UI seeds 1 and 4 to 119 and 62, MAP-09 (the Slums lie near the south edge of the taller map, so the pan limit stops the centring: "label in view" is accepted) and MAP-10 (drag down-left instead of up-left for the same reason). Nothing was removed. Not run: a device or emulator (blocked by environment); the new map was not looked at on a phone.
+
+## Coastal city map and district flavor text (2026-12-29, card "Coastal city map rendering and district flavor text", run by the implementer)
+
+New script `tests/integration/coastal_map.gd` (real mouse events pushed into a SubViewport; expected districts computed with `Geometry2D` from the data file, probes nudged off the shared borders):
+
+```bash
+dotnet build game && godot --headless --path game --import
+godot --headless --path game --script "$PWD/tests/integration/coastal_map.gd"   # exit 0 = pass
+```
+
+| ID | Purpose | Observed | Status |
+|---|---|---|---|
+| CST-01 | `CoastalMapRenderer` is the default and builds for the Tor-Caelis map; its five layers (sea, land, districts, decoration, labels) exist and are `Node2D`, so none can take input | 35 districts, 5 layers, geometry built once | Passed |
+| CST-02 | A tap on each district's label point selects it | 35 of 35 selected, 0 wrong | Passed |
+| CST-03 | Taps on open sea select nothing and leave an existing selection alone | 5 sea taps, 0 selected; selection kept | Passed |
+| CST-04 | The river never intercepts a tap: along the river centre line a tap gives the polygon answer; the mouth in the sea selects nothing | 39 taps, 0 differ (2 on open water: selection unchanged); mouth tap selected nothing | Passed |
+| CST-05 | Walls and gates never intercept a tap | 11 taps on the three gates and wall points, 0 differ from the polygon answer | Passed |
+| CST-06 | Flavor text: every district selected; those with flavor show exactly its text in a wrapped `FlavorLabel` right under the name and type tag, inside the scrolling pane; the seven without show no such node | 28 with text, 7 without, 0 problems, pane is in a `ScrollContainer` | Passed |
+| CST-07 | Flavor is shown for an Unknown district (chosen, owner may change); a long text (Oerwall) wraps inside the pane width | Northreach (Unknown) shows its text, control line "Unknown: need intel"; Oerwall label 342 px in a 354 px pane, 203 px tall | Passed |
+| CST-08 | Labels at minimum and maximum zoom (four focus points) do not crash | zoom 0.279 and 2.5, no crash | Passed |
+| CST-09 | Pan does not redraw the static layers; selecting redraws only the district layer | 10 drags: sea, land and decoration redraws 0 (builds 1/1/1), district layer 0, labels redrawn every step; a selection adds 1 district redraw only | Passed |
+| CST-10 | Flat renderer kept: `UseFlatRenderer(true)` swaps it (coastal layers removed), tap still selects, switching back rebuilds the layers; the DEBUG panel has the toggle | as stated | Passed |
+| CST-11 | New Game with seeds 3, 7, 62, 119, 4242 (DEBUG new game, same path as New Game): coastal renderer, zoom 1, headquarters label in view | 5 of 5 (headquarters Academy, Market, Docks, Slums, Docks) | Passed |
+
+All other integration scripts were re-run after the change (all 20 scripts pass) and `dotnet test AdventurersGuildCore.sln` passes (400 tests); no existing test was changed.
+
+**Measured in the headless run (dummy renderer; CPU time of the draw code, NOT a device frame time):** building the static layers, per build: sea about 1.6 ms, land with the building texture about 3.1 ms, decoration about 1.0 ms, one-off geometry and building generation about 15 ms. Per change: district layer about 1.6 ms per redraw (only when the display data, selection or zoom step changes), labels about 0.5 ms per pass (every pan or zoom step), the `MapView` draw call itself 16 us (it only positions the cached layers). Numbers vary run to run. Phone performance was **not measured**.
+
+**Run on the dev host with a real display (not part of CI, one-off look check):** the main scene was started with the Compatibility renderer on the host GPU (Mesa OpenGL 4.5, AMD) at 390 x 844 and the viewport saved to PNG; the sea, soft shoreline, wavy river with the bridge, cliff strokes, lighthouse, walls, towers, gates, building texture, owner colours, selection ring and the flavor text in the action pane were seen. These screenshots are not committed. Not tested on a phone or emulator.
+
+Not executed, blocked by environment: touch on a device, frame rate on a phone, how readable the labels are on a real screen, the iOS build.
+
+Findings: none that block. Notes for the owner: at the lowest zoom on a phone width no label fits its district, so none is shown (the existing label rule); "tap the river selects nothing" is implemented as "the river never intercepts a tap": the river lies on district borders, so a tap on it selects the district under that point, and only where the river runs over open water (its mouth) does a tap select nothing.

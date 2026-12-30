@@ -8,7 +8,7 @@ namespace AdventurersGuild.Map;
 
 /// <summary>
 /// The bottom action pane of the map screen. Shows an overview hint until a district is selected,
-/// then: name, type tag, control bar with threshold tick, intel pips, controlled-bonus line and the
+/// then: name, type tag, the district's flavor text (italic, only when it has one), control bar with threshold tick, intel pips, controlled-bonus line and the
 /// mission list (locked entries greyed, with the reason text). All values come from the
 /// <see cref="MissionPlay.DistrictView"/> passed in (built from the world and the intel visibility rule); this class holds no rules.
 /// Tapping an unlocked mission row raises <see cref="MissionChosen"/>.
@@ -16,6 +16,9 @@ namespace AdventurersGuild.Map;
 public partial class ActionPaneView : VBoxContainer
 {
     public const string MissionRowGroup = "mission_row";
+
+    /// <summary>Node name of the flavor text label (absent for a district with no flavor text).</summary>
+    public const string FlavorNodeName = "FlavorLabel";
 
     /// <summary>Shown for a district the player has no intel in (docs/features/city-map.md). The owner, control and rival name stay hidden.</summary>
     public const string UnknownText = "Unknown: you need intel here to see who controls it";
@@ -63,6 +66,20 @@ public partial class ActionPaneView : VBoxContainer
         });
         head.AddChild(MakeTag(district.DistrictType));
         box.AddChild(head);
+
+        // The owner's description of the district (flavor text), under the name and type tag. Shown whatever the
+        // intel level: it is lore, not hidden information (chosen, owner may change). Nothing when the district has none.
+        if (!string.IsNullOrWhiteSpace(district.Flavor))
+        {
+            box.AddChild(new Label
+            {
+                Name = FlavorNodeName,
+                Text = district.Flavor,
+                ThemeTypeVariation = "FlavorLabel",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            });
+        }
 
         // The player's headquarters (owner: "that should be called your headquarters"); the map marks it with a star.
         if (view.IsHeadquarters)

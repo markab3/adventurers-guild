@@ -64,7 +64,7 @@ Map level:
 | `markers` | `{ "kind", "name", "districtId", "point" }`: `bridge` (on the river, on the border of Bridge) and `lighthouse` (at the tip of North Lighthouse) |
 | `cliffs` | Polylines along the west and south-west coast (the coast edges of North Lighthouse, Mist View and Watch Cliffs, and of Smugglers' Shore and The Brambles). Hints for drawing cliffs |
 
-`sea`, `river`, `walls`, `gates`, `markers` and `cliffs` are **decoration with no gameplay effect** (owner: the river "doesn't really effect gameplay, but makes the map more immersive"). They are optional in the file; Core reads them into `CityMap.Decoration` (`MapDecoration`) and the flat renderer ignores them until the rendering card. Drawing them and showing `flavor` on selection is the next card.
+`sea`, `river`, `walls`, `gates`, `markers` and `cliffs` are **decoration with no gameplay effect** (owner: the river "doesn't really effect gameplay, but makes the map more immersive"). They are optional in the file; Core reads them into `CityMap.Decoration` (`MapDecoration`) and the flat renderer ignores them. `CoastalMapRenderer` draws them and the action pane shows `flavor` on selection (card "Coastal city map rendering and district flavor text", [city-map.md](../features/city-map.md) "How the map is drawn").
 
 Rules and code: `src/AdventurersGuild.Core/CityMap.cs` (`District`, `CityMap`, `MapDecoration`, `MapFit`). `CityMap.FromJson` validates the file and throws `FormatException` on missing fields, fewer than 3 points or duplicate ids.
 
