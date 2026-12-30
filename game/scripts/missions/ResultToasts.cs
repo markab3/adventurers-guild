@@ -45,6 +45,11 @@ public partial class ResultToasts : Control
     // It never shows while a mission result card is showing; it waits in a queue (oldest first) and appears when the
     // last mission card is dismissed. Only one month-end card shows at a time. The game keeps running meanwhile.
     public const string MonthCardGroup = "month_end_toast";
+
+    /// <summary>Most district income lines the month-end card shows before it scrolls (chosen: 4 lines, about 96 px, so the card fits a 360 px wide, 640 px high phone).</summary>
+    public const int MonthRewardMaxLines = 4;
+    const float MonthRewardLineHeight = 24;
+    const int MonthRewardFontSize = 15;
     readonly Queue<MonthEndResult> _monthQueue = new();
 
     /// <summary>The month-end cards currently shown (0 or 1).</summary>
@@ -99,6 +104,13 @@ public partial class ResultToasts : Control
         return lines;
     }
 
+    static Label MakeRewardLine(string line)
+    {
+        var l = new Label { Name = "RewardLine", Text = line, TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis, CustomMinimumSize = new Vector2(0, MonthRewardLineHeight) };
+        l.AddThemeFontSizeOverride("font_size", MonthRewardFontSize);   // small, one line each: a long district name is cut with an ellipsis, so every line has the same height
+        return l;
+    }
+
     Control MakeMonthCard(MonthEndResult r)
     {
         var card = new PanelContainer { Name = $"MonthEndToast_{_count++}", SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -135,14 +147,29 @@ public partial class ResultToasts : Control
             });
             box.AddChild(row);
         }
-        for (int i = 1 + r.Dropped.Count; i < lines.Count; i++)
-            box.AddChild(new Label
+        int first = 1 + r.Dropped.Count;
+        box.AddChild(new Label { Name = "GoldLine", Text = lines[first], AutowrapMode = TextServer.AutowrapMode.WordSmart, ThemeTypeVariation = "HintLabel" });
+        // The district income lines (one per held district, up to 35) sit in a scroll box of at most MonthRewardMaxLines lines, so the card
+        // stays compact on a 360 px phone (chosen, owner may change); the "no characters left" line stays below it.
+        var rewards = lines.Skip(first + 1).Where(l => !l.StartsWith("The guild has no")).ToList();
+        if (rewards.Count > 0)
+        {
+            var scroll = new ScrollContainer
             {
-                Name = i == 1 + r.Dropped.Count ? "GoldLine" : lines[i].StartsWith("The guild has no") ? "EmptyLine" : "RewardLine",
-                Text = lines[i],
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-                ThemeTypeVariation = i == 1 + r.Dropped.Count ? "HintLabel" : "Label",
-            });
+                Name = "RewardScroll",
+                HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                CustomMinimumSize = new Vector2(0, Mathf.Min(rewards.Count, MonthRewardMaxLines) * MonthRewardLineHeight),
+            };
+            var list = new VBoxContainer { Name = "RewardList", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore };
+            list.AddThemeConstantOverride("separation", 0);
+            foreach (var line in rewards)
+                list.AddChild(MakeRewardLine(line));
+            scroll.AddChild(list);
+            box.AddChild(scroll);
+        }
+        foreach (var line in lines.Skip(first + 1).Where(l => l.StartsWith("The guild has no")))
+            box.AddChild(new Label { Name = "EmptyLine", Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart });
 
         var ok = new Button { Name = "DismissButton", Text = "Dismiss", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         ok.Pressed += () =>

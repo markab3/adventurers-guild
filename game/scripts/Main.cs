@@ -108,7 +108,14 @@ public partial class Main : Control
         AddChild(_popover);   // last child: over the content, the tab bar and the grain
     }
 
-    public override void _Process(double delta) => _clock.Tick(delta);
+    public override void _Process(double delta)
+    {
+        // The rivals' planning for a game day is spread over frames (budget in MissionPlay); the clock waits until it is done,
+        // so the results are the same as planning inside the clock event.
+        MissionPlay.PumpRivals();
+        if (MissionPlay.RivalsPending) return;
+        _clock.Tick(delta);
+    }
 
     /// <summary>The date shown top left, for example "20 January 1312".</summary>
     public string DateText => _dateLabel.Text;
@@ -117,7 +124,11 @@ public partial class Main : Control
     public void SetSpeed(int speed) => _clock.Time.Set((TimeSpeed)speed);
 
     /// <summary>Advances the clock as <c>_Process</c> does, for tests (real seconds, clamped per tick).</summary>
-    public void AdvanceClock(double realSeconds) => _clock.Tick(realSeconds);
+    public void AdvanceClock(double realSeconds)
+    {
+        _clock.Tick(realSeconds);
+        MissionPlay.DrainRivals();   // tests do not wait for frames: the day's rival planning is finished before the call returns
+    }
 
     void ShowDate() => _dateLabel.Text = _clock.Date.ToString();
 

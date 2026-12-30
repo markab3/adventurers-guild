@@ -1,5 +1,18 @@
 # Changelog
 
+## Rival debug view, month-end income card and simulation check (2026-12-30)
+
+Card "Rival debug view, month-end income card and simulation check" (card 4 of 4). Spec: [`features/rival-ai.md`](features/rival-ai.md) "Built: the rival view" (owner statement verbatim there and in `victory-and-rivals.md`; everything else chosen, owner may change; all numbers MOCK). Headless tested, debug APK exported, **not tested on a device**.
+
+- **The map follows the true holder.** `WorldState.VisibleDistrictInfo` and the snapshots read `HolderOf` instead of the start territory, so rival gains show on the map under the existing intel rules (snapshot rules unchanged). A district the player loses shows Unknown at once without intel, or the current holder with intel (chosen). An old snapshot diverges from the true holder (tested, seeds 1 to 5). The open district panel is shown again only when what the player may see changed.
+- **Never shown.** Rival goals and missions appear in no UI text or tooltip (scanned over about 1,800 texts after 200 days), only in the DEBUG panel.
+- **DEBUG panel (debug builds, `DEBUG-ONLY (REMOVE)`)**: `RivalDebugPanel.cs`: each rival with goal, gold, characters, districts held and missions; fast-forward N days at the top clock speed (8 ms of work per frame); rivals ON/OFF (off = no new missions); two helper buttons to give the selected district to a rival or to you.
+- **Month-end card**: the district income lines (the player earns MOCK income from every district it holds) sit in a scroll box four lines high, compact on a 360 px phone.
+- **Performance**: `RivalPlanner` counts its own cost; the planner's worst day with 5 rivals is 1.3 to 3.6 ms (headless, this host, not a device figure), above the chosen 2 ms per frame budget, so the game now spreads planning over frames (`SpreadPlanning`, `Pump`, `Drain`; `Main._process` pumps first and holds the clock while plans are queued). Results are identical to planning in the clock event (tested over 364 days for 1 to 5 rivals, one plan per frame). `tools/RivalSim --timing` prints the costs.
+- **Bug found by an existing test and fixed**: the map redraw on a New Game that switches to another city asked the new world about the old city's districts (`custom_maps.gd`); it now waits for the session-began redraw.
+- **Tests**: 18 new xUnit tests (`RivalViewTests.cs`, 826 in total pass), new `tests/integration/rivals_flow.gd` (RV-01..RV-14, 23 checks, 200 days at 2x with 3 rivals, 1 and 5 rivals, dissolved popover, text scan) and `rivals_performance.gd`; all other scripts re-run, no existing test changed. 5 seeds x 365 days table in `rival-ai.md`.
+- **Not built**: the other strategies, rival wages and hiring, Establish by rivals, the win condition, notifications, saving running rival missions.
+
 ## Computer player built, Income strategy (2026-12-30)
 
 Card "Computer player: income strategy, keep every character busy" (card 3 of 4). Core logic with xUnit tests (`RivalPlannerTests.cs`, 28 tests), a simulation tool, no UI. Spec: [`features/rival-ai.md`](features/rival-ai.md) "Built: the computer player" (owner statement verbatim there and in `victory-and-rivals.md`).

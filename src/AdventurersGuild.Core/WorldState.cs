@@ -114,7 +114,8 @@ public sealed record DistrictSnapshot(string? OwnerGuildId, int Control, GameDat
 /// The real state of the world: the district list (from the city data), every guild with its characters,
 /// territories and holdings, each guild's control per district and the player's intel per district, plus the
 /// snapshot store behind the intel visibility rule (docs/features/city-map.md, docs/features/new-game.md).
-/// Plain C#, no Godot. Rivals do not act in this version, so rival territory does not change.
+/// Plain C#, no Godot. Rivals act (<see cref="RivalPlanner"/>), so who holds a district changes during play; what the player
+/// sees of it is decided by <see cref="VisibleDistrictInfo"/> from the TRUE holder (<see cref="HolderOf"/>) and the snapshot rules.
 /// </summary>
 public sealed class WorldState
 {
@@ -250,10 +251,10 @@ public sealed class WorldState
     /// <summary>The guild holding the district as territory, or null. At most one guild ever does.</summary>
     public GuildRecord? OwnerOf(string districtId) => Guilds.FirstOrDefault(g => g.Territories.Contains(districtId));
 
-    /// <summary>The control shown for a district: the owner's control, else the highest control any guild has (0 when none).</summary>
+    /// <summary>The true control of a district: the holder's control (<see cref="HolderOf"/>), else the highest control any guild has (0 when none).</summary>
     public int ShownControl(string districtId)
     {
-        var owner = OwnerOf(districtId);
+        var owner = HolderOf(districtId);
         if (owner != null) return ControlOf(owner.Id, districtId);
         return Guilds.Select(g => ControlOf(g.Id, districtId)).DefaultIfEmpty(0).Max();
     }
@@ -303,7 +304,7 @@ public sealed class WorldState
     public DistrictSnapshot? SnapshotOf(string districtId) => _snapshots.TryGetValue(districtId, out var s) ? s : null;
 
     void TakeSnapshot(string districtId, GameDate on) =>
-        _snapshots[districtId] = new DistrictSnapshot(OwnerOf(districtId)?.Id, ShownControl(districtId), on);
+        _snapshots[districtId] = new DistrictSnapshot(HolderOf(districtId)?.Id, ShownControl(districtId), on);
 
     /// <summary>
     /// Called on each game day (hook up with <see cref="Attach"/>): records the date and refreshes the snapshot of every
@@ -325,19 +326,27 @@ public sealed class WorldState
     }
 
     /// <summary>
-    /// What the player may see of a district. Your own territory is always known and current. Otherwise the district is
-    /// known when your intel there is at the revealing level and a snapshot exists (shown with its age); else Unknown.
+    /// What the player may see of a district (card "Rival debug view", chosen, owner may change). Rivals change control during play,
+    /// so this reads the TRUE holder (<see cref="HolderOf"/>), never the start territory:
+    /// a district the player holds is always known and current; otherwise it is known when the player's intel there is at the
+    /// revealing level and a snapshot exists, shown with the snapshot's age, and the snapshot can differ from the true holder (a rival
+    /// took the district after the snapshot); else Unknown. When the player has just lost a district it held, the player knows:
+    /// with intel there it shows the current holder and control (age 0, not the old "yours" snapshot), without intel it is Unknown.
     /// Pure: reads the world, changes nothing.
     /// </summary>
     public static DistrictVisibility VisibleDistrictInfo(WorldState world, District district)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(district);
-        var owner = world.OwnerOf(district.Id);
-        if (owner != null && owner.IsPlayer)
-            return new DistrictVisibility.Known(owner.Id, world.ControlOf(owner.Id, district.Id), 0);
+        var holder = world.HolderOf(district.Id);
+        if (holder != null && holder.IsPlayer)
+            return new DistrictVisibility.Known(holder.Id, world.ControlOf(holder.Id, district.Id), 0);
         if (world.IntelOf(district.Id) >= world.Settings.IntelToKnowOwner && world.SnapshotOf(district.Id) is { } s)
+        {
+            if (s.OwnerGuildId == world.Player.Id)
+                return new DistrictVisibility.Known(holder?.Id, world.ShownControl(district.Id), 0);
             return new DistrictVisibility.Known(s.OwnerGuildId, s.Control, Math.Max(0, world.Today.DaysSinceStart - s.TakenOn.DaysSinceStart));
+        }
         return new DistrictVisibility.Unknown();
     }
 }

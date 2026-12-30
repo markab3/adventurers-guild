@@ -127,8 +127,16 @@ public partial class MapScreen : Control
     /// </summary>
     void OnSessionChanged()
     {
-        if (_view.Map != null) _view.UpdateDisplay(BuildDisplay(_view.Map));
+        // Until SessionBegan swaps the map, a New Game on another city leaves the old map here: the world cannot describe its districts.
+        if (_view.Map == null || _view.Map.Id != MissionPlay.World.Map.Id) return;
+        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        // Rivals change who holds districts: when what the player may see of the open district changed (its holder, control or the
+        // "last known" date), its panel is shown again; otherwise it is left alone (no scroll jump, no dialog disturbed).
+        if (_shownId != null && _view.Map.Find(_shownId) is { } open && !Equals(_shownVisibility, MissionPlay.ViewOf(open).Visibility))
+            OnDistrictSelected(_shownId);
     }
+
+    DistrictVisibility? _shownVisibility;
 
     Control TopControl()
     {
@@ -140,7 +148,11 @@ public partial class MapScreen : Control
     void OnDistrictSelected(string id)
     {
         var d = _view.Map?.Find(id);
-        if (d != null) { _shownId = id; _pane.ShowDistrict(d, MissionPlay.ViewOf(d)); }
+        if (d == null) return;
+        var view = MissionPlay.ViewOf(d);
+        _shownId = id;
+        _shownVisibility = view.Visibility;
+        _pane.ShowDistrict(d, view);
     }
 
     static Dictionary<string, DistrictDisplay> BuildDisplay(CityMap map)
@@ -220,6 +232,7 @@ public partial class MapScreen : Control
         intel.Pressed += () => DebugSetIntel(_shownId);
         _debugBody.AddChild(intel);
         AddDebugRollControls(_debugBody);
+        _debugBody.AddChild(new RivalDebugPanel().WithSelection(() => _shownId));   // DEBUG-ONLY (REMOVE): rivals, fast-forward, rivals on/off
         // Look of the map: the coastal city (default) or the flat placeholder renderer kept for comparison.
         var flat = new Button { Name = "DebugFlatMap", Text = "Flat map renderer", ToggleMode = true, CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         flat.Toggled += on => _view.UseFlatRenderer(on);

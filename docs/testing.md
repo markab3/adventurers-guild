@@ -26,6 +26,11 @@ dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blam
 
 # Rival simulation (prints per rival goal, districts held, gold, missions, outcomes; test output only)
 dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemies 3
+# (add --timing for the cost per simulated day and the planner's worst days; run with -c Release for meaningful timings)
+
+# Rival integration scripts (headless Godot, after `godot --headless --path game --import`)
+godot --headless --path game --script "$PWD/tests/integration/rivals_flow.gd"          # RV-01..RV-14
+godot --headless --path game --script "$PWD/tests/integration/rivals_performance.gd"   # measurement, prints timings
 
 # Godot C# build and headless import
 dotnet build game
