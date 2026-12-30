@@ -20,6 +20,7 @@ One file per game system. Each file defines how that system behaves and is the a
 | [guild-finances.md](guild-finances.md) | Guild gold, hiring cost, month-end wages and dropping |
 | [main-ui.md](main-ui.md) | Map left, control panel right |
 | [infamy.md](infamy.md) | Guild infamy level |
+| [constabulary.md](constabulary.md) | The constabulary: works like a rival guild without territory (owner statement, docs only) |
 | [victory-and-rivals.md](victory-and-rivals.md) | Rival guilds, win and lose conditions |
 | [new-game.md](new-game.md) | Random New Game: four-guild start, headquarters, intel visibility |
 

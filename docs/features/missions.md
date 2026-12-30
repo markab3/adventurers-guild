@@ -105,6 +105,10 @@ MOCK durations (chosen, owner may change):
 
 All values are MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json`, chosen by a worker, owner may change. 2x speed halves the real seconds. Recovery times (MOCK settings, kept proportionate to the longer missions, about five times the old values): wounded 30 game days (was 6), imprisoned 50 game days (was 10). The calendar months are 28 to 31 game days, so one mission now takes about one month; monthly pay arrives after roughly one mission per character (see [monthly-cycle.md](monthly-cycle.md), [open-questions.md](../notes/open-questions.md) item 1k). No rule changed: the MOCK start wound of Jory (24 days, `MockData.StartWoundedDays`) was left as it was.
 
+## Owner Statement: the constabulary (2026-12-30)
+
+Owner statement (2026-12-30): the constabulary works like a rival guild but without territory and takes actions such as stepping up patrols and rooting out your holdings; recorded verbatim in [constabulary.md](constabulary.md). Not built. How Bribe Guards, Patrol and Root Out Enemy Holding relate to it is not stated (implied, owner to confirm).
+
 ## Owner Statement: team size (2026-12-25, verbatim)
 
 > Some missions are a single agent. Others require a team. You can put additional characters on some missions to improve success rate or yield.

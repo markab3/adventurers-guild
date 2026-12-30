@@ -1,5 +1,9 @@
 # Changelog
 
+## Constabulary recorded (2026-12-30)
+
+Card "Record the constabulary in the spec". Docs only, nothing built. Owner statement (2026-12-30), verbatim in new `docs/features/constabulary.md`: "Constabulary works like a rival guild but without territory. It will take actions like stepping up patrols in districts or rooting out your holdings." The file separates what is stated from what is implied (owner to confirm) and TBD. Linked from victory-and-rivals.md (new section; win condition text unchanged), infamy.md and missions.md. Open questions: item 1o in open-questions.md. AGENTS.md map and features README updated.
+
 ## Infamy cap raised to 10 (2026-12-30)
 
 Card "Raise the infamy cap to 10". Owner statement (2026-12-30), verbatim in `docs/features/infamy.md` and `mission-resolution.md`: "Infamy cap at 10." New REQ-040.

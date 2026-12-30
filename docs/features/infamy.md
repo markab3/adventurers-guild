@@ -28,6 +28,10 @@ Reading, all **chosen, owner may change** (docs ahead of code, not built; rules 
 
 The maximum infamy is 10. This replaces the MOCK maximum of 6 that the status bar's six pips had implied. Only the cap is stated: what infamy does at any value is still open ([open-questions.md](../notes/open-questions.md) item 1n).
 
+## Owner Statement: the constabulary (2026-12-30)
+
+Owner statement (2026-12-30): the constabulary works like a rival guild but without territory and takes actions such as stepping up patrols and rooting out your holdings; recorded verbatim in [constabulary.md](constabulary.md). Not built. Whether infamy drives its actions is implied, owner to confirm, not stated.
+
 ## Requirements Satisfied
 
 REQ-005, REQ-039, REQ-040
