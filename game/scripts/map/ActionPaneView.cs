@@ -223,7 +223,8 @@ public partial class ActionPaneView : VBoxContainer
     {
         if (m.Mission.Cost <= 0 || m.Requirement == MissionAvailability.AlreadyEstablished) return m.Requirement;
         string cost = $"{m.Mission.Cost} gold";
-        return string.IsNullOrEmpty(m.Requirement) ? cost : $"{m.Requirement} \u00b7 {cost}";
+        // "No minimum" says nothing a cost does not; a real lock reason keeps the cost after it.
+        return string.IsNullOrEmpty(m.Requirement) || (!m.Locked && m.Requirement == "No minimum") ? cost : $"{m.Requirement} \u00b7 {cost}";
     }
 
     /// <summary>One line per holding of the player in the district (owner 2026-12-30: Storehouse and Safehouse), under the name; the headquarters has its own star line.</summary>

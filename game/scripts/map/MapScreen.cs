@@ -241,10 +241,10 @@ public partial class MapScreen : Control
         body.AddChild(_debugRolls);
         var chance = new HBoxContainer { Name = "DebugChanceRow" };
         chance.AddThemeConstantOverride("separation", 6);
-        foreach (var (name, text, value) in new (string, string, int?)[] { ("DebugChance0", "Chance 0", 0), ("DebugChance100", "Chance 100", 100), ("DebugChanceClear", "Chance auto", null) })
+        foreach (var (name, text, value) in new (string, string, int)[] { ("DebugChance0", "Chance 0", 0), ("DebugChance100", "Chance 100", 100), ("DebugChanceClear", "Chance auto", -1) })
         {
             var b = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-            int? v = value;
+            int v = value;
             b.Pressed += () => DebugForceChance(v);
             chance.AddChild(b);
         }
@@ -262,25 +262,50 @@ public partial class MapScreen : Control
         var set = new Button { Name = "DebugScoreSet", Text = "Force score", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         set.Pressed += () => { if (int.TryParse(_debugScoreInput.Text.Trim(), out int s)) DebugForceScore(s); };
         var clear = new Button { Name = "DebugScoreClear", Text = "Score auto", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
-        clear.Pressed += () => DebugForceScore(null);
+        clear.Pressed += () => DebugForceScore(-1);
         score.AddChild(_debugScoreInput);
         score.AddChild(set);
         score.AddChild(clear);
         body.AddChild(score);
+        var holdings = new HBoxContainer { Name = "DebugHoldingRow" };
+        holdings.AddThemeConstantOverride("separation", 6);
+        foreach (var (name, kind) in new[] { ("DebugAddStorehouse", Holding.StorehouseKind), ("DebugAddSafehouse", Holding.SafehouseKind) })
+        {
+            var b = new Button { Name = name, Text = $"Give {kind} here", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            string k = kind;
+            b.Pressed += () => DebugAddHolding(k, _shownId);
+            holdings.AddChild(b);
+        }
+        body.AddChild(holdings);
         UpdateDebugRolls();
     }
 
-    /// <summary>DEBUG-ONLY (REMOVE): sets the success chance (0 or 100, or any 0 to 100) of the next mission to resolve; null clears it.</summary>
-    public void DebugForceChance(int? chance)
+    /// <summary>
+    /// DEBUG-ONLY (REMOVE): gives the player a Storehouse or Safehouse in a district without running the Establish mission (the MOCK
+    /// roster has nobody with Streetwise, which Establish Safehouse needs), so the Safehouse bonus can be seen on a phone.
+    /// Does nothing when the player already has that kind there.
+    /// </summary>
+    public void DebugAddHolding(string kind, string? districtId)
     {
-        MissionPlay.Runner.DebugForcedChance = chance;
+        if (districtId == null || _view.Map?.Find(districtId) == null) return;
+        var world = MissionPlay.World;
+        if (world.Player.HasHolding(kind, districtId)) return;
+        world.AddHolding(world.Player.Id, new Holding(Holding.IdFor(world.Player.Id, kind, districtId), kind, kind, districtId));
+        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        if (_shownId == districtId) OnDistrictSelected(districtId);
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): sets the success chance (0 or 100, or any 0 to 100) of the next mission to resolve; a negative value clears it.</summary>
+    public void DebugForceChance(int chance)
+    {
+        MissionPlay.Runner.DebugForcedChance = chance < 0 ? null : chance;
         UpdateDebugRolls();
     }
 
-    /// <summary>DEBUG-ONLY (REMOVE): sets the failure score (0 to 100, before the Safehouse bonus) of the next mission to resolve; null clears it.</summary>
-    public void DebugForceScore(int? score)
+    /// <summary>DEBUG-ONLY (REMOVE): sets the failure score (0 to 100, before the Safehouse bonus) of the next mission to resolve; a negative value clears it.</summary>
+    public void DebugForceScore(int score)
     {
-        MissionPlay.Runner.DebugForcedScore = score;
+        MissionPlay.Runner.DebugForcedScore = score < 0 ? null : score;
         UpdateDebugRolls();
     }
 
