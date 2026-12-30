@@ -82,6 +82,7 @@ public static class MissionPlay
         // The computer player: every rival plays on each game day (Core RivalPlanner, Income strategy). No UI, no reports to the player.
         // Seeded from the world seed, so the same seed and the same player actions give the same game.
         _rivalPlanner = new RivalPlanner(_world, Catalogue, DistrictIncomeTable.Default, new Random(_world.Seed ^ RivalSeedMask));
+        _rivalPlanner.SpreadPlanning = true;   // the frame loop pumps the planning within RivalFrameBudgetMicroseconds (same results, tested)
         _rivalPlanner.Attach(clock);
         // Month end after the runner, so missions finishing on the first of a month are resolved before wages are paid.
         _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner, _world, DistrictRewardTable.Default, DistrictIncomeTable.Default);
@@ -125,6 +126,36 @@ public static class MissionPlay
         _world = null;
         _rivalPlanner = null;
     }
+
+    /// <summary>
+    /// Wall time the rivals' planning may use in one frame, in microseconds (chosen: 2 ms, an eighth of a 60 Hz frame). The planner's
+    /// worst whole day with 5 rivals measured about 4 to 5 ms in a headless release run, so a bad day is spread over several frames;
+    /// a single rival's plan is never cut in half, so a frame can exceed the budget by that one plan.
+    /// </summary>
+    public const double RivalFrameBudgetMicroseconds = 2000;
+
+    /// <summary>The computer player of the running game (null before <see cref="Begin"/>). DEBUG panel and tests only.</summary>
+    public static RivalPlanner? Planner => _rivalPlanner;
+
+    /// <summary>True while a game day's rival planning is still queued; the main loop then does not tick the clock this frame.</summary>
+    public static bool RivalsPending => _rivalPlanner is { PendingPlans: > 0 };
+
+    /// <summary>Runs queued rival planning for up to <see cref="RivalFrameBudgetMicroseconds"/> (called once per frame by the main loop).</summary>
+    public static void PumpRivals() => Planned(_rivalPlanner?.Pump(RivalFrameBudgetMicroseconds) ?? 0);
+
+    /// <summary>Finishes all queued rival planning now (tests, the DEBUG fast-forward).</summary>
+    public static void DrainRivals() => Planned(_rivalPlanner?.Drain() ?? 0);
+
+    /// <summary>Raised when the rivals have planned (missions started) for a game day. Only the DEBUG panel listens; the player's screens never react to rival activity.</summary>
+    public static event Action? RivalsPlanned;
+
+    static void Planned(int ran)
+    {
+        if (ran > 0 && !RivalsPending) RivalsPlanned?.Invoke();
+    }
+
+    /// <summary>Tells the UI something changed (the DEBUG panel changed the world).</summary>
+    public static void NotifyChanged() => Changed?.Invoke();
 
     /// <summary>The mission with this name, or null when the MOCK catalogue has none.</summary>
     public static MissionDef? Find(string missionName) => Catalogue.FindByName(missionName);

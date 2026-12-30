@@ -4,11 +4,13 @@ using AdventurersGuild.Core;
 // (test output only: it is never shown in the game), districts held over time, gold, missions started and their outcomes, then a
 // one-line summary per run. Used to check that rivals act sensibly with the MOCK data.
 //
-//   dotnet run --project tools/RivalSim -- [--seeds 1,2,3] [--days 365] [--enemies 3] [--quiet]
+//   dotnet run --project tools/RivalSim -- [--seeds 1,2,3] [--days 365] [--enemies 3] [--quiet] [--timing]
+//   --timing also prints, per seed, what one simulated game day cost in this headless run (whole clock tick) and what the planner
+//   alone cost per day (mean and worst day). Wall time of this host, NOT a device figure.
 
 var seeds = new List<int> { 1, 2, 3 };
 int days = 365, enemies = 3;
-bool quiet = false;
+bool quiet = false, timing = false;
 for (int i = 0; i < args.Length; i++)
 {
     switch (args[i])
@@ -17,6 +19,7 @@ for (int i = 0; i < args.Length; i++)
         case "--days": days = int.Parse(args[++i]); break;
         case "--enemies": enemies = int.Parse(args[++i]); break;
         case "--quiet": quiet = true; break;
+        case "--timing": timing = true; break;
         default: Console.Error.WriteLine($"Unknown argument '{args[i]}'."); return 2;
     }
 }
@@ -73,9 +76,15 @@ foreach (int seed in seeds)
     int playerStartHeld = 1;
 
     if (!quiet) Console.WriteLine($"=== seed {seed}, {enemies} rival(s), {days} days, player idle ===");
+    var wall = System.Diagnostics.Stopwatch.StartNew();
+    var slowDays = new List<string>();
+    long lastTicks = 0;
     for (int day = 1; day <= days; day++)
     {
         clock.Tick(1.0);
+        double dayMs = (planner.TotalElapsedTicks - lastTicks) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        lastTicks = planner.TotalElapsedTicks;
+        if (dayMs > 1.0) slowDays.Add($"d{day}={dayMs:F1}ms");
         foreach (var r in w.Rivals)
             if (r.IsEliminated && !firstEliminated.ContainsKey(r.Id)) firstEliminated[r.Id] = day;
         if (Array.IndexOf(checkpoints, day) >= 0)
@@ -83,6 +92,11 @@ foreach (int seed in seeds)
         if (playerLostAt < 0 && w.Districts.All(d => w.HolderOf(d.Id)?.Id != w.Player.Id)) playerLostAt = day;
     }
 
+    wall.Stop();
+    if (timing)
+        Console.WriteLine($"seed {seed} timing: {wall.Elapsed.TotalMilliseconds / days * 1000:F1} us per simulated day (whole tick: player runner, planner, month end), " +
+                          $"planner {planner.MeanDayMicroseconds:F1} us per day on average, worst day {planner.MaxDayMicroseconds:F1} us ({planner.DaysHandled} days, {enemies} rivals); " +
+                          $"planner days over 1 ms: {slowDays.Count}" + (slowDays.Count > 0 ? " (" + string.Join(", ", slowDays.Take(8)) + ")" : ""));
     foreach (var r in w.Rivals)
     {
         string elim = firstEliminated.TryGetValue(r.Id, out var e) ? $" ELIMINATED day {e}" : "";

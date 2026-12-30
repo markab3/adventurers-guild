@@ -288,8 +288,16 @@ Built 2026-12-30 (card "Computer player"), chosen, owner may change (details in 
 - Rivals avoid districts where another rival already runs a control mission (they see each other's missions). Without it all rivals chase Pearl and, control being zero-sum, none reaches the threshold.
 - Rival growth is slow with the MOCK control gains (about one extra district per rival per year); the gains and the district incomes are MOCK and the owner's to set.
 - Rivals never start Establish missions, use no locked mission, and fill spare characters by gold reward; a spare character who can start nothing joins a mission as an extra.
-- Territories change but the map and the player's snapshot still follow the start territory (`OwnerOf`) until a card switches them to `HolderOf`.
+- (Done by card "Rival debug view": the map and snapshot now follow `HolderOf`.)
 - Running rival missions live in the runners, not in the world: a save file will have to store them.
+
+Built 2026-12-30 (card "Rival debug view, month-end income card and simulation check"), chosen, owner may change (details in [rival-ai.md](../features/rival-ai.md)):
+
+- A district the player loses shows Unknown at once without intel there, or the current holder (or nobody) with intel; the old "yours" snapshot is not shown.
+- The player now earns the MOCK district incomes (Market 25, Pearl 40, ...) at month end, shown on the month-end card, one line per district in a four line scroll box. **The owner may want to change or zero the table** (`Data/district_income.json`); only Docks 30 is owner-stated.
+- Rival goals are visible only in the DEBUG panel (debug builds, to be removed). Rivals ON/OFF there means no new missions; fast-forward runs the clock at its top speed.
+- Rival planning is spread over frames within 2 ms per frame (headless measurements, not device numbers); the owner has no stated performance target.
+- MOCK control growth is slow (about one extra district per rival per year); see the 5 seed table in rival-ai.md.
 
 ## Deferred
 

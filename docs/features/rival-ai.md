@@ -1,6 +1,6 @@
 # Rival AI
 
-**Status:** Built, Income strategy only. Written 2026-12-30. Built (card "Rival world rules", 2026-12-30): the rival goal field, rival gold and district income, the control contest and guild-generic missions. Built (card "Computer player", 2026-12-30): the computer player itself, `RivalPlanner` in Core, with the Income strategy for every goal ([Built: the computer player](#built-the-computer-player-card-computer-player-2026-12-30) below). NOT built: the Territory, Domination and Influence strategies, the debug panel goal line and the win condition.
+**Status:** Built, Income strategy only; the rival view (DEBUG panel, map and month-end card) is built too. Written 2026-12-30. Built (card "Rival world rules", 2026-12-30): the rival goal field, rival gold and district income, the control contest and guild-generic missions. Built (card "Computer player", 2026-12-30): the computer player itself, `RivalPlanner` in Core, with the Income strategy for every goal ([Built: the computer player](#built-the-computer-player-card-computer-player-2026-12-30) below). Built (card "Rival debug view, month-end income card and simulation check", 2026-12-30): the map follows the true holder, the DEBUG panel with the hidden goals, the month-end income card, the planner frame budget ([Built: the rival view](#built-the-rival-view-debug-panel-and-simulation-check-card-rival-debug-view-month-end-income-card-and-simulation-check-2026-12-30) below). NOT built: the Territory, Domination and Influence strategies and the win condition.
 
 ## Summary
 
@@ -73,7 +73,7 @@ World rules in `src/AdventurersGuild.Core`, tested in `tests/AdventurersGuild.Co
 - **Control.** `WorldState.ChangeControl(guildId, districtId, delta)` and `HolderOf(districtId)`: see [city-map.md](city-map.md) and [data-model.md](../design/data-model.md). Chosen readings added while building: a tie for the highest control holds nobody; equal controls are taken from in guild list order; if the other guilds hold less than the gain, the rest comes from unclaimed control (so a first gain in an empty district works) and the total still never passes 100.
 - **Guild-generic missions.** `MissionRunner` takes an optional guild id (default: the player); one runner per guild. See [mission-resolution.md](mission-resolution.md). `GuildRecord.IsEliminated` is true for a rival with no characters (the player's empty roster stays the GameOver state).
 - **Income.** `DistrictIncomeTable` (`Data/district_income.json`) paid at month end to every holder, the player included; rivals' income is never reported. See [guild-finances.md](guild-finances.md).
-- **Not changed (flag for the next cards):** `WorldState.OwnerOf` and the map's owner display still follow the START territory list, not `HolderOf`; once rivals gain and lose control they can differ. The map and the district snapshot rules are untouched by this card.
+- **Not changed (fixed by the "Rival debug view" card, below):** `WorldState.OwnerOf` and the map's owner display still follow the START territory list, not `HolderOf`; once rivals gain and lose control they can differ. The map and the district snapshot rules are untouched by this card.
 
 ## Built: the computer player (card "Computer player", 2026-12-30)
 
@@ -119,4 +119,76 @@ Run it: `dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemi
 
 ### Not built
 
-The Territory, Domination and Influence strategies, rival wages, hiring, recruits and infamy, notifications, the win condition, the debug panel goal line, the map and action pane following `HolderOf` instead of the start territory (`OwnerOf`), and rivals running Establish missions. See [open-questions.md](../notes/open-questions.md) item 1p.
+The Territory, Domination and Influence strategies, rival wages, hiring, recruits and infamy, notifications, the win condition and rivals running Establish missions (the debug panel goal line and the map following `HolderOf` were built by the next card, below). See [open-questions.md](../notes/open-questions.md) item 1p.
+
+## Built: the rival view, DEBUG panel and simulation check (card "Rival debug view, month-end income card and simulation check", 2026-12-30)
+
+Card 4 of 4. Everything here is **chosen, owner may change** except the owner statement above; all numbers are MOCK. Tests: `RivalViewTests.cs` (18 xUnit tests), `tests/integration/rivals_flow.gd` (RV-01 to RV-14), `tests/integration/rivals_performance.gd`, see [integration-tests/rival-ai.md](../integration-tests/rival-ai.md).
+
+### What the player sees (and never sees)
+
+19. **Goals and missions are never shown.** The map, action pane, cards, messages, lists and the New Game settings show no rival goal and no rival mission. A test scans every Label, Button, LineEdit, RichTextLabel text and every tooltip of the running game (about 1,800 texts: map with districts open, all four screens, month-end cards, after 200 days) for the four goal names and "goal"; the DEBUG panel is the only exception and a second scan proves it does show them (the scan is not blind). Two ordinary phrases that contain the word "territory" ("... plus more from territory you control", "Control 60 (territory)") are allow-listed by exact text.
+20. **The map follows the true holder.** Until now the map and the snapshot followed the START territory (`WorldState.OwnerOf`); they now follow `WorldState.HolderOf` (control at or above the threshold and highest), so rival gains show up. `OwnerOf` stays the start territory list (used only to place guilds at New Game). The snapshot rules did not change (taken when intel reaches 1, refreshed each game day while intel is 1 or more, never shown without intel); the snapshot now records the true holder and its control.
+21. **An old snapshot diverges from the true holder.** The running game refreshes snapshots at the start of each game day, before the rivals play, so with intel the picture is at most the day's own rival actions old. Where it is really old is where nobody refreshes it: tested with intel 1 everywhere on day 0 and no refresh while three rivals play 365 days (seeds 1 to 5): every seed has districts whose last known holder is "nobody" while a rival holds them now (1 to 3 districts per seed), and each is shown as the old information. In the running game, the DEBUG button "A rival takes the selected district" shows it at once: the map still draws the old holder until the next game day.
+22. **The player's own territory loss (chosen).** A district the player holds is always known and current. When it stops being the player's: with no intel there the map shows it as **unknown** (hatched "no information", the panel says "Unknown: you need intel here to see who controls it") at once; with intel 1 or more it shows the new holder (or nobody) with the current control at once, not the old "yours" snapshot. The Headquarters star stays on the district (the holding is still there). The open district panel is shown again when what the player may see of it changed, and left alone otherwise (no scroll jump).
+23. **Rival missions are not shown.** Not on the map, in the action pane or in any message; the DEBUG panel lists them. (Owner has not asked for notifications; Tail Agent and Patrol detection are not built.)
+
+### DEBUG panel (debug builds only, marked `DEBUG-ONLY (REMOVE)`)
+
+`game/scripts/map/RivalDebugPanel.cs`, inside the map's DEBUG panel (`MapScreen.cs` adds it only when `OS.IsDebugBuild()`; never in a release export). It is the only place a rival goal appears.
+
+- **List.** One block per rival, rebuilt each game day while the panel is open: name, goal, gold, `characters (N)` with each character's status, `districts held (N)` by name, `missions (N)` with mission, district, team size and finish date.
+- **Fast-forward.** A days box (default 30) and a button: the clock is set to its maximum speed (2x), ticked from `_Process` for at most 8 ms of wall time per frame so the app stays responsive, the rivals' planning is finished inside every step, and the speed from before comes back at the end (it stays paused when the game ended meanwhile). The date moves exactly N days. Month-end cards queue as usual.
+- **Rivals on or off.** A toggle, default ON, back to ON at every New Game. Off means: the rivals start NO new missions; missions already running still finish and characters still recover, income is still paid to holders, so switching back on resumes a consistent world (chosen reading of "rivals off").
+- **Two helper buttons** (also removed with the panel): "A rival takes the selected district" (the first rival still in play gets all the control there, zero-sum) and "You take the selected district" (to try the month-end card with many income lines and the map rules above on a phone without waiting a year of game time).
+
+### Month-end card
+
+The card's income lines come from the district income table (built by card 2): one line "District: +amount gold" for every district the player holds, in map order, after the "Gold before, after" line. The lines now sit in a scroll box 4 lines high (MOCK, chosen; one line each at font 15 and 24 px, a long district name is cut with an ellipsis) so the card stays compact on a 360 px phone however many districts the player holds; the test with 12 extra districts shows 13 lines in a 96 px scroll box with content to scroll and a card whose minimum width is 104 px. Real line height on a device is **not verified** (the headless renderer reports 45 px per line).
+
+### Cost of the planner and the frame budget
+
+Measured headless on this host (Release build for `RivalSim`; the Godot scripts run the debug build with a dummy renderer: nothing is rasterised). **Not device numbers**; a phone may be several times slower.
+
+- **Per simulated day, 5 rivals, 365 days** (`tools/RivalSim --enemies 5 --timing`, seeds 1 to 5): the whole clock tick (player runner, planner, month end) costs 107 to 280 microseconds per day on average; the planner alone 76 to 211 microseconds per day on average. Most days cost nothing because nobody is available; a day when several rivals plan costs more: **worst days 1.3 to 3.6 ms** (days over 1 ms: 3 to 14 per year), and the first days of the first game in a process cost 18 to 20 ms (JIT warm-up, only in seed 1, the first run).
+- **In the real scene** (`rivals_performance.gd`, 5 rivals, map at maximum zoom 2.5, `Main._process` called 30 times per game day at 2x for a year): mean 19 microseconds per call, median 2, 99th percentile 350, 99.9th percentile 2.8 ms, worst 6.8 ms, 13 of 11,550 calls over 2 ms, 3 over 4 ms (this run includes the map's per-day display model update and the first-game JIT). Per simulated day with the clock step and the map model and no frame wait: about 470 microseconds. (With a frame awaited after each day the headless engine paces every frame at about 7 ms whatever the game does, so that figure says nothing about the game and is not used.)
+- **Frame budget (chosen): 2 ms of rival planning per frame** (an eighth of a 60 Hz frame). The measured worst day of 3 to 5 ms is above it, so the planning IS spread over frames: `RivalPlanner.SpreadPlanning` (set by the game) makes `OnDayAdvanced` bring the rivals' runners up to the day at once (cheap) and only queue each rival's planning for that day; `Main._process` calls `RivalPlanner.Pump(2000 microseconds)` first, which runs queued plans (one rival's plan is never cut in half, so a frame can exceed the budget by one plan) and skips the clock tick while plans are still queued. **Results do not change:** the queue is worked in the same order with the same seeded `Random`; a day's planning always finishes before the next day's runners advance (a second day arriving first drains the queue); planning reads nothing the other handlers change in between (non-Establish missions cost nothing, so month-end gold does not matter). A test plays 364 days with 1 to 5 rivals both ways, harshest case one rival plan per frame, and compares the whole world (control, gold, rosters, running missions) by hash: identical. Decisions stay deterministic by day. In the real-scene run the slowest single run of queued plans was 3.1 ms (one rival's plan on a bad day; the budget cannot cut a plan in half).
+- The clock waiting for the queue loses only that frame's real time (a tick at 2x moves about 0.03 game days per frame), never a game day.
+
+### What the rivals did in 365 days (`tools/RivalSim`, 5 seeds, 3 rivals, player idle, MOCK data)
+
+`dotnet run --project tools/RivalSim -- --seeds 1,2,3,4,5 --days 365 --enemies 3`. Goal is test output only; all rivals play Income.
+
+| Seed | Rival | Goal (debug only) | Districts held at day 30/90/180/365 | Gold | Missions started | Characters left | Killed | Outcomes (success / failure kinds) | Missions by kind |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Crimson Hand | Income | 1/1/1/3 | 1415 | 74 | 4 | 0 | CharacterWounded=1; CleanGetaway=4; CloseCall=12; FightBrokeOut=5; success=48 | patrol=74 |
+| 1 | Silver Serpents | Domination | 1/2/1/1 | 1335 | 72 | 4 | 0 | CharacterWounded=2; CleanGetaway=14; CloseCall=9; FightBrokeOut=6; success=37 | patrol=72 |
+| 1 | Iron Syndicate | Influence | 1/1/2/1 | 1435 | 59 | 4 | 0 | CharacterWounded=3; CleanGetaway=7; CloseCall=11; FightBrokeOut=5; success=30 | bribe_guards=12; patrol=47 |
+| 2 | Crimson Hand | Territory | 1/1/2/1 | 1330 | 69 | 4 | 0 | CharacterWounded=4; CleanGetaway=10; CloseCall=15; FightBrokeOut=3; success=33 | patrol=69 |
+| 2 | Silver Serpents | Territory | 1/1/1/3 | 1270 | 63 | 4 | 0 | CharacterCaptured=2; CharacterWounded=1; CleanGetaway=13; CloseCall=7; FightBrokeOut=6; success=30 | bribe_guards=6; patrol=57 |
+| 2 | Iron Syndicate | Domination | 1/1/1/1 | 1300 | 68 | 4 | 0 | CharacterWounded=5; CleanGetaway=10; CloseCall=12; FightBrokeOut=5; success=32 | patrol=68 |
+| 3 | Crimson Hand | Domination | 1/1/1/1 | 1275 | 69 | 4 | 0 | CharacterWounded=5; CleanGetaway=17; CloseCall=7; FightBrokeOut=4; success=33 | patrol=69 |
+| 3 | Silver Serpents | Domination | 1/1/1/2 | 1275 | 70 | 4 | 0 | CharacterWounded=3; CleanGetaway=11; CloseCall=12; FightBrokeOut=1; success=39 | patrol=70 |
+| 3 | Iron Syndicate | Income | 1/1/1/1 | 1375 | 69 | 4 | 0 | CharacterWounded=4; CleanGetaway=17; CloseCall=11; FightBrokeOut=6; success=28 | patrol=69 |
+| 4 | Crimson Hand | Territory | 1/1/2/2 | 1370 | 74 | 4 | 0 | CharacterWounded=1; CleanGetaway=14; CloseCall=11; FightBrokeOut=6; success=38 | patrol=74 |
+| 4 | Silver Serpents | Income | 1/1/2/1 | 1330 | 70 | 4 | 0 | CharacterWounded=3; CleanGetaway=16; CloseCall=7; FightBrokeOut=5; success=35 | patrol=70 |
+| 4 | Iron Syndicate | Influence | 1/2/1/1 | 1360 | 72 | 4 | 0 | CharacterWounded=2; CleanGetaway=10; CloseCall=11; FightBrokeOut=3; success=42 | patrol=72 |
+| 5 | Crimson Hand | Influence | 1/1/2/1 | 1490 | 70 | 4 | 0 | CharacterWounded=3; CleanGetaway=9; CloseCall=10; FightBrokeOut=7; success=37 | patrol=70 |
+| 5 | Silver Serpents | Domination | 1/1/1/1 | 1345 | 69 | 4 | 0 | CharacterWounded=4; CleanGetaway=14; CloseCall=11; FightBrokeOut=4; success=32 | patrol=69 |
+| 5 | Iron Syndicate | Income | 1/1/1/2 | 1345 | 72 | 4 | 0 | CharacterWounded=3; CleanGetaway=10; CloseCall=16; FightBrokeOut=4; success=36 | patrol=72 |
+
+Per seed (365 days, 3 rivals, player idle):
+
+- seed 1: after 365 days rivals hold 5 of 35 districts (player 1, started with 1), 205 rival missions, 0 of 3 rivals eliminated, refused starts 0
+- seed 2: after 365 days rivals hold 5 of 35 districts (player 1, started with 1), 200 rival missions, 0 of 3 rivals eliminated, refused starts 0
+- seed 3: after 365 days rivals hold 4 of 35 districts (player 1, started with 1), 208 rival missions, 0 of 3 rivals eliminated, refused starts 0
+- seed 4: after 365 days rivals hold 4 of 35 districts (player 1, started with 1), 216 rival missions, 0 of 3 rivals eliminated, refused starts 0
+- seed 5: after 365 days rivals hold 4 of 35 districts (player 1, started with 1), 211 rival missions, 0 of 3 rivals eliminated, refused starts 0
+
+### Interpretations added by this card (chosen, owner may change; never owner statements)
+
+19 to 23 above, and: 24. rivals on/off means no new missions (running ones finish); 25. fast-forward at 2x, 8 ms per frame, restores the previous speed; 26. the planner's frame budget is 2 ms; 27. the month-end income lines scroll after 4 lines; 28. the DEBUG helper buttons (rival takes / you take the selected district).
+
+### Not built
+
+The Territory, Domination and Influence strategies, rival wages, hiring, recruits and infamy, notifications, the win condition, Establish missions by rivals, saving running rival missions. Open questions: [open-questions.md](../notes/open-questions.md) item 1p.

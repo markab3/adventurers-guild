@@ -118,6 +118,23 @@ public sealed class RivalPlanner
     /// <summary>Starts the planner refused although planning said they were legal (always 0; a test asserts it).</summary>
     public int RefusedTotal => _rivals.Sum(r => r.Refused);
 
+    /// <summary>
+    /// When false the rivals start no new missions (DEBUG panel toggle, default true); missions already running still finish and
+    /// recoveries still happen, so switching it back on resumes a consistent world. Income is still paid to holders at month end.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Game days handled by <see cref="OnDayAdvanced"/> and the wall time they took (runner advance plus planning), in ticks of <see cref="System.Diagnostics.Stopwatch"/>. For measurement only; no decision reads them.</summary>
+    public long DaysHandled { get; private set; }
+    public long TotalElapsedTicks { get; private set; }
+    public long MaxDayElapsedTicks { get; private set; }
+
+    /// <summary>Mean cost of one handled game day, in microseconds (0 before the first day).</summary>
+    public double MeanDayMicroseconds => DaysHandled == 0 ? 0 : TotalElapsedTicks * 1e6 / System.Diagnostics.Stopwatch.Frequency / DaysHandled;
+
+    /// <summary>Cost of the most expensive handled game day so far, in microseconds.</summary>
+    public double MaxDayMicroseconds => MaxDayElapsedTicks * 1e6 / System.Diagnostics.Stopwatch.Frequency;
+
     /// <summary>Subscribes <see cref="OnDayAdvanced"/> to the clock.</summary>
     public void Attach(GameClock clock)
     {
@@ -131,13 +148,83 @@ public sealed class RivalPlanner
     /// </summary>
     public void OnDayAdvanced(GameDate today)
     {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (_queue.Count > 0) RunQueued(long.MaxValue);   // a second day arrived before the pump finished the first: finish it now, in order
         foreach (var r in _rivals) r.Runner.Advance(today);
-        foreach (var r in _rivals)
+        if (Enabled)
         {
-            if (r.Guild.IsEliminated || r.Guild.State!.IsDissolved) continue;
-            PlanDay(r, today);
+            if (SpreadPlanning)
+            {
+                foreach (var r in _rivals)
+                    if (!r.Guild.IsEliminated && !r.Guild.State!.IsDissolved) _queue.Enqueue((r, today));
+            }
+            else
+                foreach (var r in _rivals)
+                {
+                    if (r.Guild.IsEliminated || r.Guild.State!.IsDissolved) continue;
+                    PlanDay(r, today);
+                }
         }
+        Account(System.Diagnostics.Stopwatch.GetTimestamp() - start);
     }
+
+    void Account(long took)
+    {
+        DaysHandled++;
+        TotalElapsedTicks += took;
+        if (took > MaxDayElapsedTicks) MaxDayElapsedTicks = took;
+    }
+
+    // ---- spreading the work over frames ----
+
+    readonly Queue<(Rival rival, GameDate day)> _queue = new();
+
+    /// <summary>
+    /// When true (the game sets it), <see cref="OnDayAdvanced"/> brings the rivals' runners up to the day at once (cheap) but only QUEUES
+    /// each rival's planning for the day; <see cref="Pump"/> runs the queue within a time budget per frame. Results do not change: the
+    /// queue is worked in the same order with the same Random, a day's planning always finishes before the next day's runners advance
+    /// (a second day arriving first drains the queue), and planning reads nothing that other handlers change meanwhile (non-Establish
+    /// missions cost nothing, so the month-end gold does not matter). A test compares both modes over 365 days. Default false: tests and
+    /// tools plan inside the clock event.
+    /// </summary>
+    public bool SpreadPlanning { get; set; }
+
+    /// <summary>Rival plannings for a day that are still queued (0 unless <see cref="SpreadPlanning"/>). The game does not tick the clock while this is above 0.</summary>
+    public int PendingPlans => _queue.Count;
+
+    /// <summary>Plans queued by <see cref="OnDayAdvanced"/> until about <paramref name="budgetMicroseconds"/> of wall time is used (a rival's plan is never cut in half, so at least one runs). Returns how many ran.</summary>
+    public int Pump(double budgetMicroseconds) => Timed((long)(budgetMicroseconds * System.Diagnostics.Stopwatch.Frequency / 1e6));
+
+    /// <summary>Runs everything queued now.</summary>
+    public int Drain() => Timed(long.MaxValue);
+
+    int Timed(long budgetTicks)
+    {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        int ran = RunQueued(budgetTicks);
+        if (ran > 0) TotalElapsedTicks += System.Diagnostics.Stopwatch.GetTimestamp() - start;
+        return ran;
+    }
+
+    int RunQueued(long budgetTicks)
+    {
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        int ran = 0;
+        while (_queue.Count > 0)
+        {
+            var (rival, day) = _queue.Dequeue();
+            ran++;
+            if (!rival.Guild.IsEliminated && !rival.Guild.State!.IsDissolved) PlanDay(rival, day);
+            if (budgetTicks != long.MaxValue && System.Diagnostics.Stopwatch.GetTimestamp() - start >= budgetTicks) break;
+        }
+        long took = System.Diagnostics.Stopwatch.GetTimestamp() - start;
+        if (ran > 0 && took > MaxPumpElapsedTicks) MaxPumpElapsedTicks = took;
+        return ran;
+    }
+
+    /// <summary>Cost of the most expensive run of queued plans so far (one <see cref="Pump"/> or <see cref="Drain"/> call, or the drain of a late day), in microseconds: the per-frame planner cost in spread mode.</summary>
+    public double MaxPumpMicroseconds => MaxPumpElapsedTicks * 1e6 / System.Diagnostics.Stopwatch.Frequency;
+    public long MaxPumpElapsedTicks { get; private set; }
 
     // ---- planning ----
 
