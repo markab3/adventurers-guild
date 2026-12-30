@@ -58,7 +58,13 @@ Facts (a summary of the quotes, not extra rules):
 - **River:** comes in from the north and borders the Bridge, South Shore, Warehouse and Washer districts. It does not affect gameplay (owner-stated); it only makes the map more immersive.
 - **Water and walls:** part of the map look (the owner likes them). No gameplay effect is stated for either.
 
-No type, reward, mission or yield is set for these districts. The provisional district list is in [map-districts-provisional.md](../notes/map-districts-provisional.md).
+No type, reward, mission or yield is set for these districts. The owner-confirmed list of 35 districts and every owner description are in [districts.md](districts.md) (the provisional list in [map-districts-provisional.md](../notes/map-districts-provisional.md) is SUPERSEDED).
+
+**Market versus Off Market (owner, 2026-12-29):** two districts. Market is "the bustling central marketplace" that "sits between the docks and industry and the main gate"; Off Market is "the area south of the market where things get seedy. Stolen goods and black market transactions happen there, among some otherwise legitimate trade." The owner stated no rewards or missions for either. Which missions run in which (the only owner-stated market missions are Pickpocket, no control needed, and Shakedown of merchants, high control, both from 2026-12-25 and both said of "the market") is TBD: whether they belong to Market, Off Market or both is not stated.
+
+**Gate missions: TBD.** The owner: "Gates coming in to the city could have missions similar to docks - smuggling, etc." There are three gate districts (North Gate, South Gate, Main Gate). Which missions, rewards and yields: TBD. The docks' own reward and missions stated by the owner are above; no gate has been given any of them.
+
+**Not owner-stated for the 35 districts:** district types, rewards and mission lists. The mock map's types and the mission lists derived from them belong to the 28 MOCK districts; how they carry over to the 35 is open ([open-questions.md](../notes/open-questions.md) item 1l).
 
 ## Requirements Satisfied
 
@@ -85,5 +91,6 @@ Not decided by the owner; do not invent answers:
 - Yield amounts
 - Which missions tie to which section type (only Pickpocket in the market and Shakedown of merchants are stated)
 - Conflicts between the owner's statements, not resolved (details in [open-questions.md](../notes/open-questions.md) item 1j): the 2026-12-25 "contraband items for the docks" versus the 2026-12-29 "30 gold a month"; the mock Smuggle Contraband team size 2 to 3 versus "an agent or two"; the name "Contact Supplier" versus the existing "Make Contact with Supplier"; how a supplier contact is stored and which item types it covers
-- Which missions gates have, and their yields; the rewards of Market, Off Market, Commons and Traveller's Hearth (the owner described them, not their rewards)
+- Which missions gates have, and their yields (TBD); the rewards of Market, Off Market, Commons and Traveller's Hearth (the owner described them, not their rewards); whether Pickpocket and Shakedown belong to Market, Off Market or both
+- Which missions each of the 35 districts offers, and the type, reward and yield of each ([open-questions.md](../notes/open-questions.md) item 1l)
 - Whether any part of [district-proposals.md](../notes/district-proposals.md) is accepted (a proposal only)

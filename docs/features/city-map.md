@@ -4,7 +4,7 @@
 
 ## Summary
 
-Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
+Skeleton. Contains only owner-stated facts (2026-12-25 and 2026-12-29); everything else is TBD. The 35 districts and their descriptions: [districts.md](districts.md).
 
 ## Owner Statements
 
@@ -69,11 +69,53 @@ The sketch is [city-map-sketch.jpg](../mockups/city-map-sketch.jpg) (the owner's
 - **Water and walls are part of the map look.** The owner likes them.
 - **The river** enters the city from the north and borders the Bridge, South Shore, Warehouse and Washer districts. It does not affect gameplay (owner-stated); it is for immersion only.
 - **Gates are their own districts** ("as shown" in the sketch). Gates may have missions similar to the docks (smuggling, etc.). Which missions: TBD.
-- **Traveller's Hearth** is next to the east gate, where most land traffic comes in.
+- **Traveller's Hearth** is next to the east gate (the Main Gate: later statement, "There is no East Gate just Main Gate on the eastern side"), where most land traffic comes in.
 - District descriptions (Market, Off Market, Commons, Traveller's Hearth): [section-types-and-yields.md](section-types-and-yields.md).
 - Mission times (statement 7): [missions.md](missions.md) and [open-questions.md](../notes/open-questions.md) items 1g and 1k.
 
-**Provisional, not decided:** the district list read from the sketch is in [map-districts-provisional.md](../notes/map-districts-provisional.md), with the questions the owner asked to be asked ("ask for clarification"). Nothing is built: `game/data/maps/old_city.json`, the map file and the code are unchanged. How the river, water, walls and gates are drawn: open ([open-questions.md](../notes/open-questions.md) item 1k).
+**District list:** the provisional list read from the sketch is SUPERSEDED by the owner-confirmed list of 35 districts in [districts.md](districts.md) (see "Owner-stated layout" below); the old list and the questions it raised are kept as history in [map-districts-provisional.md](../notes/map-districts-provisional.md). Nothing is built: `game/data/maps/old_city.json` (28 MOCK districts), the map file and the code are unchanged. How the river, water, walls and gates are drawn: open ([open-questions.md](../notes/open-questions.md) item 1k).
+
+## Owner Statement: districts, descriptions and flavor text (2026-12-29, verbatim)
+
+The owner gave descriptions of the districts in four batches (recorded verbatim in [districts.md](districts.md)), then wrote (the last two sentences of batch 4; the leading space is the owner's):
+
+> " I think that's it. Each district should get this flavor text shown when you select it."
+
+The owner confirmed the list of districts is complete (concierge reading of "I think that's it"; the final list is the 35 in [districts.md](districts.md)). Each district shows its flavor text when selected. **Chosen, owner may change:** a district's flavor text is the owner's in-world description with designer asides removed (one change, Ironhold; Oerwall flagged and left as written; full list in [districts.md](districts.md) "Flavor text: definition"). Districts the owner has not described have "No owner description yet". Where and how the flavor text is shown: [main-ui.md](main-ui.md).
+
+## Owner-stated layout (2026-12-29)
+
+Everything below is stated by the owner (verbatim in [districts.md](districts.md) and the statements above) unless marked as the worker's reading. The owner said to use the sketch for layout (statement 1); where the sketch and the owner's text conflict, the text wins. Nothing here is built.
+
+**Water, walls and gates (owner likes water and walls):**
+
+- Sea and bay on the west and south coast. The coastline to the west and south rises and ends in cliffs around Mist View ("trapping the cool mists at their feet"); North Lighthouse has tall cliffs against the sea and a lighthouse on its tip.
+- A harbour with docks; Pearl lies on the "protected harbor"; Watch Cliffs is a fortified area overlooking the bay, from where "the city can attack boats that try to invade the harbor"; Marina houses pleasure boats.
+- The river enters from the north and borders the Bridge, South Shore, Warehouse and Washer districts. Washer District is as high upstream as possible. South Shore is on the south shore of the river. **The river has no gameplay effect** (owner: "River doesn't really effect gameplay, but makes the map more immersive."). Water and walls likewise have no stated gameplay effect.
+- City walls with gates. The walls moved outward once: Oerwall used to lie just over the old city walls; The Brambles is now within the city walls; Northreach is land the expanded walls originally enclosed empty. The Bridge district was a gate to the city before it expanded (a dense neighbourhood built out of the old fortifications on the far side of the river).
+- Three gates, each in a district: North Gate and South Gate are "just neighborhoods with city gates in them"; the Main Gate is on the eastern side, in a low pass. **There is no East Gate, only the Main Gate.** Gate missions: TBD.
+
+**Adjacency and position constraints given by the owner (use as hard checks):**
+
+- North: Bridge has the large bridge over the river; Mist View is west of Bridge; Washer District is furthest upstream; the river borders Bridge, South Shore, Warehouse and Washer District.
+- Warehouse is near the waterfront and the artisan districts. Potters' Rise sits between Warehouse and Docks, near water (it needs clay deposits); Warehouse and Docks must still share a (short) border.
+- The Main Gate is on the eastern side in a low pass; The Heights sits above it and is next to Big Hill, higher than Big Hill on its north-eastern side; Traveller's Hearth is next to the Main Gate; Market sits between the docks and industry and the Main Gate; Off Market is south of Market; The Stretch borders Off Market and Slums; Commons is a green space.
+- Basin is low, downhill from Smiths, and drains to the bay.
+- Temple is next to Moonstone; Marina serves Moonstone and Pearl (so it is by the water, near both); Pearl is on the protected harbour; Academy has a tall tower.
+- The Brambles is on the south end of the city, low and flat; Smugglers' Shore is a rocky shoreline next to The Brambles; Moonstone is near The Brambles.
+- Citadel is central, on a rocky outcrop above the surrounding area; Old Guard houses administrative elites and military leaders; Ironhold has the barracks and heavy military and state presence.
+
+**The sketch (worker's reading, 2026-12-29; the sketch is the primary source for where districts sit, [city-map-sketch.jpg](../mockups/city-map-sketch.jpg)):** its wall, gate (N Gate, S Gate, Main Gate) and coast marks apply. Roughly: North Gate, Northreach, Washer and North Lighthouse along the north; Bridge below Northreach with Mist View west of it and Watch Cliffs on a peninsula to the south-west; South Shore east of the river; Warehouse, Big Hill and The Heights across the middle north; Docks on the west coast with Artisans District east of it, Market east of that, then Traveller's Hearth, Main Gate and Commons on the east edge, Off Market below them, The Stretch south-east; Basin and Smiths below Docks and Artisans District; Citadel and Old Guard in the centre with Temple below; Pearl, Academy and Marina along the west coast; Moonstone, The Brambles and Smugglers' Shore in the south-west; Ironhold, South Gate and Slums along the south, Oerwall between Old Guard and Slums. This is a reading of a hand drawing, not a layout rule.
+
+**Doubtful placements (for the owner or the map card to confirm):**
+
+- The sketch has no Potters' Rise; its place between Warehouse and Docks is from the owner's text.
+- Off Market is drawn south-east of Market, below Traveller's Hearth; the text says south of Market (text wins).
+- Oerwall is drawn as an interior district between Old Guard and Slums; the text says it lay just over the old walls. The sketch shows no inner (old) wall, so which edge of Oerwall was the old wall is not shown.
+- The label over Mist View is overwritten by a scribble (an unreadable crossed-out word on the north-west peninsula); the Mist View label itself is readable.
+- Smiths is drawn east of Basin at the same height, not above it; "downhill from Smiths" is a slope statement, not a compass direction, and needs no change.
+- The sketch labels are "Artisan" (the district is Artisans District), "Wash" (Washer District), "Barracks" crossed out beside "Ironhold", and small writing "Main Gate" at the east edge.
+- Pearl and Academy are drawn on the west coast beside each other, with Marina south of them; the owner's text puts Pearl on the protected harbour and Marina serves Moonstone and Pearl. Consistent, but the exact shoreline is not shown.
 
 ## Requirements Satisfied
 
@@ -115,5 +157,6 @@ Not decided by the owner; do not invent answers:
 - Whether "district" and "section" are the same thing
 - Map representation: vector polygons or painted art with regions
 - City size and number of sections
-- Which districts the map has: a provisional list from the owner's sketch awaits answers ([map-districts-provisional.md](../notes/map-districts-provisional.md))
-- How the river, water, walls and gates are drawn, and whether gates get missions (open-questions.md item 1k)
+- District list: owner-confirmed, 35 districts ([districts.md](districts.md)); the provisional list is superseded. Open: districts with no owner description, the district types for mission lists, how the 37-district proposal maps onto the new list ([open-questions.md](../notes/open-questions.md) item 1l), and the shape of the 35 districts in the map file (the file still has 28 MOCK districts)
+- How the river, water, walls and gates are drawn (owner-stated: the river, water and walls have no gameplay effect), and whether gates get missions (open-questions.md items 1k and 1l)
+- The map's name: the map file calls it "Old City" (chosen); the owner has not named it

@@ -38,7 +38,7 @@ Open `index.html` in a browser. Pick a screen with a hash route:
 
 ## Owner's map sketch (2026-12-29)
 
-`city-map-sketch.jpg` is the owner's hand drawing of a possible map screen (photographed sideways; this is the upright copy, unaltered pixels). **Map content only: the UI elements in the drawing are ignored by owner instruction** ("We have surpassed the UI mockups"). It shows district names, water and walls. The owner's statements are in [city-map.md](../features/city-map.md); the provisional district list read from it is in [map-districts-provisional.md](../notes/map-districts-provisional.md). It is not a mockup page and is not game content.
+`city-map-sketch.jpg` is the owner's hand drawing of a possible map screen (photographed sideways; this is the upright copy, unaltered pixels). **Map content only: the UI elements in the drawing are ignored by owner instruction** ("We have surpassed the UI mockups"). It shows district names, water and walls. The owner's statements are in [city-map.md](../features/city-map.md); the owner-confirmed list of 35 districts is in [districts.md](../features/districts.md) (the provisional list in [map-districts-provisional.md](../notes/map-districts-provisional.md) is superseded). It is not a mockup page and is not game content.
 
 ## Note (2026-12-29): headquarters rename and storehouses
 
