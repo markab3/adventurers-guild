@@ -68,7 +68,7 @@ SITES = [
     ("The Heights", "Heights", "Residential", 90, (548, 262)),
     ("Main Gate", "Main Gate", "Gate", 10, (596, 312)),
     ("Market", "Market", "Market", None, (478, 330)),
-    ("Off Market", "Off Market", "Market", None, (530, 398)),
+    ("Off Market", "Off Market", "BlackMarket", None, (530, 398)),
     ("Commons", "Commons", "Park", None, (588, 372)),
     ("Traveller's Hearth", "Hearth", "Inns", None, (545, 338)),
     ("Basin", "Basin", "Residential", 5, (385, 357)),
@@ -722,7 +722,7 @@ def fmt(data):
 
 def svg(data):
     colors = {"Gate": "#c9b27c", "Residential": "#d8cfb8", "Craft": "#c8a98a", "Coast": "#b9c9c0", "Military": "#b89aa0",
-              "Warehouses": "#b0a58f", "Docks": "#9fb4c4", "Market": "#e0c070", "Park": "#a8c890", "Inns": "#d0b090",
+              "Warehouses": "#b0a58f", "Docks": "#9fb4c4", "BlackMarket": "#b89868", "Market": "#e0c070", "Park": "#a8c890", "Inns": "#d0b090",
               "Noble": "#c8a8d8", "Civic": "#c0c0d0", "Slums": "#9c8f86", "Temple": "#e8e0a0", "Academy": "#a0c0e0"}
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {data["width"]} {data["height"]}" width="1400" height="1000">',
          '<rect width="100%" height="100%" fill="#6f9bb8"/>']

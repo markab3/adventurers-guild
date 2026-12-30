@@ -512,14 +512,17 @@ public class MissionAvailabilityTests
     }
 
     [Fact]
-    public void EveryDistrict_OffersAnUnlockedPickpocketAndPatrol()
+    public void EveryDistrict_OffersAnUnlockedPatrol_AndPickpocketWhereTheTypeAllowsIt()
     {
+        // Changed 2026-12-30 (owner: only the missions allowed for the district): Pickpocket is no longer listed everywhere.
         var cat = MissionCatalogue.Default;
         foreach (var d in WorldFixtures.Map(12).Districts)
         {
             var offers = MissionAvailability.For(cat, d, 0, 0);
-            Assert.False(offers.Single(o => o.Mission.Id == "pickpocket").Locked);
             Assert.False(offers.Single(o => o.Mission.Id == "patrol").Locked);
+            var pick = offers.SingleOrDefault(o => o.Mission.Id == "pickpocket");
+            if (cat.Get("pickpocket").AllowsDistrictType(d.DistrictType)) Assert.False(pick!.Locked);
+            else Assert.Null(pick);
         }
     }
 
@@ -538,7 +541,7 @@ public class MissionAvailabilityTests
     public void ControlAndIntelMinimums_LockUntilMet()
     {
         var cat = MissionCatalogue.Default;
-        var d = WorldFixtures.Map(12).Districts[0];
+        var d = WorldFixtures.Map(12).Districts[3];   // a Docks district: lists Shakedown
         OfferOf(0, 0, "bribe_guards", out var locked0, out var text0);
         Assert.True(locked0);
         Assert.Equal("Needs Control 10+", text0);
@@ -564,8 +567,8 @@ public class MissionAvailabilityTests
     {
         var w = WorldFixtures.NewWorld(4);
         var mine = w.Map.Find(w.Player.Territories[0])!;   // control 60 at start
-        Assert.False(MissionAvailability.For(MissionCatalogue.Default, w, mine).Single(o => o.Mission.Id == "make_contact_supplier").Locked);
+        Assert.False(MissionAvailability.For(MissionCatalogue.Default, w, mine).Single(o => o.Mission.Id == "bribe_guards").Locked);   // Bribe Guards: Control 10+, listed in every district
         var other = w.Districts.First(d => w.OwnerOf(d.Id) == null);
-        Assert.True(MissionAvailability.For(MissionCatalogue.Default, w, other).Single(o => o.Mission.Id == "make_contact_supplier").Locked);
+        Assert.True(MissionAvailability.For(MissionCatalogue.Default, w, other).Single(o => o.Mission.Id == "bribe_guards").Locked);   // Bribe Guards: Control 10+, listed in every district
     }
 }

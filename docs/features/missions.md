@@ -111,6 +111,40 @@ All values are MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json`, chos
 
 Which missions are single-agent, which need a team, which accept extra characters, and the size or effect: TBD (not stated by the owner).
 
+## Owner Statement: only the missions allowed for the district (2026-12-30, verbatim)
+
+> "Don't show all missions for all districts - only the ones allowed for the district."
+
+Built 2026-12-30. A district's action pane lists only the missions whose district types include the district's type, plus the missions that can run anywhere. A mission that is allowed in the district but not yet unlocked (control, intel or a prerequisite is missing) is still listed, greyed out with the reason (chosen, owner may change); a mission the district's type does not allow is not listed at all. The same list is the only mission picker in the game (the map's action pane); `MissionRunner` and the assignment dialog still refuse a mission in a district of the wrong type as a second line of defence.
+
+### Which missions run in which district type
+
+Owner-stated rows are marked **owner**; everything else is **chosen, owner may change** and MOCK. The data is `districtTypes` in `src/AdventurersGuild.Core/Data/mock_missions.json` (an empty list means anywhere); the district types are in `game/data/district_types.json`.
+
+| Mission | Listed in districts of type | Source |
+|---|---|---|
+| Gather Intel | anywhere | **owner** ("missions that can be run anywhere, like patrol, gather intel, or bribe guards") |
+| Patrol | anywhere | **owner** (same sentence) |
+| Bribe Guards | anywhere | **owner** (same sentence) |
+| Scry | anywhere | chosen |
+| Root Out Enemy Holding | anywhere | chosen |
+| Call in Hit | anywhere | chosen |
+| Tail Agent | anywhere | chosen |
+| Pickpocket | Market, BlackMarket, Slums, Inns, Park, Temple, Gate, Docks | **owner**: Market (2026-12-25), Slums (pickpocket allowed, "no special missions"), gates "similar to docks"; the other types chosen |
+| Shakedown | Market, Craft, Inns, Docks, Warehouses | **owner**: Market (2026-12-25); the other types chosen |
+| Make Contact with Supplier | Docks, Gate, Coast | **owner**: Docks (2026-12-29) and gates ("missions similar to docks"); Coast chosen |
+| Smuggle Contraband | Docks, Gate, Coast | **owner**: Docks (2026-12-29) and gates; Coast chosen |
+| Purchase Contraband | BlackMarket, Docks, Gate, Coast | chosen |
+| Fence Items | BlackMarket, Slums | chosen |
+| Burglary | Noble, Residential | chosen |
+| Heist | Museum, Noble, Civic, Temple, Academy | chosen |
+| Blackmail | Noble, Civic, Market, Temple, Academy, Military | chosen |
+| Assassinate Official | Noble, Civic | chosen |
+
+Consequences (all derived from the table): every district type lists at least Gather Intel, Patrol and Bribe Guards. A Residential district does not list Smuggle Contraband. A Slums district lists Pickpocket, Fence Items and the anywhere missions and nothing else. Docks list Make Contact with Supplier and Smuggle Contraband (Smuggle is greyed until the supplier-contact chain exists). A Market lists Pickpocket, Shakedown and Blackmail plus the anywhere missions. Slums "no special missions" (owner) is read as: none of the docks-style or noble missions; Fence Items is a chosen addition the owner may remove.
+
+The owner's Docks chain (Make Contact first, then Smuggle, the item coming from a contact, one or two agents) is **not built here**; it is the next card ([open-questions.md](../notes/open-questions.md) item 1l). Smuggle Contraband stays always locked with "Needs a supplier contact".
+
 ## Requirements Satisfied
 
 REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel)
@@ -127,7 +161,7 @@ Only what the owner stated:
 Built 2026-12-29 (chosen, owner may change; see [new-game.md](new-game.md)):
 
 - A successful **Gather Intel** mission raises the player's intel in that district by 1, capped at the MOCK pip count (6); no other mission changes intel yet (owner: "Case the district and increase your Intel level"). A failed Gather Intel changes no intel.
-- The missions a district lists are derived from the mission catalogue for any district, not hand-written per district: every mission whose district types allow the district's type, locked until the player's control and intel there meet the MOCK minimums in `mock_missions.json` (`minControl`, `minIntel`) or always locked with a MOCK reason (`lockedReason`). Every district lists Gather Intel with no minimum.
+- The missions a district lists are derived from the mission catalogue for any district, not hand-written per district: every mission whose district types allow the district's type, locked until the player's control and intel there meet the MOCK minimums in `mock_missions.json` (`minControl`, `minIntel`) or always locked with a MOCK reason (`lockedReason`). Every district lists Gather Intel with no minimum. Since 2026-12-30 most missions carry a district type list and are no longer listed everywhere (see "Which missions run in which district type" above).
 
 ### Mission table
 

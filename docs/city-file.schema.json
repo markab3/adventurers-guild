@@ -102,7 +102,7 @@
         "name": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Shown in the action pane." },
         "shortName": { "type": "string", "minLength": 1, "maxLength": 12, "description": "Label drawn on the map." },
         "type": {
-          "enum": ["Academy", "Civic", "Coast", "Craft", "Docks", "Gate", "Inns", "Market", "Military", "Museum", "Noble", "Park", "Residential", "Slums", "Temple", "Warehouses"],
+          "enum": ["Academy", "BlackMarket", "Civic", "Coast", "Craft", "Docks", "Gate", "Inns", "Market", "Military", "Museum", "Noble", "Park", "Residential", "Slums", "Temple", "Warehouses"],
           "description": "A type from game/data/district_types.json (case sensitive); decides which missions the district offers (docs/city-files.md)."
         },
         "label": { "$ref": "#/$defs/point", "description": "Where the short name is drawn; must be inside the polygon." },

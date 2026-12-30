@@ -64,6 +64,8 @@ public partial class Main : Control
         _toasts = GetNode<ResultToasts>("%ResultToasts");
         _guild = MockData.Guild;
         _guild.Dissolved += OnDissolved;
+        _guild.Changed += ShowInfamy;
+        ShowInfamy();
         MissionPlay.MonthPaid += OnMonthPaid;
         _toasts.Cleared += TryShowPopover;
 
@@ -125,6 +127,7 @@ public partial class Main : Control
         MissionPlay.Changed -= ShowGold;
         MissionPlay.MonthPaid -= OnMonthPaid;
         _guild.Dissolved -= OnDissolved;
+        _guild.Changed -= ShowInfamy;
         if (_dissolved) GetTree().QuitOnGoBack = true;
         MissionPlay.End();
     }
@@ -157,11 +160,25 @@ public partial class Main : Control
             };
             pip.AddThemeStyleboxOverride("panel", new StyleBoxFlat
             {
-                BgColor = i < MockData.InfamyPips ? new Color("d9772f") : StoneTheme.StoneDark,
+                BgColor = StoneTheme.StoneDark,
                 BorderColor = new Color("0d0b08"),
                 BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
             });
             pips.AddChild(pip);
+        }
+    }
+
+    /// <summary>Lights as many infamy pips as the live guild's infamy (0 at New Game: none lit).</summary>
+    void ShowInfamy()
+    {
+        int infamy = MockData.Guild.Infamy;
+        var pips = GetNode<HBoxContainer>("%Pips");
+        for (int i = 0; i < pips.GetChildCount(); i++)
+        {
+            var pip = (Panel)pips.GetChild(i);
+            var box = (StyleBoxFlat)pip.GetThemeStylebox("panel");
+            box.BgColor = i < infamy ? new Color("d9772f") : StoneTheme.StoneDark;
+            pip.SetMeta("on", i < infamy);
         }
     }
 

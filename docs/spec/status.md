@@ -64,7 +64,7 @@ Specified from owner statements (2026-12-25, 2026-12-28 and 2026-12-29). REQ-012
 | REQ-002 | Shakedown needs high control (value TBD) | Specified, not implemented |
 | REQ-003 | Higher control and intel improve success and detection | Specified, not implemented |
 | REQ-004 | Win: destroy all other guilds or control all districts; lose: no characters or no holdings | Specified, not implemented. Only the no-characters lose half is built (REQ-019); no-holdings is TBD (holdings not modelled) |
-| REQ-005 | Infamy makes missions harder, draws authorities | Specified, not implemented |
+| REQ-005 | Infamy makes missions harder, draws authorities | Partly built (2026-12-30): infamy is a real guild value, 0 at a New Game (owner), MOCK scale 0 to 6, shown in the status bar; nothing changes it and it does not yet affect missions (owner has not defined either) |
 | REQ-006 | Other guilds exist, computer plays them | Specified, not implemented |
 | REQ-007 | Unpaid characters might leave at month end | Defined by REQ-018; Core logic with unit tests (headless tested, not on a device) |
 | REQ-008 | Level thresholds 1, 2, 3, 5, 8, 13, 21, 34, 55, then 55 | Core logic with unit tests; level-up UI built (headless tested, not on a device) |
@@ -88,3 +88,4 @@ Specified from owner statements (2026-12-25, 2026-12-28 and 2026-12-29). REQ-012
 | REQ-026 | Smuggle requires a prior supplier contact | Specified, not implemented |
 - [x] Owner note on Gemini images recorded (2026-12-29, docs only): verbatim in `game/assets/portraits/SOURCE.md`, flagged there as the Gemini assistant's own words and not the terms of service or legal advice; no licence or copyright status asserted. Terms of service, ChatGPT image terms, store AI-content disclosure and whether the repo stays public remain owner decisions ([`../notes/open-questions.md`](../notes/open-questions.md) item 1e)
 - [x] Owner note on ChatGPT images recorded (2026-12-29, docs only): verbatim in `game/assets/portraits/SOURCE.md`, flagged there as ChatGPT's own words and not the OpenAI Terms of Use or legal advice; no licence or copyright status asserted. The actual OpenAI terms, the unverified Google and OpenAI texts, store AI-content disclosure and whether the repo stays public remain owner decisions ([`../notes/open-questions.md`](../notes/open-questions.md) item 1e)
+- [x] Infamy starts at 0 (owner 2026-12-30), the starting guild always has a Gather Information character, and a district lists only the missions allowed for its type, with the new BlackMarket type for Off Market (card done, headless tested, not on a device). Next: the Docks mission chain (Make Contact, then Smuggle) and the map fix card

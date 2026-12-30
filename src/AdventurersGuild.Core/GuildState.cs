@@ -65,6 +65,28 @@ public sealed class GuildState
     /// <summary>The guild's gold, 0 or more.</summary>
     public int Gold { get; private set; }
 
+    /// <summary>MOCK top of the infamy scale: the status bar's existing six pips. The owner has not stated a scale.</summary>
+    public const int InfamyMax = 6;
+
+    /// <summary>
+    /// The guild's infamy, 0 to <see cref="InfamyMax"/>. Starts at 0 (owner statement 2026-12-30, docs/features/infamy.md).
+    /// Nothing changes it yet: the owner has not defined how it rises or falls (docs/notes/open-questions.md).
+    /// </summary>
+    public int Infamy { get; private set; }
+
+    /// <summary>
+    /// Changes infamy by <paramref name="delta"/> (negative lowers it), keeping it within 0 and <see cref="InfamyMax"/>.
+    /// For future mechanics; no rule calls it yet. Raises <see cref="Changed"/> only when the value moved. Returns the new value.
+    /// </summary>
+    public int ChangeInfamy(int delta)
+    {
+        int next = (int)Math.Clamp((long)Infamy + delta, 0, InfamyMax);
+        if (next == Infamy) return Infamy;
+        Infamy = next;
+        Changed?.Invoke();
+        return Infamy;
+    }
+
     /// <summary>Everyone on the roster, in the order they joined.</summary>
     public IReadOnlyList<GuildMember> Roster => _roster;
 
