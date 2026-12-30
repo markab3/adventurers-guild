@@ -218,11 +218,19 @@ public sealed class MissionRunner
         return results;
     }
 
+    // ---- DEBUG-ONLY (REMOVE): forced rolls so every outcome can be tried on a phone (card "Mission rules in the UI") ----
+    /// <summary>DEBUG-ONLY (REMOVE): when set (0 to 100), the next mission to resolve uses this success chance instead of the formula. Cleared after that mission.</summary>
+    public int? DebugForcedChance { get; set; }
+
+    /// <summary>DEBUG-ONLY (REMOVE): when set (0 to 100), the next failing mission uses this as the rolled score (before the Safehouse bonus). Cleared after the next mission resolves.</summary>
+    public int? DebugForcedScore { get; set; }
+    // ---- END DEBUG-ONLY ----
+
     MissionResult Resolve(ActiveMission m, GameDate today)
     {
         var mission = m.Mission;
         var breakdown = MissionChance.SuccessChance(mission, m.Team, m.District);
-        int chance = breakdown.Total;
+        int chance = DebugForcedChance is { } fc ? Math.Clamp(fc, 0, 100) : breakdown.Total;   // DEBUG-ONLY override
         double roll = _rng.NextDouble() * 100;
         bool success = roll < chance;
 
@@ -248,6 +256,7 @@ public sealed class MissionRunner
         {
             safehouse = PlayerHas(Holding.SafehouseKind, m.District.Id);
             score = _rng.Next(101);   // 0 to 100
+            if (DebugForcedScore is { } fs) score = Math.Clamp(fs, 0, 100);   // DEBUG-ONLY override
             if (safehouse) score = Math.Min(100, score + SafehouseScoreBonus);
             outcome = mission.OutcomeFor(score);
             if (outcome == FailureOutcome.FightBrokeOut)
@@ -267,6 +276,8 @@ public sealed class MissionRunner
             }
         }
 
+        DebugForcedChance = null;   // DEBUG-ONLY: the overrides last for one mission
+        DebugForcedScore = null;
         var participants = new List<ParticipantResult>();
         ParticipantResult? affected = null;
         foreach (var a in m.Team)

@@ -115,6 +115,7 @@ public partial class MapScreen : Control
     /// <summary>A mission lost control in a district: redraw the map and, when that district is open, its panel (MOCK control values).</summary>
     void OnMissionFinished(MissionResult result)
     {
+        UpdateDebugRolls();   // DEBUG-ONLY: the forced values last for one mission
         if (_view.Map == null || (result.ControlLost <= 0 && !result.Success)) return;   // control lost, or a success that may have raised intel
         _view.UpdateDisplay(BuildDisplay(_view.Map));
         if (_shownId == result.DistrictId) OnDistrictSelected(result.DistrictId);
@@ -152,7 +153,8 @@ public partial class MapScreen : Control
             // The intel rule decides what is drawn: Unknown until you own the district or have intel there.
             if (v.Visibility is not DistrictVisibility.Known k)
             {
-                result[d.Id] = new DistrictDisplay(DisplayOwner.Unknown, Colors.Black, 0, MockData.ControlMax, false, null, v.IsHeadquarters);
+                result[d.Id] = new DistrictDisplay(DisplayOwner.Unknown, Colors.Black, 0, MockData.ControlMax, false, null, v.IsHeadquarters,
+                    v.Holdings.Any(h => h.Kind == Holding.StorehouseKind), v.Holdings.Any(h => h.Kind == Holding.SafehouseKind));
                 continue;
             }
             var guild = world.FindGuild(k.OwnerGuildId);
@@ -166,7 +168,8 @@ public partial class MapScreen : Control
             result[d.Id] = new DistrictDisplay(
                 owner, color, k.Control, MockData.ControlMax,
                 owner == DisplayOwner.You && k.Control >= MockData.ControlThreshold,
-                age, v.IsHeadquarters);
+                age, v.IsHeadquarters,
+                v.Holdings.Any(h => h.Kind == Holding.StorehouseKind), v.Holdings.Any(h => h.Kind == Holding.SafehouseKind));
         }
         return result;
     }
@@ -216,6 +219,7 @@ public partial class MapScreen : Control
         var intel = new Button { Name = "DebugIntelOne", Text = "Set intel to 1 in the selected district", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         intel.Pressed += () => DebugSetIntel(_shownId);
         _debugBody.AddChild(intel);
+        AddDebugRollControls(_debugBody);
         // Look of the map: the coastal city (default) or the flat placeholder renderer kept for comparison.
         var flat = new Button { Name = "DebugFlatMap", Text = "Flat map renderer", ToggleMode = true, CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         flat.Toggled += on => _view.UseFlatRenderer(on);
@@ -226,8 +230,70 @@ public partial class MapScreen : Control
         UpdateDebug();
     }
 
+    // DEBUG-ONLY (REMOVE with the debug panel): force the success chance (0 or 100) and the failure score of the NEXT mission to
+    // resolve, so every outcome can be tried on a phone. Backed by MissionRunner.DebugForcedChance / DebugForcedScore (Core).
+    Label? _debugRolls;
+    LineEdit? _debugScoreInput;
+
+    void AddDebugRollControls(VBoxContainer body)
+    {
+        _debugRolls = new Label { Name = "DebugRollsLabel", ThemeTypeVariation = "StatusWarnLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        body.AddChild(_debugRolls);
+        var chance = new HBoxContainer { Name = "DebugChanceRow" };
+        chance.AddThemeConstantOverride("separation", 6);
+        foreach (var (name, text, value) in new (string, string, int?)[] { ("DebugChance0", "Chance 0", 0), ("DebugChance100", "Chance 100", 100), ("DebugChanceClear", "Chance auto", null) })
+        {
+            var b = new Button { Name = name, Text = text, CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            int? v = value;
+            b.Pressed += () => DebugForceChance(v);
+            chance.AddChild(b);
+        }
+        body.AddChild(chance);
+        var score = new HBoxContainer { Name = "DebugScoreRow" };
+        score.AddThemeConstantOverride("separation", 6);
+        _debugScoreInput = new LineEdit
+        {
+            Name = "DebugScoreInput",
+            PlaceholderText = "score 0-100",
+            VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number,
+            CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+        };
+        var set = new Button { Name = "DebugScoreSet", Text = "Force score", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        set.Pressed += () => { if (int.TryParse(_debugScoreInput.Text.Trim(), out int s)) DebugForceScore(s); };
+        var clear = new Button { Name = "DebugScoreClear", Text = "Score auto", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        clear.Pressed += () => DebugForceScore(null);
+        score.AddChild(_debugScoreInput);
+        score.AddChild(set);
+        score.AddChild(clear);
+        body.AddChild(score);
+        UpdateDebugRolls();
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): sets the success chance (0 or 100, or any 0 to 100) of the next mission to resolve; null clears it.</summary>
+    public void DebugForceChance(int? chance)
+    {
+        MissionPlay.Runner.DebugForcedChance = chance;
+        UpdateDebugRolls();
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): sets the failure score (0 to 100, before the Safehouse bonus) of the next mission to resolve; null clears it.</summary>
+    public void DebugForceScore(int? score)
+    {
+        MissionPlay.Runner.DebugForcedScore = score;
+        UpdateDebugRolls();
+    }
+
+    void UpdateDebugRolls()
+    {
+        if (_debugRolls == null) return;
+        var r = MissionPlay.Runner;
+        _debugRolls.Text = "DEBUG next mission: chance " + (r.DebugForcedChance?.ToString() ?? "auto") + ", failure score " + (r.DebugForcedScore?.ToString() ?? "random");
+    }
+
     void UpdateDebug()
     {
+        UpdateDebugRolls();
         if (_debugSeed == null) return;
         _debugSeed.Text = $"DEBUG: New Game seed {MissionPlay.World.Seed}" + (MissionPlay.Generated ? "" : " (legacy MOCK start)");
         if (_debugInput != null && _debugInput.Text == "") _debugInput.Text = MissionPlay.World.Seed.ToString();

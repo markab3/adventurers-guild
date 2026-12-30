@@ -1,3 +1,4 @@
+using System.Linq;
 using AdventurersGuild.Core;
 using AdventurersGuild.Mock;
 using AdventurersGuild.Missions;
@@ -88,6 +89,7 @@ public partial class ActionPaneView : VBoxContainer
             hq.AddThemeColorOverride("font_color", new Color("ffe08a"));
             box.AddChild(hq);
         }
+        AddHoldings(box, view);
 
         // Control level with threshold marker.
         var world = MissionPlay.World;
@@ -216,6 +218,30 @@ public partial class ActionPaneView : VBoxContainer
         return pip;
     }
 
+    /// <summary>The right-hand text of a mission row: the lock reason, then the cost in gold when the mission has one ("Already established" stands alone).</summary>
+    public static string RowReason(MissionOffer m)
+    {
+        if (m.Mission.Cost <= 0 || m.Requirement == MissionAvailability.AlreadyEstablished) return m.Requirement;
+        string cost = $"{m.Mission.Cost} gold";
+        return string.IsNullOrEmpty(m.Requirement) ? cost : $"{m.Requirement} \u00b7 {cost}";
+    }
+
+    /// <summary>One line per holding of the player in the district (owner 2026-12-30: Storehouse and Safehouse), under the name; the headquarters has its own star line.</summary>
+    static void AddHoldings(VBoxContainer box, MissionPlay.DistrictView view)
+    {
+        var shown = view.Holdings.Where(h => h.Kind != Holding.HeadquartersKind).ToList();
+        if (shown.Count == 0) return;
+        var row = new VBoxContainer { Name = "HoldingsList" };
+        row.AddChild(new Label { Name = "HoldingsHeading", Text = "Your holdings here", ThemeTypeVariation = "HintLabel" });
+        foreach (var h in shown)
+        {
+            var l = new Label { Name = "Holding_" + h.Kind, Text = h.Name == h.Kind ? h.Name : $"{h.Name} ({h.Kind})" };
+            l.AddThemeColorOverride("font_color", new Color("ffe08a"));
+            row.AddChild(l);
+        }
+        box.AddChild(row);
+    }
+
     static Button MakeMissionRow(MissionOffer m)
     {
         var row = new Button
@@ -249,7 +275,7 @@ public partial class ActionPaneView : VBoxContainer
         var req = new Label
         {
             Name = "MissionReason",
-            Text = m.Requirement,
+            Text = RowReason(m),
             MouseFilter = MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Right,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
