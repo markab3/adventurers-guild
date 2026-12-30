@@ -44,6 +44,37 @@ Rival guilds are described in [victory-and-rivals.md](victory-and-rivals.md). Th
 
 **Consequences for the map and intel.** The intel interpretations in "Behaviour" below are APPROVED by the owner (level 1 reveals the owner, +1 from a successful Gather Intel, your own territory is always known, starting intel 0). Intel represents the contacts and network the guild has grown in a district, not just a level of information; it does not need to decay. Enemy guilds can lower your intel in a district by performing "those particular missions": which missions, by how much and when the rivals act are NOT defined and not built (rivals still do not act); Core has `WorldState.LowerIntel(district, amount)` (floor 0, unit tested) for them, and nothing calls it yet. Maps are static (owner: "maps, I expect, will be static") and chosen on the New Game settings screen; each map is a data file in `game/data/maps/`, the only one now being `old_city.json` ("Old City"); see [new-game.md](new-game.md) "New Game settings".
 
+## Owner Statements: the map sketch, water and walls, gates, district descriptions (2026-12-29, verbatim)
+
+Seven statements, recorded exactly as written (numbered here for reference):
+
+> (1) With the hand-drawn map sketch: "Attached is a drawing I made of a possible screen - pull layout for the map and districts from there. Think there's a lot of overlap with the proposed list. For any that are ambiguous, ask for clarification"
+>
+> (2) "I like water and walls. There is also a river coming in from the north bordering bridge district, south shore, warehouse, and washer. River doesn't really effect gameplay, but makes the map more immersive."
+>
+> (3) "Gates as shown are their own district. Gates coming in to the city could have missions similar to docks - smuggling, etc."
+>
+> (4) "Market is the standard bustling marketplace district. Off-market is the run down area next to the legitimate market that offers black market stuff and is a bit more seedy."
+>
+> (5) "Commons is kind of a green space where people graze animals etc."
+>
+> (6) "Traveler's Hearth is an area with several inns and stables positioned next to the east gate where most land traffic comes in."
+>
+> (7) "Ignore the UI elements. Picture is just for map content. We have surpassed the UI mockups. Mission times are fine in days, though the current mock data is a bit quick. Most missions should be around 20 or 30 days."
+
+The sketch is [city-map-sketch.jpg](../mockups/city-map-sketch.jpg) (the owner's drawing; map content only, its UI elements are ignored by owner instruction, statement 7).
+
+**Facts these statements give for the map (a summary of the quotes, not extra rules):**
+
+- **Water and walls are part of the map look.** The owner likes them.
+- **The river** enters the city from the north and borders the Bridge, South Shore, Warehouse and Washer districts. It does not affect gameplay (owner-stated); it is for immersion only.
+- **Gates are their own districts** ("as shown" in the sketch). Gates may have missions similar to the docks (smuggling, etc.). Which missions: TBD.
+- **Traveller's Hearth** is next to the east gate, where most land traffic comes in.
+- District descriptions (Market, Off Market, Commons, Traveller's Hearth): [section-types-and-yields.md](section-types-and-yields.md).
+- Mission times (statement 7): [missions.md](missions.md) and [open-questions.md](../notes/open-questions.md) items 1g and 1k.
+
+**Provisional, not decided:** the district list read from the sketch is in [map-districts-provisional.md](../notes/map-districts-provisional.md), with the questions the owner asked to be asked ("ask for clarification"). Nothing is built: `game/data/maps/old_city.json`, the map file and the code are unchanged. How the river, water, walls and gates are drawn: open ([open-questions.md](../notes/open-questions.md) item 1k).
+
 ## Requirements Satisfied
 
 REQ-002, REQ-003, REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md))
@@ -84,3 +115,5 @@ Not decided by the owner; do not invent answers:
 - Whether "district" and "section" are the same thing
 - Map representation: vector polygons or painted art with regions
 - City size and number of sections
+- Which districts the map has: a provisional list from the owner's sketch awaits answers ([map-districts-provisional.md](../notes/map-districts-provisional.md))
+- How the river, water, walls and gates are drawn, and whether gates get missions (open-questions.md item 1k)

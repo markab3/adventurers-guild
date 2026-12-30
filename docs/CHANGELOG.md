@@ -1,5 +1,9 @@
 # Changelog
 
+## Owner's map sketch, water and walls, gates and district statements recorded (2026-12-29)
+
+Docs only. The owner's hand-drawn map sketch is added as `docs/mockups/city-map-sketch.jpg` (map content only; its UI elements are ignored by owner instruction; noted in `docs/mockups/README.md`). The seven owner statements are recorded verbatim in `docs/features/city-map.md`, with the district descriptions (Market, Off Market, Commons, Traveller's Hearth, gates, river, water, walls) in `docs/features/section-types-and-yields.md`. New note `docs/notes/map-districts-provisional.md`: the district list read from the sketch, each marked CONFIRMED or READ FROM SKETCH, with the open questions for the owner (Barracks, Docks and Artisan, the wall district's name, Warehouse and Big Hill, Moonstone and Moonstone Bridge, Main Gate, the Slums name, the 37-district proposal); none resolved. `docs/notes/open-questions.md` item 1k records the mission-length statement (most missions around 20 or 30 days), the river and water in the renderer, walls and gates rendering, gate missions and the pending district questions. No game data, map file or code changed.
+
 ## Terms and store rules researched and summarised (2026-12-29)
 
 Docs only. New `docs/notes/terms-and-store-rules.md`: for each claim the source URL, page title, retrieval date (2026-12-29), the version or last-updated date shown on the page, a verbatim quote and a marked summary. Covers the OpenAI and Google/Gemini terms for AI images, the Google Play and Apple App Store rules (AI content, UGC, metadata, content rating, Data safety, target API, App Bundle, testing for personal accounts, fees, Xcode and macOS). Items that could not be fetched or are not stated are marked UNVERIFIED. No legal conclusions; a list of questions for the owner or a lawyer is included. `game/assets/portraits/SOURCE.md`, `docs/notes/open-questions.md` (items 1e, 2 and 6) and the `AGENTS.md` documentation map point to it.
