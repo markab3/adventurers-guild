@@ -119,7 +119,7 @@ Raised by the owner statement of 2026-12-28 ([character-progression.md](../featu
 
 Raised by the owner statement of 2026-12-28 ([missions.md](../features/missions.md), [game-clock.md](../features/game-clock.md)). Recorded as owner-stated: requirements are (skill, minimum level) pairs, not cumulative across characters; busy characters; a timer on the game clock; a random success roll; rewards on success; random negative consequences on failure. Not stated by the owner, kept TBD or MOCK:
 
-- How long each mission takes (in game days)
+- How long each mission takes (in game days): the owner said on 2026-12-29 that most should be around 20 or 30 days and the mock data is a bit quick (item 1k)
 - The success chance formula: how skills, control, intel, infamy and extra characters combine
 - Reward amounts and kinds
 - The list and likelihood of failure consequences; how long imprisonment or wounds last; how imprisoned characters are freed; how much control is lost
@@ -185,6 +185,16 @@ Owner statement of 2026-12-29 (verbatim in [section-types-and-yields.md](../feat
 - Slums: what "additional recruits" are (extra hire candidates or characters added), whether they come at month end, and the control threshold. "You don't have to do a different reward" is recorded as said; its meaning is unclear.
 - Docks: the control threshold for "hold", and whether Smuggle's item is chosen or random.
 - Whether any district, name, reward or mission in [district-proposals.md](district-proposals.md) is accepted (the proposal also contains a suggested name for the slums).
+
+## 1k. The map sketch: districts, river, water, walls, gates, mission length
+
+Owner statements of 2026-12-29 (verbatim in [city-map.md](../features/city-map.md) and [section-types-and-yields.md](../features/section-types-and-yields.md)); sketch: [city-map-sketch.jpg](../mockups/city-map-sketch.jpg); provisional district list and its questions: [map-districts-provisional.md](map-districts-provisional.md). Nothing is built. Open:
+
+- **Mission duration.** The owner said (verbatim): "Mission times are fine in days, though the current mock data is a bit quick. Most missions should be around 20 or 30 days." Recorded as stated; the MOCK mission durations are not changed by this card. Whether "around 20 or 30 days" means every mission, which missions are longer or shorter, and how it fits the clock (1 game day per real second at 1x, so 20 to 30 days is 20 to 30 real seconds) is not decided. See item 1g.
+- **River and water in the map renderer.** The owner likes water and a river coming in from the north bordering the Bridge, South Shore, Warehouse and Washer districts, with no gameplay effect. How the river and the sea are drawn (polygon shapes in the map file, a separate layer, art), and whether water is part of `game/data/maps/` format, is not decided.
+- **Walls and gates in the renderer.** The owner likes walls. How walls are drawn, and how the gate districts are drawn on them, is not decided.
+- **Gate missions.** Gates are their own districts and "could have missions similar to docks - smuggling, etc." Which missions, rewards and yields, and which gates (the sketch shows N Gate, S Gate, and a Main Gate whose identity with the east gate is unconfirmed): not decided.
+- **The pending district questions** in [map-districts-provisional.md](map-districts-provisional.md): Barracks removed or kept; Docks and Artisan one or two; the wall district's exact name; Big Warehouse Hill one or two; Moonstone and Moonstone Bridge one or two; whether Main Gate is the east gate; the Slums name (sketch: Slums; proposal: The Rookery); how the 37-district proposal maps onto the sketch's districts.
 
 ## Deferred
 

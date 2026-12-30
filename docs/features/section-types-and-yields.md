@@ -34,6 +34,32 @@ Requirements from these statements: REQ-024 to REQ-026 ([requirements.md](../spe
 
 **Not owner statements, kept separate:** the owner also asked the concierge to propose a full list of 30 to 40 districts, a more colourful name for the slums, and for each an expected reward and a couple of unique missions. The answer is a PROPOSAL in [district-proposals.md](../notes/district-proposals.md). It is a note (lowest rank in the authority hierarchy): no district, mission, reward or name in it is adopted, and none is built or put in the requirements, data files or mock map until the owner accepts it.
 
+## Owner Statements: district descriptions, gates, river, water and walls (2026-12-29, verbatim)
+
+Quoted exactly; all seven statements of the day with the sketch are in [city-map.md](city-map.md).
+
+> "Market is the standard bustling marketplace district. Off-market is the run down area next to the legitimate market that offers black market stuff and is a bit more seedy."
+>
+> "Commons is kind of a green space where people graze animals etc."
+>
+> "Traveler's Hearth is an area with several inns and stables positioned next to the east gate where most land traffic comes in."
+>
+> "Gates as shown are their own district. Gates coming in to the city could have missions similar to docks - smuggling, etc."
+>
+> "I like water and walls. There is also a river coming in from the north bordering bridge district, south shore, warehouse, and washer. River doesn't really effect gameplay, but makes the map more immersive."
+
+Facts (a summary of the quotes, not extra rules):
+
+- **Market:** the standard bustling marketplace district.
+- **Off Market:** the run-down, more seedy area next to the legitimate Market; it offers black-market goods.
+- **Commons:** a green space where people graze animals and so on.
+- **Traveller's Hearth:** an area with several inns and stables, next to the east gate, where most land traffic comes in.
+- **Gates:** each gate shown on the sketch is its own district. Gates may have missions like the docks (smuggling, etc.). Which missions, rewards and yields: TBD.
+- **River:** comes in from the north and borders the Bridge, South Shore, Warehouse and Washer districts. It does not affect gameplay (owner-stated); it only makes the map more immersive.
+- **Water and walls:** part of the map look (the owner likes them). No gameplay effect is stated for either.
+
+No type, reward, mission or yield is set for these districts. The provisional district list is in [map-districts-provisional.md](../notes/map-districts-provisional.md).
+
 ## Requirements Satisfied
 
 REQ-001, REQ-002, REQ-024, REQ-025, REQ-026 (see [requirements.md](../spec/requirements.md))
@@ -59,4 +85,5 @@ Not decided by the owner; do not invent answers:
 - Yield amounts
 - Which missions tie to which section type (only Pickpocket in the market and Shakedown of merchants are stated)
 - Conflicts between the owner's statements, not resolved (details in [open-questions.md](../notes/open-questions.md) item 1j): the 2026-12-25 "contraband items for the docks" versus the 2026-12-29 "30 gold a month"; the mock Smuggle Contraband team size 2 to 3 versus "an agent or two"; the name "Contact Supplier" versus the existing "Make Contact with Supplier"; how a supplier contact is stored and which item types it covers
+- Which missions gates have, and their yields; the rewards of Market, Off Market, Commons and Traveller's Hearth (the owner described them, not their rewards)
 - Whether any part of [district-proposals.md](../notes/district-proposals.md) is accepted (a proposal only)
