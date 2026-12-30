@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/markab3/adventurers-guild/docs/city-file.schema.json",
+  "title": "City file (formatVersion 1)",
+  "description": "One JSON file holding a whole city. Field reference: docs/city-files.md. This schema checks the shape only; the validator (dotnet run --project tools/CityFile -- validate <file>) also checks overlaps, labels inside their district, self-crossing polygons, gaps, the list of district types (game/data/district_types.json) and that gates and markers name a real district. Chosen, owner may change.",
+  "type": "object",
+  "required": ["formatVersion", "id", "name", "width", "height", "districts"],
+  "additionalProperties": true,
+  "properties": {
+    "formatVersion": { "const": 1, "description": "The version of this format." },
+    "id": { "$ref": "#/$defs/id", "description": "The city's id; must differ from every other city's id." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 60, "description": "Name in the New Game Map list." },
+    "author": { "type": "string", "description": "Optional. Not used by the game." },
+    "notes": { "type": "string", "description": "Optional. Notes for the editor of the file; not used by the game." },
+    "mock": { "type": "boolean", "description": "Optional. Marks placeholder data; not used by any rule." },
+    "width": { "type": "number", "exclusiveMinimum": 0, "maximum": 20000 },
+    "height": { "type": "number", "exclusiveMinimum": 0, "maximum": 20000 },
+    "sea": {
+      "type": "array",
+      "description": "Decoration only: open water polygons; the coast is their edge.",
+      "items": { "$ref": "#/$defs/polygon" }
+    },
+    "river": {
+      "type": "object",
+      "description": "Decoration only: the river's centre line.",
+      "required": ["width", "points"],
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "points": { "$ref": "#/$defs/line" }
+      }
+    },
+    "walls": {
+      "type": "array",
+      "description": "Decoration only.",
+      "items": {
+        "type": "object",
+        "required": ["id", "points"],
+        "properties": { "id": { "type": "string" }, "points": { "$ref": "#/$defs/line" } }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "description": "Decoration only. districtId must be the id of a district in the file.",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "districtId", "point"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "districtId": { "type": "string" },
+          "point": { "$ref": "#/$defs/point" }
+        }
+      }
+    },
+    "markers": {
+      "type": "array",
+      "description": "Decoration only (for example bridge, lighthouse). districtId must be the id of a district in the file.",
+      "items": {
+        "type": "object",
+        "required": ["kind", "name", "districtId", "point"],
+        "properties": {
+          "kind": { "type": "string" },
+          "name": { "type": "string" },
+          "districtId": { "type": "string" },
+          "point": { "$ref": "#/$defs/point" }
+        }
+      }
+    },
+    "cliffs": {
+      "type": "array",
+      "description": "Decoration only: polylines along cliff coasts.",
+      "items": { "$ref": "#/$defs/line" }
+    },
+    "districts": {
+      "type": "array",
+      "description": "At least 8 districts (the minimum a New Game needs, chosen) and at most 200. Order matters only where a tap lands exactly on a shared border: the first district listed wins. District ids must be unique.",
+      "minItems": 8,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/district" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,40}$",
+      "description": "1 to 40 characters of a-z, 0-9 and _."
+    },
+    "point": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, y] in map space: x right from 0 to width, y down from 0 to height."
+    },
+    "polygon": { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 3 },
+    "line": { "type": "array", "items": { "$ref": "#/$defs/point" }, "minItems": 2 },
+    "district": {
+      "type": "object",
+      "required": ["id", "name", "shortName", "type", "label", "polygon"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Unique stable id; game state keys on it. Keep the ids slums and docks for the monthly district rewards." },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40, "description": "Shown in the action pane." },
+        "shortName": { "type": "string", "minLength": 1, "maxLength": 12, "description": "Label drawn on the map." },
+        "type": {
+          "enum": ["Academy", "Civic", "Coast", "Craft", "Docks", "Gate", "Inns", "Market", "Military", "Museum", "Noble", "Park", "Residential", "Slums", "Temple", "Warehouses"],
+          "description": "A type from game/data/district_types.json (case sensitive); decides which missions the district offers (docs/city-files.md)."
+        },
+        "label": { "$ref": "#/$defs/point", "description": "Where the short name is drawn; must be inside the polygon." },
+        "polygon": { "$ref": "#/$defs/polygon", "description": "The border, in order around the district; at least 3 points; must not cross itself or overlap another district; area at least 100 square map units." },
+        "flavor": { "type": "string", "maxLength": 2000, "description": "Optional. Shown when the district is selected; empty shows nothing (a warning)." },
+        "elevation": { "type": "number", "minimum": 0, "maximum": 100, "description": "Optional. Relative height hint; decoration only." }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>AdventurersGuild.Tools.CityFile</RootNamespace>
+    <AssemblyName>CityFile</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/AdventurersGuild.Core/AdventurersGuild.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The template ships inside the tool, so `new` works from any folder. -->
+    <EmbeddedResource Include="..\..\game\data\maps\_template.json" LogicalName="CityFile.template.json" />
+  </ItemGroup>
+</Project>

@@ -78,8 +78,14 @@ public partial class MapScreen : Control
     /// <summary>A new game began: redraw from the new world, focus on its starting territory and clear the district panel.</summary>
     void OnSessionBegan()
     {
-        if (_view.Map == null) return;
-        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        // The world's city may be another map than the one shown (a New Game on a custom city): switch to it.
+        var worldMap = MissionPlay.World.Map;
+        if (_view.Map == null || _view.Map.Id != worldMap.Id)
+        {
+            _view.Configure(worldMap, BuildDisplay(worldMap));
+            _shownId = null;
+        }
+        _view.UpdateDisplay(BuildDisplay(_view.Map!));
         FocusStart();
         _shownId = null;
         _pane.ShowOverview();

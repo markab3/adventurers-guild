@@ -120,6 +120,14 @@ public sealed class CityMap
     public double Height { get; }
     /// <summary>Display name from the file's optional top-level "name" (empty when absent).</summary>
     public string Name { get; }
+    /// <summary>The file's "id" (city file format, docs/city-files.md); empty for a legacy file without one.</summary>
+    public string Id { get; init; } = "";
+    /// <summary>The file's optional "author" (free text, empty when absent). Not used by the game.</summary>
+    public string Author { get; init; } = "";
+    /// <summary>The file's optional "notes" (free text for the editor of the file, empty when absent). Not used by the game.</summary>
+    public string Notes { get; init; } = "";
+    /// <summary>The file's optional "mock": true, marking placeholder data. Not used by any rule.</summary>
+    public bool Mock { get; init; }
     /// <summary>Districts in file order.</summary>
     public IReadOnlyList<District> Districts { get; }
     /// <summary>Sea, river, walls, gates, markers and cliffs; decoration only.</summary>
@@ -166,7 +174,14 @@ public sealed class CityMap
                 districts.Add(new District(id, name, shortName, type, pts, label) { Flavor = flavor, Elevation = elevation });
             }
             string mapName = root.TryGetProperty("name", out var nm) && nm.ValueKind == JsonValueKind.String ? nm.GetString() ?? "" : "";
-            return new CityMap(w, h, districts, mapName) { Decoration = ReadDecoration(root) };
+            return new CityMap(w, h, districts, mapName)
+            {
+                Decoration = ReadDecoration(root),
+                Id = OptionalString(root, "id"),
+                Author = OptionalString(root, "author"),
+                Notes = OptionalString(root, "notes"),
+                Mock = root.TryGetProperty("mock", out var mk) && mk.ValueKind == JsonValueKind.True,
+            };
         }
         catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or JsonException
                                        or ArgumentException)
@@ -174,6 +189,9 @@ public sealed class CityMap
             throw new FormatException("Invalid city map data: " + ex.Message, ex);
         }
     }
+
+    static string OptionalString(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var e) && e.ValueKind == JsonValueKind.String ? e.GetString() ?? "" : "";
 
     static List<MapPoint> ReadPoints(JsonElement e) => e.EnumerateArray().Select(ReadPoint).ToList();
 

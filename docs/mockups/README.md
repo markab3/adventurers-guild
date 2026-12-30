@@ -30,6 +30,7 @@ Open `index.html` in a browser. Pick a screen with a hash route:
 | `index.html` | The mockup pages, all routes |
 | `template.html` | HTML template for the mockup pages |
 | `gen.py` | Script that generates `map.svg.html` (writes to the current directory) |
+| `city_preview.py` | Draws any city file ([city-files.md](../city-files.md)) as an SVG for a browser: districts coloured by type with labels, sea, river, walls, gates, markers (`python3 docs/mockups/city_preview.py <city.json> [out.svg]`, standard library only). Not part of the mockup pages |
 | `gen_city_map.py` | Generates the larger MOCK city map for the game, `game/data/maps/tor_caelis.json` (35 districts, sea, river, walls, gates, flavor text; run from the repo root, seeded and reproducible; replaced the 28-district `gen_city.py` on 2026-12-29; `--svg PATH` writes a preview picture, `--check` compares with the committed file). Not part of the mockup pages |
 | `map.svg.html` | Generated placeholder city map (illustrative layout only) |
 | `map.png`, `map-market.png`, `map-slums.png`, `mission.png`, `roster.png`, `hires.png`, `holdings.png`, `storehouse.png` | One screenshot per route |

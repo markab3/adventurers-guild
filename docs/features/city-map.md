@@ -85,6 +85,25 @@ The owner gave descriptions of the districts in four batches (recorded verbatim 
 
 The owner confirmed the list of districts is complete (concierge reading of "I think that's it"; the final list is the 35 in [districts.md](districts.md)). Each district shows its flavor text when selected. **Chosen, owner may change:** a district's flavor text is the owner's in-world description with designer asides removed (one change, Ironhold; Oerwall flagged and left as written; full list in [districts.md](districts.md) "Flavor text: definition"). Districts the owner has not described have "No owner description yet". Where and how the flavor text is shown: [main-ui.md](main-ui.md).
 
+## Owner Statement: the city's name (2026-12-29, verbatim)
+
+> "City name shall be Tor-Caelis"
+
+The city (the map) is named **Tor-Caelis**, hyphenated as written. Chosen, owner may change: map id `tor_caelis`, file `game/data/maps/tor_caelis.json`, display name "Tor-Caelis" (the New Game Map list and the map's `name`). It replaced the placeholder name "Old City" (`old_city.json`) in code, data, tests and docs; old owner quotes that mention the old placeholder are not changed. Only the display name and the id and file name changed: the repository, the namespaces and the game title "Underhanded Empire" did not.
+
+## Owner Statement: export and import the city (2026-12-29, verbatim)
+
+> "The information for the city should be able to be exported and imported. I want to have a file with all the districts in it so I can edit or create new ones and add them to the game easily."
+
+Built as **city files** (card "City file: export, validate, preview and import custom cities"); the full description, field reference, steps and tools are in [../city-files.md](../city-files.md), the JSON Schema in [../city-file.schema.json](../city-file.schema.json). Summary (chosen, owner may change):
+
+- One JSON file holds a whole city: `formatVersion`, `id`, `name`, optional `author` and `notes`, the size, every district (id, name, shortName, type, polygon, label point, flavor, optional elevation) and the decoration (sea, river, walls, gates, markers, cliffs). The built-in city uses the same format; its file is `game/data/maps/tor_caelis.json`.
+- **Validation** (Core `CityFile`) reports all problems with district id and JSON path: bad `formatVersion`, duplicate ids, missing fields, unknown district types (`game/data/district_types.json`), polygons with fewer than 3 points or crossing themselves, overlapping districts, points outside the map, labels outside their district, a `shortName` over 12 characters, fewer than **8 districts** (the minimum, chosen), districts under 100 square map units. Warnings (do not block): no flavor text, no district with the id `slums` or `docks` (the monthly rewards then do not apply), gaps between districts.
+- **Tools:** `tools/CityFile` (`export`, `validate`, `new`) and `docs/mockups/city_preview.py` (a picture of the city).
+- **In the game:** every `*.json` in the user maps folder (`user://maps/`) is read at start and each time the New Game settings screen opens, and listed in the Map list as "Custom"; a file that fails validation is shown greyed with its first problem and cannot be chosen. A New Game on a custom city places every guild in that city's districts, and mission availability for its districts follows their type. The **Export maps** button on the New Game settings screen writes the built-in map to `user://maps/exports/<id>.json` and shows the full path.
+- The monthly district rewards are **not** in the city file; they are keyed by district id (`slums`, `docks`) in `Data/district_rewards.json`.
+- Not done (open questions): a polygon-free authoring mode (only a centre point per district), an in-game map editor, sharing cities between players, format migration when `formatVersion` changes. Android file access is not tested on a device.
+
 ## Owner-stated layout (2026-12-29)
 
 Everything below is stated by the owner (verbatim in [districts.md](districts.md) and the statements above) unless marked as the worker's reading. The owner said to use the sketch for layout (statement 1); where the sketch and the owner's text conflict, the text wins. Nothing here is built.

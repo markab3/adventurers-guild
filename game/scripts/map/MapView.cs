@@ -43,6 +43,10 @@ public partial class MapView : Control
     public event Action<string>? DistrictSelected;
 
     public CityMap? Map => _map;
+    /// <summary>Id of the city shown ("" before one is set); for tests.</summary>
+    public string MapId => _map?.Id ?? "";
+    /// <summary>Number of districts of the city shown; for tests.</summary>
+    public int DistrictCount => _map?.Districts.Count ?? 0;
     public string? SelectedId => _selectedId;
     /// <summary>The render model: what is drawn for each district (for tests).</summary>
     public IReadOnlyDictionary<string, DistrictDisplay> Display => _display;

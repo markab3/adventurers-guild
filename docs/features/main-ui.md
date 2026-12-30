@@ -106,6 +106,12 @@ With the hand-drawn map sketch the owner wrote (the full statement is in [city-m
 
 Honoured by the map look (built, see [city-map.md](city-map.md) "How the map is drawn"): sea beyond the coast with a soft shoreline, a wide wavy river with a darker edge from the north to the sea, a bridge, cliffs on the west and south coast, a lighthouse, and thick city walls with towers and the three gates. All of it is decoration: it never takes a tap and has no gameplay effect.
 
+## Owner Statement: export and import the city (2026-12-29, verbatim)
+
+> "The information for the city should be able to be exported and imported. I want to have a file with all the districts in it so I can edit or create new ones and add them to the game easily."
+
+Built as city files ([../city-files.md](../city-files.md), [city-map.md](city-map.md)). UI (chosen, owner may change): the New Game settings screen is the only place that exists for it, so its Map section lists the custom cities found in the user maps folder labelled "(Custom)" (a file that fails validation is greyed, not selectable, with its first problem under it), prints the real path of that folder, and has a small **Export maps** button that writes the built-in map(s) to `user://maps/exports/<id>.json` and shows the full path in the message, so the file can be copied off the device.
+
 ## Requirements Satisfied
 
 REQ-023 (the New Game settings list); otherwise TBD (no other requirements defined yet)

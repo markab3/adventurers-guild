@@ -11,5 +11,7 @@
     <EmbeddedResource Include="Data\mock_missions.json" LogicalName="AdventurersGuild.Core.mock_missions.json" />
     <!-- Monthly district rewards (owner-stated: slums recruits, docks gold), embedded the same way. -->
     <EmbeddedResource Include="Data\district_rewards.json" LogicalName="AdventurersGuild.Core.district_rewards.json" />
+    <!-- The legal district types for city files: one data file shared with the game project (game/data/district_types.json). -->
+    <EmbeddedResource Include="..\..\game\data\district_types.json" LogicalName="AdventurersGuild.Core.district_types.json" />
   </ItemGroup>
 </Project>

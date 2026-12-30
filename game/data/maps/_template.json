@@ -1,0 +1,167 @@
+{
+  "formatVersion": 1,
+  "id": "template_town",
+  "name": "Template Town",
+  "author": "Your name here",
+  "notes": "TEMPLATE for a new city. Copy this file (dotnet run --project tools/CityFile -- new my_city.json), change \"id\" and \"name\", then edit it. The full field reference is docs/city-files.md. A file whose name starts with an underscore is never listed in the game, so this template itself is not a map.\nformatVersion: always 1.\nid: the city's id: 1 to 40 characters of a-z, 0-9 and _. It must be different from every other city (a built-in city's id is taken: tor_caelis).\nname: the name shown in the New Game map list.\nauthor and notes: free text for you; the game does not use them.\nwidth and height: the size of the map's coordinate space. Every point of the file must lie inside 0..width and 0..height.\nsea: water polygons. Decoration only. Anything not in a district and not in the sea counts as a gap (a warning).\nriver: the centre line of a river and its width. Decoration only.\nwalls, gates, markers, cliffs: decoration only. A gate or marker names the district it stands in with districtId.\ndistricts: at least 8. Each has an id (unique, a-z 0-9 _), name, shortName (at most 12 characters, drawn on the map), type (one of game/data/district_types.json, case sensitive: it decides which missions the district offers), label (the point where the name is drawn; it must be inside the polygon), flavor (the text shown when the district is selected; may be empty), polygon (at least 3 [x, y] points around the border, not crossing itself, not overlapping another district; neighbours should share their border points exactly) and optionally elevation (0 to 100, decoration only).\nThe districts with the ids slums and docks give the monthly rewards of the game (the Slums two extra recruits, the Docks 30 gold) when the guild controls them. Keep those ids if you want the rewards; a city without them is valid but has no district rewards.\nThis template is a plain grid so it is easy to read; a real city should use irregular shapes.",
+  "mock": true,
+  "width": 800,
+  "height": 500,
+  "sea": [
+    [
+      [0, 400],
+      [800, 400],
+      [800, 500],
+      [0, 500]
+    ]
+  ],
+  "river": {
+    "width": 10,
+    "points": [
+      [400, 0],
+      [400, 200],
+      [400, 400]
+    ]
+  },
+  "walls": [
+    {
+      "id": "north_wall",
+      "points": [
+        [10, 10],
+        [790, 10]
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "north_gate",
+      "name": "North Gate",
+      "districtId": "market",
+      "point": [500, 10]
+    }
+  ],
+  "markers": [
+    {
+      "kind": "bridge",
+      "name": "Old Bridge",
+      "districtId": "docks",
+      "point": [400, 200]
+    }
+  ],
+  "cliffs": [],
+  "districts": [
+    {
+      "id": "slums",
+      "name": "The Slums",
+      "shortName": "Slums",
+      "type": "Slums",
+      "label": [100, 100],
+      "flavor": "Crowded lanes where nobody asks questions.",
+      "polygon": [
+        [0, 0],
+        [200, 0],
+        [200, 200],
+        [0, 200]
+      ]
+    },
+    {
+      "id": "docks",
+      "name": "The Docks",
+      "shortName": "Docks",
+      "type": "Docks",
+      "label": [300, 100],
+      "flavor": "Quays, cranes and a smell of tar and fish.",
+      "polygon": [
+        [200, 0],
+        [400, 0],
+        [400, 200],
+        [200, 200]
+      ]
+    },
+    {
+      "id": "market",
+      "name": "Market Square",
+      "shortName": "Market",
+      "type": "Market",
+      "label": [500, 100],
+      "flavor": "Stalls, shouting and sharp elbows.",
+      "polygon": [
+        [400, 0],
+        [600, 0],
+        [600, 200],
+        [400, 200]
+      ]
+    },
+    {
+      "id": "old_town",
+      "name": "Old Town",
+      "shortName": "Old Town",
+      "type": "Residential",
+      "label": [700, 100],
+      "flavor": "Narrow houses leaning on each other.",
+      "polygon": [
+        [600, 0],
+        [800, 0],
+        [800, 200],
+        [600, 200]
+      ]
+    },
+    {
+      "id": "temple",
+      "name": "Temple Hill",
+      "shortName": "Temple",
+      "type": "Temple",
+      "label": [100, 300],
+      "flavor": "Bells every hour, whether you like it or not.",
+      "polygon": [
+        [0, 200],
+        [200, 200],
+        [200, 400],
+        [0, 400]
+      ]
+    },
+    {
+      "id": "guildhall",
+      "name": "Guildhall Row",
+      "shortName": "Guildhall",
+      "type": "Civic",
+      "label": [300, 300],
+      "flavor": "Clerks, seals and long corridors.",
+      "polygon": [
+        [200, 200],
+        [400, 200],
+        [400, 400],
+        [200, 400]
+      ]
+    },
+    {
+      "id": "manor",
+      "name": "Manor Heights",
+      "shortName": "Manor",
+      "type": "Noble",
+      "elevation": 30,
+      "label": [500, 300],
+      "flavor": "Walled gardens and well-paid guards.",
+      "polygon": [
+        [400, 200],
+        [600, 200],
+        [600, 400],
+        [400, 400]
+      ]
+    },
+    {
+      "id": "workyards",
+      "name": "The Workyards",
+      "shortName": "Workyards",
+      "type": "Craft",
+      "label": [700, 300],
+      "flavor": "Smiths, tanners and carpenters.",
+      "polygon": [
+        [600, 200],
+        [800, 200],
+        [800, 400],
+        [600, 400]
+      ]
+    }
+  ]
+}

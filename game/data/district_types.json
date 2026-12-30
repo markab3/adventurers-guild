@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "note": "The district types a city file may use (the \"type\" of a district). Written from the types in use on game/data/maps/tor_caelis.json plus Museum, which the mission catalogue lists (src/AdventurersGuild.Core/Data/mock_missions.json). The type decides which missions a district offers: a mission with an empty districtTypes list is offered in every district; a mission with a list is offered only in districts whose type is in it. Today: Burglary and Assassinate Official need Noble, Heist needs Museum or Noble, every other mission is offered everywhere. The mapping is documented in docs/city-files.md. Type names are case sensitive. Adding a type here is how a new type becomes legal; a type nothing in the mission catalogue names only offers the unrestricted missions. Chosen, owner may change.",
+  "types": [
+    { "id": "Academy", "description": "A place of learning." },
+    { "id": "Civic", "description": "Seat of the city's administration, such as a citadel or town hall." },
+    { "id": "Coast", "description": "Shore and cliffs on the water's edge." },
+    { "id": "Craft", "description": "Workshops and artisans." },
+    { "id": "Docks", "description": "Quays where ships load and unload." },
+    { "id": "Gate", "description": "A neighbourhood that contains a city gate." },
+    { "id": "Inns", "description": "Inns and lodgings for travellers." },
+    { "id": "Market", "description": "Markets and trade." },
+    { "id": "Military", "description": "Barracks, forts and watch posts." },
+    { "id": "Museum", "description": "Collections and exhibits. Offers Heist. The built-in city has no Museum district." },
+    { "id": "Noble", "description": "The wealthy and powerful. Offers Burglary, Assassinate Official and Heist." },
+    { "id": "Park", "description": "Open green space." },
+    { "id": "Residential", "description": "Ordinary housing." },
+    { "id": "Slums", "description": "Poor, crowded housing." },
+    { "id": "Temple", "description": "Temples and clerics." },
+    { "id": "Warehouses", "description": "Storage and freight." }
+  ]
+}

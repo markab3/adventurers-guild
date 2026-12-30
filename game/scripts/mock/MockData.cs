@@ -85,22 +85,113 @@ public static class MockData
         _ => PlaceholderBonus,
     };
 
+    static MapCatalogue? _builtInMaps;
     static MapCatalogue? _maps;
 
-    /// <summary>The selectable maps: every "*.json" file in <see cref="MapsFolder"/>, by id (geometry, names and district types are data, not code).</summary>
+    /// <summary>The built-in maps: every listed "*.json" file in <see cref="MapsFolder"/> (a name starting with "_" is not listed, see <see cref="MapCatalogue.IsMapFile"/>), by id.</summary>
+    public static MapCatalogue BuiltInMaps => _builtInMaps ??= LoadBuiltInMaps();
+
+    /// <summary>
+    /// The selectable maps: the built-in ones plus the custom city files of <see cref="CustomMapsFolder"/> (read when first asked and
+    /// again by <see cref="ReloadMaps"/>, which the New Game settings screen calls when it opens). A custom file that fails validation is
+    /// listed with its first problem and cannot be chosen (docs/city-files.md). Geometry, names and district types are data, not code.
+    /// </summary>
     public static MapCatalogue Maps => _maps ??= LoadMaps();
 
-    static MapCatalogue LoadMaps()
+    /// <summary>Reads the custom maps folder again, so a file copied in since the last look is seen. Never throws.</summary>
+    public static void ReloadMaps() => _maps = LoadMaps();
+
+    static MapCatalogue LoadBuiltInMaps()
     {
         var files = new List<(string, string)>();
         foreach (var f in Godot.DirAccess.GetFilesAt(MapsFolder))
         {
             // Exported builds may list a file with a ".remap" suffix; the name without it is the resource.
             string name = f.EndsWith(".remap") ? f[..^6] : f;
-            if (!name.EndsWith(".json")) continue;
+            if (!MapCatalogue.IsMapFile(name)) continue;
             files.Add((name[..^5], Godot.FileAccess.GetFileAsString(MapsFolder + "/" + name)));
         }
         return new MapCatalogue(files);
+    }
+
+    /// <summary>The environment variable that moves the custom maps folder (used by the headless tests; normally unset).</summary>
+    public const string CustomMapsFolderVariable = "AG_USER_MAPS";
+
+    /// <summary>
+    /// Where custom city files go: <c>user://maps</c> (Godot's per-app user data folder; the real path is shown on the New Game settings
+    /// screen and in docs/city-files.md), unless <see cref="CustomMapsFolderVariable"/> names another folder.
+    /// </summary>
+    public static string CustomMapsFolder
+    {
+        get
+        {
+            string over = Godot.OS.GetEnvironment(CustomMapsFolderVariable);
+            return string.IsNullOrWhiteSpace(over) ? "user://maps" : over;
+        }
+    }
+
+    /// <summary>The real file system path of <see cref="CustomMapsFolder"/> (what a person types into a file manager or adb).</summary>
+    public static string CustomMapsFolderPath => Godot.ProjectSettings.GlobalizePath(CustomMapsFolder);
+
+    /// <summary>Where "Export maps" writes: the "exports" folder inside <see cref="CustomMapsFolder"/>. Never read back as a map.</summary>
+    public static string ExportFolder => CustomMapsFolder + "/exports";
+
+    static MapCatalogue LoadMaps()
+    {
+        var files = new List<(string, string)>();
+        var unreadable = new List<(string, string)>();
+        try
+        {
+            Godot.DirAccess.MakeDirRecursiveAbsolute(Godot.ProjectSettings.GlobalizePath(CustomMapsFolder));   // so the folder exists for a person to find
+            foreach (var name in Godot.DirAccess.GetFilesAt(CustomMapsFolder))
+            {
+                if (!MapCatalogue.IsMapFile(name)) continue;   // not .json, or a name starting with "_"
+                try
+                {
+                    using var file = Godot.FileAccess.Open(CustomMapsFolder + "/" + name, Godot.FileAccess.ModeFlags.Read);
+                    if (file == null) { unreadable.Add((name, "The file could not be opened.")); continue; }
+                    if (file.GetLength() > CityFile.MaxFileChars * 4L) { unreadable.Add((name, $"$: The file is too large (the limit is {CityFile.MaxFileChars:N0} characters).")); continue; }
+                    files.Add((name, file.GetAsText()));
+                }
+                catch (Exception e)
+                {
+                    unreadable.Add((name, "The file could not be read: " + e.Message));
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            Godot.GD.PushWarning("Custom maps folder could not be read: " + e.Message);
+        }
+        try
+        {
+            return BuiltInMaps.WithCustomMaps(files, unreadable);
+        }
+        catch (Exception e)
+        {
+            Godot.GD.PushError("Custom maps ignored: " + e.Message);   // a bad file must never stop the game
+            return BuiltInMaps;
+        }
+    }
+
+    /// <summary>
+    /// Writes every built-in map as a city file to <c>&lt;exports folder&gt;/&lt;id&gt;.json</c> and returns the real paths written
+    /// (docs/city-files.md). Throws <see cref="InvalidOperationException"/> with the reason when the folder or a file cannot be written.
+    /// </summary>
+    public static IReadOnlyList<string> ExportBuiltInMaps()
+    {
+        var written = new List<string>();
+        var err = Godot.DirAccess.MakeDirRecursiveAbsolute(Godot.ProjectSettings.GlobalizePath(ExportFolder));
+        if (err != Godot.Error.Ok) throw new InvalidOperationException($"Cannot create {Godot.ProjectSettings.GlobalizePath(ExportFolder)}: {err}.");
+        foreach (var info in BuiltInMaps.Maps)
+        {
+            string path = ExportFolder + "/" + info.Id + ".json";
+            using var file = Godot.FileAccess.Open(path, Godot.FileAccess.ModeFlags.Write)
+                ?? throw new InvalidOperationException($"Cannot write {Godot.ProjectSettings.GlobalizePath(path)}: {Godot.FileAccess.GetOpenError()}.");
+            file.StoreString(CityFile.ToJson(BuiltInMaps.Load(info.Id), info.Id));
+            written.Add(Godot.ProjectSettings.GlobalizePath(path));
+        }
+        return written;
     }
 
     /// <summary>The default map (see <see cref="MapCatalogue.DefaultMapId"/>), the city the legacy MOCK start and the screens use.</summary>
