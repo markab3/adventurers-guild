@@ -42,7 +42,7 @@ Raised by the owner statements in [missions.md](../features/missions.md), [city-
 Owner has stated (see [victory-and-rivals.md](../features/victory-and-rivals.md)): other guilds exist, the computer plays them, win by destroying all other guilds or controlling all districts, lose with no characters or no holdings. Not decided:
 
 - Number and names of rival guilds
-- How the computer plays them (AI behaviour)
+- How the computer plays them (AI behaviour); update 2026-12-30: only the Income strategy is specified, see item 1p
 - What "destroy" a guild means; what counts as a holding
 - Grace period or warning before losing
 - The no-holdings lose condition: holdings (buildings) are not modelled, so only the no-characters half is built (2026-12-29, REQ-019)
@@ -263,6 +263,24 @@ Owner statement (2026-12-30, verbatim in [constabulary.md](../features/constabul
 - Whether it plays by the same mission resolution rules ([mission-resolution.md](../features/mission-resolution.md))
 - Whether it is one body for the whole city or one per district
 - How Bribe Guards ("getting local constabulary on your side") and Patrol relate to it
+
+## 1p. Rival goals and the computer player
+
+Owner statement (2026-12-30, verbatim in [rival-ai.md](../features/rival-ai.md)): rivals get a random goal (Territory, Domination, Income, Influence), not revealed to the player; they keep all characters busy, prioritizing missions that further their goal; only Income is implemented for now. Docs only, nothing built. All interpretations in [rival-ai.md](../features/rival-ai.md) are chosen. Not decided:
+
+- The Territory, Domination and Influence strategies (until then they use the Income strategy as a placeholder)
+- How Domination eliminates guilds (which missions, when a guild counts as eliminated)
+- Influence needs the deferred city government mechanic ("Put government control off for now")
+- Rival wages and hiring (rival characters are never dropped for pay; no recruits)
+- Rival infamy (chosen: rivals have none)
+- Rival intel (chosen: rivals know the whole map)
+- Notifications to the player about rival actions (chosen: none; Tail Agent and Patrol detection not built)
+- How many missions a rival can run at once (chosen: as many as it has available characters)
+- Whether rivals can run Establish missions (chosen: not in this version)
+- Rival elimination effects (chosen: zero characters means it stops acting, its control stays)
+- The win condition (destroy all other guilds, control all districts) is not built
+- Whether the player should earn the MOCK district incomes (chosen: yes), and the real income amounts (all MOCK except Docks 30)
+- Whether the zero-sum control contest and the amounts of the four control missions are right (MOCK)
 
 ## Deferred
 

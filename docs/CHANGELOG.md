@@ -1,5 +1,11 @@
 # Changelog
 
+## Rival goals and the computer player recorded (2026-12-30)
+
+Card "Record rival goals and the computer player in the spec". Docs only, nothing built. Owner statement (2026-12-30), verbatim in new `docs/features/rival-ai.md` and `victory-and-rivals.md`: rivals get a random goal (Territory, Domination, Income, Influence), not revealed to the player, keep all characters busy, and only Income is implemented for now. New REQ-041 to REQ-044 (owner-stated rules only).
+
+Chosen, owner may change (never owner statements): goals drawn from the seeded stream; Territory, Domination and Influence use the Income strategy as a placeholder; rivals have gold, no wages or hiring, no infamy, know the whole map; they use the player's mission rules; holding = control at or above the threshold and the highest; zero-sum control with MOCK gains on success (Bribe Guards +10, Patrol +5, Blackmail +10, Assassinate Official +10); MOCK district income table (Docks 30 owner-stated) paid to every holder, **the player included**; an eliminated rival (zero characters) stops acting. Updated city-map.md, missions.md, section-types-and-yields.md, guild-finances.md, data-model.md, open-questions.md (new item 1p), status.md, AGENTS.md map, features README.
+
 ## Constabulary recorded (2026-12-30)
 
 Card "Record the constabulary in the spec". Docs only, nothing built. Owner statement (2026-12-30), verbatim in new `docs/features/constabulary.md`: "Constabulary works like a rival guild but without territory. It will take actions like stepping up patrols in districts or rooting out your holdings." The file separates what is stated from what is implied (owner to confirm) and TBD. Linked from victory-and-rivals.md (new section; win condition text unchanged), infamy.md and missions.md. Open questions: item 1o in open-questions.md. AGENTS.md map and features README updated.

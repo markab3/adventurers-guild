@@ -189,6 +189,19 @@ Interpretations, all **chosen, owner may change** (detail and arithmetic in [mis
 - Infamy: every failed mission whose outcome is not Clean Getaway adds exactly 1 infamy, once per failed mission (not per affected character); successes add 0; infamy is capped at 10 (owner: "Infamy cap at 10."); no other effect of infamy is defined, so none is built ([infamy.md](infamy.md); open question: what infamy does).
 - Scry in the Academy and Temple only supersedes the earlier chosen rule that Scry is offered everywhere.
 
+## Control gained on success (specified 2026-12-30; MOCK, chosen, owner may change; docs ahead of code)
+
+The owner said Bribe Guards, Patrol, Blackmail and Assassinate Official increase control (Assassinate Official with the owner's own question mark) and gave no amounts. So that the control contest and the rival income strategy ([rival-ai.md](rival-ai.md)) can work, each of these missions adds control for the mission's guild in the mission's district on SUCCESS, by a MOCK amount in `mock_missions.json`:
+
+| Mission | Control gained on success (MOCK) |
+|---|---|
+| Bribe Guards | +10 |
+| Patrol | +5 |
+| Blackmail | +10 |
+| Assassinate Official | +10 |
+
+The gain is taken from the other guilds' control in that district (highest first, floor 0), so the total never exceeds 100 ([city-map.md](city-map.md)). A failed mission gains nothing. Fight Broke Out still lowers the mission guild's control. The same rules apply to the player and to rival guilds. Whether Assassinate Official really raises control stays an open question (the owner's question mark).
+
 ## Requirements Satisfied
 
 REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel), REQ-027 to REQ-039 (success chance, infamy on failure, failure outcomes, Scry and Establish districts; [mission-resolution.md](mission-resolution.md))
@@ -262,7 +275,8 @@ Not decided by the owner; do not invent answers. Full list in [open-questions.md
 - Game clock speed, month length and month rollover (see [game-clock.md](game-clock.md), [open-questions.md](../notes/open-questions.md) item 1g)
 - Numeric rules, including what "high" and "very high" mean
 - Per-mission team size and which missions accept extra characters
-- Whether Assassinate Official raises control (owner's question mark)
+- Whether Assassinate Official raises control (owner's question mark; the +10 above is a MOCK reading so rivals can use it)
+- The real control amounts of the four control missions (the table above is MOCK)
 - What Scry needs (a magic skill?)
 - How Tail Agent notifies the player
 - What contraband items exist and what Make Contact with Supplier unlocks

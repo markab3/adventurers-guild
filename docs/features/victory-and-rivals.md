@@ -26,11 +26,24 @@ Owner statement (2026-12-29), the no-characters half, verbatim:
 
 - Other guilds exist and compete with the player's guild for control of the whole city.
 - The other guilds are played by the computer.
-- Start (owner, 2026-12-29, statement below; built): the player plus the three existing MOCK rival guilds (Crimson Hand, Silver Serpents, Iron Syndicate; "The number of enemy guilds is fine"). Every guild starts the same way: four level 1 characters, one territory (a random district, never shared) and one holding, its headquarters in that territory. Rival gold is not modelled. See [new-game.md](new-game.md).
+- Start (owner, 2026-12-29, statement below; built): the player plus the three existing MOCK rival guilds (Crimson Hand, Silver Serpents, Iron Syndicate; "The number of enemy guilds is fine"). Every guild starts the same way: four level 1 characters, one territory (a random district, never shared) and one holding, its headquarters in that territory. Rival gold is not modelled yet (specified 2026-12-30, [rival-ai.md](rival-ai.md)). See [new-game.md](new-game.md).
 - The player only sees who holds a district once they have intel there (chosen: level 1); see [city-map.md](city-map.md).
 - The number of enemy guilds is a New Game setting (owner, 2026-12-29, later, [new-game.md](new-game.md); chosen range 1 to 5, default 3, with two more MOCK rivals, Ashen Lanterns and Gilded Knives). Enemy guilds can lower your intel in a district by performing "those particular missions" (owner): which missions and how much is TBD; Core `WorldState.LowerIntel` exists, nothing calls it.
-- Rivals do not act yet: their territories do not change. How the computer plays them (AI behaviour): TBD. Whether rivals have holdings other than a headquarters: TBD.
+- Rivals do not act yet: their territories do not change (the owner's rival goals of 2026-12-30, below and in [rival-ai.md](rival-ai.md), are recorded, not built). Whether rivals have holdings other than a headquarters: TBD.
 - The owner's missions refer to enemy holdings, agents and missions in districts (Root Out Enemy Holding, Call in Hit, Patrol, Tail Agent; see [missions.md](missions.md)). The owner did not describe how rivals hold districts beyond that.
+
+## Rival goals (owner statement 2026-12-30, verbatim)
+
+> "Rivals should have a randomly assigned goal - Territory - seeking to win by maximizing number of controlled districts
+> Domination - eliminate other guilds
+> Income - maximum income
+> Influence - gain influence with city government
+>
+> Goal is not revealed to the player
+>
+> Rivals should seek to make sure all characters are busy at all times, prioritizing missions that further their goal. Just implement income for now - computer player attempts to control territories for the maximum income"
+
+Docs ahead of code, nothing built. The interpretations (goal storage, never shown, only Income implemented with the other goals using it as a placeholder, rivals always busy, same mission rules, rival gold and income, zero-sum control, elimination) are all **chosen, owner may change** and are listed in [rival-ai.md](rival-ai.md). The Influence goal has no behaviour: government control is deferred ("Put government control off for now") and there is no city government mechanic. The win condition text below is unchanged; the win condition is not built.
 
 ## Constabulary (2026-12-30)
 
@@ -83,7 +96,7 @@ It is DEFERRED and is not an active win condition. Nothing about government cont
 
 ## Requirements Satisfied
 
-REQ-004, REQ-006, REQ-019 (no-characters lose condition), REQ-020, REQ-022 (start and intel, via [new-game.md](new-game.md))
+REQ-004, REQ-006, REQ-019 (no-characters lose condition), REQ-020, REQ-022 (start and intel, via [new-game.md](new-game.md)), REQ-041 to REQ-044 (rival goals and the computer player, [rival-ai.md](rival-ai.md))
 
 ## Data
 
@@ -98,7 +111,7 @@ TBD
 Not decided by the owner; do not invent answers (see also [open-questions.md](../notes/open-questions.md)):
 
 - Number and names of rival guilds
-- How the computer plays them (AI behaviour)
+- How the computer plays them: only the Income strategy is specified ([rival-ai.md](rival-ai.md)); the Territory, Domination and Influence strategies are TBD
 - What it means to "destroy" a guild
 - Grace period or warning before a lose condition triggers
 - The no-holdings lose condition (holdings are not modelled yet)

@@ -136,6 +136,18 @@ REQ-039: Every failed mission whose outcome is not Clean Getaway adds 1 to the g
 REQ-040: The guild's infamy has a maximum of 10 (owner, 2026-12-30, verbatim: "Infamy cap at 10."). Infamy never goes above 10; a failure at 10 adds nothing. The status bar draws ten pips. What infamy does at any value is not stated and not built. See [infamy.md](../features/infamy.md), [mission-resolution.md](../features/mission-resolution.md).
   *Testable when:* `GuildState.InfamyMax` is 10; from infamy 0, ten failures other than Clean Getaway give infamy 10 and an eleventh leaves it at 10 (result change 0); the status bar shows ten pips and none is clipped or overlaps the date, gold or wages at 360 and 390 px wide.
 
+REQ-041: Each rival guild is assigned one of the four goals Territory, Domination, Income and Influence at random (owner, 2026-12-30: "Rivals should have a randomly assigned goal"). Readings chosen, owner may change: drawn at New Game from the seeded stream, uniform, repeats allowed, saved with the world. See [rival-ai.md](../features/rival-ai.md).
+  *Testable when:* every rival guild of a new world has exactly one of the four goals; the same seed gives the same goals; across many seeds all four goals occur.
+
+REQ-042: A rival's goal is not revealed to the player (owner, 2026-12-30: "Goal is not revealed to the player"). Reading chosen, owner may change: it is not shown on the map, the action pane, any card or message or the New Game settings; it shows only in the DEBUG panel (debug builds) and in test output. See [rival-ai.md](../features/rival-ai.md).
+  *Testable when:* no text built for the map, action pane, result cards or New Game settings contains a rival's goal; in a release build no control shows it.
+
+REQ-043: Rivals seek to make sure all their characters are busy at all times, prioritizing missions that further their goal (owner, 2026-12-30). Readings chosen, owner may change: each game day a rival tries to start a mission for every Available character; missions that raise control in its income target come first; any other legal mission is the fallback; the missions obey the same rules as the player's. See [rival-ai.md](../features/rival-ai.md).
+  *Testable when:* in a seeded world, after a game day no Available rival character remains while a legal mission could have been started for it; no rival mission breaks a rule the player's missions obey (skills, team size, district availability, locks).
+
+REQ-044: With the Income goal the computer player tries to control territories for the maximum income (owner, 2026-12-30: "computer player attempts to control territories for the maximum income"; only Income is implemented for now). Readings chosen, owner may change: it targets the district with the best monthly income divided by the control still needed, and the other goals use this strategy as a placeholder. District incomes are MOCK ([section-types-and-yields.md](../features/section-types-and-yields.md)). See [rival-ai.md](../features/rival-ai.md).
+  *Testable when:* in a seeded world a rival with the Income goal sends control missions to the highest scoring reachable district; the same seed and player actions give the same result.
+
 ## Non-Functional Requirements
 
 TBD

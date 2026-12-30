@@ -232,6 +232,22 @@ Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game st
 
 In the game, `MissionPlay.World` holds the world (MOCK seed `MockData.WorldSeed` until the wiring card) and `MissionPlay.ViewOf(district)` builds what the map and action pane draw. The old per-district MOCK table, the MOCK buildings and the inventory data are removed from `MockData`.
 
+### Rival guild state and district income (specified 2026-12-30; chosen, owner may change; MOCK numbers; docs ahead of code)
+
+Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md)): rivals have a randomly assigned goal, not revealed to the player. Field names and shapes below are chosen.
+
+| Entity / field | Meaning |
+|---|---|
+| `RivalGoal` | Enum `Territory`, `Domination`, `Income`, `Influence` |
+| `GuildRecord.Goal` | Rival guilds only (null for the player). Drawn at New Game from the seeded stream, uniform, repeats allowed; saved with the world; never shown to the player (DEBUG panel and test output only) |
+| `GuildRecord.Gold` | Rival gold (int, never negative), starting at `StartingGold`; the player's gold stays in `GuildState`. Rival wages and hiring are not modelled |
+| `GuildRecord.IsEliminated` | True when the guild has zero characters; it stops acting; its control stays |
+| `WorldState.Holder(districtId)` | The guild whose control there is at or above `ControlThreshold` and the highest, or none |
+| `WorldState.GainControl(guildId, districtId, amount)` | Adds control for the guild and takes the same amount from the other guilds, highest first, floor 0; total never above `ControlMax` |
+| `DistrictIncomeTable` | Data file by district type (monthly gold, MOCK; Docks 30 owner-stated; table in [section-types-and-yields.md](../features/section-types-and-yields.md)); applied at month end to every holder |
+| `Mission.ControlGain` | MOCK control added on success (Bribe Guards 10, Patrol 5, Blackmail 10, Assassinate Official 10; others 0), in `mock_missions.json` |
+| Rival AI | One decision pass per game day per rival using the injected seeded `Random`; the Income strategy is used for every goal until the others are designed |
+
 ## Persistence and Save Format
 
 TBD
