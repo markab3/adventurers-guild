@@ -1,5 +1,15 @@
 # Changelog
 
+## Infamy cap raised to 10 (2026-12-30)
+
+Card "Raise the infamy cap to 10". Owner statement (2026-12-30), verbatim in `docs/features/infamy.md` and `mission-resolution.md`: "Infamy cap at 10." New REQ-040.
+
+- **Core:** `GuildState.InfamyMax` is 10 (was the MOCK 6); the MOCK comment is gone. Failures other than Clean Getaway still add 1; ten failures reach 10 and the eleventh adds nothing. The result card "Infamy +1" is unchanged.
+- **Status bar:** pips = `InfamyMax` = 10. Pips are 4 px wide (were 6) with no gap (was 1 px): 40 px for ten, the six old ones took 41. With the longest date the row needs 336 px (the bar fits 360). Display only, so the 44 px rule does not apply.
+- **Tests:** xUnit `TenFailures_ReachTheCapOfTen_TheEleventhAddsNothing`, `InfamyTests` expect 10; `main_ui_layout.gd` MUI-10 and `game_clock.gd` GC-14 expect 10 pips; new MUI-17 checks fit and no clipping at 390x844, 360x640 and 1080x2340.
+- **Docs:** infamy.md, mission-resolution.md, missions.md, main-ui.md, frontend.md, data-model.md, requirements (REQ-005, REQ-039, REQ-040), status.md, open-questions.md (what infamy does at high values is still open), integration test docs.
+- Not tested on a device.
+
 ## Mission rules in the UI (2026-12-30)
 
 Card "Mission rules in the UI: chance breakdown, outcomes, holdings". Shows the rules of [mission-resolution.md](features/mission-resolution.md) in the UI; layout and wording are chosen, owner may change; all numbers stay MOCK. Based on `agms2core` (PR #54), which had not merged into `hermes` when the card ran.

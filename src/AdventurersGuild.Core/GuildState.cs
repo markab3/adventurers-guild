@@ -65,8 +65,8 @@ public sealed class GuildState
     /// <summary>The guild's gold, 0 or more.</summary>
     public int Gold { get; private set; }
 
-    /// <summary>MOCK top of the infamy scale: the status bar's existing six pips. The owner has not stated a scale.</summary>
-    public const int InfamyMax = 6;
+    /// <summary>Top of the infamy scale: 10 (owner statement 2026-12-30: "Infamy cap at 10."). The status bar draws this many pips.</summary>
+    public const int InfamyMax = 10;
 
     /// <summary>
     /// The guild's infamy, 0 to <see cref="InfamyMax"/>. Starts at 0 (owner statement 2026-12-30, docs/features/infamy.md).

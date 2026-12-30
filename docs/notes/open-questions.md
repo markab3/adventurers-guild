@@ -35,7 +35,7 @@ Raised by the owner statements in [missions.md](../features/missions.md), [city-
 - Per mission: single agent or team, team size, whether extra characters are allowed and their effect on success rate or yield
 - What Scry needs (a magic skill?)
 - How Tail Agent notifications work
-- Infamy: how it rises and falls (nothing changes it yet; Core has `GuildState.ChangeInfamy` for it), the scale (chosen MOCK: 0 to 6 pips; the owner stated only the start, 0: "Infamy starts at 0 for a new game."), how much harder missions get, what the authorities do
+- Infamy: how it rises and falls (nothing changes it yet; Core has `GuildState.ChangeInfamy` for it), what it does at high values (the owner stated the start, 0: "Infamy starts at 0 for a new game.", and the cap, 10: "Infamy cap at 10."; nothing says what happens at 10 or at any value in between), how much harder missions get, what the authorities do
 
 ## 1b. Rival guilds, win and lose
 
@@ -233,7 +233,7 @@ Owner statements of 2026-12-30 (verbatim in [missions.md](../features/missions.m
 
 - **The cap on the chance.** The owner gave none; the result is clamped to 0 to 100 (chosen). The old MOCK cap 0.95 is replaced.
 - **Control, intel and infamy and the chance.** The earlier owner statements (2026-12-25: higher control and intel improve the chance, infamy makes missions harder) are NOT in the 2026-12-30 formula; none is implemented in it and no term was added. Does the formula stay as it is, or do those terms still apply, and how much?
-- **What infamy does.** The owner now says failures other than Clean Getaway add 1 (reading chosen: once per failed mission, successes add 0, capped at the MOCK maximum 6). Not stated: the scale, what lowers it, how much harder missions get, what the authorities do ([infamy.md](../features/infamy.md)).
+- **What infamy does.** The owner now says failures other than Clean Getaway add 1 (reading chosen: once per failed mission, successes add 0, capped at 10, owner: "Infamy cap at 10."). Not stated: what infamy does at high values or at the cap of 10, what lowers it, how much harder missions get, what the authorities do ([infamy.md](../features/infamy.md)).
 - **What Close Call and Fight Broke Out do exactly.** Chosen: Close Call has no lasting effect (a result message only); Fight Broke Out makes the district lose control (the existing MOCK amount).
 - **Who is hit among several participants** for Captured, Wounded and Killed. Chosen: one random participant.
 - **The real band numbers per mission.** The table in [mission-resolution.md](../features/mission-resolution.md) is MOCK; the owner gave none. Also the score roll (a whole number 0 to 100) and "first band whose upper bound is at or above the score" are chosen.
