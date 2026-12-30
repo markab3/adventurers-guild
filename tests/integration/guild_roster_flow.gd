@@ -10,7 +10,7 @@
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
-const DATA := "res://data/maps/old_city.json"
+const DATA := "res://data/maps/tor_caelis.json"
 var failures := 0
 
 func check(id: String, ok: bool, detail: String) -> void:

@@ -11,7 +11,7 @@
 # with random skills, a level of intel needed to know whether a rival controls a district.
 extends SceneTree
 
-const DATA := "res://data/maps/old_city.json"
+const DATA := "res://data/maps/tor_caelis.json"
 var failures := 0
 var districts := {}
 

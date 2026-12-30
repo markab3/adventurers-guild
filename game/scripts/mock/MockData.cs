@@ -21,13 +21,13 @@ public static class MockData
 
     // ---- City map (MOCK) ----
     // District geometry lives in the map files of game/data/maps/ (also MOCK, see docs/design/data-model.md).
-    // Everything below keys on the district ids of the default map, "Old City".
+    // Everything below keys on the district ids of the default map, "Tor-Caelis".
 
     /// <summary>MOCK: the folder of map files; every "*.json" in it is a selectable map (file name = map id).</summary>
     public const string MapsFolder = "res://data/maps";
 
     /// <summary>MOCK: where the default map's geometry file lives (the only map for now).</summary>
-    public const string DistrictFile = MapsFolder + "/old_city.json";
+    public const string DistrictFile = MapsFolder + "/tor_caelis.json";
 
     /// <summary>MOCK: the player's colour on the map.</summary>
     public const string PlayerColor = "8e44c9";
@@ -257,7 +257,7 @@ public static class MockData
 
     /// <summary>MOCK: Sela starts the game already on this mission, in the district below (stands in for the old "Away" mockup row).</summary>
     public const string StartMissionId = "burglary";
-    public const string StartMissionDistrictId = "noble_quarter";
+    public const string StartMissionDistrictId = "pearl";
     public const string StartMissionCharacterId = "sela";
 
     /// <summary>MOCK: Jory starts the game wounded for this many game days (stands in for the old "recovers next month" mockup row).</summary>
