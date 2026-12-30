@@ -28,7 +28,7 @@ public sealed record MonthEndResult(
 /// Month end (owner statement 2026-12-29, docs/features/guild-finances.md). A month ends when the game date moves from the
 /// last day of a calendar month to the first day of the next (chosen, owner may change). <see cref="OnDayAdvanced"/> detects
 /// that, once per month and in order even if several days arrive at once, and runs <see cref="PayMonth"/>.
-/// <para>PayMonth: first the district rewards are credited (Docks gold, owner-stated; <see cref="DistrictRewardTable"/>), then
+/// <para>PayMonth: first the district rewards (Slums recruits) and the district income (<see cref="DistrictIncomeTable"/>: Docks 30, Market 25 ...) are credited to the player, and the income to every rival, then
 /// total = sum of wages. While gold &lt; total and the roster is not empty, one character is picked uniformly
 /// at random with the injected <see cref="Random"/> (<c>Next(rosterCount)</c> over the roster order), removed (also from an
 /// active mission through the runner), and the total is recomputed. Then the remaining total is deducted.
@@ -41,12 +41,15 @@ public sealed class MonthEnd
     readonly MissionRunner? _runner;
     readonly WorldState? _world;
     readonly DistrictRewardTable? _rewards;
+    readonly DistrictIncomeTable? _income;
     GameDate _previous;
 
     /// <param name="world">With <paramref name="rewards"/>, the world whose player control decides the district rewards. Both null: no rewards (wages only).</param>
+    /// <param name="income">With <paramref name="world"/>, the district income table: every guild's held districts pay gold at month end (the player's appear on the month-end card, the rivals' are never reported). Null: no income.</param>
     public MonthEnd(GuildState guild, Random rng, GameDate start, MissionRunner? runner = null,
-        WorldState? world = null, DistrictRewardTable? rewards = null)
+        WorldState? world = null, DistrictRewardTable? rewards = null, DistrictIncomeTable? income = null)
     {
+        _income = income;
         _guild = guild ?? throw new ArgumentNullException(nameof(guild));
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
         _runner = runner;
@@ -89,7 +92,17 @@ public sealed class MonthEnd
     {
         int goldBefore = _guild.Gold;
         // Rewards first (chosen, owner may change), so the Docks gold can help pay the wages.
-        IReadOnlyList<DistrictReward> earned = _world != null && _rewards != null ? _rewards.EarnedBy(_world) : Array.Empty<DistrictReward>();
+        var earned = (_world != null && _rewards != null ? _rewards.EarnedBy(_world) : Array.Empty<DistrictReward>()).ToList();
+        if (_world != null && _income != null)
+        {
+            // District income (Docks 30, Market 25, ...): the player's lines join the card's list; every rival is credited too, unreported.
+            earned.AddRange(_income.EarnedBy(_world, _world.Player.Id).Select(i => new DistrictReward(i.DistrictId, i.Label, i.Gold, 0)));
+            foreach (var rival in _world.Rivals)
+            {
+                int gold = _income.EarnedBy(_world, rival.Id).Sum(i => i.Gold);
+                if (gold > 0 && rival.State != null) rival.State.AddGold(gold);
+            }
+        }
         int rewardGold = earned.Sum(r => r.Gold);
         if (rewardGold > 0) _guild.AddGold(rewardGold);
         int due = _guild.TotalMonthlyWages;

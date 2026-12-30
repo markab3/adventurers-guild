@@ -217,7 +217,7 @@ public class NewGameGeneratorTests
         var g = WorldFixtures.Generate(9);
         Assert.Equal(1240, g.World.Player.State!.Gold);
         Assert.Equal(4, g.Hires.Count);   // 3 base + 1 extra, as the settings ask
-        Assert.All(g.World.Rivals, r => Assert.Null(r.State));
+        Assert.All(g.World.Rivals, r => Assert.Equal(1240, r.State!.Gold));   // rivals start with the same gold (rival world rules)
     }
 
     [Fact]

@@ -748,7 +748,7 @@ public class EstablishMissionTests
         runner.Advance(GameDate.Start.AddDays(Safehouse.DurationDays));
         Assert.Equal(before, rival.Holdings);   // rivals do not run missions: nothing of theirs changes
         Assert.Equal(2, world.Player.Holdings.Count);
-        Assert.Null(rival.State);
+        Assert.NotNull(rival.State);   // rivals now have gold and a roster of their own (card: rival world rules)
     }
 
     [Fact]

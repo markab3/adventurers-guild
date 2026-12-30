@@ -13,9 +13,9 @@ namespace AdventurersGuild.Core;
 public sealed record DistrictReward(string DistrictId, string Label, int Gold, int ExtraRecruits);
 
 /// <summary>
-/// The per-district monthly reward table. DATA, not code: <c>Data/district_rewards.json</c> (embedded). Owner statements
+/// The per-district monthly reward table (recruits). DATA, not code: <c>Data/district_rewards.json</c> (embedded). Owner statements
 /// (2026-12-29): the slums give 2 additional recruits per month, the docks 30 gold a month. No other district has an entry.
-/// Control means the player's control at or above <see cref="WorldSettings.ControlThreshold"/>.
+/// Control means the player holds the district (<see cref="WorldState.HolderOf"/>). The docks gold is in <see cref="DistrictIncomeTable"/> now.
 /// </summary>
 public sealed class DistrictRewardTable
 {
@@ -73,7 +73,7 @@ public sealed class DistrictRewardTable
     {
         ArgumentNullException.ThrowIfNull(world);
         return Rewards.Where(r => world.Map.Find(r.DistrictId) != null
-            && world.ControlOf(world.Player.Id, r.DistrictId) >= world.Settings.ControlThreshold).ToList();
+            && world.HolderOf(r.DistrictId)?.Id == world.Player.Id).ToList();
     }
 }
 

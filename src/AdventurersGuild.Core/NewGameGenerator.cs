@@ -57,7 +57,7 @@ public sealed class NewGameGenerator
             var members = MakeCharacters(rng, def.Id, usedPortraits, usedNames);
             records.Add(isPlayer
                 ? new GuildRecord(def, true, Array.Empty<GuildMember>(), new GuildState(_settings.StartingGold, members))
-                : new GuildRecord(def, false, members));
+                : new GuildRecord(def, false, members, null, null, _settings.StartingGold));   // rivals start with the same gold as the player
         }
 
         var world = new WorldState(map, _content.World, records, _settings.Seed, GameDate.Start);
@@ -71,6 +71,12 @@ public sealed class NewGameGenerator
         // Fresh candidates, avoiding every starting character's portrait and name.
         var hires = HireGenerator.Generate(rng.Next(), _content.Pool, _content.ExtraHireCount, _content.ExtraHireSource,
             _content.BaseHireSource, usedPortraits, usedNames);
+
+        // Rival goals (owner 2026-12-30), drawn LAST so the characters, territories and hires of a seed are unchanged by them:
+        // uniform over the four goals, one draw per rival in guild order, repeats allowed. Never shown to the player.
+        var goals = Enum.GetValues<RivalGoal>();
+        foreach (var rival in records.Where(r => !r.IsPlayer))
+            rival.Goal = goals[rng.Next(goals.Length)];
         return new NewGame(world, hires);
     }
 

@@ -285,6 +285,8 @@ func _initialize() -> void:
 				if not seen_control:
 					check("MP-09", lost == 5, "control lost on failure: '%s' (MOCK 5)" % l)
 				seen_control = true
+		if lines[0] == "Patrol: success":
+			control = min(100, control + 5)   # the control missions now really gain control (MOCK Patrol +5, card: rival world rules)
 		var expect_ctl := "Control %d  (%s)" % [control, "territory" if control >= 50 else "below threshold"]
 		if ctl_text != expect_ctl:
 			check("MP-09", false, "attempt %d: district panel says '%s', expected '%s'" % [attempts, ctl_text, expect_ctl])

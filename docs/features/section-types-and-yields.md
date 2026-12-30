@@ -106,7 +106,7 @@ Built 2026-12-29, only the two rewards the owner stated (chosen details, owner m
 
 The rewards are data: a per-district table, `src/AdventurersGuild.Core/Data/district_rewards.json` (embedded; Core `DistrictRewardTable`). It is a Core data file rather than a field in the map file because the map file holds geometry and decoration only, and the numbers are game rules. Each entry: `districtId` (an id of `game/data/maps/tor_caelis.json`), `label` (the name on the month-end card and the source tag of the extra candidates), `gold`, `extraRecruits`. Two entries: `slums` with `extraRecruits` 2 and `docks` with `gold` 30. A unit test checks that every id exists in the shipped map. See also [data-model.md](../design/data-model.md).
 
-## District income (specified 2026-12-30; MOCK except Docks; chosen, owner may change; docs ahead of code)
+## District income (built 2026-12-30, card "Rival world rules"; MOCK except Docks; chosen, owner may change)
 
 Owner-stated: "money for the market" (2026-12-25) and "If you hold the docks you get 30 gold a month" (2026-12-29). Every other amount is MOCK, in a per-district monthly gold income table (data file), by district type. The rival income strategy ([rival-ai.md](rival-ai.md)) needs a value per district, so the table gives one:
 
@@ -131,7 +131,7 @@ Owner-stated: "money for the market" (2026-12-25) and "If you hold the docks you
 | Slums | 0 | gives recruits instead (owner-stated, 2 per month), not gold |
 
 - **Who earns it.** Applied at month end to EVERY guild that holds the district (holding: control at or above the threshold and the highest there, [city-map.md](city-map.md)), rivals and the player alike. **So the player also earns these MOCK incomes** (new, flagged for the owner: [open-questions.md](../notes/open-questions.md) item 1p; the owner may change or zero the table).
-- Docks 30 gold and Slums 2 recruits (built 2026-12-29) stay as they are; the table repeats them, and the Docks pay 30 once, not twice (chosen).
+- Docks 30 gold and Slums 2 recruits (built 2026-12-29) stay as they are; the table repeats them, and the Docks pay 30 once, not twice (chosen). Built that way: the Docks 30 comes ONLY from `Data/district_income.json` now (the separate Docks entry of `district_rewards.json` is removed, which keeps only the Slums recruits), and the month-end card lists it as before ("Docks: +30 gold"). The data file also carries a Museum entry of 0 (a legal district type with no district in the shipped map and no stated amount) and the `pearl` override of 40.
 
 ## Edge Cases
 

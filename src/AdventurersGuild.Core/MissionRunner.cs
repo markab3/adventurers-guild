@@ -34,7 +34,7 @@ public sealed record MissionResult(
     bool Success, int Chance, double Roll,
     int GoldGained, FailureOutcome? Outcome, int Score, bool SafehouseApplied, int ControlLost, int InfamyChange,
     ParticipantResult? Affected, IReadOnlyList<ParticipantResult> Participants, string Summary,
-    string? HoldingAdded = null);
+    string? HoldingAdded = null, int ControlGained = 0);
 
 /// <summary>
 /// Runs missions on the game clock. Driven by <see cref="Advance"/> (called on each <see cref="GameClock.DayAdvanced"/>,
@@ -55,6 +55,7 @@ public sealed class MissionRunner
     readonly List<ActiveMission> _active = new();
     readonly List<MissionAgent> _recovering = new();
     readonly Dictionary<string, int> _controlLost = new(StringComparer.Ordinal);
+    readonly string? _guildId;
 
     /// <summary>Id of the Gather Intel mission in the catalogue: a success raises the player's intel in its district.</summary>
     public const string GatherIntelMissionId = "gather_intel";
@@ -69,9 +70,15 @@ public sealed class MissionRunner
     /// </summary>
     public WorldState? World { get; set; }
 
-    public MissionRunner(MissionSettings settings, Random rng, GuildState guild, WorldState? world = null)
+    /// <param name="guildId">
+    /// The guild this runner runs missions for: the player (the default) or a rival, by guild id. Its gold, roster, holdings and
+    /// control are those of that guild; <paramref name="guild"/> must be that guild's <see cref="GuildState"/>. Infamy changes
+    /// only for the player. One runner per guild.
+    /// </param>
+    public MissionRunner(MissionSettings settings, Random rng, GuildState guild, WorldState? world = null, string? guildId = null)
     {
         World = world;
+        _guildId = guildId;
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
         Guild = guild ?? throw new ArgumentNullException(nameof(guild));
@@ -133,10 +140,17 @@ public sealed class MissionRunner
     /// <summary>Infamy a failed mission adds unless the outcome is Clean Getaway (owner 2026-12-30: "add 1 to infamy"; once per mission is chosen).</summary>
     public const int InfamyPerFailure = 1;
 
-    /// <summary>The player's guild record in <see cref="World"/>, or null when there is no world.</summary>
-    GuildRecord? PlayerRecord => World?.Player;
+    /// <summary>The id of the guild this runner plays for: the one given at construction, else the player's; null without a world and an id.</summary>
+    public string? GuildId => _guildId ?? World?.Player.Id;
 
-    bool PlayerHas(string kind, string districtId) => PlayerRecord?.HasHolding(kind, districtId) == true;
+    /// <summary>This runner's guild record in <see cref="World"/>, or null when there is no world.</summary>
+    GuildRecord? OwnRecord => World?.FindGuild(GuildId);
+
+    /// <summary>True unless this runner plays for a known rival: infamy is the player's (owner: "your organization").</summary>
+    bool IsPlayerGuild => OwnRecord is not { IsPlayer: false };
+
+    /// <summary>True when THIS guild has the holding in the district (a rival's holdings never count for anyone else).</summary>
+    bool OwnHas(string kind, string districtId) => OwnRecord?.HasHolding(kind, districtId) == true;
 
     /// <summary>
     /// Registers a character who is already Wounded or Imprisoned (for example at the start of a game) so that
@@ -170,7 +184,7 @@ public sealed class MissionRunner
         if (!mission.AllowsDistrict(district.Id, district.Type))
             return Refuse($"{mission.Name} cannot be run in a {district.Type} district");
         if (mission.ProducesHolding != null
-            && (PlayerHas(mission.ProducesHolding, district.Id)
+            && (OwnHas(mission.ProducesHolding, district.Id)
                 || _active.Any(a => a.Mission.ProducesHolding == mission.ProducesHolding && a.District.Id == district.Id)))
             return Refuse(MissionAvailability.AlreadyEstablished);
         if (team.Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != team.Count)
@@ -234,7 +248,7 @@ public sealed class MissionRunner
         double roll = _rng.NextDouble() * 100;
         bool success = roll < chance;
 
-        int gold = 0, controlLost = 0, score = 0, infamy = 0;
+        int gold = 0, controlLost = 0, controlGained = 0, score = 0, infamy = 0;
         bool safehouse = false;
         FailureOutcome? outcome = null;
         MissionAgent? victim = null;
@@ -243,18 +257,21 @@ public sealed class MissionRunner
         {
             gold = mission.RewardGold;
             Guild.AddGold(gold);
-            if (mission.Id == GatherIntelMissionId && World?.Map.Find(m.District.Id) != null)
+            // Intel is the player's; a rival knows the whole map (chosen), so its Gather Intel changes nothing.
+            if (mission.Id == GatherIntelMissionId && IsPlayerGuild && World?.Map.Find(m.District.Id) != null)
                 World.RaiseIntel(m.District.Id, GatherIntelAmount, today);
-            if (mission.ProducesHolding is { } kind && World != null && World.Map.Find(m.District.Id) != null
-                && !PlayerHas(kind, m.District.Id))
+            if (mission.ProducesHolding is { } kind && World != null && GuildId is { } me && World.Map.Find(m.District.Id) != null
+                && !OwnHas(kind, m.District.Id))
             {
-                World.AddHolding(World.Player.Id, new Holding(Holding.IdFor(World.Player.Id, kind, m.District.Id), kind, kind, m.District.Id));
+                World.AddHolding(me, new Holding(Holding.IdFor(me, kind, m.District.Id), kind, kind, m.District.Id));
                 holdingAdded = kind;
             }
+            if (mission.ControlGain > 0 && World != null && GuildId is { } gid && World.Map.Find(m.District.Id) != null)
+                controlGained = World.ChangeControl(gid, m.District.Id, mission.ControlGain);
         }
         else
         {
-            safehouse = PlayerHas(Holding.SafehouseKind, m.District.Id);
+            safehouse = OwnHas(Holding.SafehouseKind, m.District.Id);   // only this guild's own Safehouse counts
             score = _rng.Next(101);   // 0 to 100
             if (DebugForcedScore is { } fs) score = Math.Clamp(fs, 0, 100);   // DEBUG-ONLY override
             if (safehouse) score = Math.Min(100, score + SafehouseScoreBonus);
@@ -263,13 +280,14 @@ public sealed class MissionRunner
             {
                 controlLost = _settings.ControlLossAmount;
                 _controlLost[m.District.Id] = ControlLost(m.District.Id) + controlLost;
-                if (World?.Map.Find(m.District.Id) != null) World.LoseControl(m.District.Id, controlLost);
+                if (World != null && GuildId is { } lid && World.Map.Find(m.District.Id) != null)
+                    World.ChangeControl(lid, m.District.Id, -controlLost);
             }
             else if (outcome is FailureOutcome.CharacterCaptured or FailureOutcome.CharacterWounded or FailureOutcome.CharacterKilled)
             {
                 victim = m.Team[_rng.Next(m.Team.Count)];
             }
-            if (outcome != FailureOutcome.CleanGetaway)
+            if (outcome != FailureOutcome.CleanGetaway && IsPlayerGuild)   // rivals have no infamy
             {
                 int before = Guild.Infamy;
                 infamy = Guild.ChangeInfamy(InfamyPerFailure) - before;
@@ -313,9 +331,9 @@ public sealed class MissionRunner
             if (result != CharacterOutcome.Killed) participants.Add(pr);
         }
 
-        var summary = Describe(mission, success, gold, outcome, controlLost, affected, holdingAdded);
+        var summary = Describe(mission, success, gold, outcome, controlLost, affected, holdingAdded, controlGained);
         var res = new MissionResult(mission.Id, mission.Name, m.District.Id, today, success, chance, roll,
-            gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded);
+            gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded, controlGained);
         // The death is applied last, after every other participant is freed: it may dissolve the guild (no characters left),
         // which drops every running mission and recovery (see Discard).
         if (victim != null && outcome == FailureOutcome.CharacterKilled)
@@ -326,11 +344,12 @@ public sealed class MissionRunner
         return res;
     }
 
-    static string Describe(MissionDef mission, bool success, int gold, FailureOutcome? outcome, int controlLost, ParticipantResult? who, string? holding)
+    static string Describe(MissionDef mission, bool success, int gold, FailureOutcome? outcome, int controlLost, ParticipantResult? who, string? holding, int controlGained = 0)
     {
         if (success)
         {
             string s = gold > 0 ? $"{mission.Name} succeeded. The guild gains {gold} gold." : $"{mission.Name} succeeded.";
+            if (controlGained > 0) s += $" The guild gains {controlGained} control in the district.";
             return holding != null ? $"{s} A {holding} is established." : s;
         }
         string head = $"{mission.Name} failed.";

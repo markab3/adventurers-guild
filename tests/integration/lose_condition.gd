@@ -40,6 +40,15 @@ func cards_now(scene: Node, group: String) -> Array:
 func popover(scene: Node) -> Node:
 	return scene.get_node_or_null("DissolvedPopover")
 
+func income_on_card(scene: Node) -> int:
+	# Gold the month-end card lists as district income (lines like "Market: +25 gold"; the New Game start district may pay MOCK income, card: rival world rules).
+	var total := 0
+	for c in cards_now(scene, "month_end_toast"):
+		for l in c.find_children("*", "Label", true, false):
+			if ": +" in l.text and l.text.ends_with(" gold"):
+				total += int(l.text.get_slice(": +", 1).get_slice(" ", 0).replace(",", ""))
+	return total
+
 func gold_status(scene: Node) -> int:
 	return int(scene.get_node("%GoldLabel").text.trim_prefix("GOLD ").replace(",", ""))
 
@@ -104,7 +113,7 @@ func _initialize() -> void:
 	await press(hires.find_child("DebugGoldSet", true, false))
 	run_days(scene, 31)   # 1 January -> 1 February
 	await frames()
-	check("LC-03", scene.DateText == "1 February 1312" and scene.GameOver and gold_status(scene) == 0, "date '%s', game over, gold %d" % [scene.DateText, gold_status(scene)])
+	check("LC-03", scene.DateText == "1 February 1312" and scene.GameOver and gold_status(scene) == income_on_card(scene), "date '%s', game over, gold %d" % [scene.DateText, gold_status(scene)])
 	var toasts: Control = scene.get_node("%ResultToasts")
 	# Any mission result card (none expected: the lone character left the mission) sits before the month-end card.
 	var shown := cards_now(scene, "result_toast")

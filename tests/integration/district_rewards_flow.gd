@@ -4,7 +4,7 @@
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # Complements district_rewards.gd (DR-01..DR-06, one Slums seed and one Docks seed written by the implementer). This script
 # asserts the owner statements of 2026-12-29 (docs/features/section-types-and-yields.md, REQ-024, REQ-025) over many seeds:
-#   slums controlled -> 2 additional recruits per month; docks held -> 30 gold a month; no other district rewards anything.
+#   slums controlled -> 2 additional recruits per month; docks held -> 30 gold a month; no other district gives a reward (it may pay MOCK income, see docs/features/guild-finances.md).
 # Chosen readings (owner may change): control = at or above the threshold (the starting district is controlled);
 # the gold is credited at month end before the wages are paid; the extras are 2 hire candidates tagged SLUMS on top of 3 CITY.
 # Gold, wages and names are MOCK. Starting district is read from the Holdings screen (the headquarters row), not assumed.
@@ -117,15 +117,21 @@ func _initialize() -> void:
 		var texts: Array = card_texts(cards[0]) if cards.size() == 1 else []
 		var has_slums: bool = texts.has("Slums: 2 extra recruits available")
 		var has_docks: bool = texts.has("Docks: +30 gold")
-		var any_reward_line: bool = texts.any(func(t): return t.begins_with("Slums") or t.begins_with("Docks"))
-		var expect_gold := g0 + (30 if d == "Docks" else 0) - w
+		var income_lines: Array = texts.filter(func(t): return ": +" in t and t.ends_with(" gold"))   # district income lines (MOCK table; Docks 30 owner-stated)
+		var income := 0
+		for t in income_lines: income += int(t.get_slice(": +", 1).get_slice(" ", 0).replace(",", ""))
+
+		var expect_gold := g0 + income - w
+		if d == "Docks": expect_gold = g0 + 30 - w
 		var rows: Array = await hire_rows(scene)
 		var t := tags(rows)
 		var expect_rows := 5 if d == "Slums" else 3
 		var ok: bool = cards.size() == 1 and has_slums == (d == "Slums") and has_docks == (d == "Docks") \
 			and gold(scene) == expect_gold and rows.size() == expect_rows and t.count("SLUMS") == (2 if d == "Slums" else 0)
 		if d != "Slums" and d != "Docks":
-			ok = ok and not any_reward_line
+			# no Slums or Docks line; at most one income line, for the starting district itself (MOCK income table, card: rival world rules)
+			ok = ok and not texts.any(func(t): return t.begins_with("Slums") or t.begins_with("Docks")) and income_lines.size() <= 1 \
+				and (income_lines.is_empty() or income_lines[0].begins_with(d + ":"))
 		if not ok:
 			sy01_bad.append("seed %d %s: cards %d texts %s gold %d (expected %d) rows %d tags %s" % [seed, d, cards.size(), texts, gold(scene), expect_gold, rows.size(), t])
 	check("SY-01", sy01_bad.is_empty() and slums_seed >= 0 and docks_seed >= 0 and other_seed >= 0,
