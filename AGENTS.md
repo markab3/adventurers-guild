@@ -81,6 +81,8 @@ docs/
 │   ├── new-game.md                     # Random start, headquarters, intel visibility
 │   ├── victory-and-rivals.md
 │   └── main-ui.md
+├── city-files.md                       # City file format, export, validate, preview, import, create/edit steps
+├── city-file.schema.json               # JSON Schema of a city file
 ├── mockups/                            # Owner-approved UI mockups (placeholder values)
 │   ├── README.md                       # Purpose, how to open, routes
 │   ├── index.html                      # Mockup pages (hash routes)
@@ -114,4 +116,5 @@ docs/
 | How gold, hiring cost and month-end pay work | `docs/features/guild-finances.md`, `docs/features/monthly-cycle.md` |
 | How a New Game starts and what the player may see of a district | `docs/features/new-game.md`, `docs/features/city-map.md` |
 | The owner's map statements, layout, map sketch and the 35 districts with their descriptions | `docs/features/city-map.md`, `docs/features/districts.md`, `docs/mockups/city-map-sketch.jpg` (old list, superseded: `docs/notes/map-districts-provisional.md`) |
+| Exporting, editing, validating, previewing and importing a city | `docs/city-files.md`, `docs/city-file.schema.json`, `game/data/maps/_template.json`, `tools/CityFile`, `docs/mockups/city_preview.py` |
 | What the UI should look like | `docs/mockups/README.md`, `docs/features/main-ui.md` |
