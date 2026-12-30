@@ -97,3 +97,31 @@ Changed: `mission_dialog.gd` (MD-03, MD-07, MD-10) because the largest team is n
 Covered in xUnit: base 50 and 80, +20 per level above the minimum (levels 0 to 3, best character only, two level 1 characters stay level 1), flat +20 per optional skill, extras 10, 15, 20, a fourth extra refused (chance, coverage, Start), clamp at 0 and 100, the Heist worked example (105 clamped to 100); every band boundary of every mission, the band table validated at load, the Safehouse bonus (10 becomes 30, cap at 100, only the player's Safehouse in that district counts), determinism with a seed, the distribution over 20,000 seeded runs against the band widths, Killed removing one participant from the roster, the last character dissolving the guild, other participants freed; infamy for all six outcomes, success, the cap, once per mission, Safehouse to Clean Getaway; Establish cost at Start and no refund, holding on success only, "Not enough gold (need 50)", one of each per district, "Already established", a rival unaffected, the 32 Safehouse and 5 Storehouse districts and Scry's two districts exact against `tor_caelis.json`, every other mission's type rule unchanged.
 
 Not executed: the Android build, a device or emulator (the UI changed only in the result card lines, the Start refusal text and the district check), iOS (impossible on this host).
+
+## Mission rules in the UI (2026-12-30, card "Mission rules in the UI", run by the implementer)
+
+Spec: [mission-resolution.md](../features/mission-resolution.md), [main-ui.md](../features/main-ui.md) "Mission rules in the UI", [guild-assets.md](../features/guild-assets.md). Run in the card's worktree on the branch `agms3ui` (based on `agms2core`, PR #54, which had not merged when the card ran).
+
+| Command | Result |
+|---|---|
+| `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none` | 719 passed, 0 failed (4 new: `DebugForcedRollTests.cs`) |
+| `dotnet build game` | 0 errors |
+| `godot --headless --path game --script "$PWD/tests/integration/mission_rules_ui.gd"` (new) | RESULT: PASS, 0 failures, 87 checks; run twice, same result |
+| the other 23 scripts in `tests/integration/` | RESULT: PASS for all (unchanged scripts) |
+
+New script `mission_rules_ui.gd` (headless, the real `main.tscn` in a 390 x 844 SubViewport; failures are forced with the DEBUG controls `MapScreen.DebugForceChance` / `DebugForceScore`; Sela's MOCK Burglary is run to its end first so it does not take the forced roll):
+
+| ID | What it checks |
+|---|---|
+| MR-01 to MR-05 | The chance line for an empty team, one character (requirement bonus and optional skill, clamp text "-> capped at 100"), another character, the first and second extra (+10, +5), and unticking; the counter "Extra characters N of 3"; the checklist headed Optional with covered or not and by whom; Gather Intel base 80 |
+| MR-06 | Extras cap at 3: with four characters ticked (1 + 3 extras) a fifth tap is refused and the counter stays 3 of 3 |
+| MR-07 | Scry absent from Northreach (Residential) and from Docks, present in the Academy and the Temple |
+| MR-08 to MR-10 | Establish Storehouse in Docks: the list row shows "50 gold", the dialog shows "costs 50 gold"; with 40 gold Start is disabled with "Not enough gold (need 50)" and nothing is charged; with 1,000 gold Start takes 50 (gold 950) |
+| MR-11 to MR-14 | On success the card says "Storehouse established in Docks"; the map marks Docks; Holdings lists the Headquarters and the Storehouse (icon, name, kind tag, district); the Storehouse opens the inventory view ("No inventory system yet", Back) and Back returns; the action pane lists the holding and greys Establish Storehouse "Already established"; district lists spot-checked (Warehouse both, Citadel neither) |
+| MR-15, MR-16 | A Safehouse (given with the DEBUG button) is marked on the map and shows the info card "Adds 20 to the failure score of missions in this district..."; a Heist failure with score 22 in that district shows "Fight Broke Out", "Failure score: 42", "Safehouse bonus +20", "Infamy +1" and one lit pip |
+| MR-17 | A fresh game per outcome, Heist with a forced chance 0 and score 3, 20, 35, 50, 70, 90: the card shows Character Killed, Character Captured, Character Wounded, Fight Broke Out, Close Call, Clean Getaway, the score line, no Safehouse line, "Infamy +1" with one lit pip for all but Clean Getaway (no line, no pip), the affected character with a portrait for the first three; Killed removes the named character from the Guild screen (6 to 5), the others leave the roster unchanged |
+| MR-18 | With one character left, Burglary and a forced Killed: the card shows Character Killed, the dissolved popover is absent until the card is dismissed, then present |
+
+Not executed: the Android build and any run on a device or emulator (touch, how the dialog fits a real phone, the look of the icons and map marks, which headless does not draw), iOS (impossible on this host). The infamy cap message ("Infamy stays at the maximum") is not covered by a headless case.
+
+Findings (not fixed, separate work): the MOCK roster has nobody with Streetwise, so Establish Safehouse cannot be started in the legacy MOCK game (the DEBUG "Give Safehouse here" button stands in); the dialog rows are 72 px high (the card text said 44 px, which is the minimum touch height of buttons).

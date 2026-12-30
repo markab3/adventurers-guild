@@ -1,5 +1,16 @@
 # Changelog
 
+## Mission rules in the UI (2026-12-30)
+
+Card "Mission rules in the UI: chance breakdown, outcomes, holdings". Shows the rules of [mission-resolution.md](features/mission-resolution.md) in the UI; layout and wording are chosen, owner may change; all numbers stay MOCK. Based on `agms2core` (PR #54), which had not merged into `hermes` when the card ran.
+
+- **Mission dialog:** the optional skills as a second checklist ("Optional", covered or not and by whom, not needed to start), the counter "Extra characters N of 3", and a pinned live line `Success chance 85%: base 50, Lockpicking level +20, optional Disguise +20, extras +15` (` -> capped at 100` when the sum passes 100). The cost shows in the dialog header and in the district's mission list ("50 gold"); Start says "Not enough gold (need 50)". The optional checklist scrolls with the character list so the rows keep room.
+- **Result card:** the outcome name in the owner's words (Clean Getaway, Close Call, Fight Broke Out, Character Captured, Character Wounded, Character Killed), "Failure score: N", "Safehouse bonus +20" when applied, "Infamy +1" except for Clean Getaway, the affected character with the portrait; on success the reward, "Intel +1 in <district>" and "<Holding> established in <district>". A killed character leaves the Guild screen; an emptied roster shows the dissolved popover after the card.
+- **Holdings screen:** the Headquarters plus every Storehouse and Safehouse with an icon per kind drawn in code (`HoldingIcon`), name, kind tag and district; Storehouse opens an inventory view ("No inventory system yet", Back); Safehouse opens an info card (adds 20 to the failure score). The action pane lists the selected district's holdings; the map draws a small crate and a small house beside the Headquarters star (`HoldingMarks`, both renderers).
+- **DEBUG (debug builds only, marked for removal):** map DEBUG panel: Chance 0 / 100 / auto and Force score / Score auto for the next mission to resolve (`MissionRunner.DebugForcedChance`, `DebugForcedScore`), and "Give Storehouse here" / "Give Safehouse here".
+- **Tests:** 4 new xUnit tests (719 pass), new headless script `tests/integration/mission_rules_ui.gd` (MR-01..MR-18, 87 checks), all 24 other scripts pass. Docs: `main-ui.md`, `guild-assets.md`, `mission-resolution.md`, `integration-tests/missions.md`, `COVERAGE.md`, `status.md`. Not tested on a device; iOS not possible on this host.
+- **Not changed:** the result card heading of a failure is still "<Mission>: failure"; dialog character rows keep their 72 px height.
+
 ## Mission resolution built as Core logic (2026-12-30)
 
 Card "Mission resolution logic: chances, failure outcomes, Storehouse and Safehouse". Owner statements (2026-12-30) verbatim in `docs/features/mission-resolution.md`, `missions.md` and `infamy.md`. Plain C# in `src/AdventurersGuild.Core`, xUnit tested; all numbers the owner did not state are MOCK data.

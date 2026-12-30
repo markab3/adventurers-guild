@@ -1,6 +1,6 @@
 # Mission Resolution
 
-**Status:** Rules built as Core logic (2026-12-30, xUnit tested; the UI card for the chance breakdown and the Holdings drill-down follows). Every number except the owner-stated ones is MOCK
+**Status:** Rules built as Core logic (2026-12-30, xUnit tested) and shown in the UI (2026-12-30, headless tested, not tested on a device). Every number except the owner-stated ones is MOCK
 
 ## Summary
 
@@ -180,7 +180,17 @@ Fields (`baseChance`, `optionalSkills`, `failureBands`, `districtIds`, `excludeD
 - A killed character is not in the result's participant list (they left the roster); they appear as the result's affected character with the outcome Killed. Everyone else on the mission is freed first, then the character is removed through `GuildState.RemoveCharacter`; if that empties the roster the guild dissolves and the runner drops everything running (choice: the dissolving mission still reports its result).
 - The infamy change is what was actually added, so it is 0 at the cap of 6.
 - Establish: the start order of checks is district, "Already established" (a holding of that kind in the district, or one already being established there), team, coverage, then gold ("Not enough gold (need 50)"). The 50 gold is charged only when everything else passes.
-- The Holdings screen lists every holding with its kind and district. Not built: the Storehouse drill-down ("No inventory system yet"), a chance breakdown in the mission dialog, and a result card line for the infamy change (UI card follows).
+- The Holdings screen lists every holding with its kind and district.
+
+### As built (UI, 2026-12-30, card "Mission rules in the UI")
+
+All layout choices are **chosen, owner may change**; the full description is in [main-ui.md](main-ui.md) "Mission rules in the UI" and [guild-assets.md](guild-assets.md).
+
+- The mission dialog shows the optional skills as a second checklist ("Optional", covered or not and by whom, not needed to start), the counter "Extra characters N of 3", and the pinned line `Success chance 85%: base 50, Lockpicking level +20, optional Disguise +20, extras +15` (with ` -> capped at 100` when the sum passes 100), updated as characters are ticked. The text comes from the Core `ChanceBreakdown`. Start shows "Not enough gold (need 50)" for the Establish missions; the cost is also shown in the dialog header and in the district's mission list.
+- The result card shows the outcome name in the owner's words, "Failure score: N", "Safehouse bonus +20" when it applied, "Infamy +1" for every outcome except Clean Getaway ("Infamy stays at the maximum" at the cap), the affected character with the portrait, and on success the reward, "Intel +1 in <district>", "<Holding> established in <district>" and level-ups. The status bar infamy pips follow the real infamy.
+- The Holdings screen has the Storehouse inventory view ("No inventory system yet") and the Safehouse info card; the map marks districts with a Storehouse (crate) or Safehouse (house); the action pane lists the holdings of the selected district.
+- DEBUG (debug builds only, marked for removal): `MissionRunner.DebugForcedChance` and `DebugForcedScore` (Core) set from the map's DEBUG panel (Chance 0 / 100 / auto, Force score / Score auto) apply to the next mission to resolve and are then cleared; "Give Storehouse here" and "Give Safehouse here" add a holding without the mission. They exist so every outcome, and the Safehouse bonus, can be tried on a phone.
+- Not built: the earlier "Make Contact then Smuggle" chain; what infamy does.
 
 ## Requirements Satisfied
 
