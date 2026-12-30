@@ -79,6 +79,7 @@ docs/
 │   ├── monthly-cycle.md
 │   ├── guild-finances.md               # Gold, hiring cost, month-end wages, dropping
 │   ├── infamy.md
+│   ├── constabulary.md                 # Owner statement: works like a rival guild, no territory (docs only)
 │   ├── new-game.md                     # Random start, headquarters, intel visibility
 │   ├── victory-and-rivals.md
 │   └── main-ui.md

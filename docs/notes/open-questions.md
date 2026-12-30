@@ -248,6 +248,22 @@ Owner statements of 2026-12-30 (verbatim in [missions.md](../features/missions.m
 - **Scry and custom cities.** Scry and the Establish missions are listed by district id of the built-in Tor-Caelis; a custom city file with other ids would not list Scry. Whether the lists should be by id, by type or in the city file is open.
 - **MOCK optional skills** per mission and the MOCK Establish requirements (Persuasion 1, Streetwise 1, 20 days) are chosen by workers; the owner gave none.
 
+## 1o. The constabulary
+
+Owner statement (2026-12-30, verbatim in [constabulary.md](../features/constabulary.md)): "Constabulary works like a rival guild but without territory. It will take actions like stepping up patrols in districts or rooting out your holdings." Docs only, nothing built. Not decided:
+
+- How many constabulary members or agents there are
+- Whether it has characters, gold, a headquarters or holdings (it has no territory)
+- How infamy drives its actions (thresholds, frequency); the link is implied by "directs authorities to you more often", owner to confirm
+- What "stepping up patrols" does numerically: control, success chances, intel
+- How a holding is rooted out (Safehouse, Storehouse) and whether the player is warned
+- Whether the constabulary can capture characters
+- How it appears on the map (marker, detection by intel)
+- Whether it counts in the win condition "destroy all other guilds" (the owner said destroy all other guilds: is the constabulary one of them?) and whether it can be destroyed
+- Whether it plays by the same mission resolution rules ([mission-resolution.md](../features/mission-resolution.md))
+- Whether it is one body for the whole city or one per district
+- How Bribe Guards ("getting local constabulary on your side") and Patrol relate to it
+
 ## Deferred
 
 Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).

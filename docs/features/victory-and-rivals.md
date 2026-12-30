@@ -32,6 +32,10 @@ Owner statement (2026-12-29), the no-characters half, verbatim:
 - Rivals do not act yet: their territories do not change. How the computer plays them (AI behaviour): TBD. Whether rivals have holdings other than a headquarters: TBD.
 - The owner's missions refer to enemy holdings, agents and missions in districts (Root Out Enemy Holding, Call in Hit, Patrol, Tail Agent; see [missions.md](missions.md)). The owner did not describe how rivals hold districts beyond that.
 
+## Constabulary (2026-12-30)
+
+The owner described a constabulary that "works like a rival guild but without territory" (verbatim in [constabulary.md](constabulary.md)). Docs only, nothing built. The win condition text below is unchanged: whether the constabulary counts as one of "all other guilds", and whether it can be destroyed, is an open question ([open-questions.md](../notes/open-questions.md) item 1o).
+
 ## Win Conditions (active)
 
 Any one of:
@@ -100,4 +104,5 @@ Not decided by the owner; do not invent answers (see also [open-questions.md](..
 - The no-holdings lose condition (holdings are not modelled yet)
 - Whether a loss shows a score or summary screen (today: only the popover, then the title)
 - Whether save data is kept or wiped when the guild is dissolved (there is no save yet; Continue Game is a no-op)
+- Whether the constabulary is one of the "other guilds" to destroy ([constabulary.md](constabulary.md))
 - Whether the popover should wait for the month-end card (chosen: yes) or appear over it
