@@ -30,7 +30,7 @@ Open `index.html` in a browser. Pick a screen with a hash route:
 | `index.html` | The mockup pages, all routes |
 | `template.html` | HTML template for the mockup pages |
 | `gen.py` | Script that generates `map.svg.html` (writes to the current directory) |
-| `gen_city.py` | Generates the larger MOCK city map for the game, `game/data/maps/old_city.json` (28 districts; run from the repo root, seeded and reproducible). Not part of the mockup pages |
+| `gen_city_map.py` | Generates the larger MOCK city map for the game, `game/data/maps/tor_caelis.json` (35 districts, sea, river, walls, gates, flavor text; run from the repo root, seeded and reproducible; replaced the 28-district `gen_city.py` on 2026-12-29; `--svg PATH` writes a preview picture, `--check` compares with the committed file). Not part of the mockup pages |
 | `map.svg.html` | Generated placeholder city map (illustrative layout only) |
 | `map.png`, `map-market.png`, `map-slums.png`, `mission.png`, `roster.png`, `hires.png`, `holdings.png`, `storehouse.png` | One screenshot per route |
 | `sheet1-map-and-mission.png`, `sheet2-lists.png` | Contact sheets: map and mission screens; list screens |
@@ -42,4 +42,4 @@ Open `index.html` in a browser. Pick a screen with a hash route:
 
 ## Note (2026-12-29): headquarters rename and storehouses
 
-The owner statement of 2026-12-29 ([new-game.md](../features/new-game.md)) renamed the headquarters to "Headquarters" and the old headquarters district to "The Warrens". The mockup HTML, `gen.py` and `gen_city.py` use the new names. The PNG screenshots were not regenerated and still show the old "Thieves' Warren" label. The mockup `#storehouse` route shows a screen the game no longer has: storehouses and their inventory are not built (the owner can ask for them later); the Holdings screen in the game lists only the Headquarters.
+The owner statement of 2026-12-29 ([new-game.md](../features/new-game.md)) renamed the headquarters to "Headquarters" and the old headquarters district to "The Warrens". The mockup HTML, and `gen.py` use the new names (the old `gen_city.py` is gone). The PNG screenshots were not regenerated and still show the old "Thieves' Warren" label. The mockup `#storehouse` route shows a screen the game no longer has: storehouses and their inventory are not built (the owner can ask for them later); the Holdings screen in the game lists only the Headquarters.

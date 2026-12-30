@@ -3,11 +3,11 @@
 #   godot --headless --path game --script "$PWD/tests/integration/city_map_sections.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # The map is now DATA: the districts are read from the same MOCK file the scene loads
-# (res://data/maps/old_city.json, format in docs/design/data-model.md). The scene's map area
+# (res://data/maps/tor_caelis.json, format in docs/design/data-model.md). The scene's map area
 # (%MapArea) must exist and be the MapView that draws them.
 extends SceneTree
 
-const DATA := "res://data/maps/old_city.json"
+const DATA := "res://data/maps/tor_caelis.json"
 
 var failures := 0
 
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	check("CMP-11", ids.size() >= 20, "%d districts (at least 20 wanted)" % ids.size())
 	check("CMP-11", float(data["width"]) > map.size.x * 2.0 and float(data["height"]) > map.size.y * 2.0, "map %sx%s vs view %s" % [data["width"], data["height"], map.size])
 	# CMP-02: the owner's named section types are present (market, docks, slums, temple district).
-	for want in ["market_square", "docks", "slums", "temple_district"]:
+	for want in ["market", "docks", "slums", "temple"]:
 		check("CMP-02 " + want, ids.has(want), "section '%s' is in the district data" % want)
 	# CMP-03: sections are valid areas and follow shapes, not a grid.
 	var w: float = data["width"]

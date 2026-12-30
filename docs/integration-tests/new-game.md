@@ -14,13 +14,13 @@ Not part of CI. Headless uses the dummy renderer: nodes, text and state are real
 
 | ID | Check | Result (implementer, 2026-12-29) |
 |---|---|---|
-| NG-01 | The district data has "The Warrens" (type Slums) and no "Thieves' Warren" | Pass |
+| NG-01 | The map data has the 35 Tor-Caelis districts, no "Thieves' Warren" and no "The Warrens" (removed 2026-12-29 with the 28-district mock), and Slums has type Slums | Pass (rewritten 2026-12-29, run on the new map) |
 | NG-02 | The player's own starting district shows "Control 60  (territory)" with intel 0 | Pass |
-| NG-03 | A rival's start, other rivals' starts, a neutral district and The Warrens show "Unknown: need intel" and no rival note | Pass |
+| NG-03 | A rival's start, other rivals' starts, a neutral district and a further district show "Unknown: need intel" and no rival note | Pass |
 | NG-04 | Every district lists Gather Intel, open | Pass |
 | NG-05 | Holdings shows one holding, "Headquarters", in Slums | Pass |
 | NG-06 | No label on the Holdings screen contains "Thieves" | Pass |
-| NG-07 | `game/data/maps/` holds the map files (`old_city.json` named "Old City"); each has a name, at least 20 districts and unique district ids; the old `mock_city_districts.json` is gone (added by the configurable generator card, 2026-12-29) | Pass |
+| NG-07 | `game/data/maps/` holds the map files (`tor_caelis.json` named "Tor-Caelis"); each has a name, at least 20 districts and unique district ids; the old `mock_city_districts.json` is gone (added by the configurable generator card, 2026-12-29) | Pass |
 
 Not covered through the UI: a successful Gather Intel raising intel (no MOCK roster character has Gather Information, so the mission cannot be started from the dialog); it is covered by the Core unit tests `GatherIntelWiringTests`. Changed cases in other scripts: `map_select.gd` MAP-06..MAP-08 (Market Square is now unknown with no intel; the rival note needs intel; the list is derived: 14 rows in a Market district), MAP-09 and MAP-11 (the headquarters is the Slums), `mission_play.gd` MP-09 (start control 60), `mission_dialog.gd` MD-10 (Bribe Guards is locked in the market, opened through `OpenMissionDialog`), `lists_screens.gd` LS-05..LS-06 and `guild_roster_flow.gd` GR-10 (Holdings shows only the Headquarters; LS-07 removed with the inventory drill-down).
 
@@ -60,7 +60,7 @@ Real flow: title scene, New Game button, the settings screen (the screen's own m
 | ID | Check | Result (implementer, 2026-12-29) |
 |---|---|---|
 | NGS-01 | New Game opens the settings screen, not the map | Pass |
-| NGS-02 | Defaults 3 enemies, "Old City" selected (the only map), gold 1240, recruits 4, a seed shown and the box empty; exactly the five owner-listed panels; no reset button | Pass |
+| NGS-02 | Defaults 3 enemies, "Tor-Caelis" selected (the only map), gold 1240, recruits 4, a seed shown and the box empty; exactly the five owner-listed panels; no reset button | Pass |
 | NGS-03 | Back returns to the title | Pass |
 | NGS-04 | The same typed seed (77) and settings twice give the same headquarters district and the same five characters; seed 78 gives other characters | Pass |
 | NGS-05 | Enemy guilds 5 / 1 / default give 5 / 1 / 3 rival districts (intel raised everywhere through DEBUG) | Pass |

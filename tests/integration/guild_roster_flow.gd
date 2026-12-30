@@ -10,7 +10,7 @@
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
-const DATA := "res://data/maps/old_city.json"
+const DATA := "res://data/maps/tor_caelis.json"
 var failures := 0
 
 func check(id: String, ok: bool, detail: String) -> void:
@@ -144,7 +144,7 @@ func _initialize() -> void:
 	check("GR-07", aside1 == "10 agents, %d gold per month" % wage_sum, "header '%s' (expected total %d)" % [aside1, wage_sum])
 
 	# GR-08: a hired character is offered in the mission dialog, selectable, and its Thievery level shows only when it counts for Pickpocket.
-	var market: Dictionary = districts["market_square"]
+	var market: Dictionary = districts["market"]
 	await tap_node(vpc, scene.get_node("%MapTab"))
 	var map: Control = scene.get_node("%MapArea")
 	map.ShowAll()   # whole city in view so every label point is on screen
@@ -196,7 +196,7 @@ func _initialize() -> void:
 		for r in rows(guild, "Row_"):
 			if r.find_child("NameLabel", true, false).text == sendable:
 				st = r.find_child("RoleStatusLabel", true, false).text
-		check("GR-09", "Busy: Pickpocket in Market Square" in st, "%s shows '%s'" % [sendable, st])
+		check("GR-09", "Busy: Pickpocket in Market" in st, "%s shows '%s'" % [sendable, st])
 		check("GR-09", rows(guild, "Row_").size() == 10, "roster still %d agents after sending" % rows(guild, "Row_").size())
 
 	# GR-10: holdings. Only the Headquarters; tapping it opens nothing.

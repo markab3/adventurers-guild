@@ -38,7 +38,7 @@ Main (Control, Main.cs; applies the stone Theme)
 
 ### City Map Screen
 
-Chosen (owner may change). All values shown are MOCK (`game/scripts/mock/MockData.cs`, plus the MOCK district file `game/data/maps/old_city.json`, format in [data-model.md](data-model.md)). Code in `game/scripts/map/`.
+Chosen (owner may change). All values shown are MOCK (`game/scripts/mock/MockData.cs`, plus the MOCK district file `game/data/maps/tor_caelis.json`, format in [data-model.md](data-model.md)). Code in `game/scripts/map/`.
 
 ```
 MapScreen (MapScreen.cs: loads the district file, builds display data from MOCK state, wires tap to pane)
@@ -159,7 +159,7 @@ Owner-stated (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)), bui
 
 - Title screen reading "Underhanded Empire": New Game opens the New Game settings screen, whose Start goes to the map view; Continue Game does nothing for now (see "Title Screen").
 - Time controls at the top right, floating over the map ("Put time controls at the top right - floating over the map"): play, pause, 2x. Wired to the game clock (see "Time Controls" and "Game Clock").
-- Map pinch to zoom, tap and drag to pan, and a much larger MOCK city map of 28 districts (see "City Map Screen").
+- Map pinch to zoom, tap and drag to pan, and a much larger MOCK city map (35 districts, Tor-Caelis) (see "City Map Screen").
 
 Open: character detail view, what happens after a mission is sent, control saturation scale, how stale information is aged, fantasy city map art direction (see [../notes/open-questions.md](../notes/open-questions.md) item 1c).
 

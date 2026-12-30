@@ -60,14 +60,14 @@ public class MapCatalogueTests
 /// <summary>Every map file shipped in game/data/maps/ must be a valid map (a new data file is checked automatically).</summary>
 public class ShippedMapsTests
 {
-    static readonly Lazy<string> Dir = new(() => Path.GetDirectoryName(CityMapDataTests.FindUp("game/data/maps/old_city.json"))!);
+    static readonly Lazy<string> Dir = new(() => Path.GetDirectoryName(CityMapDataTests.FindUp("game/data/maps/tor_caelis.json"))!);
 
     [Fact]
-    public void TheOldCityMapIsInTheCatalogue_AsTheDefault()
+    public void TheTorCaelisMapIsInTheCatalogue_AsTheDefault()
     {
         var c = MapCatalogue.FromDirectory(Dir.Value);
-        Assert.Contains(c.Maps, m => m.Id == "old_city" && m.Name == "Old City");
-        Assert.Equal("old_city", c.DefaultMapId);
+        Assert.Contains(c.Maps, m => m.Id == "tor_caelis" && m.Name == "Tor-Caelis");
+        Assert.Equal("tor_caelis", c.DefaultMapId);
     }
 
     [Fact]

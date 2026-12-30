@@ -209,7 +209,7 @@ Owner statements of 2026-12-29, batches 1 to 4 (verbatim in [districts.md](../fe
 - **Gate missions** (smuggling etc.): TBD. Which missions, rewards and yields for North Gate, South Gate and Main Gate.
 - **Sketch placements to confirm** (doubtful, listed in [city-map.md](../features/city-map.md)): Off Market is drawn south-east of Market (text: south); Oerwall is drawn as an interior district (text: just over the old walls); Potters' Rise is not on the sketch; the scribble over Mist View.
 - **Name spellings:** Traveller's or Traveler's Hearth; Potters' or Potter's Rise; Artisans District (the sketch says "Artisan"); Smiths (the owner wrote "a Smith district" and "smithy district").
-- **The map's name.** The map file calls it "Old City" (chosen, by the worker); the owner has not named the map.
+- **The map's name.** RESOLVED 2026-12-29: "City name shall be Tor-Caelis" (map id `tor_caelis`).
 
 ## Deferred
 

@@ -92,7 +92,7 @@ public static class MissionPlay
 
             var sela = MockData.Characters.First(c => c.Id == MockData.StartMissionCharacterId).Agent;
             var def = Catalogue.Get(MockData.StartMissionId);
-            _districtNames[MockData.StartMissionDistrictId] = "Noble Quarter";
+            _districtNames[MockData.StartMissionDistrictId] = "Pearl";
             _runner.Start(def, new[] { sela }, new MissionDistrict(MockData.StartMissionDistrictId, "Noble"), clock.Date);
         }
         Changed?.Invoke();   // views built before the session began (the scene's children) pick it up

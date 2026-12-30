@@ -88,7 +88,7 @@ func all_controls(n: Node, out: Array) -> void:
 
 func _initialize() -> void:
 	var ids := []
-	for d in JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/old_city.json"))["districts"]:
+	for d in JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/tor_caelis.json"))["districts"]:
 		ids.append(d["id"])
 
 	# NGS-01: New Game opens the settings screen, not the map yet.
@@ -96,17 +96,17 @@ func _initialize() -> void:
 	check("NGS-01", s.name == "NewGameSettings" and s.scene_file_path == "res://scenes/new_game_settings.tscn" and s.find_child("StartButton", true, false) != null and s.find_child("MapScreen", true, false) == null,
 		"New Game leads to '%s' (%s)" % [s.name, s.scene_file_path])
 
-	# NGS-02: defaults 3 / Old City / 1,240 / 4, a seed shown, exactly the five owner-listed sections, no reset button.
+	# NGS-02: defaults 3 / Tor-Caelis / 1,240 / 4, a seed shown, exactly the five owner-listed sections, no reset button.
 	var texts := []
 	for l in s.find_children("*", "Label", true, false):
 		texts.append(l.text)
-	var map_btn: Button = s.find_child("Map_old_city", true, false)
+	var map_btn: Button = s.find_child("Map_tor_caelis", true, false)
 	var map_names := []
 	for b in s.find_child("MapList", true, false).get_children():
 		map_names.append(b.text)
 	check("NGS-02", s.find_child("EnemiesValue", true, false).text == "3" and s.find_child("RecruitsValue", true, false).text == "4" and s.find_child("GoldEdit", true, false).text == "1240"
-		and map_btn != null and map_btn.button_pressed and map_names == ["Old City"],
-		"enemies %s, maps %s (Old City selected %s), gold '%s', recruits %s" % [s.find_child("EnemiesValue", true, false).text, map_names, map_btn.button_pressed, s.find_child("GoldEdit", true, false).text, s.find_child("RecruitsValue", true, false).text])
+		and map_btn != null and map_btn.button_pressed and map_names == ["Tor-Caelis"],
+		"enemies %s, maps %s (Tor-Caelis selected %s), gold '%s', recruits %s" % [s.find_child("EnemiesValue", true, false).text, map_names, map_btn.button_pressed, s.find_child("GoldEdit", true, false).text, s.find_child("RecruitsValue", true, false).text])
 	var headings := []
 	for p in s.find_children("*Section", "PanelContainer", true, false):
 		headings.append(str(p.name))

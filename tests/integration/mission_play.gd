@@ -10,7 +10,7 @@
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
-const DATA := "res://data/maps/old_city.json"
+const DATA := "res://data/maps/tor_caelis.json"
 var failures := 0
 var districts := {}
 
@@ -138,11 +138,11 @@ func _initialize() -> void:
 			"sela": sela_name = nm
 			"jory": jory_name = nm
 			"mira": mira_name = nm
-	check("MP-01", g[sela_name]["status"] == "Busy: Burglary in Noble Quarter" and g[jory_name]["status"] == "Wounded, 24 days left" and g[mira_name]["status"] == "Idle", "Sela '%s', Jory '%s', Mira '%s'" % [g[sela_name]["status"], g[jory_name]["status"], g[mira_name]["status"]])
+	check("MP-01", g[sela_name]["status"] == "Busy: Burglary in Pearl" and g[jory_name]["status"] == "Wounded, 24 days left" and g[mira_name]["status"] == "Idle", "Sela '%s', Jory '%s', Mira '%s'" % [g[sela_name]["status"], g[jory_name]["status"], g[mira_name]["status"]])
 	check("MP-01", strip_text(scene).begins_with("Missions in progress (1)") and scene.DateText == "1 January 1312" and gold(scene) == 1240, "strip '%s', date '%s', gold %d" % [strip_text(scene), scene.DateText, gold(scene)])
 
-	# MP-02: start Pickpocket in the Market Square with Mira through the UI. Mira becomes Busy on the Guild screen; the strip counts 2.
-	var rows := await select_district(vpc, scene, "market_square")
+	# MP-02: start Pickpocket in the Market with Mira through the UI. Mira becomes Busy on the Guild screen; the strip counts 2.
+	var rows := await select_district(vpc, scene, "market")
 	await tap_node(vpc, rows["Pickpocket"])
 	var dlg := dialog(scene)
 	await tap_node(vpc, dlg.find_child("Row_mira", true, false))
@@ -151,13 +151,13 @@ func _initialize() -> void:
 	await tap_node(vpc, start)
 	check("MP-02", dialog(scene) == null and strip_text(scene).begins_with("Missions in progress (2)"), "dialog closed, strip '%s'" % strip_text(scene))
 	g = await read_guild(scene)
-	check("MP-02", g[mira_name]["status"] == "Busy: Pickpocket in Market Square", "Mira: '%s'" % g[mira_name]["status"])
+	check("MP-02", g[mira_name]["status"] == "Busy: Pickpocket in Market", "Mira: '%s'" % g[mira_name]["status"])
 
 	# MP-03: the strip lists both missions with name, district, team, 0 progress and days left. Opened by a tap on its row.
 	await tap_node(vpc, scene.get_node("%RunningMissions").find_child("RunningToggle", true, false))
 	var rm: Control = scene.get_node("%RunningMissions")
 	var a1: Control = rm.find_child("Active_1", true, false)
-	check("MP-03", rm.find_child("Active_0", true, false).find_child("ActiveName", true, false).text == "Burglary \u00b7 Noble Quarter" and a1.find_child("ActiveName", true, false).text == "Pickpocket \u00b7 Market Square", "rows: '%s' and '%s'" % [rm.find_child("Active_0", true, false).find_child("ActiveName", true, false).text, a1.find_child("ActiveName", true, false).text])
+	check("MP-03", rm.find_child("Active_0", true, false).find_child("ActiveName", true, false).text == "Burglary \u00b7 Pearl" and a1.find_child("ActiveName", true, false).text == "Pickpocket \u00b7 Market", "rows: '%s' and '%s'" % [rm.find_child("Active_0", true, false).find_child("ActiveName", true, false).text, a1.find_child("ActiveName", true, false).text])
 	check("MP-03", a1.find_child("ActiveTeam", true, false).text == mira_name and a1.find_child("ActiveLeft", true, false).text == "10 days left" and a1.find_child("ActiveBar", true, false).value == 0.0, "team '%s', '%s', bar %s" % [a1.find_child("ActiveTeam", true, false).text, a1.find_child("ActiveLeft", true, false).text, a1.find_child("ActiveBar", true, false).value])
 	check("MP-03", rm.find_child("Active_0", true, false).find_child("ActiveLeft", true, false).text == "20 days left", "Burglary '%s' (MOCK 20 days)" % rm.find_child("Active_0", true, false).find_child("ActiveLeft", true, false).text)
 
@@ -193,7 +193,7 @@ func _initialize() -> void:
 	check("MP-06", cs.size() == 1 and scene.DateText == "11 January 1312", "one result card on '%s'" % scene.DateText)
 	var lines: Array = card_lines(cs[0])
 	var success: bool = lines[0] == "Pickpocket: success"
-	check("MP-06", lines[0] in ["Pickpocket: success", "Pickpocket: failure"] and lines[1] == "Market Square \u00b7 11 January 1312", "headline '%s', where '%s'" % [lines[0], lines[1]])
+	check("MP-06", lines[0] in ["Pickpocket: success", "Pickpocket: failure"] and lines[1] == "Market \u00b7 11 January 1312", "headline '%s', where '%s'" % [lines[0], lines[1]])
 	check("MP-06", gold(scene) == gold_before + (40 if success else 0) and (("Reward: 40 gold" in lines) == success), "gold %d -> %d, reward line present: %s" % [gold_before, gold(scene), "Reward: 40 gold" in lines])
 	g = await read_guild(scene)
 	var hurt := ""

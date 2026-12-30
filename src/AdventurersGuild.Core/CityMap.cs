@@ -34,6 +34,10 @@ public sealed class District
     public string DistrictType { get; }
     public IReadOnlyList<MapPoint> Polygon { get; }
     public MapPoint Label { get; }
+    /// <summary>The owner's in-world description of the district; empty when the owner wrote none (nothing is shown).</summary>
+    public string Flavor { get; init; } = "";
+    /// <summary>Optional relative height hint (the data file uses 0 to 100). Decoration; no rule uses it.</summary>
+    public double? Elevation { get; init; }
 
     /// <summary>
     /// True when the point is inside the polygon or on its border. Works for concave polygons
@@ -68,6 +72,30 @@ public sealed class District
     }
 }
 
+/// <summary>A named line on the map (a city wall).</summary>
+public sealed record MapLine(string Id, IReadOnlyList<MapPoint> Points);
+
+/// <summary>A city gate: a point on a wall inside the district that contains it.</summary>
+public sealed record MapGate(string Id, string Name, string DistrictId, MapPoint Point);
+
+/// <summary>A marker such as the bridge or the lighthouse (<see cref="Kind"/>), inside or on the border of a district.</summary>
+public sealed record MapMarker(string Kind, string Name, string DistrictId, MapPoint Point);
+
+/// <summary>
+/// Map decoration with NO gameplay effect (docs/design/data-model.md): sea polygons, the river centre line and width,
+/// city walls, gates, markers and cliff polylines. Every list is empty when the file has none.
+/// </summary>
+public sealed class MapDecoration
+{
+    public IReadOnlyList<IReadOnlyList<MapPoint>> Sea { get; init; } = Array.Empty<IReadOnlyList<MapPoint>>();
+    public IReadOnlyList<MapPoint> River { get; init; } = Array.Empty<MapPoint>();
+    public double RiverWidth { get; init; }
+    public IReadOnlyList<MapLine> Walls { get; init; } = Array.Empty<MapLine>();
+    public IReadOnlyList<MapGate> Gates { get; init; } = Array.Empty<MapGate>();
+    public IReadOnlyList<MapMarker> Markers { get; init; } = Array.Empty<MapMarker>();
+    public IReadOnlyList<IReadOnlyList<MapPoint>> Cliffs { get; init; } = Array.Empty<IReadOnlyList<MapPoint>>();
+}
+
 /// <summary>A set of districts in one coordinate space of <see cref="Width"/> x <see cref="Height"/>.</summary>
 public sealed class CityMap
 {
@@ -94,6 +122,8 @@ public sealed class CityMap
     public string Name { get; }
     /// <summary>Districts in file order.</summary>
     public IReadOnlyList<District> Districts { get; }
+    /// <summary>Sea, river, walls, gates, markers and cliffs; decoration only.</summary>
+    public MapDecoration Decoration { get; init; } = new();
 
     public District? Find(string id) => _byId.TryGetValue(id, out var d) ? d : null;
 
@@ -131,16 +161,46 @@ public sealed class CityMap
                 string shortName = e.TryGetProperty("shortName", out var sn) ? sn.GetString() ?? "" : "";
                 string type = e.GetProperty("type").GetString() ?? "";
                 var label = ReadPoint(e.GetProperty("label"));
-                districts.Add(new District(id, name, shortName, type, pts, label));
+                string flavor = e.TryGetProperty("flavor", out var fl) && fl.ValueKind == JsonValueKind.String ? fl.GetString() ?? "" : "";
+                double? elevation = e.TryGetProperty("elevation", out var el) && el.ValueKind == JsonValueKind.Number ? el.GetDouble() : null;
+                districts.Add(new District(id, name, shortName, type, pts, label) { Flavor = flavor, Elevation = elevation });
             }
             string mapName = root.TryGetProperty("name", out var nm) && nm.ValueKind == JsonValueKind.String ? nm.GetString() ?? "" : "";
-            return new CityMap(w, h, districts, mapName);
+            return new CityMap(w, h, districts, mapName) { Decoration = ReadDecoration(root) };
         }
         catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or JsonException
                                        or ArgumentException)
         {
             throw new FormatException("Invalid city map data: " + ex.Message, ex);
         }
+    }
+
+    static List<MapPoint> ReadPoints(JsonElement e) => e.EnumerateArray().Select(ReadPoint).ToList();
+
+    static IEnumerable<JsonElement> Items(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray() : Enumerable.Empty<JsonElement>();
+
+    static MapDecoration ReadDecoration(JsonElement root)
+    {
+        double riverWidth = 0;
+        var river = new List<MapPoint>();
+        if (root.TryGetProperty("river", out var r) && r.ValueKind == JsonValueKind.Object)
+        {
+            riverWidth = r.GetProperty("width").GetDouble();
+            river = ReadPoints(r.GetProperty("points"));
+        }
+        return new MapDecoration
+        {
+            Sea = Items(root, "sea").Select(s => (IReadOnlyList<MapPoint>)ReadPoints(s)).ToList(),
+            River = river,
+            RiverWidth = riverWidth,
+            Walls = Items(root, "walls").Select(w => new MapLine(w.GetProperty("id").GetString() ?? "", ReadPoints(w.GetProperty("points")))).ToList(),
+            Gates = Items(root, "gates").Select(g => new MapGate(g.GetProperty("id").GetString() ?? "", g.GetProperty("name").GetString() ?? "",
+                g.GetProperty("districtId").GetString() ?? "", ReadPoint(g.GetProperty("point")))).ToList(),
+            Markers = Items(root, "markers").Select(m => new MapMarker(m.GetProperty("kind").GetString() ?? "", m.GetProperty("name").GetString() ?? "",
+                m.GetProperty("districtId").GetString() ?? "", ReadPoint(m.GetProperty("point")))).ToList(),
+            Cliffs = Items(root, "cliffs").Select(c => (IReadOnlyList<MapPoint>)ReadPoints(c)).ToList(),
+        };
     }
 
     static MapPoint ReadPoint(JsonElement e)

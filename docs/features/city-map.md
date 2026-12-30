@@ -42,7 +42,7 @@ Rival guilds are described in [victory-and-rivals.md](victory-and-rivals.md). Th
 
 (Note: the owner's "a seed for a particular mission" is read as "a seed for a particular game"; recorded as written.)
 
-**Consequences for the map and intel.** The intel interpretations in "Behaviour" below are APPROVED by the owner (level 1 reveals the owner, +1 from a successful Gather Intel, your own territory is always known, starting intel 0). Intel represents the contacts and network the guild has grown in a district, not just a level of information; it does not need to decay. Enemy guilds can lower your intel in a district by performing "those particular missions": which missions, by how much and when the rivals act are NOT defined and not built (rivals still do not act); Core has `WorldState.LowerIntel(district, amount)` (floor 0, unit tested) for them, and nothing calls it yet. Maps are static (owner: "maps, I expect, will be static") and chosen on the New Game settings screen; each map is a data file in `game/data/maps/`, the only one now being `old_city.json` ("Old City"); see [new-game.md](new-game.md) "New Game settings".
+**Consequences for the map and intel.** The intel interpretations in "Behaviour" below are APPROVED by the owner (level 1 reveals the owner, +1 from a successful Gather Intel, your own territory is always known, starting intel 0). Intel represents the contacts and network the guild has grown in a district, not just a level of information; it does not need to decay. Enemy guilds can lower your intel in a district by performing "those particular missions": which missions, by how much and when the rivals act are NOT defined and not built (rivals still do not act); Core has `WorldState.LowerIntel(district, amount)` (floor 0, unit tested) for them, and nothing calls it yet. Maps are static (owner: "maps, I expect, will be static") and chosen on the New Game settings screen; each map is a data file in `game/data/maps/`, the only one now being `tor_caelis.json` ("Tor-Caelis"); see [new-game.md](new-game.md) "New Game settings".
 
 ## Owner Statements: the map sketch, water and walls, gates, district descriptions (2026-12-29, verbatim)
 
@@ -73,7 +73,9 @@ The sketch is [city-map-sketch.jpg](../mockups/city-map-sketch.jpg) (the owner's
 - District descriptions (Market, Off Market, Commons, Traveller's Hearth): [section-types-and-yields.md](section-types-and-yields.md).
 - Mission times (statement 7): [missions.md](missions.md) and [open-questions.md](../notes/open-questions.md) items 1g and 1k.
 
-**District list:** the provisional list read from the sketch is SUPERSEDED by the owner-confirmed list of 35 districts in [districts.md](districts.md) (see "Owner-stated layout" below); the old list and the questions it raised are kept as history in [map-districts-provisional.md](../notes/map-districts-provisional.md). Nothing is built: `game/data/maps/old_city.json` (28 MOCK districts), the map file and the code are unchanged. How the river, water, walls and gates are drawn: open ([open-questions.md](../notes/open-questions.md) item 1k).
+**District list:** the provisional list read from the sketch is SUPERSEDED by the owner-confirmed list of 35 districts in [districts.md](districts.md) (see "Owner-stated layout" below); the old list and the questions it raised are kept as history in [map-districts-provisional.md](../notes/map-districts-provisional.md). Built as DATA (2026-12-29, card "New city map data"): `game/data/maps/tor_caelis.json` holds the 35 districts with flavor text, the sea, river, walls, gates, markers and cliffs (format in [data-model.md](../design/data-model.md), generator `docs/mockups/gen_city_map.py`). Drawing the river, sea, walls and cliffs and showing the flavor text on selection is the next card; the flat renderer ignores the decoration fields. How they are drawn: open ([open-questions.md](../notes/open-questions.md) item 1k).
+
+**Tor-Caelis placement notes (card "New city map data", MOCK geometry; doubtful points for the owner):** the cells are the Voronoi cells of one hand-placed point per district, so sizes follow point spacing, not the sketch outlines: South Shore and The Heights come out large and Main Gate small. Mist View does not reach the coast (North Lighthouse and Watch Cliffs take it), although its text speaks of cliffs at its feet. The sketch frame is read as land running off the map to the south (South Gate and the Slums touch the south edge) and the diagonal south-east edge as coast. Oerwall is an interior district as drawn, although its text says it lay outside the old wall. Potters' Rise is not on the sketch; it sits on the river mouth next to Warehouse and Docks. The river follows district borders (north-west bank: Washer District, Bridge; south-east bank: South Shore, Warehouse, Potters' Rise); its last stretch runs along the south edge of Bridge to the bay. The wall is drawn on the landward sides only (north, east, south edges). The MOCK types and elevation hints are in [data-model.md](../design/data-model.md).
 
 ## Owner Statement: districts, descriptions and flavor text (2026-12-29, verbatim)
 
@@ -136,7 +138,7 @@ Everything else: TBD.
 
 ## Data
 
-The district list, names and types come from `game/data/maps/old_city.json`; ownership, control, intel and snapshots live in the Core `WorldState` (see [data-model.md](../design/data-model.md) "World state"). The old MOCK ownership table is gone.
+The district list, names, types, flavor text and decoration (sea, river, walls, gates, markers, cliffs; no gameplay effect) come from `game/data/maps/tor_caelis.json`; ownership, control, intel and snapshots live in the Core `WorldState` (see [data-model.md](../design/data-model.md) "World state"). The old MOCK ownership table is gone.
 
 ## Edge Cases
 
@@ -157,6 +159,6 @@ Not decided by the owner; do not invent answers:
 - Whether "district" and "section" are the same thing
 - Map representation: vector polygons or painted art with regions
 - City size and number of sections
-- District list: owner-confirmed, 35 districts ([districts.md](districts.md)); the provisional list is superseded. Open: districts with no owner description, the district types for mission lists, how the 37-district proposal maps onto the new list ([open-questions.md](../notes/open-questions.md) item 1l), and the shape of the 35 districts in the map file (the file still has 28 MOCK districts)
+- District list: owner-confirmed, 35 districts ([districts.md](districts.md)); the provisional list is superseded. Open: districts with no owner description, the district types for mission lists, how the 37-district proposal maps onto the new list ([open-questions.md](../notes/open-questions.md) item 1l). The 35 districts are in the map file (MOCK geometry from the sketch; doubtful placements listed in the PR for card "New city map data")
 - How the river, water, walls and gates are drawn (owner-stated: the river, water and walls have no gameplay effect), and whether gates get missions (open-questions.md items 1k and 1l)
-- The map's name: the map file calls it "Old City" (chosen); the owner has not named it
+- The map's name: owner statement 2026-12-29, "City name shall be Tor-Caelis": map id `tor_caelis`, file `game/data/maps/tor_caelis.json`, display name "Tor-Caelis"

@@ -458,7 +458,7 @@ TBD. Chosen, owner may change: the flavor text is the owner's description minus 
 
 ## Data
 
-TBD. Nothing is built: `game/data/maps/old_city.json` still holds the MOCK 28 districts.
+Built 2026-12-29: the 35 districts are the entries of `game/data/maps/tor_caelis.json`; each carries `id`, `name`, `shortName`, `type`, `label`, `polygon`, `flavor` (the text of the "Flavor text" lines in this file, empty where it says "No owner description yet") and an optional `elevation` hint. Format and generator: [data-model.md](../design/data-model.md), `docs/mockups/gen_city_map.py`. The flavor text is not shown in the UI yet (next card).
 
 ## Edge Cases
 
