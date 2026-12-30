@@ -186,7 +186,7 @@ public class StartingGatherInformationTests
 public class DistrictMissionListTests
 {
     static readonly string[] Anywhere =
-        { "gather_intel", "bribe_guards", "patrol", "root_out_enemy_holding", "call_in_hit", "scry", "tail_agent" };
+        { "gather_intel", "bribe_guards", "patrol", "root_out_enemy_holding", "call_in_hit", "tail_agent" };
 
     // The expected table, written out (docs/features/missions.md). Owner-stated: the anywhere trio, Slums, Market, Docks, gates.
     static readonly Dictionary<string, string[]> Chosen = new()
@@ -209,9 +209,20 @@ public class DistrictMissionListTests
     static HashSet<string> Listed(string type, int control = 0, int intel = 0) =>
         MissionAvailability.For(MissionCatalogue.Default, OfType(type), control, intel).Select(o => o.Mission.Id).ToHashSet();
 
-    static HashSet<string> ExpectedFor(string type) =>
-        Anywhere.Concat(Chosen.Where(kv => kv.Value.Contains(type)).Select(kv => kv.Key)).ToHashSet();
+    static HashSet<string> ExpectedFor(string type, string? id = null) =>
+        Anywhere.Concat(Chosen.Where(kv => kv.Value.Contains(type)).Select(kv => kv.Key)).Concat(ByDistrictId(id ?? "t_" + type)).ToHashSet();
 
+
+    static readonly string[] StorehouseIds = { "warehouse", "docks", "marina", "smugglers_shore", "off_market" };
+    static readonly string[] NoSafehouseIds = { "citadel", "ironhold", "old_guard" };
+
+    /// <summary>The missions offered by district id rather than type (owner 2026-12-30): Scry, Establish Storehouse, Establish Safehouse.</summary>
+    static IEnumerable<string> ByDistrictId(string id)
+    {
+        if (id is "academy" or "temple") yield return "scry";
+        if (StorehouseIds.Contains(id)) yield return "establish_storehouse";
+        if (!NoSafehouseIds.Contains(id)) yield return "establish_safehouse";
+    }
     public static IEnumerable<object[]> AllTypes() => DistrictTypeCatalogue.Default.Types.Select(t => new object[] { t.Id });
 
     [Fact]
@@ -221,7 +232,7 @@ public class DistrictMissionListTests
         foreach (var id in Anywhere) Assert.Empty(cat.Get(id).DistrictTypes);
         foreach (var (id, types) in Chosen)
             Assert.Equal(types.OrderBy(x => x, StringComparer.Ordinal), cat.Get(id).DistrictTypes.OrderBy(x => x, StringComparer.Ordinal));
-        Assert.Equal(Anywhere.Length + Chosen.Count, cat.Missions.Count);
+        Assert.Equal(Anywhere.Length + Chosen.Count + 3, cat.Missions.Count);   // plus Scry and the two Establish missions (by district id)
     }
 
     [Theory]
@@ -230,7 +241,7 @@ public class DistrictMissionListTests
     {
         Assert.Equal(ExpectedFor(type).OrderBy(x => x), Listed(type).OrderBy(x => x));
         // and the same derived from the data itself
-        var fromData = MissionCatalogue.Default.Missions.Where(m => m.DistrictTypes.Count == 0 || m.DistrictTypes.Contains(type)).Select(m => m.Id);
+        var fromData = MissionCatalogue.Default.Missions.Where(m => m.AllowsDistrict("t_" + type, type)).Select(m => m.Id);
         Assert.Equal(fromData.OrderBy(x => x), Listed(type).OrderBy(x => x));
     }
 
@@ -258,6 +269,7 @@ public class DistrictMissionListTests
         var l = Listed("Slums", 100, 6);
         Assert.Contains("pickpocket", l);
         foreach (var id in Anywhere) Assert.Contains(id, l);
+        Assert.DoesNotContain("scry", l);
         Assert.DoesNotContain("smuggle_contraband", l);
         Assert.DoesNotContain("shakedown", l);
         Assert.DoesNotContain("burglary", l);
@@ -311,7 +323,7 @@ public class DistrictMissionListTests
         foreach (var d in CityMapDataTests.Map.Value.Districts)
         {
             var listed = MissionAvailability.For(cat, d, 100, 6).Select(o => o.Mission.Id).ToHashSet();
-            Assert.Equal(ExpectedFor(d.DistrictType).OrderBy(x => x), listed.OrderBy(x => x));
+            Assert.Equal(ExpectedFor(d.DistrictType, d.Id).OrderBy(x => x), listed.OrderBy(x => x));
         }
     }
 

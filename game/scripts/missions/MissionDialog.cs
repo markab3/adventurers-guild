@@ -333,11 +333,12 @@ public partial class MissionDialog : Control
         }
 
         var missing = new List<string>();
-        if (!_mission.AllowsDistrictType(_districtType)) missing.Add($"Not possible in a {_districtType} district");
+        if (!_mission.AllowsDistrict(_districtId, _districtType)) missing.Add($"Not possible in a {_districtType} district");
         if (!report.TeamSizeOk)
             missing.Add(picked.Count < _mission.TeamMin
                 ? (_mission.TeamMin == 1 ? "Needs at least 1 agent" : $"Needs at least {_mission.TeamMin} agents")
                 : $"Takes at most {_mission.TeamMax} agents");
+        if (_mission.Cost > MissionPlay.Gold) missing.Add($"Not enough gold (need {_mission.Cost})");
         var uncovered = report.Requirements.Where(r => !r.IsCovered).Select(r => Skill(r.Requirement)).ToList();
         if (uncovered.Count > 0) missing.Add("Missing " + string.Join(", ", uncovered));
 

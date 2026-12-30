@@ -1,5 +1,20 @@
 # Changelog
 
+## Mission resolution built as Core logic (2026-12-30)
+
+Card "Mission resolution logic: chances, failure outcomes, Storehouse and Safehouse". Owner statements (2026-12-30) verbatim in `docs/features/mission-resolution.md`, `missions.md` and `infamy.md`. Plain C# in `src/AdventurersGuild.Core`, xUnit tested; all numbers the owner did not state are MOCK data.
+
+- **Success chance:** new `MissionChance.SuccessChance(mission, assigned, district)` with a `ChanceBreakdown` record (base, required-skill bonuses, optional skills, extras, raw, clamped total). Base 50 (Gather Intel 80), +20 per level above the minimum (best character per skill), +20 flat per covered optional skill, extras +10, +5, +5, clamped 0 to 100. A fourth extra is refused. `MissionRunner.ChanceFor` is gone.
+- **Failure:** score 0 to 100, +20 (cap 100) with the player's Safehouse in the district, first band at or above it gives one of six outcomes (`FailureOutcome`). Clean Getaway and Close Call have no lasting effect, Fight Broke Out loses control, Captured imprisons, Wounded wounds, Killed removes one random participant from the roster for good (the guild dissolves when none are left). Infamy +1 once per failed mission except Clean Getaway (cap 6). `MissionResult` carries outcome, score, Safehouse flag, chance, infamy change and the affected character.
+- **Establish Storehouse and Establish Safehouse:** 50 gold charged at Start (refused with "Not enough gold (need 50)"), holding added on success, none on failure, one of each kind per district, listed locked "Already established". `Holding` gained the kinds Storehouse and Safehouse.
+- **Scry** only in the `academy` and `temple` districts (by district id).
+- **Data** (`mock_missions.json`): `baseChance`, `optionalSkills`, `failureBands` (table validated at load), `districtIds`, `excludeDistrictIds`, `cost`, `producesHolding` on all 19 missions. Removed: `successChance`, `teamMax` (the largest team is `teamMin` + 3), `failureTable`, `settings.extraAgentChanceBonus`, `settings.maxSuccessChance`. District availability is type OR id, minus excluded ids; every earlier mission keeps its type rule.
+- **UI (minimal):** the dialog checks the district by id and refuses Start with "Not enough gold (need N)"; the result card shows the outcome, a killed character and an established holding. Integration script `mission_dialog.gd` expectations (MD-03, MD-07, MD-10) follow the new team sizes.
+- **Tests:** 715 xUnit tests pass (new `MissionResolutionTests.cs`), the 23 headless integration scripts pass. No APK exported, nothing run on a device.
+- **Open (not invented):** control, intel and infamy effects on the chance; what infamy does; Close Call and Fight Broke Out detail; real band numbers (see `docs/notes/open-questions.md` item 1n).
+- Docs: `data-model.md`, `mission-resolution.md`, `status.md`, `integration-tests/missions.md`, `COVERAGE.md`.
+
+
 ## Mission success rules, failure outcomes, infamy on failure and holdings missions recorded (2026-12-30)
 
 Card "Record mission success rules, failure outcomes and holdings missions in the spec". Docs only; nothing built, no code, data or map file changed. Owner statements (2026-12-30, verbatim in `docs/features/missions.md` and the new `docs/features/mission-resolution.md`; the Storehouse and Safehouse sentences also in `guild-assets.md`, the Scry and Establish district sentences also in `section-types-and-yields.md`, the infamy sentence also in `infamy.md`).

@@ -31,7 +31,7 @@ public class MissionCatalogueTests
 
     [Fact]
     public void Default_HasTheSeventeenOwnerMissions_InOrder() =>
-        Assert.Equal(OwnerNames, MissionCatalogue.Default.Missions.Select(m => m.Name));
+        Assert.Equal(OwnerNames, MissionCatalogue.Default.Missions.Take(17).Select(m => m.Name));
 
     [Fact]
     public void Default_UsesOnlyKnownSkills() => MissionCatalogue.Default.ValidateSkills(SkillCatalogue.Default);
@@ -46,28 +46,111 @@ public class MissionCatalogueTests
     }
 
     [Fact]
+    public void Default_HasTheTwoEstablishMissionsAfterTheSeventeen()
+    {
+        var all = MissionCatalogue.Default.Missions;
+        Assert.Equal(19, all.Count);
+        Assert.Equal(new[] { "Establish Storehouse", "Establish Safehouse" }, all.Skip(17).Select(m => m.Name));
+    }
+
+    [Fact]
     public void EveryMission_HasConsistentMockValues()
     {
         foreach (var m in MissionCatalogue.Default.Missions)
         {
-            Assert.InRange(m.TeamMin, 1, m.TeamMax);
+            Assert.Equal(m.TeamMin + 3, m.TeamMax);
             Assert.True(m.DurationDays >= 1);
-            Assert.InRange(m.SuccessChance, 0.0, 1.0);
-            Assert.True(m.FailureTable.Sum(f => f.Weight) > 0, m.Id);
+            Assert.Equal(m.Id == "gather_intel" ? 80 : 50, m.BaseChance);
+            Assert.NotEmpty(m.OptionalSkills);
+            Assert.Equal(m.Id.StartsWith("establish_") ? 50 : 0, m.Cost);
+            Assert.Equal(m.Id switch { "establish_storehouse" => "Storehouse", "establish_safehouse" => "Safehouse", _ => null }, m.ProducesHolding);
         }
     }
 
     [Fact]
+    public void EveryMission_HasAValidBandTable_ContiguousFromZeroToOneHundred_MostSevereFirst()
+    {
+        foreach (var m in MissionCatalogue.Default.Missions)
+        {
+            Assert.Equal(100, m.FailureBands[^1].UpTo);
+            Assert.Equal(FailureOutcome.CleanGetaway, m.FailureBands[^1].Outcome);
+            Assert.Equal(m.FailureBands.Select(b => b.Outcome).OrderBy(o => o), m.FailureBands.Select(b => b.Outcome));
+            Assert.Equal(m.FailureBands.Select(b => b.UpTo).Distinct().OrderBy(x => x), m.FailureBands.Select(b => b.UpTo));
+            // every score 0..100 lands in exactly one band
+            for (int s = 0; s <= 100; s++) Assert.Contains(m.OutcomeFor(s), m.FailureBands.Select(b => b.Outcome));
+        }
+    }
+
+    [Fact]
+    public void LowRiskMissions_NeverKill_ViolentOnesHaveAllSixOutcomes_AndTablesDiffer()
+    {
+        var c = MissionCatalogue.Default;
+        foreach (var id in new[] { "gather_intel", "patrol", "pickpocket", "purchase_contraband" })
+            Assert.DoesNotContain(c.Get(id).FailureBands, b => b.Outcome == FailureOutcome.CharacterKilled);
+        foreach (var id in new[] { "root_out_enemy_holding", "call_in_hit", "assassinate_official", "heist" })
+            Assert.Equal(6, c.Get(id).FailureBands.Count);
+        Assert.True(c.Missions.Select(m => string.Join(",", m.FailureBands)).Distinct().Count() > 10);
+    }
+
+    [Fact]
+    public void Heist_Bands_MatchTheDocumentedTable()
+    {
+        var heist = MissionCatalogue.Default.Get("heist");
+        Assert.Equal(new[] { 5, 25, 40, 55, 75, 100 }, heist.FailureBands.Select(b => b.UpTo));
+    }
+
+    const string OkMission = "{\"id\":\"a\",\"name\":\"A\",\"teamMin\":1,\"durationDays\":1,\"baseChance\":50,\"rewardGold\":0,\"failureBands\":[{\"outcome\":\"CharacterWounded\",\"upTo\":40},{\"outcome\":\"CleanGetaway\",\"upTo\":100}]}";
+
+    static string Wrap(string mission) => "{\"settings\":{\"woundedDays\":1,\"imprisonedDays\":1,\"controlLossAmount\":1},\"missions\":[" + mission + "]}";
+
+    [Fact]
     public void FromJson_RejectsBadData()
     {
-        string Wrap(string mission) => "{\"settings\":{\"woundedDays\":1,\"imprisonedDays\":1,\"controlLossAmount\":1,\"extraAgentChanceBonus\":0.1,\"maxSuccessChance\":0.9},\"missions\":[" + mission + "]}";
-        const string ok = "{\"id\":\"a\",\"name\":\"A\",\"teamMin\":1,\"teamMax\":1,\"durationDays\":1,\"successChance\":0.5,\"rewardGold\":0,\"failureTable\":[]}";
-        Assert.Single(MissionCatalogue.FromJson(Wrap(ok)).Missions);
-        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(ok + "," + ok)));
-        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(ok.Replace("\"teamMax\":1", "\"teamMax\":0"))));
-        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(ok.Replace("\"durationDays\":1", "\"durationDays\":0"))));
-        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(ok.Replace("\"failureTable\":[]", "\"failureTable\":[{\"kind\":\"Doom\",\"weight\":1}]"))));
+        Assert.Single(MissionCatalogue.FromJson(Wrap(OkMission)).Missions);
+        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(OkMission + "," + OkMission)));
+        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(OkMission.Replace("\"teamMin\":1", "\"teamMin\":0"))));
+        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(OkMission.Replace("\"durationDays\":1", "\"durationDays\":0"))));
+        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(OkMission.Replace("CharacterWounded", "Doom"))));
+        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(OkMission.Replace("\"baseChance\":50", "\"baseChance\":101"))));
         Assert.Throws<FormatException>(() => MissionCatalogue.FromJson("{\"missions\":[]}"));
+    }
+
+    [Theory]
+    [InlineData("[{\"outcome\":\"CharacterWounded\",\"upTo\":40}]")]                                                                   // does not reach 100
+    [InlineData("[{\"outcome\":\"CleanGetaway\",\"upTo\":50},{\"outcome\":\"CharacterWounded\",\"upTo\":100}]")]                      // least severe first
+    [InlineData("[{\"outcome\":\"CharacterWounded\",\"upTo\":60},{\"outcome\":\"CloseCall\",\"upTo\":60},{\"outcome\":\"CleanGetaway\",\"upTo\":100}]")]   // bounds do not rise
+    [InlineData("[{\"outcome\":\"CharacterWounded\",\"upTo\":30},{\"outcome\":\"CharacterWounded\",\"upTo\":60},{\"outcome\":\"CleanGetaway\",\"upTo\":100}]")]   // outcome twice
+    [InlineData("[{\"outcome\":\"CharacterWounded\",\"upTo\":-1},{\"outcome\":\"CleanGetaway\",\"upTo\":100}]")]                      // below 0
+    [InlineData("[{\"outcome\":\"CleanGetaway\",\"upTo\":101}]")]                                                                      // above 100
+    [InlineData("[]")]                                                                                                                 // empty
+    public void FromJson_RejectsAnInvalidBandTable(string bands)
+    {
+        const string good = "[{\"outcome\":\"CharacterWounded\",\"upTo\":40},{\"outcome\":\"CleanGetaway\",\"upTo\":100}]";
+        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(OkMission.Replace(good, bands))));
+    }
+
+    [Fact]
+    public void FromJson_AcceptsABandAtZero_AndAMissionWithoutKilled()
+    {
+        var cat = MissionCatalogue.FromJson(Wrap(OkMission.Replace("\"upTo\":40", "\"upTo\":0")));
+        Assert.Equal(FailureOutcome.CharacterWounded, cat.Get("a").OutcomeFor(0));
+        Assert.Equal(FailureOutcome.CleanGetaway, cat.Get("a").OutcomeFor(1));
+    }
+
+    [Fact]
+    public void FromJson_RejectsAnUnknownHolding_AndAnUnknownOptionalSkill()
+    {
+        Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(Wrap(OkMission.Replace("\"rewardGold\":0", "\"rewardGold\":0,\"producesHolding\":\"Castle\""))));
+        var cat = MissionCatalogue.FromJson(Wrap(OkMission.Replace("\"rewardGold\":0", "\"rewardGold\":0,\"optionalSkills\":[\"Flying\"]")));
+        Assert.Throws<FormatException>(() => cat.ValidateSkills(SkillCatalogue.Default));
+    }
+
+    [Fact]
+    public void TheOldFieldsAreGone_FromTheDataFile()
+    {
+        string json = System.IO.File.ReadAllText(CityMapDataTests.FindUp("src/AdventurersGuild.Core/Data/mock_missions.json"));
+        foreach (var gone in new[] { "\"successChance\"", "\"extraAgentChanceBonus\"", "\"maxSuccessChance\"", "\"failureTable\"", "\"teamMax\"" })
+            Assert.DoesNotContain(gone, json);
     }
 }
 
@@ -124,12 +207,12 @@ public class MissionCoverageTests
     [Fact]
     public void CanStart_TeamSizeEdges()
     {
-        var m = MissionCatalogue.Default.Get("bribe_guards"); // MOCK: team 2..3, needs Persuasion 1
+        var m = MissionCatalogue.Default.Get("bribe_guards"); // MOCK: team 2, so at most 5 (teamMin + 3); needs Persuasion 1
         MissionAgent P(string id) => Agent(id, ("Persuasion", 1));
         Assert.False(MissionCoverage.Evaluate(m, new[] { P("a") }).CanStart);                          // below min
         Assert.True(MissionCoverage.Evaluate(m, new[] { P("a"), P("b") }).CanStart);                   // min
-        Assert.True(MissionCoverage.Evaluate(m, new[] { P("a"), P("b"), P("c") }).CanStart);           // max
-        var over = MissionCoverage.Evaluate(m, new[] { P("a"), P("b"), P("c"), P("d") });              // above max
+        Assert.True(MissionCoverage.Evaluate(m, new[] { P("a"), P("b"), P("c"), P("d"), P("e") }).CanStart);   // max = min + 3
+        var over = MissionCoverage.Evaluate(m, new[] { P("a"), P("b"), P("c"), P("d"), P("e"), P("f") });      // above max
         Assert.False(over.CanStart);
         Assert.False(over.TeamSizeOk);
         Assert.True(over.AllCovered);
@@ -265,7 +348,8 @@ public class MissionRunnerTests
         Assert.True(result.Success);
         Assert.Equal(40, result.GoldGained);
         Assert.Equal(140, r.Guild.Gold);
-        Assert.Null(result.Failure);
+        Assert.Null(result.Outcome);
+        Assert.Equal(0, result.InfamyChange);
         Assert.Equal(StatusKind.Available, a.Status.Kind);
         Assert.Equal(1, a.Progress.MissionsAttempted);
         Assert.Equal(1, a.Progress.MissionsSucceeded);
@@ -309,17 +393,21 @@ public class MissionRunnerTests
     }
 
     [Fact]
-    public void Failure_Imprisoned_PicksVictimByWeight_AndRecoversOnTheClock()
+    public void Failure_Captured_ImprisonsOneRandomParticipant_AndRecoversOnTheClock()
     {
-        // pickpocket table (MOCK): Imprisoned 2, Wounded 1. pick 0.0 -> Imprisoned; victim index 1.
-        var r = Runner(new ScriptedRandom(new[] { 0.99, 0.0 }, new[] { 1 }));
+        // pickpocket bands (MOCK): Captured to 15. Score 10 -> Captured; victim index 1.
+        var r = Runner(new ScriptedRandom(new[] { 0.99 }, new[] { 10, 1 }));
         var a = Agent("a", ("Thievery", 1));
         var b = Agent("b");
         r.Start(Pickpocket, new[] { a, b }, Market, GameDate.Start);
         var result = Assert.Single(r.Advance(new GameDate(PD)));
 
         Assert.False(result.Success);
-        Assert.Equal(FailureKind.Imprisoned, result.Failure);
+        Assert.Equal(FailureOutcome.CharacterCaptured, result.Outcome);
+        Assert.Equal(10, result.Score);
+        Assert.False(result.SafehouseApplied);
+        Assert.Equal(60, result.Chance);   // base 50 + one extra (+10)
+        Assert.Equal("b", result.Affected!.CharacterId);
         Assert.Equal(0, result.GoldGained);
         Assert.Equal(100, r.Guild.Gold);
         Assert.Equal(StatusKind.Available, a.Status.Kind);
@@ -327,7 +415,7 @@ public class MissionRunnerTests
         var until = new GameDate(PD + Settings.ImprisonedDays);
         Assert.Equal(until, b.Status.Until);
         Assert.Equal(CharacterOutcome.Imprisoned, result.Participants[1].Outcome);
-        Assert.Contains("B is imprisoned", result.Summary);
+        Assert.Contains("B is captured and imprisoned", result.Summary);
         // Attempt counted, no success, no level-up.
         Assert.Equal(1, a.Progress.MissionsAttempted);
         Assert.Equal(0, a.Progress.MissionsSucceeded);
@@ -342,12 +430,12 @@ public class MissionRunnerTests
     [Fact]
     public void Failure_Wounded_UsesWoundedDays()
     {
-        // pick 0.99 of total 3 -> past Imprisoned (2) -> Wounded
-        var r = Runner(new ScriptedRandom(new[] { 0.99, 0.99 }, new[] { 0 }));
+        // pickpocket bands (MOCK): Wounded 16 to 25. Score 20 -> Wounded.
+        var r = Runner(new ScriptedRandom(new[] { 0.99 }, new[] { 20, 0 }));
         var a = Agent("a", ("Thievery", 1));
         r.Start(Pickpocket, new[] { a }, Market, GameDate.Start);
         var result = Assert.Single(r.Advance(new GameDate(PD)));
-        Assert.Equal(FailureKind.Wounded, result.Failure);
+        Assert.Equal(FailureOutcome.CharacterWounded, result.Outcome);
         Assert.Equal(StatusKind.Wounded, a.Status.Kind);
         Assert.Equal(new GameDate(PD + Settings.WoundedDays), a.Status.Until);
         // A wounded character cannot be assigned until recovered.
@@ -357,14 +445,14 @@ public class MissionRunnerTests
     }
 
     [Fact]
-    public void Failure_ControlLoss_ReducesDistrictControl_AndHarmsNobody()
+    public void Failure_FightBrokeOut_ReducesDistrictControl_AndHarmsNobody()
     {
-        var gather = MissionCatalogue.Default.Get("gather_intel"); // MOCK table: Wounded 1, ControlLoss 1
-        var r = Runner(new ScriptedRandom(new[] { 0.99, 0.99 }));   // pick 1.98 of 2 -> ControlLoss
+        var gather = MissionCatalogue.Default.Get("gather_intel"); // MOCK bands: Wounded to 10, Fight Broke Out 11 to 20
+        var r = Runner(new ScriptedRandom(new[] { 0.99 }, new[] { 15 }));
         var a = Agent("a", ("Gather Information", 1));
         r.Start(gather, new[] { a }, Market, GameDate.Start);
         var result = Assert.Single(r.Advance(new GameDate(gather.DurationDays)));
-        Assert.Equal(FailureKind.ControlLoss, result.Failure);
+        Assert.Equal(FailureOutcome.FightBrokeOut, result.Outcome);
         Assert.Equal(Settings.ControlLossAmount, result.ControlLost);
         Assert.Equal(Settings.ControlLossAmount, r.ControlLost("market_square"));
         Assert.Equal(0, r.ControlLost("docks"));
@@ -373,43 +461,51 @@ public class MissionRunnerTests
     }
 
     [Fact]
-    public void Failure_WithEmptyTable_HasNoConsequence_AndRollsNothingExtra()
+    public void Failure_CloseCallAndCleanGetaway_HaveNoLastingEffect_AndRollNoVictim()
     {
-        var def = Pickpocket with { FailureTable = Array.Empty<FailureOption>() };
-        var r = Runner(new ScriptedRandom(new[] { 0.99 }));   // a second roll would throw (queue empty)
-        var a = Agent("a", ("Thievery", 1));
-        r.Start(def, new[] { a }, Market, GameDate.Start);
-        var result = Assert.Single(r.Advance(new GameDate(PD)));
-        Assert.False(result.Success);
-        Assert.Null(result.Failure);
-        Assert.Equal(StatusKind.Available, a.Status.Kind);
-    }
-
-    [Fact]
-    public void ExtraCharacters_RaiseTheChance_ByTheMockBonus_UpToTheCap()
-    {
-        var r = Runner(new Random(1));
-        var m = Pickpocket;   // min 1, base 0.75
-        Assert.Equal(0.75, r.ChanceFor(m, 1), 10);
-        Assert.Equal(0.75 + Settings.ExtraAgentChanceBonus, r.ChanceFor(m, 2), 10);
-        var big = m with { TeamMax = 50 };
-        Assert.Equal(Settings.MaxSuccessChance, r.ChanceFor(big, 50), 10);
-        var hi = m with { SuccessChance = 0.99 };   // base already above the cap: never lowered
-        Assert.Equal(0.99, r.ChanceFor(hi, 2), 10);
+        foreach (var (score, outcome) in new[] { (40, FailureOutcome.CloseCall), (90, FailureOutcome.CleanGetaway) })
+        {
+            var r = Runner(new ScriptedRandom(new[] { 0.99 }, new[] { score }));   // a victim roll would throw (queue empty)
+            var a = Agent("a", ("Thievery", 1));
+            r.Start(Pickpocket, new[] { a }, Market, GameDate.Start);
+            var result = Assert.Single(r.Advance(new GameDate(PD)));
+            Assert.False(result.Success);
+            Assert.Equal(outcome, result.Outcome);
+            Assert.Null(result.Affected);
+            Assert.Equal(0, result.ControlLost);
+            Assert.Equal(StatusKind.Available, a.Status.Kind);
+            Assert.Equal(100, r.Guild.Gold);
+        }
     }
 
     [Fact]
     public void ExtraCharacter_TurnsAMissIntoAHit()
     {
-        // chance 0.75 alone, 0.80 with one extra; roll 0.78 fails alone, succeeds with the extra.
-        var alone = Runner(new ScriptedRandom(new[] { 0.78, 0.0 }, new[] { 0 }));
+        // chance 50 alone, 60 with one extra; roll 55 fails alone, succeeds with the extra.
+        var alone = Runner(new ScriptedRandom(new[] { 0.55 }, new[] { 90 }));
         var a1 = Agent("a", ("Thievery", 1));
         alone.Start(Pickpocket, new[] { a1 }, Market, GameDate.Start);
-        Assert.False(Assert.Single(alone.Advance(new GameDate(PD))).Success);
+        var lost = Assert.Single(alone.Advance(new GameDate(PD)));
+        Assert.False(lost.Success);
+        Assert.Equal(50, lost.Chance);
+        Assert.Equal(55.0, lost.Roll, 6);
 
-        var team = Runner(new ScriptedRandom(new[] { 0.78 }));
+        var team = Runner(new ScriptedRandom(new[] { 0.55 }));
         team.Start(Pickpocket, new[] { Agent("a", ("Thievery", 1)), Agent("b") }, Market, GameDate.Start);
-        Assert.True(Assert.Single(team.Advance(new GameDate(PD))).Success);
+        var won = Assert.Single(team.Advance(new GameDate(PD)));
+        Assert.True(won.Success);
+        Assert.Equal(60, won.Chance);
+    }
+
+    [Fact]
+    public void ChanceOfOneHundred_AlwaysSucceeds_AndZeroNeverDoes()
+    {
+        var sure = Runner(new ScriptedRandom(new[] { 0.9999999 }));
+        sure.Start(Pickpocket with { BaseChance = 100 }, new[] { Agent("a", ("Thievery", 1)) }, Market, GameDate.Start);
+        Assert.True(Assert.Single(sure.Advance(new GameDate(PD))).Success);
+        var never = Runner(new ScriptedRandom(new[] { 0.0 }, new[] { 90 }));
+        never.Start(Pickpocket with { BaseChance = 0 }, new[] { Agent("a", ("Thievery", 1)) }, Market, GameDate.Start);
+        Assert.False(Assert.Single(never.Advance(new GameDate(PD))).Success);
     }
 
     static (List<string> log, int gold, int control) Simulate(int seed)
@@ -418,7 +514,7 @@ public class MissionRunnerTests
         var mission = MissionCatalogue.Default.Get("heist");
         var agents = Enumerable.Range(0, 4).Select(i => Agent("c" + i, ("Lockpicking", 2), ("Intimidation", 1))).ToList();
         var log = new List<string>();
-        r.MissionFinished += x => log.Add($"{x.FinishedOn.DaysSinceStart}:{x.Success}:{x.Roll:R}:{x.Failure}:{string.Join(",", x.Participants.Select(p => p.Outcome))}");
+        r.MissionFinished += x => log.Add($"{x.FinishedOn.DaysSinceStart}:{x.Success}:{x.Roll:R}:{x.Outcome}:{x.Score}:{string.Join(",", x.Participants.Select(p => p.Outcome))}");
         var day = GameDate.Start;
         for (int i = 0; i < 40; i++)
         {
@@ -465,7 +561,7 @@ public class MissionRunnerTests
     [Fact]
     public void SameDayFinishers_ResolveInStartOrder()
     {
-        var r = Runner(new ScriptedRandom(new[] { 0.0, 0.99, 0.0 }, new[] { 0 }));
+        var r = Runner(new ScriptedRandom(new[] { 0.0, 0.99, 0.0 }, new[] { 90 }));
         var a = Agent("a", ("Thievery", 1));
         var b = Agent("b", ("Thievery", 1));
         r.Start(Pickpocket, new[] { a }, Market, GameDate.Start);

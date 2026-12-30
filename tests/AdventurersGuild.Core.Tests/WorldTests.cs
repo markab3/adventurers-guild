@@ -415,7 +415,7 @@ public class GatherIntelWiringTests
     {
         var world = WorldFixtures.NewWorld(21);
         var baseCat = MissionCatalogue.Default;
-        var cat = new MissionCatalogue(baseCat.Missions.Select(m => m with { SuccessChance = chance }), baseCat.Settings);
+        var cat = new MissionCatalogue(baseCat.Missions.Select(m => m with { BaseChance = (int)(chance * 100) }), baseCat.Settings);
         var runner = new MissionRunner(cat.Settings, new Random(1), world.Player.State!, world);
         var agent = new MissionAgent("t", "T", CharacterProgression.NewHire(new Dictionary<string, int>
         {
@@ -432,7 +432,7 @@ public class GatherIntelWiringTests
         var (runner, world, agent) = Setup("gather_intel", 1.0);
         var cat = MissionCatalogue.Default;
         var d = Other(world);
-        var def = cat.Get("gather_intel") with { SuccessChance = 1.0 };
+        var def = cat.Get("gather_intel") with { BaseChance = 100 };
         var r = runner.Start(def, new[] { agent }, new MissionDistrict(d, world.Map.Find(d)!.DistrictType), GameDate.Start);
         Assert.True(r.Started, r.Reason);
         var results = runner.Advance(GameDate.Start.AddDays(def.DurationDays));
@@ -447,7 +447,7 @@ public class GatherIntelWiringTests
     {
         var (runner, world, agent) = Setup("gather_intel", 1.0);
         var d = Other(world);
-        var def = MissionCatalogue.Default.Get("gather_intel") with { SuccessChance = 1.0 };
+        var def = MissionCatalogue.Default.Get("gather_intel") with { BaseChance = 100 };
         var dist = new MissionDistrict(d, world.Map.Find(d)!.DistrictType);
         var day = GameDate.Start;
         for (int i = 0; i < 2; i++)
@@ -464,7 +464,7 @@ public class GatherIntelWiringTests
     {
         var (runner, world, agent) = Setup("gather_intel", 0.0);
         var d = Other(world);
-        var def = MissionCatalogue.Default.Get("gather_intel") with { SuccessChance = 0.0 };
+        var def = MissionCatalogue.Default.Get("gather_intel") with { BaseChance = 0 };
         Assert.True(runner.Start(def, new[] { agent }, new MissionDistrict(d, world.Map.Find(d)!.DistrictType), GameDate.Start).Started);
         var res = Assert.Single(runner.Advance(GameDate.Start.AddDays(def.DurationDays)));
         Assert.False(res.Success);
@@ -477,7 +477,7 @@ public class GatherIntelWiringTests
     {
         var (runner, world, agent) = Setup("pickpocket", 1.0);
         var d = Other(world);
-        var def = MissionCatalogue.Default.Get("pickpocket") with { SuccessChance = 1.0 };
+        var def = MissionCatalogue.Default.Get("pickpocket") with { BaseChance = 100 };
         Assert.True(runner.Start(def, new[] { agent }, new MissionDistrict(d, world.Map.Find(d)!.DistrictType), GameDate.Start).Started);
         Assert.True(Assert.Single(runner.Advance(GameDate.Start.AddDays(def.DurationDays))).Success);
         Assert.All(world.Districts, x => Assert.Equal(0, world.IntelOf(x.Id)));
@@ -521,7 +521,7 @@ public class MissionAvailabilityTests
             var offers = MissionAvailability.For(cat, d, 0, 0);
             Assert.False(offers.Single(o => o.Mission.Id == "patrol").Locked);
             var pick = offers.SingleOrDefault(o => o.Mission.Id == "pickpocket");
-            if (cat.Get("pickpocket").AllowsDistrictType(d.DistrictType)) Assert.False(pick!.Locked);
+            if (cat.Get("pickpocket").AllowsDistrict(d.Id, d.DistrictType)) Assert.False(pick!.Locked);
             else Assert.Null(pick);
         }
     }

@@ -1,6 +1,6 @@
 # Mission Resolution
 
-**Status:** Draft (spec ahead of code: nothing in this file is built yet)
+**Status:** Rules built as Core logic (2026-12-30, xUnit tested; the UI card for the chance breakdown and the Holdings drill-down follows). Every number except the owner-stated ones is MOCK
 
 ## Summary
 
@@ -171,7 +171,16 @@ Owner-stated: the districts, the cost of 50 gold, and a holding on success (verb
 
 ## Data
 
-Fields (`baseChance`, `optionalSkills`, `failureBands`, `districtIds`, `excludeDistrictIds`, `cost`) are in [data-model.md](../design/data-model.md) "Mission resolution data". Names and shapes are chosen.
+Fields (`baseChance`, `optionalSkills`, `failureBands`, `districtIds`, `excludeDistrictIds`, `cost`, `producesHolding`) are in [data-model.md](../design/data-model.md) "Mission resolution data". Names and shapes are chosen.
+
+### As built (Core logic, 2026-12-30)
+
+- `MissionChance.SuccessChance(mission, assigned, district)` returns a `ChanceBreakdown` (base, a bonus per required skill with the best level found, a flat bonus per optional skill, the extras count and bonus, the raw sum and the clamped total). It is pure; the district argument is accepted but no term uses it. More than 3 characters beyond `teamMin` throws; `MissionCoverage` and `MissionRunner.Start` refuse the same team with "Takes at most N characters".
+- `MissionRunner` rolls in this order from the seeded `Random`: `NextDouble() * 100` against the chance (success when below it); on failure `Next(101)` for the score, then `Next(teamSize)` for the victim of Captured, Wounded or Killed. The result record carries the outcome, score used, whether the Safehouse bonus was added, the chance, the infamy change and the affected character.
+- A killed character is not in the result's participant list (they left the roster); they appear as the result's affected character with the outcome Killed. Everyone else on the mission is freed first, then the character is removed through `GuildState.RemoveCharacter`; if that empties the roster the guild dissolves and the runner drops everything running (choice: the dissolving mission still reports its result).
+- The infamy change is what was actually added, so it is 0 at the cap of 6.
+- Establish: the start order of checks is district, "Already established" (a holding of that kind in the district, or one already being established there), team, coverage, then gold ("Not enough gold (need 50)"). The 50 gold is charged only when everything else passes.
+- The Holdings screen lists every holding with its kind and district. Not built: the Storehouse drill-down ("No inventory system yet"), a chance breakdown in the mission dialog, and a result card line for the infamy change (UI card follows).
 
 ## Requirements Satisfied
 

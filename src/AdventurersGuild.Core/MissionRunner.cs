@@ -14,33 +14,39 @@ public sealed record ActiveMission(
 /// <summary>Result of <see cref="MissionRunner.Start"/>. <see cref="Reason"/> is set exactly when not started.</summary>
 public sealed record StartResult(bool Started, string? Reason, ActiveMission? Active);
 
-/// <summary>What happened to one participant.</summary>
-public enum CharacterOutcome { Unharmed, Wounded, Imprisoned }
+/// <summary>What happened to one participant. Killed appears only on <see cref="MissionResult.Affected"/>.</summary>
+public enum CharacterOutcome { Unharmed, Wounded, Imprisoned, Killed }
 
 /// <summary>One participant's result: outcome, whether a level-up became pending, and the day they are available again (wounded or imprisoned).</summary>
 public sealed record ParticipantResult(
     string CharacterId, string Name, CharacterOutcome Outcome, bool GainedLevelUp, GameDate? AvailableOn);
 
 /// <summary>
-/// What a finished mission did, for the UI. <see cref="Failure"/> is the consequence picked on failure (null on
-/// success, or when the failure table is empty). <see cref="Summary"/> is display text.
+/// What a finished mission did, for the UI. <see cref="Chance"/> is the success percentage used (0 to 100) and <see cref="Roll"/>
+/// the roll against it (0 up to 100; success when below the chance). On failure <see cref="Outcome"/> is the band outcome,
+/// <see cref="Score"/> the score used (after the Safehouse bonus, capped at 100) and <see cref="SafehouseApplied"/> says whether the
+/// bonus was added. <see cref="Affected"/> is the one character hit by Captured, Wounded or Killed; a killed character is not in
+/// <see cref="Participants"/> (they left the roster). <see cref="InfamyChange"/> is the infamy actually added (0 or 1).
+/// <see cref="Summary"/> is display text.
 /// </summary>
 public sealed record MissionResult(
     string MissionId, string MissionName, string DistrictId, GameDate FinishedOn,
-    bool Success, double Chance, double Roll,
-    int GoldGained, FailureKind? Failure, int ControlLost,
-    IReadOnlyList<ParticipantResult> Participants, string Summary);
+    bool Success, int Chance, double Roll,
+    int GoldGained, FailureOutcome? Outcome, int Score, bool SafehouseApplied, int ControlLost, int InfamyChange,
+    ParticipantResult? Affected, IReadOnlyList<ParticipantResult> Participants, string Summary,
+    string? HoldingAdded = null);
 
 /// <summary>
 /// Runs missions on the game clock. Driven by <see cref="Advance"/> (called on each <see cref="GameClock.DayAdvanced"/>,
 /// or hook it up with <see cref="Attach"/>); it has no timer of its own and reads no wall clock. Randomness comes
 /// from the injected <see cref="Random"/>, so a seed makes a run repeatable.
-/// <para>Rolls (order matters for determinism): one <c>NextDouble</c> for success (success when roll &lt; chance);
-/// on failure one <c>NextDouble</c> for the weighted consequence, and for Wounded or Imprisoned one <c>Next(teamSize)</c>
-/// for who. Missions finishing on the same day resolve in the order they were started.</para>
-/// <para>EVERY number comes from MOCK data (<see cref="MissionCatalogue"/>); none is a rule. Chosen, owner may
-/// change: a failure applies exactly ONE consequence, and a wounded or imprisoned consequence hits ONE random participant.
-/// Extra characters beyond the minimum raise only the success CHANCE (MOCK bonus each, capped); they do not change the reward.</para>
+/// <para>Rolls (order matters for determinism): one <c>NextDouble</c> for success (the roll is times 100; success when below the
+/// <see cref="MissionChance"/>); on failure one <c>Next(101)</c> for the score (0 to 100, plus 20 capped at 100 with a Safehouse in
+/// the district), and for Captured, Wounded or Killed one <c>Next(teamSize)</c> for who. Missions finishing on the same day
+/// resolve in the order they were started.</para>
+/// <para>EVERY number that is not owner-stated comes from MOCK data (<see cref="MissionCatalogue"/>). Chosen, owner may
+/// change: a failure applies exactly ONE outcome, and a Captured, Wounded or Killed outcome hits ONE random participant.
+/// Extra characters beyond the team size raise only the success CHANCE; they do not change the reward.</para>
 /// </summary>
 public sealed class MissionRunner
 {
@@ -121,13 +127,16 @@ public sealed class MissionRunner
     /// <summary>Raised for each mission as it finishes, before <see cref="Advance"/> returns.</summary>
     public event Action<MissionResult>? MissionFinished;
 
-    /// <summary>Success chance for a team size: the mission's MOCK chance plus the MOCK bonus per extra character, capped (never below the mission's own chance).</summary>
-    public double ChanceFor(MissionDef mission, int teamSize)
-    {
-        int extras = Math.Max(0, teamSize - mission.TeamMin);
-        double chance = mission.SuccessChance + extras * _settings.ExtraAgentChanceBonus;
-        return Math.Clamp(Math.Max(mission.SuccessChance, Math.Min(chance, _settings.MaxSuccessChance)), 0, 1);
-    }
+    /// <summary>Score added to the failure roll when the player has a Safehouse in the district (owner 2026-12-30: "adds 20%").</summary>
+    public const int SafehouseScoreBonus = 20;
+
+    /// <summary>Infamy a failed mission adds unless the outcome is Clean Getaway (owner 2026-12-30: "add 1 to infamy"; once per mission is chosen).</summary>
+    public const int InfamyPerFailure = 1;
+
+    /// <summary>The player's guild record in <see cref="World"/>, or null when there is no world.</summary>
+    GuildRecord? PlayerRecord => World?.Player;
+
+    bool PlayerHas(string kind, string districtId) => PlayerRecord?.HasHolding(kind, districtId) == true;
 
     /// <summary>
     /// Registers a character who is already Wounded or Imprisoned (for example at the start of a game) so that
@@ -158,13 +167,19 @@ public sealed class MissionRunner
         ArgumentNullException.ThrowIfNull(team);
         ArgumentNullException.ThrowIfNull(district);
         if (Guild.IsDissolved) return Refuse("The guild is dissolved");
-        if (!mission.AllowsDistrictType(district.Type))
+        if (!mission.AllowsDistrict(district.Id, district.Type))
             return Refuse($"{mission.Name} cannot be run in a {district.Type} district");
+        if (mission.ProducesHolding != null
+            && (PlayerHas(mission.ProducesHolding, district.Id)
+                || _active.Any(a => a.Mission.ProducesHolding == mission.ProducesHolding && a.District.Id == district.Id)))
+            return Refuse(MissionAvailability.AlreadyEstablished);
         if (team.Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != team.Count)
             return Refuse("A character is assigned twice");
         var report = MissionCoverage.Evaluate(mission, team);
         if (!report.CanStart) return Refuse(string.Join("; ", report.Problems));
+        if (mission.Cost > Guild.Gold) return Refuse($"Not enough gold (need {mission.Cost})");
 
+        Guild.Pay(mission.Cost);   // charged at the start, not refunded on failure (chosen, owner may change)
         var active = new ActiveMission(mission, district, team.ToList(), today, today.AddDays(mission.DurationDays));
         foreach (var a in team) a.Status = CharacterStatus.Busy(mission.Id);
         _active.Add(active);
@@ -194,6 +209,7 @@ public sealed class MissionRunner
         var due = _active.Where(m => m.FinishDate.DaysSinceStart <= today.DaysSinceStart).ToList();
         foreach (var m in due)
         {
+            if (Guild.IsDissolved) break;   // a death emptied the roster: nothing else resolves
             _active.Remove(m);
             var result = Resolve(m, today);
             results.Add(result);
@@ -205,92 +221,116 @@ public sealed class MissionRunner
     MissionResult Resolve(ActiveMission m, GameDate today)
     {
         var mission = m.Mission;
-        double chance = ChanceFor(mission, m.Team.Count);
-        double roll = _rng.NextDouble();
+        var breakdown = MissionChance.SuccessChance(mission, m.Team, m.District);
+        int chance = breakdown.Total;
+        double roll = _rng.NextDouble() * 100;
         bool success = roll < chance;
 
-        int gold = 0, controlLost = 0;
-        FailureKind? failure = null;
+        int gold = 0, controlLost = 0, score = 0, infamy = 0;
+        bool safehouse = false;
+        FailureOutcome? outcome = null;
         MissionAgent? victim = null;
+        string? holdingAdded = null;
         if (success)
         {
             gold = mission.RewardGold;
             Guild.AddGold(gold);
             if (mission.Id == GatherIntelMissionId && World?.Map.Find(m.District.Id) != null)
                 World.RaiseIntel(m.District.Id, GatherIntelAmount, today);
+            if (mission.ProducesHolding is { } kind && World != null && World.Map.Find(m.District.Id) != null
+                && !PlayerHas(kind, m.District.Id))
+            {
+                World.AddHolding(World.Player.Id, new Holding(Holding.IdFor(World.Player.Id, kind, m.District.Id), kind, kind, m.District.Id));
+                holdingAdded = kind;
+            }
         }
         else
         {
-            failure = PickFailure(mission);
-            if (failure == FailureKind.ControlLoss)
+            safehouse = PlayerHas(Holding.SafehouseKind, m.District.Id);
+            score = _rng.Next(101);   // 0 to 100
+            if (safehouse) score = Math.Min(100, score + SafehouseScoreBonus);
+            outcome = mission.OutcomeFor(score);
+            if (outcome == FailureOutcome.FightBrokeOut)
             {
                 controlLost = _settings.ControlLossAmount;
                 _controlLost[m.District.Id] = ControlLost(m.District.Id) + controlLost;
                 if (World?.Map.Find(m.District.Id) != null) World.LoseControl(m.District.Id, controlLost);
             }
-            else if (failure != null)
+            else if (outcome is FailureOutcome.CharacterCaptured or FailureOutcome.CharacterWounded or FailureOutcome.CharacterKilled)
             {
                 victim = m.Team[_rng.Next(m.Team.Count)];
+            }
+            if (outcome != FailureOutcome.CleanGetaway)
+            {
+                int before = Guild.Infamy;
+                infamy = Guild.ChangeInfamy(InfamyPerFailure) - before;
             }
         }
 
         var participants = new List<ParticipantResult>();
+        ParticipantResult? affected = null;
         foreach (var a in m.Team)
         {
             var before = a.Progress;
             a.Progress = before.RecordMission(success);
-            var outcome = CharacterOutcome.Unharmed;
+            var result = CharacterOutcome.Unharmed;
             GameDate? until = null;
             a.Status = CharacterStatus.Available;
             if (ReferenceEquals(a, victim))
             {
-                if (failure == FailureKind.Imprisoned)
+                if (outcome == FailureOutcome.CharacterCaptured)
                 {
-                    outcome = CharacterOutcome.Imprisoned;
+                    result = CharacterOutcome.Imprisoned;
                     until = today.AddDays(_settings.ImprisonedDays);
                     a.Status = CharacterStatus.Imprisoned(until.Value);
+                    _recovering.Add(a);
+                }
+                else if (outcome == FailureOutcome.CharacterWounded)
+                {
+                    result = CharacterOutcome.Wounded;
+                    until = today.AddDays(_settings.WoundedDays);
+                    a.Status = CharacterStatus.Wounded(until.Value);
+                    _recovering.Add(a);
                 }
                 else
                 {
-                    outcome = CharacterOutcome.Wounded;
-                    until = today.AddDays(_settings.WoundedDays);
-                    a.Status = CharacterStatus.Wounded(until.Value);
+                    result = CharacterOutcome.Killed;
                 }
-                _recovering.Add(a);
             }
-            participants.Add(new ParticipantResult(a.Id, a.Name, outcome, a.Progress.PendingLevelUps > before.PendingLevelUps, until));
+            var pr = new ParticipantResult(a.Id, a.Name, result, a.Progress.PendingLevelUps > before.PendingLevelUps, until);
+            if (ReferenceEquals(a, victim)) affected = pr;
+            if (result != CharacterOutcome.Killed) participants.Add(pr);
         }
 
-        return new MissionResult(mission.Id, mission.Name, m.District.Id, today, success, chance, roll,
-            gold, failure, controlLost, participants, Describe(mission, success, gold, failure, controlLost, participants));
-    }
-
-    FailureKind? PickFailure(MissionDef mission)
-    {
-        int total = mission.FailureTable.Sum(f => f.Weight);
-        if (total <= 0) return null;
-        double pick = _rng.NextDouble() * total;
-        double acc = 0;
-        foreach (var f in mission.FailureTable)
+        var summary = Describe(mission, success, gold, outcome, controlLost, affected, holdingAdded);
+        var res = new MissionResult(mission.Id, mission.Name, m.District.Id, today, success, chance, roll,
+            gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded);
+        // The death is applied last, after every other participant is freed: it may dissolve the guild (no characters left),
+        // which drops every running mission and recovery (see Discard).
+        if (victim != null && outcome == FailureOutcome.CharacterKilled)
         {
-            if (f.Weight <= 0) continue;
-            acc += f.Weight;
-            if (pick < acc) return f.Kind;
+            _recovering.Remove(victim);
+            Guild.RemoveCharacter(victim.Id);
         }
-        return mission.FailureTable.Last(f => f.Weight > 0).Kind;
+        return res;
     }
 
-    static string Describe(MissionDef mission, bool success, int gold, FailureKind? failure, int controlLost, IReadOnlyList<ParticipantResult> who)
+    static string Describe(MissionDef mission, bool success, int gold, FailureOutcome? outcome, int controlLost, ParticipantResult? who, string? holding)
     {
         if (success)
-            return gold > 0 ? $"{mission.Name} succeeded. The guild gains {gold} gold." : $"{mission.Name} succeeded.";
-        string head = $"{mission.Name} failed.";
-        var hit = who.FirstOrDefault(p => p.Outcome != CharacterOutcome.Unharmed);
-        return failure switch
         {
-            FailureKind.ControlLoss => $"{head} The guild loses {controlLost} control in the district.",
-            FailureKind.Imprisoned when hit != null => $"{head} {hit.Name} is imprisoned.",
-            FailureKind.Wounded when hit != null => $"{head} {hit.Name} is wounded.",
+            string s = gold > 0 ? $"{mission.Name} succeeded. The guild gains {gold} gold." : $"{mission.Name} succeeded.";
+            return holding != null ? $"{s} A {holding} is established." : s;
+        }
+        string head = $"{mission.Name} failed.";
+        return outcome switch
+        {
+            FailureOutcome.CleanGetaway => $"{head} A clean getaway: nothing is lost.",
+            FailureOutcome.CloseCall => $"{head} A close call: the team got away.",
+            FailureOutcome.FightBrokeOut => $"{head} A fight broke out. The guild loses {controlLost} control in the district.",
+            FailureOutcome.CharacterCaptured when who != null => $"{head} {who.Name} is captured and imprisoned.",
+            FailureOutcome.CharacterWounded when who != null => $"{head} {who.Name} is wounded.",
+            FailureOutcome.CharacterKilled when who != null => $"{head} {who.Name} was killed.",
             _ => head,
         };
     }

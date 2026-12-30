@@ -8,7 +8,7 @@ public class MissionProgressTests
     static ActiveMission Mission(int start, int days)
     {
         var def = new MissionDef("m", "M", System.Array.Empty<string>(), System.Array.Empty<SkillRequirement>(),
-            1, 1, days, 0.5, 0, System.Array.Empty<FailureOption>());
+            1, days, 0);
         return new ActiveMission(def, new MissionDistrict("d", "T"), System.Array.Empty<MissionAgent>(),
             new GameDate(start), new GameDate(start + days));
     }
@@ -56,7 +56,7 @@ public class MissionProgressTests
 
 public class MissionRunnerTrackTests
 {
-    static readonly MissionSettings Settings = new(6, 10, 5, 0.05, 0.95);
+    static readonly MissionSettings Settings = new(6, 10, 5);
 
     [Fact]
     public void Track_frees_an_already_wounded_character_on_their_date()

@@ -16,14 +16,28 @@ public sealed record MissionOffer(MissionDef Mission, bool Locked, string Requir
 /// </summary>
 public static class MissionAvailability
 {
-    public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, District district, int playerControl, int playerIntel)
+    /// <summary>Requirement text of an Establish mission whose holding already exists in the district.</summary>
+    public const string AlreadyEstablished = "Already established";
+
+    /// <summary>
+    /// The offers for a district. <paramref name="playerHoldings"/> are the player's holdings: a mission that produces a holding
+    /// the district already has is listed locked "Already established". Gold is not checked here (Start refuses with its reason).
+    /// </summary>
+    public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, District district, int playerControl, int playerIntel,
+        IEnumerable<Holding>? playerHoldings = null)
     {
         ArgumentNullException.ThrowIfNull(catalogue);
         ArgumentNullException.ThrowIfNull(district);
+        var holdings = playerHoldings?.ToList() ?? new List<Holding>();
         var list = new List<MissionOffer>();
         foreach (var m in catalogue.Missions)
         {
-            if (!m.AllowsDistrictType(district.DistrictType)) continue;
+            if (!m.AllowsDistrict(district.Id, district.DistrictType)) continue;
+            if (m.ProducesHolding != null && holdings.Any(h => h.Kind == m.ProducesHolding && h.DistrictId == district.Id))
+            {
+                list.Add(new MissionOffer(m, true, AlreadyEstablished));
+                continue;
+            }
             var needs = new List<string>();
             if (m.MinControl > 0) needs.Add($"Control {m.MinControl}+");
             if (m.MinIntel > 0) needs.Add($"Intel {m.MinIntel}+");
@@ -34,7 +48,7 @@ public static class MissionAvailability
         return list;
     }
 
-    /// <summary>The offers for a district of a world, using the player's real control and intel there.</summary>
+    /// <summary>The offers for a district of a world, using the player's real control and intel there and the player's holdings.</summary>
     public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, WorldState world, District district) =>
-        For(catalogue, district, world.ControlOf(world.Player.Id, district.Id), world.IntelOf(district.Id));
+        For(catalogue, district, world.ControlOf(world.Player.Id, district.Id), world.IntelOf(district.Id), world.Player.Holdings);
 }

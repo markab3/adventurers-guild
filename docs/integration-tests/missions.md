@@ -81,3 +81,19 @@ Owner statement: "Don't show all missions for all districts - only the ones allo
 All 24 integration scripts exit 0 after the change (one script, `map_select.gd` MAP-06, was updated for the new list: 14 rows with 8 locked became 10 rows with 5 locked, because the owner changed which missions a district lists). `dotnet test`: 530 passed, 0 failed.
 
 Not executed: the pane on a device; iOS.
+
+## Mission resolution logic (2026-12-30, mission resolution card, run by the implementer)
+
+Spec: [mission-resolution.md](../features/mission-resolution.md), REQ-027 to REQ-039. Run in the card's worktree on the branch `agms2core`.
+
+| Command | Result |
+|---|---|
+| `dotnet test tests/AdventurersGuild.Core.Tests` | 715 passed, 0 failed (new: `MissionResolutionTests.cs`, rewritten failure and chance tests in `MissionTests.cs`, district tests in `StartingStateAndDistrictMissionTests.cs`) |
+| `dotnet build game/AdventurersGuild.sln` | 0 warnings, 0 errors |
+| `godot --headless --path game --script "$PWD/tests/integration/<each>.gd"` for all 23 scripts | RESULT: PASS for all 23 |
+
+Changed: `mission_dialog.gd` (MD-03, MD-07, MD-10) because the largest team is now `teamMin` + 3 by rule: the dialog shows "1 to 4 agents" for Pickpocket, accepts a third pick, Gather Intel takes extras, Bribe Guards shows "2 to 5 agents". These expectations followed the old MOCK team sizes; the owner rule (3 extras) changed them.
+
+Covered in xUnit: base 50 and 80, +20 per level above the minimum (levels 0 to 3, best character only, two level 1 characters stay level 1), flat +20 per optional skill, extras 10, 15, 20, a fourth extra refused (chance, coverage, Start), clamp at 0 and 100, the Heist worked example (105 clamped to 100); every band boundary of every mission, the band table validated at load, the Safehouse bonus (10 becomes 30, cap at 100, only the player's Safehouse in that district counts), determinism with a seed, the distribution over 20,000 seeded runs against the band widths, Killed removing one participant from the roster, the last character dissolving the guild, other participants freed; infamy for all six outcomes, success, the cap, once per mission, Safehouse to Clean Getaway; Establish cost at Start and no refund, holding on success only, "Not enough gold (need 50)", one of each per district, "Already established", a rival unaffected, the 32 Safehouse and 5 Storehouse districts and Scry's two districts exact against `tor_caelis.json`, every other mission's type rule unchanged.
+
+Not executed: the Android build, a device or emulator (the UI changed only in the result card lines, the Start refusal text and the district check), iOS (impossible on this host).

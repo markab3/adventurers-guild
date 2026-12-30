@@ -170,10 +170,22 @@ public partial class ResultToasts : Control
         lines.Add($"{where} \u00b7 {r.FinishedOn}");
         if (r.Success)
             lines.Add(r.GoldGained > 0 ? $"Reward: {r.GoldGained} gold" : "Reward: none");
-        else if (r.Failure == null)
-            lines.Add("No further consequences");
+        else if (r.Outcome is { } outcome)
+            lines.Add(outcome switch
+            {
+                FailureOutcome.CleanGetaway => "Clean getaway",
+                FailureOutcome.CloseCall => "Close call",
+                FailureOutcome.FightBrokeOut => "A fight broke out",
+                FailureOutcome.CharacterCaptured => "Character captured",
+                FailureOutcome.CharacterWounded => "Character wounded",
+                _ => "Character killed",
+            });
+        if (r.HoldingAdded != null)
+            lines.Add($"{r.HoldingAdded} established in {where}");
         if (r.ControlLost > 0)
             lines.Add($"Control lost in {where}: {r.ControlLost}");
+        if (r.Affected is { Outcome: CharacterOutcome.Killed } dead)
+            lines.Add($"{dead.Name} was killed");
         foreach (var p in r.Participants)
         {
             if (p.Outcome == CharacterOutcome.Unharmed || p.AvailableOn is not { } back) continue;

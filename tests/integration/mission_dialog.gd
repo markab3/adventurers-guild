@@ -84,7 +84,7 @@ func _initialize() -> void:
 	check("MD-03", dlg.find_child("MissionTitle", true, false).text == "Pickpocket", "title")
 	check("MD-03", dlg.find_child("DistrictLabel", true, false).text.begins_with("Market"), "district '%s'" % dlg.find_child("DistrictLabel", true, false).text)
 	var team: String = dlg.find_child("TeamLabel", true, false).text
-	check("MD-03", team == "1 to 2 agents. Extra agents may improve success or yield.", "team line (MOCK): '%s'" % team)
+	check("MD-03", team == "1 to 4 agents. Extra agents may improve success or yield.", "team line (MOCK): '%s'" % team)
 	check("MD-03", dlg.find_child("CharacterScroll", true, false) is ScrollContainer, "character list is scrollable")
 
 	# MD-04: one row per mock character; each has portrait, name, role and skill line.
@@ -125,13 +125,14 @@ func _initialize() -> void:
 	check("MD-06", mira.button_pressed and mira.find_child("Tick", true, false).Checked and not send.disabled, "Mira ticked, Start enabled")
 	check("MD-06", req0.find_child("Tick", true, false).Checked and req0.find_child("CoveredByLabel", true, false).text == mira.find_child("NameLabel", true, false).text, "checklist ticked, covered by '%s'" % req0.find_child("CoveredByLabel", true, false).text)
 
-	# MD-07: Pickpocket takes 1 to 2 agents (MOCK): a second pick is added, a third is refused, a tap on a ticked row clears it.
+	# MD-07: Pickpocket takes 1 to 4 agents (teamMin + 3 by rule): a second pick is added, a third is an extra, a tap on a ticked row clears it.
 	var doran: Button = dlg.find_child("Row_doran", true, false)
 	await tap_node(vpc, doran)
 	check("MD-07", doran.button_pressed and mira.button_pressed, "second pick added, both ticked")
 	check("MD-07", req0.find_child("CoveredByLabel", true, false).text.contains(","), "both cover Thievery 1: '%s'" % req0.find_child("CoveredByLabel", true, false).text)
 	await tap_node(vpc, brakk)
-	check("MD-07", not brakk.button_pressed and selected_count(dlg) == 2, "third pick refused (team of at most 2)")
+	check("MD-07", brakk.button_pressed and selected_count(dlg) == 3, "third pick accepted as an extra (team of up to 4)")
+	await tap_node(vpc, brakk)
 	await tap_node(vpc, doran)
 	check("MD-07", not doran.button_pressed and not doran.find_child("Tick", true, false).Checked and mira.button_pressed, "tapping a ticked row unticks it")
 
@@ -156,20 +157,20 @@ func _initialize() -> void:
 	check("MD-09", mr.disabled and reason == "Busy: Pickpocket in Market", "reopened: Mira greyed, '%s'" % reason)
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
-	# MD-10: a single-agent mission (Fence Items, MOCK 1 agent, Persuasion 1) allows one pick; a team mission (Bribe Guards, MOCK 2 to 3) needs two.
+	# MD-10: Gather Intel (MOCK 1 agent, so up to 4 by rule) takes extra picks; a team mission (Bribe Guards, MOCK 2 to 5) needs two.
 	await tap_node(vpc, by_name["Gather Intel"])
 	dlg = scene.find_child("MissionDialog", true, false)
-	check("MD-10", dlg.find_child("TeamLabel", true, false).text == "1 agent required.", "single agent, no extras line: '%s'" % dlg.find_child("TeamLabel", true, false).text)
+	check("MD-10", dlg.find_child("TeamLabel", true, false).text == "1 to 4 agents. Extra agents may improve success or yield.", "team line (teamMin 1): '%s'" % dlg.find_child("TeamLabel", true, false).text)
 	await tap_node(vpc, dlg.find_child("Row_doran", true, false))
 	await tap_node(vpc, dlg.find_child("Row_pim", true, false))
-	check("MD-10", dlg.find_child("Row_pim", true, false).button_pressed and not dlg.find_child("Row_doran", true, false).button_pressed, "single pick moves to the last tapped row")
+	check("MD-10", dlg.find_child("Row_pim", true, false).button_pressed and dlg.find_child("Row_doran", true, false).button_pressed, "both picks held (extras allowed)")
 	check("MD-10", dlg.find_child("StartButton", true, false).disabled and dlg.find_child("StartLabel", true, false).text == "Missing Gather Information 1", "no character has Gather Information (MOCK): Start says '%s'" % dlg.find_child("StartLabel", true, false).text)
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 	# Bribe Guards is locked in the market now (Control 10+ and the player has none there), so open it as the list would.
 	scene.get_node("%MapScreen").OpenMissionDialog("Bribe Guards", "market")
 	await process_frame
 	dlg = scene.find_child("MissionDialog", true, false)
-	check("MD-10", dlg.find_child("TeamLabel", true, false).text == "2 to 3 agents. Extra agents may improve success or yield.", "team line '%s'" % dlg.find_child("TeamLabel", true, false).text)
+	check("MD-10", dlg.find_child("TeamLabel", true, false).text == "2 to 5 agents. Extra agents may improve success or yield.", "team line '%s'" % dlg.find_child("TeamLabel", true, false).text)
 	await tap_node(vpc, dlg.find_child("Row_pim", true, false))
 	check("MD-10", dlg.find_child("StartButton", true, false).disabled and dlg.find_child("StartLabel", true, false).text == "Needs at least 2 agents", "Start disabled with 1 of 2: '%s'" % dlg.find_child("StartLabel", true, false).text)
 	await tap_node(vpc, dlg.find_child("Row_doran", true, false))

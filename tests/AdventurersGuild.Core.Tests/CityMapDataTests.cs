@@ -116,7 +116,7 @@ public class CityMapDataTests
         var cat = MissionCatalogue.Default;
         // Burglary and Assassinate Official need Noble, Heist needs Museum or Noble: the map has Noble districts and no Museum.
         foreach (var id in new[] { "burglary", "assassinate_official", "heist" })
-            Assert.Contains(Map.Value.Districts, d => cat.Get(id).AllowsDistrictType(d.DistrictType));
+            Assert.Contains(Map.Value.Districts, d => cat.Get(id).AllowsDistrict(d.Id, d.DistrictType));
         Assert.Equal(new[] { "moonstone", "old_guard", "pearl" }, Map.Value.Districts.Where(d => d.DistrictType == "Noble").Select(d => d.Id).OrderBy(i => i, StringComparer.Ordinal));
     }
 
