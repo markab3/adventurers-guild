@@ -62,6 +62,17 @@ public static class StoneTheme
         theme.SetColor("font_color", "HintLabel", new Color(Parchment, 0.6f));
         theme.SetFontSize("font_size", "HintLabel", 11);
 
+        // Flavor text of a district (owner's in-world description): italic, muted stone-parchment, wrapped by the label.
+        // Italic is a slanted copy of the default font (no external font file). Look is chosen, owner may change.
+        theme.SetTypeVariation("FlavorLabel", "Label");
+        theme.SetColor("font_color", "FlavorLabel", new Color("b9ad92"));
+        theme.SetFontSize("font_size", "FlavorLabel", 13);
+        theme.SetFont("font", "FlavorLabel", new FontVariation
+        {
+            BaseFont = ThemeDB.FallbackFont,
+            VariationTransform = new Transform2D(new Vector2(1, 0), new Vector2(0.2f, 1), Vector2.Zero),
+        });
+
         // Status bar and tab bar: flat stone strips with a dark seam.
         theme.SetTypeVariation("StatusBarPanel", "PanelContainer");
         theme.SetStylebox("panel", "StatusBarPanel", Strip(bottomSeam: true));

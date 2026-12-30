@@ -87,7 +87,24 @@ The owner, after describing the districts (batch 4, last sentences; the leading 
 
 > " I think that's it. Each district should get this flavor text shown when you select it."
 
-So every district has flavor text that is shown when the district is selected. **Chosen, owner may change:** a district's flavor text is the owner's in-world description with designer asides removed (the owner's own words; one change, Ironhold; Oerwall flagged and left as written). The text of all 35 districts and the list of changes are in [districts.md](districts.md). Districts the owner has not described (North Gate, Main Gate, South Gate, Docks, Artisans District, Smiths, Potters' Rise) have "No owner description yet" and no text is invented. **Not decided:** where it appears (the action pane is the obvious candidate, not chosen), its look, and what the pane shows for a district without text. Not built: the action pane does not show flavor text yet. Same statement in [city-map.md](city-map.md).
+So every district has flavor text that is shown when the district is selected. **Chosen, owner may change:** a district's flavor text is the owner's in-world description with designer asides removed (the owner's own words; one change, Ironhold; Oerwall flagged and left as written). The text of all 35 districts and the list of changes are in [districts.md](districts.md). Districts the owner has not described (North Gate, Main Gate, South Gate, Docks, Artisans District, Smiths, Potters' Rise) have "No owner description yet" and no text is invented. Same statement in [city-map.md](city-map.md).
+
+**Built (card "Coastal city map rendering and district flavor text", 2026-12-29). Chosen, owner may change:**
+
+- The action pane shows the flavor text **under the district name and type tag** (before the headquarters line, control bar and missions), as a wrapped label in an italic stone-themed style (`FlavorLabel` theme variation in `StoneTheme`: a slanted copy of the default font, muted parchment colour, 13 pt). The pane is a `ScrollContainer`, so a long text scrolls with the pane.
+- A district with **empty flavor** (the seven the owner has not described) shows **nothing extra**: no label and no "No owner description yet" line.
+- **Flavor is shown whatever the intel level.** An Unknown district (no intel) shows its flavor text; the pane still says "Unknown: need intel" for the owner and control. Reason: the text is lore, not hidden information. The owner has not said; chosen, owner may change.
+- Tested by `tests/integration/coastal_map.gd` (CST-06, CST-07).
+
+## Owner Statements: water, walls and the river (2026-12-29, verbatim)
+
+With the hand-drawn map sketch the owner wrote (the full statement is in [city-map.md](city-map.md)):
+
+> "I like water and walls."
+
+> "River doesn't really effect gameplay, but makes the map more immersive."
+
+Honoured by the map look (built, see [city-map.md](city-map.md) "How the map is drawn"): sea beyond the coast with a soft shoreline, a wide wavy river with a darker edge from the north to the sea, a bridge, cliffs on the west and south coast, a lighthouse, and thick city walls with towers and the three gates. All of it is decoration: it never takes a tap and has no gameplay effect.
 
 ## Requirements Satisfied
 
@@ -187,7 +204,7 @@ TBD
 Not decided by the owner; do not invent answers:
 
 - Screen contents beyond the owner statements above (mockups show placeholders)
-- Flavor text on selecting a district: where and how it is shown, and the text for districts with no owner description (owner: "Each district should get this flavor text shown when you select it."; [districts.md](districts.md))
+- Flavor text on selecting a district: built as chosen above (under the name and type tag, italic, nothing for a district without text, shown whatever the intel); the owner may change where, how, and whether Unknown districts show it, and the text for districts with no owner description (owner: "Each district should get this flavor text shown when you select it."; [districts.md](districts.md))
 - The New Game settings screen: the built layout, controls and look are chosen (owner stated only the list of settings and that the seed to be used is visible); whether settings are remembered between games (chosen: not)
 - Orientation is resolved as portrait (chosen, owner may change): the owner's notes put the map on top and the action pane at the bottom. Landscape is not designed
 - Character detail view (the owner asked only for a list of characters)
