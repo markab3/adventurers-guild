@@ -1,5 +1,16 @@
 # Changelog
 
+## Slums recruits and Docks gold at month end (2026-12-29)
+
+Builds only the two monthly rewards the owner stated (2026-12-29): "There should be a slums district that, if you control it, provides 2 additional recruits per month." and "If you hold the docks you get 30 gold a month." Nothing from the concierge's proposal is built.
+
+- **Data.** `src/AdventurersGuild.Core/Data/district_rewards.json` (embedded): per-district reward table with `slums` (2 extra recruits) and `docks` (30 gold), keyed by the ids of `tor_caelis.json`. Core `DistrictRewardTable`.
+- **Month end.** `MonthEnd` takes the world and the table. Order (chosen): rewards credited, then wages paid (so the Docks gold can help pay), then the hire list is regenerated. Control means player control at or above the territory threshold. `MonthEndResult` gains `Rewards`, `RewardGold`, `ExtraRecruits`, `ExtraRecruitSource`; `GoldBefore` is before the rewards. Existing `MonthEnd` callers are unchanged (the new parameters are optional).
+- **Hire list.** It was only generated once at the start of the game; now it is regenerated at each month end by Core `MonthlyHires` (3 base candidates plus the Slums' 2, tagged SLUMS) through `MockData.RegenerateHires`.
+- **Month-end card.** Adds `Docks: +30 gold` and `Slums: 2 extra recruits available` when they apply.
+- **Tests.** `DistrictRewardTests` (control gives the reward, no control none, threshold boundary, rewards before wages, two month ends in a row, extra candidate count, Slums and Docks exist in the map, a New Game that starts in the Slums or Docks pays at the first month end); `tests/integration/district_rewards.gd` (seed 119 Slums, seed 62 Docks). Headless tested, not tested on a device.
+- Docs: `section-types-and-yields.md` (behaviour, data), `monthly-cycle.md`, `guild-finances.md`, REQ-024 and REQ-025 (chosen details), `status.md`.
+
 ## The 35-district Tor-Caelis map (2026-12-29)
 
 New city map as DATA (card "New city map data"). Owner statement (2026-12-29): "City name shall be Tor-Caelis", so the map is `game/data/maps/tor_caelis.json` (id `tor_caelis`, display name "Tor-Caelis"), replacing `old_city.json` ("Old City").

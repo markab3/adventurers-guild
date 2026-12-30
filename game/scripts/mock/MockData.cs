@@ -304,6 +304,14 @@ public static class MockData
     /// <summary>MOCK candidates on offer this month. <see cref="Hire"/> removes entries.</summary>
     public static List<MockHire> Hires { get; private set; } = MakeHires();
 
+    /// <summary>
+    /// Month end: replaces the hire list with the new month's candidates (Core <see cref="MonthlyHires"/>): three base candidates plus
+    /// the district extras (the Slums' 2 when controlled), tagged with the district label. Candidates not hired last month are gone.
+    /// </summary>
+    public static void RegenerateHires(MonthEndResult month) =>
+        Hires = MonthlyHires.Generate(month, HireSeed, HirePool, Guild, BaseHireSource)
+            .Select((c, i) => new MockHire($"hire{month.Year}_{month.Month}_{i}", c)).ToList();
+
     /// <summary>Restores the initial MOCK candidate list (used by tests).</summary>
     public static void ResetHires() => Hires = MakeHires();
 

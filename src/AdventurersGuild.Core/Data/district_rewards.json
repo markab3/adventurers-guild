@@ -1,0 +1,7 @@
+{
+  "note": "Monthly district rewards, owner statement 2026-12-29 (docs/features/section-types-and-yields.md): slums: 2 additional recruits per month; docks: 30 gold a month. Keys are district ids of game/data/maps/tor_caelis.json. Nothing else is an owner-stated reward.",
+  "rewards": [
+    { "districtId": "slums", "label": "Slums", "extraRecruits": 2 },
+    { "districtId": "docks", "label": "Docks", "gold": 30 }
+  ]
+}

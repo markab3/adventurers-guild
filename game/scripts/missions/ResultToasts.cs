@@ -89,6 +89,11 @@ public partial class ResultToasts : Control
         foreach (var d in r.Dropped)
             lines.Add($"{d.Name} left the guild: wages could not be paid");
         lines.Add($"Gold before: {r.GoldBefore:N0}, after: {r.GoldAfter:N0}");
+        foreach (var reward in r.Rewards)
+        {
+            if (reward.Gold > 0) lines.Add($"{reward.Label}: +{reward.Gold:N0} gold");
+            if (reward.ExtraRecruits > 0) lines.Add($"{reward.Label}: {reward.ExtraRecruits} extra recruits available");
+        }
         if (r.RosterEmpty)
             lines.Add("The guild has no characters left.");
         return lines;
@@ -133,7 +138,7 @@ public partial class ResultToasts : Control
         for (int i = 1 + r.Dropped.Count; i < lines.Count; i++)
             box.AddChild(new Label
             {
-                Name = i == 1 + r.Dropped.Count ? "GoldLine" : "EmptyLine",
+                Name = i == 1 + r.Dropped.Count ? "GoldLine" : lines[i].StartsWith("The guild has no") ? "EmptyLine" : "RewardLine",
                 Text = lines[i],
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 ThemeTypeVariation = i == 1 + r.Dropped.Count ? "HintLabel" : "Label",

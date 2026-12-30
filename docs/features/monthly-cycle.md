@@ -1,6 +1,6 @@
 # Monthly Cycle
 
-**Status:** Draft. Pay at month end is built as Core logic and shown with a result card (2026-12-29); income from sections is not.
+**Status:** Draft. Pay at month end is built as Core logic and shown with a result card (2026-12-29); of the section yields only the owner-stated Docks gold and Slums recruits are built (2026-12-29).
 
 ## Summary
 
@@ -35,7 +35,12 @@ Built (Core `MonthEnd`, xUnit; interpretations chosen, owner may change, listed 
 - **Result:** `MonthEndResult` (month and year paid for, total due before dropping, characters dropped in order, total paid, gold before and after) and an event for the UI.
 - **Dropped on a mission:** removed from the mission; it continues with the others, or ends with no outcome and no reward when nobody remains.
 - **Result card (built 2026-12-29, chosen, owner may change):** the game shows a stone result card on the first day of the new month: "Wages paid for <Month> <Year>: <amount>", each dropped character with portrait ("<Name> left the guild: wages could not be paid"), gold before and after, and a Dismiss button. Queued behind a showing mission result card. The game keeps running while it shows. Details: [guild-finances.md](guild-finances.md) "UI".
-- Not built: section yields at month end, the monthly hires refresh, any warning before month end.
+- **District rewards (built 2026-12-29; owner statements of 2026-12-29, REQ-024, REQ-025; details chosen, owner may change):** at each month end, for each district in the reward table ([section-types-and-yields.md](section-types-and-yields.md), `Data/district_rewards.json`) where the player's control is at or above the territory control threshold: the Docks' 30 gold is added to the guild's gold, and the Slums' 2 extra recruits go into the next hire list. Only those two districts have an entry.
+- **Order inside month end (chosen):** 1. rewards are credited, 2. the wages are computed and, while gold is below them, random characters are dropped, 3. the remaining wages are deducted, 4. the hire list is regenerated. Rewards come before wages so the Docks gold can help pay the wages (a guild 10 gold short that holds the Docks loses nobody). Missions finishing on the first day of the month still resolve before month end, as before.
+- **The hire list at month end:** before this work the hire list was made once, at the start of the game, and never changed (the owner's "changes every month" was not built). Now `MissionPlay` calls `MockData.RegenerateHires` on each month end: Core `MonthlyHires.Generate` makes the three base candidates (source City) plus the month's extra recruits (source Slums), seeded from the hire seed, the month and the year (reproducible, different each month), avoiding the roster's names and portraits. Candidates not hired are replaced. A New Game's first list is still the three base candidates.
+- **Extra candidates in the UI:** the Hires screen already shows each candidate's source as a tag, so the two extras show SLUMS and the others CITY.
+- **Month-end card:** after the gold line it adds `Docks: +30 gold` and/or `Slums: 2 extra recruits available` when they apply (text from the table). The gold line still reads `Gold before: A, after: B`, A being the gold before the rewards. No other line is added.
+- Not built: rewards of any other district, any warning before month end.
 
 ## Data
 
@@ -56,4 +61,4 @@ Not decided by the owner; do not invent answers:
 - Whether pay applies to imprisoned and wounded characters (chosen: yes)
 - What a dropped character on a mission does to the mission (chosen: see Behaviour)
 - Win/lose conditions: see [victory-and-rivals.md](victory-and-rivals.md)
-- Order of end-of-month processing
+- Order of end-of-month processing (chosen: rewards, wages, new hire list)

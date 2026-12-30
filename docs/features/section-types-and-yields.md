@@ -72,11 +72,17 @@ REQ-001, REQ-002, REQ-024, REQ-025, REQ-026 (see [requirements.md](../spec/requi
 
 ## Behaviour
 
-TBD
+Built 2026-12-29, only the two rewards the owner stated (chosen details, owner may change; full behaviour in [monthly-cycle.md](monthly-cycle.md) and [guild-finances.md](guild-finances.md)):
+
+- **Slums** (district id `slums`): while the player controls it, the next month's hire list has 2 extra candidates on top of the three base candidates, tagged SLUMS.
+- **Docks** (district id `docks`): while the player controls it, 30 gold is added to the guild's gold at each month end, before wages are paid.
+- **Control** means the player's control in the district is at or above the territory control threshold (MOCK 50, the same threshold that makes a district territory). Exactly at the threshold counts; one below does not.
+- **No other district gives a reward.** The rewards in [district-proposals.md](../notes/district-proposals.md) are a PROPOSAL and are not built. The mission lists of the Slums and Docks are unchanged by this work (Contact Supplier and Smuggle are not built).
+- A New Game can start with the guild's one territory in the Slums or the Docks (its starting control is above the threshold), so the first month end pays the reward.
 
 ## Data
 
-TBD (see [data-model.md](../design/data-model.md))
+The rewards are data: a per-district table, `src/AdventurersGuild.Core/Data/district_rewards.json` (embedded; Core `DistrictRewardTable`). It is a Core data file rather than a field in the map file because the map file holds geometry and decoration only, and the numbers are game rules. Each entry: `districtId` (an id of `game/data/maps/tor_caelis.json`), `label` (the name on the month-end card and the source tag of the extra candidates), `gold`, `extraRecruits`. Two entries: `slums` with `extraRecruits` 2 and `docks` with `gold` 30. A unit test checks that every id exists in the shipped map. See also [data-model.md](../design/data-model.md).
 
 ## Edge Cases
 
