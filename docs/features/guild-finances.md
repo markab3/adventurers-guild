@@ -31,6 +31,8 @@ REQ-015, REQ-016, REQ-017, REQ-018 (and REQ-007, which the new statement defines
 
 9. **District rewards at month end (2026-12-29, chosen details):** before the wages are computed, the Docks' 30 gold (owner: "If you hold the docks you get 30 gold a month") is added to the gold when the player controls the Docks (control at or above the territory threshold). So the Docks gold can help pay the wages. `MonthEndResult` carries `Rewards`, `RewardGold` and `ExtraRecruits`; `GoldBefore` is the gold before the rewards. The Slums' extra recruits do not touch gold. See [monthly-cycle.md](monthly-cycle.md) and [section-types-and-yields.md](section-types-and-yields.md).
 
+10. **Rival gold and district income (specified 2026-12-30, chosen, owner may change; docs ahead of code, [rival-ai.md](rival-ai.md)).** Each rival guild has gold, starting at the same starting gold as the player (New Game setting). At month end every guild that holds a district (control at or above the threshold and the highest there) is paid that district's MOCK monthly income ([section-types-and-yields.md](section-types-and-yields.md)); the player earns these too (before wages, like the Docks gold). A rival would spend 50 on an Establish mission only if it ever started one (it does not). **Rival wages, hiring and recruits are not modelled**: no rival character is dropped for pay and no rival hires. Rival gold has no other use yet.
+
 ## Behaviour (built, Core)
 
 Code: `src/AdventurersGuild.Core/GuildState.cs`, `MonthEnd.cs`; `MissionRunner` takes the `GuildState` and credits rewards to it (it no longer holds gold). No Godot dependency.
@@ -76,4 +78,6 @@ Not decided by the owner; do not invent answers (mirrored in [open-questions.md]
 - Whether wages apply to imprisoned and wounded characters (chosen: yes)
 - What a dropped character on a mission does to the mission (chosen: it continues, or ends with no outcome when empty)
 - Month length in game days (calendar months were chosen)
+- Rival wages and hiring, and what rival gold is for ([open-questions.md](../notes/open-questions.md) item 1p)
+- Whether the player should earn the MOCK district incomes
 - Whether failed missions or other events cost gold

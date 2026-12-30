@@ -181,6 +181,13 @@ REQ-002, REQ-003, REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../s
 - Each guild starts in one random district, never shared; every other district starts at control 0 for every guild. The map shape (the district list) is fixed, only the starting positions are random.
 - The headquarters is marked with the star on the map in the player's starting district.
 
+**Holding a district and the control contest (specified 2026-12-30, chosen, owner may change; docs ahead of code, see [rival-ai.md](rival-ai.md)):**
+
+- Control is a zero-sum contest per district: when a guild gains control in a district through a successful mission, the gain is taken from the other guilds' control there, highest first, floor 0, so the total control in a district never exceeds 100 (`ControlMax`).
+- A guild **holds** a district when its control there is at or above the territory threshold (existing, MOCK 50) and is the highest control in that district. Being at or above the threshold without being the highest does not hold it.
+- Held districts pay the district's monthly income to the holder at month end ([section-types-and-yields.md](section-types-and-yields.md)).
+- The existing loss from Fight Broke Out reduces the mission guild's control. The intel and snapshot rules above do not change; rivals changing control makes the player's last known information diverge from reality.
+
 Everything else: TBD.
 
 ## Data
@@ -195,7 +202,8 @@ TBD
 
 Not decided by the owner; do not invent answers:
 
-- How control level rises and falls
+- How control level rises and falls (chosen 2026-12-30: successful control missions add a MOCK amount, zero-sum; see Behaviour)
+- Whether control gained by one guild should really be taken from the others (chosen: yes) and what a tie at the top means ([open-questions.md](../notes/open-questions.md) item 1p)
 - The threshold value
 - Which missions enemy guilds perform to lower the player's intel and by how much (owner: "those particular missions"; undefined)
 - How many maps there will be and the map selection data format (chosen: one file per map in `game/data/maps/`, id = file name; see [new-game.md](new-game.md))
