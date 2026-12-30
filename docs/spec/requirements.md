@@ -2,7 +2,7 @@
 
 Each requirement is numbered `REQ-xxx` and is followed by a testability criterion. Requirements that are design properties verifiable only by inspection are marked *Non-testable as stated*.
 
-Requirements below come only from owner statements (2026-12-25; REQ-008 to REQ-014 from 2026-12-28; REQ-024 to REQ-026 from 2026-12-29). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
+Requirements below come only from owner statements (2026-12-25; REQ-008 to REQ-014 from 2026-12-28; REQ-024 to REQ-026 from 2026-12-29; REQ-027 to REQ-039 from 2026-12-30). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
 
 ## Format
 
@@ -22,12 +22,14 @@ REQ-002: A Shakedown mission requires a high level of control in the district. T
 
 REQ-003: Higher control and higher intel in a district give a better chance of mission success; higher intel also gives a better chance to detect competitors' missions. Formulas and numbers are TBD.
   *Testable when:* with all else equal, success chance at higher control (or intel) is not lower than at lower control (or intel). Exact values TBD.
+  *Update 2026-12-30:* the owner's chance formula (REQ-027 to REQ-032) has no control or intel term; none is implemented, and how they relate to the chance is an open question ([open-questions.md](../notes/open-questions.md) item 1n).
 
 REQ-004: The player wins by destroying all other guilds or by having control over all districts. The player loses when they have no characters or no holdings (buildings); either alone loses. Control over the city government is deferred and is not a win condition. See [victory-and-rivals.md](../features/victory-and-rivals.md).
   *Testable when:* a win state is reached when the last other guild is destroyed or when all districts are controlled by the player's guild; a lose state is reached when the player has zero characters or zero holdings.
 
 REQ-005: The guild has an infamy level that makes missions harder and directs authorities to the guild more often. Scale and effects are TBD. See [infamy.md](../features/infamy.md).
   *Testable when:* TBD (needs the owner's infamy scale and effect sizes).
+  *Update 2026-12-30:* the owner stated how infamy rises on failed missions (REQ-039); its effects are still TBD.
 
 REQ-006: Other guilds exist and are played by the computer. Their number and behaviour are TBD.
   *Testable when:* a new game contains at least one computer-controlled other guild (number TBD).
@@ -91,6 +93,45 @@ REQ-025: While the player's guild holds the docks district, it gives 30 gold a m
 
 REQ-026: A Smuggle mission at the docks can be run only after the player has made a supplier contact with the Contact Supplier mission, and on completion gives an item from a contact the player has (owner, 2026-12-29: "You have to make the contact first and then run the smuggle mission"; "When it completes you get an item from a contact that you have"). The mission names, team size, how a contact is stored and which items it covers are not decided; see open-questions.md item 1j. See [missions.md](../features/missions.md).
   *Testable when:* with no supplier contact the Smuggle mission cannot be started and the reason is shown; after the Contact Supplier mission has succeeded it can be started; its success gives one item from a contact the player has.
+
+REQ-027: A mission's chance of success is 50% in general (owner, 2026-12-30: "Missions should have a 50% chance of success generally"). Readings chosen, owner may change: the chance is built by adding percentage points to the base, and the Establish missions use the general 50. See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* a mission other than Gather Intel, with no required skill above its minimum, no optional skill covered and no extra characters, has a success chance of 50.
+
+REQ-028: Gather Intel's chance of success is 80% (owner, 2026-12-30: "Gather Intel should be 80%"). See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* a Gather Intel mission with no bonus from skills or extras has a success chance of 80.
+
+REQ-029: For each required skill of a mission, each level above the specified minimum improves the chance by 20% (owner, 2026-12-30: "Levels of required skills above what is specified improve chances by 20% per level"). Readings chosen, owner may change: the level counted is the best single assigned character's level in that skill (levels are not added across characters, REQ-012), and levels run 0 to 3. See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* for a requirement (Lockpicking, 2), an assigned character with Lockpicking 3 adds 20 to the chance, one with Lockpicking 2 adds 0, and a team with one Lockpicking 3 and one Lockpicking 1 adds 20, not 40.
+
+REQ-030: A mission can have optional skills, and covering them improves the chance by 20% (owner, 2026-12-30: "Missions can have optional skills specified too. Covering those skills improves by 20%"). Readings chosen, owner may change: "covering" means any assigned character holds the skill at level 1 or more, and the +20 is flat per optional skill, not per level. See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* for a mission with one optional skill, assigning a character with it at level 1 adds 20 to the chance, at level 3 still adds 20, and with nobody holding it adds 0; a mission with two optional skills both covered adds 40.
+
+REQ-031: Up to 3 arbitrary extra characters can be added to a mission regardless of their skills (owner, 2026-12-30). Readings chosen, owner may change: an extra is each assigned character beyond the mission's required team size (`teamMin`); the largest team is `teamMin` + 3. See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* a mission with `teamMin` 2 accepts a team of 5 and refuses a team of 6; the extras may have any skills.
+
+REQ-032: The first extra character improves the chance by 10% and the second and third by 5% each (owner, 2026-12-30: "The first additional character on the mission improves chances by 10%. Second and third impoves by 5%"). See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* with otherwise equal teams, 1 extra adds 10, 2 extras add 15 and 3 extras add 20 to the chance, whatever the extras' skills. The result is clamped to 0 to 100 (the clamp is chosen, the owner stated no cap): a Heist at base 50 with +20, +20 and +15 has a chance of 100, not 105.
+
+REQ-033: When a mission succeeds its success effects are applied; when it fails one outcome is picked at random from Clean Getaway, Close Call, Fight Broke Out, Character Captured, Character Wounded and Character Killed (owner, 2026-12-30). The effect of each outcome is chosen, owner may change (Clean Getaway and Close Call have no lasting effect; Fight Broke Out loses district control; Captured imprisons, Wounded wounds and Killed removes ONE random participant; see [mission-resolution.md](../features/mission-resolution.md)).
+  *Testable when:* a failed mission produces exactly one of the six outcomes and no other; a successful one produces none of them.
+
+REQ-034: Each mission has its own chances for the failure outcomes, given as percentage bands with the most severe outcome closest to 0%, and not every mission has every outcome (owner, 2026-12-30). Readings chosen, owner may change: the bands are an ordered table from 0 to 100 with no gap; the order of severity is Killed, Captured, Wounded, Fight Broke Out, Close Call, Clean Getaway; the outcome is the band that contains a score rolled from 0 to 100. The band numbers are MOCK. See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* for a mission's band table the first band starts at 0 and holds the most severe outcome that mission has, the severity never decreases as the score rises, the last band ends at 100, and a fixed score gives the same outcome every time; at least one mission has no Character Killed band and at least one has all six outcomes.
+
+REQ-035: A Safehouse in the district of the mission adds 20% to the score used to determine negative effects (owner, 2026-12-30). Readings chosen, owner may change: the 20 is added in percentage points to the rolled score and the score is capped at 100. See [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* for a failed mission with a given rolled score S, the outcome is the band containing min(100, S + 20) when the player has a Safehouse in that district and the band containing S when not; a Safehouse in another district changes nothing.
+
+REQ-036: Scry is offered only in the Academy and Temple districts (owner, 2026-12-30: "Scry is only academy and temple district."). This supersedes the earlier chosen rule that Scry is offered everywhere. See [section-types-and-yields.md](../features/section-types-and-yields.md).
+  *Testable when:* Scry is listed in the districts with ids `academy` and `temple` and in none of the other 33 districts.
+
+REQ-037: The mission Establish Storehouse is offered in the Warehouse, Docks, Marina, Smugglers' Shore and Off Market districts, costs 50 gold, and on success puts a Storehouse holding on the district (owner, 2026-12-30). Readings chosen, owner may change: the cost is charged when the mission is started and not refunded; one Storehouse per district at most. See [mission-resolution.md](../features/mission-resolution.md), [guild-assets.md](../features/guild-assets.md).
+  *Testable when:* Establish Storehouse is listed in the districts `warehouse`, `docks`, `marina`, `smugglers_shore` and `off_market` and in no other; the mission cannot be started with under 50 gold; a started mission reduces gold by 50; after it succeeds the guild has a Storehouse holding whose district is that district.
+
+REQ-038: The mission Establish Safehouse is offered in every district except Citadel, Ironhold and Old Guard, costs 50 gold, and on success puts a Safehouse holding in the district (owner, 2026-12-30). Readings chosen, owner may change: as REQ-037 for the cost timing and the limit of one per district. See [mission-resolution.md](../features/mission-resolution.md), [guild-assets.md](../features/guild-assets.md).
+  *Testable when:* Establish Safehouse is listed in 32 districts and not in `citadel`, `ironhold` or `old_guard`; it cannot be started with under 50 gold; a started mission reduces gold by 50; after it succeeds the guild has a Safehouse holding whose district is that district.
+
+REQ-039: Every failed mission whose outcome is not Clean Getaway adds 1 to the guild's infamy (owner, 2026-12-30: "All failures other than clean Getaway add 1 to infamy."). Readings chosen, owner may change: exactly 1 per failed mission, once per mission and not per affected character; a success adds 0; infamy is capped at the MOCK maximum of 6 (the owner gave no scale). No other effect of infamy is defined and none is built. See [infamy.md](../features/infamy.md), [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* with infamy 0, a failure with outcome Close Call, Fight Broke Out, Captured, Wounded or Killed leaves infamy at 1, and a failure with Clean Getaway leaves it at 0; a success leaves it unchanged; a failure with Wounded on a team of three adds 1, not 3; at infamy 6 a failure leaves it at 6.
 
 ## Non-Functional Requirements
 

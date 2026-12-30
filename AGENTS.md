@@ -73,6 +73,7 @@ docs/
 │   ├── districts.md                    # The 35 districts: owner descriptions, flavor text
 │   ├── section-types-and-yields.md
 │   ├── missions.md                     # Requirements, assignment, timer, outcomes
+│   ├── mission-resolution.md           # Success chance, failure outcomes and bands, Establish missions
 │   ├── game-clock.md                   # Game days, date, clock speed
 │   ├── guild-assets.md
 │   ├── monthly-cycle.md
@@ -112,7 +113,7 @@ docs/
 | What the owner has not decided | `docs/notes/open-questions.md` |
 | Suggested districts, rewards and missions (a proposal, not decided) | `docs/notes/district-proposals.md` |
 | What the AI image terms and store rules say (quotes with sources, not legal advice) | `docs/notes/terms-and-store-rules.md` |
-| How missions and the game clock work | `docs/features/missions.md`, `docs/features/game-clock.md` |
+| How missions and the game clock work | `docs/features/missions.md`, `docs/features/mission-resolution.md`, `docs/features/game-clock.md` |
 | How gold, hiring cost and month-end pay work | `docs/features/guild-finances.md`, `docs/features/monthly-cycle.md` |
 | How a New Game starts and what the player may see of a district | `docs/features/new-game.md`, `docs/features/city-map.md` |
 | The owner's map statements, layout, map sketch and the 35 districts with their descriptions | `docs/features/city-map.md`, `docs/features/districts.md`, `docs/mockups/city-map-sketch.jpg` (old list, superseded: `docs/notes/map-districts-provisional.md`) |

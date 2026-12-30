@@ -1,0 +1,193 @@
+# Mission Resolution
+
+**Status:** Draft (spec ahead of code: nothing in this file is built yet)
+
+## Summary
+
+How a finished mission is resolved: the chance of success, what happens on success, and what happens on failure. The owner's statement of 2026-12-30 is recorded verbatim below. The owner gave a few numbers and rules; the rest is chosen by a worker so the rules can be built and tested, and each choice is marked **chosen, owner may change**. Every concrete band number is **MOCK**. Nothing here adds a mechanic beyond the owner's statement and those labelled choices. The mission list, requirements, assignment and timer are in [missions.md](missions.md); the Establish missions and the holdings they create are in [guild-assets.md](guild-assets.md); the districts where Scry and the Establish missions are offered are in [section-types-and-yields.md](section-types-and-yields.md). Requirements: REQ-027 to REQ-039 in [requirements.md](../spec/requirements.md).
+
+## Owner Statement (2026-12-30, verbatim)
+
+Quoted exactly as written, typos included ("impoves", and the double space after "If it fails,").
+
+> "Missions should have a 50% chance of success generally. Gather Intel should be 80%. Levels of required skills above what is specified improve chances by 20% per level. Missions can have optional skills specified too. Covering those skills improves by 20%. 3 arbitrary extra characters can also be added regardless of skills. The first additional character on the mission improves chances by 10%. Second and third impoves by 5%."
+
+> "If a mission succeeds, apply the success effects. If it fails,  pick a random outcome from:
+> Clean Getaway
+> Close Call
+> Fight Broke Out
+> Character Captured
+> Character Wounded
+> Character Killed"
+
+> "Each mission has different chances of getting the various failure effects and not all missions have all effects. The effects should be associated with the mission with a percentage band with most severe closest to 0%. Having a Safehouse in the district of the mission adds 20% to your score when determining negative effects."
+
+> "All failures other than clean Getaway add 1 to infamy."
+
+> "Scry is only academy and temple district."
+
+> "Add "Establish Storehouse" mission to warehouse, docks, Marina, smugglers' Shore, and off market. This costs 50 gold and on success puts a Storehouse holding on the district."
+
+> "Add "Establish Safehouse" mission to all districts except citadel, ironhold and old guard. This costs 50 gold and on success puts a Safehouse holding in the district."
+
+## What is owner-stated and what is chosen
+
+| Point | Marking |
+|---|---|
+| 50% chance generally; Gather Intel 80% | **owner-stated** (REQ-027, REQ-028) |
+| Required skill levels above the specified level: +20% per level | **owner-stated** (REQ-029) |
+| Optional skills on missions; covering them gives +20% | **owner-stated** (REQ-030) |
+| Up to 3 arbitrary extra characters, regardless of skills; +10% for the first, +5% for the second and third | **owner-stated** (REQ-031, REQ-032) |
+| Success applies the success effects; failure picks one of six outcomes | **owner-stated** (REQ-033) |
+| Per-mission chances for the outcomes as percentage bands, most severe closest to 0%; not every mission has every outcome | **owner-stated** (REQ-034) |
+| A Safehouse in the mission's district adds 20% to the score for negative effects | **owner-stated** (REQ-035) |
+| Scry only in the Academy and Temple districts | **owner-stated** (REQ-036) |
+| Every failure other than Clean Getaway adds 1 to infamy | **owner-stated** (REQ-039); once per mission, success adds 0 and the cap at 6 are chosen |
+| Establish Storehouse and Establish Safehouse: districts, 50 gold, a holding on success | **owner-stated** (REQ-037, REQ-038) |
+| Everything in "Interpretations" below | **chosen, owner may change** |
+| Every band number, every MOCK requirement | **MOCK** |
+
+## Interpretations (chosen, owner may change)
+
+The owner's sentences leave these open; each reading below is chosen so the rule can be built. None is an owner statement.
+
+1. **Percentages are percentage points added together.** The chance is a sum of points, not a product. (chosen, owner may change)
+2. **Base.** 50 for every mission, except Gather Intel at 80. The Establish missions use 50. (The 50 and the 80 are the owner's; that the Establish missions use the general 50 is chosen.) The base is the mission data field `baseChance`.
+3. **Required skills.** For each required skill, add 20 for each level the **best assigned character** holds ABOVE the required minimum of that skill. A character with Lockpicking 3 on a Lockpicking 2 requirement gives +20. Skill levels run 0 to 3, so the most one requirement can add is 20 x (3 minus its minimum). Skills are never added across characters (REQ-012 still holds): only the best single character counts per skill. (chosen, owner may change)
+4. **Optional skills.** A mission may list optional skills (data field `optionalSkills`). Each optional skill that any assigned character holds at level 1 or more adds a **flat +20**, not per level. (chosen, owner may change)
+5. **Extra characters.** A mission needs a team size, the data field `teamMin` (the characters the mission needs). Each assigned character beyond `teamMin` is an **extra**. At most 3 extras, so the largest team is `teamMin` + 3; the data field `teamMax` becomes `teamMin` + 3 by rule. The first extra adds 10, the second 5, the third 5 (so 3 extras add 20). Extras count whatever their skills. (chosen, owner may change)
+6. **Clamp.** The result is clamped to 0 to 100. **The owner stated no cap; the clamp is a choice.** The lowest possible value is the base (50 or 80), so the lower end of the clamp is never reached by these terms; it is kept so the result is always a valid percentage. The old MOCK cap of 0.95 (`maxSuccessChance`) and the old MOCK extra-agent bonus (`extraAgentChanceBonus`, 0.05 each) are **replaced** by this formula. (chosen, owner may change)
+7. **Control, intel and infamy are NOT in this formula.** The owner said earlier (2026-12-25, [missions.md](missions.md)) that higher control and intel improve the chance and that infamy makes missions harder. The 2026-12-30 formula has none of them, so none is implemented in it and no term is added. How they relate to the chance is an open question ([open-questions.md](../notes/open-questions.md) item 1n).
+8. **The roll.** A mission succeeds when a uniform random number in 0 to 100 is below the chance (seeded `Random`, as the existing runner). At 100 it always succeeds; the same roll style as the existing runner. (chosen, owner may change)
+
+### Formula
+
+```
+chance = base                                   # 50, Gather Intel 80
+       + sum over required skills of 20 x max(0, best assigned level - required minimum)
+       + sum over optional skills of 20 if any assigned character has it at level 1 or more
+       + extras bonus: 10 (1st extra) + 5 (2nd) + 5 (3rd)     # extras = assigned - teamMin, at most 3
+chance = clamp(chance, 0, 100)                  # the clamp is a choice
+```
+
+### Worked examples (MOCK mission data, chosen)
+
+The requirements and optional skills below are MOCK (the owner's Heist skills are an example only, [missions.md](missions.md)). The point of each row is the arithmetic.
+
+| Mission (MOCK data) | Base | Required skills: best level vs minimum | Optional covered | Team (teamMin, assigned, extras) | Sum | Chance |
+|---|---|---|---|---|---|---|
+| Heist: Lockpicking 2, Intimidation 1; optional Stealth | 50 | Lockpicking 3 vs 2 = +20; Intimidation 1 vs 1 = +0 | Stealth covered = +20 | 2, 4, 2 extras = +10 +5 = +15 | 50 + 20 + 20 + 15 = 105 | **100** (clamped from 105) |
+| Heist, bare minimum | 50 | Lockpicking 2 vs 2, Intimidation 1 vs 1 = +0 | none = +0 | 2, 2, 0 extras = +0 | 50 | **50** |
+| Gather Intel: Gather Information 1 | 80 | 1 vs 1 = +0 | none listed | 1, 1, 0 extras | 80 | **80** |
+| Pickpocket: Thievery 1 | 50 | Thievery 3 vs 1 = +40 | none listed | 1, 1, 0 extras | 90 | **90** |
+| Assassinate Official: Poisons 1, Stealth 2 | 50 | Poisons 1 vs 1 = +0; Stealth 3 vs 2 = +20 | none listed | 2, 2, 0 extras | 70 | **70** |
+| Patrol: no required skills | 50 | none | none listed | 1, 3, 2 extras = +15 | 65 | **65** |
+| Root Out Enemy Holding: Combat: Melee Weapons 1 | 50 | 1 vs 1 = +0 | none listed | 3, 6, 3 extras = +20 | 70 | **70** |
+| Root Out Enemy Holding, 7 assigned | | | | 3, 7: **refused**, more than 3 extras | | not allowed |
+| Establish Storehouse: Persuasion 1 | 50 | Persuasion 2 vs 1 = +20 | none listed | 1, 2, 1 extra = +10 | 80 | **80** |
+
+Reading the first row: Heist base 50, Lockpicking 3 against 2 gives +20, one optional skill covered gives +20, two extras give +10 and +5 = +15; 50 + 20 + 20 + 15 = 105, clamped to 100. The clamp is chosen (owner stated no cap).
+
+## Success
+
+"If a mission succeeds, apply the success effects." The owner did not list the success effects. Chosen, owner may change: **only the effects that already exist per mission, nothing new**: the MOCK reward gold, Gather Intel +1 intel in the district (capped at the pip count), level progress for each participant (attempt and success counted), and, for the two Establish missions, adding a holding to the district. Whether extra characters raise yield (the owner's 2026-12-25 statement) is an open question and the extras raise only the chance here.
+
+## Failure
+
+"If it fails, pick a random outcome from: Clean Getaway, Close Call, Fight Broke Out, Character Captured, Character Wounded, Character Killed." Each mission has its own chances for them, as percentage bands, with the most severe closest to 0%, and not every mission has every outcome. The Safehouse adds 20% to the score.
+
+### The failure score and the bands (chosen, owner may change)
+
+1. When a mission fails, roll a **score** from 0 to 100: a uniform whole number, from the same seeded `Random`.
+2. **Safehouse.** If the player has a Safehouse holding in the mission's district, add 20 to the score (percentage points), capped at 100. Adding to the score moves the result away from 0, which is the severe end: a Safehouse makes the bad outcomes less likely. (REQ-035)
+3. **Band table.** Each mission has an ordered list of bands from 0 upward, most severe first. The outcomes in order of severity are: **Character Killed, Character Captured, Character Wounded, Fight Broke Out, Close Call, Clean Getaway**. A mission lists only the outcomes it can have, each with an **upper bound** (the highest score that still gives it). The bands cover 0 to 100 with no gap and the last band's upper bound is 100.
+4. **The outcome** is the first band whose upper bound is at or above the score. (Score 0 to the first bound is the first band; one above a bound is the next band.)
+
+The band numbers are **MOCK** (the owner gave none). They differ between missions on purpose, so "not all missions have all effects" is visible: the low-risk missions (Gather Intel, Patrol, Pickpocket, Purchase Contraband) have no Killed band; the violent missions (Root Out Enemy Holding, Call in Hit, Assassinate Official, Heist) have all six.
+
+| Mission | Killed | Captured | Wounded | Fight Broke Out | Close Call | Clean Getaway |
+|---|---|---|---|---|---|---|
+| Gather Intel | none | none | to 10 | to 20 | to 50 | to 100 |
+| Bribe Guards | none | to 15 | none | to 40 | to 70 | to 100 |
+| Pickpocket | none | to 15 | to 25 | none | to 55 | to 100 |
+| Burglary | to 3 | to 20 | to 35 | to 45 | to 70 | to 100 |
+| Heist | to 5 | to 25 | to 40 | to 55 | to 75 | to 100 |
+| Blackmail | none | to 20 | to 30 | to 50 | to 75 | to 100 |
+| Make Contact with Supplier | none | to 15 | to 25 | to 45 | to 70 | to 100 |
+| Purchase Contraband | none | to 10 | to 20 | to 35 | to 60 | to 100 |
+| Smuggle Contraband | to 2 | to 20 | to 30 | to 45 | to 70 | to 100 |
+| Fence Items | none | to 10 | none | to 25 | to 60 | to 100 |
+| Shakedown | none | to 15 | to 30 | to 55 | to 75 | to 100 |
+| Root Out Enemy Holding | to 8 | to 20 | to 40 | to 60 | to 80 | to 100 |
+| Patrol | none | none | to 10 | to 25 | to 60 | to 100 |
+| Call in Hit | to 10 | to 30 | to 45 | to 60 | to 80 | to 100 |
+| Assassinate Official | to 12 | to 35 | to 50 | to 65 | to 80 | to 100 |
+| Scry | none | none | to 15 | none | to 50 | to 100 |
+| Tail Agent | none | to 10 | to 20 | to 30 | to 60 | to 100 |
+| Establish Storehouse | none | to 10 | none | to 25 | to 55 | to 100 |
+| Establish Safehouse | none | to 10 | none | to 20 | to 50 | to 100 |
+
+Each cell is the band's upper bound (a score from the previous bound plus one up to this value). Example, Heist: scores 0 to 5 Killed, 6 to 25 Captured, 26 to 40 Wounded, 41 to 55 Fight Broke Out, 56 to 75 Close Call, 76 to 100 Clean Getaway. The first column that is not "none" starts at 0.
+
+Failure worked examples (Heist, MOCK bands):
+
+| Score rolled | Safehouse in the district | Score used | Outcome |
+|---|---|---|---|
+| 22 | no | 22 | Character Captured |
+| 22 | yes (+20) | 42 | Fight Broke Out |
+| 4 | yes (+20) | 24 | Character Captured (Killed avoided) |
+| 90 | yes (+20 = 110) | 100 (capped) | Clean Getaway |
+
+### Outcome effects (chosen, owner may change)
+
+The owner named the six outcomes only. The effects are chosen:
+
+| Outcome | Effect |
+|---|---|
+| Clean Getaway | No effect at all. |
+| Close Call | No lasting effect: a result message only. |
+| Fight Broke Out | The district loses control (the existing MOCK control loss, `controlLossAmount`). |
+| Character Captured | ONE random participant becomes Imprisoned (existing status, MOCK duration, `imprisonedDays`). |
+| Character Wounded | ONE random participant becomes Wounded (existing status, MOCK duration, `woundedDays`). |
+| Character Killed | ONE random participant is removed from the roster permanently (they die). They still count toward the mission's attempt. The guild state, the Guild screen and the lose condition (no characters, REQ-019) react exactly as for a dropped character. |
+
+### Infamy on failure (owner statement 2026-12-30; reading chosen, owner may change)
+
+Owner: "All failures other than clean Getaway add 1 to infamy." Reading: every failed mission whose outcome is not Clean Getaway (so Close Call, Fight Broke Out, Captured, Wounded or Killed) adds exactly 1 infamy, once per failed mission, not per affected character; Clean Getaway and every success add 0; infamy is capped at the MOCK maximum of 6 (the owner gave no scale; see [infamy.md](infamy.md)). No other effect of infamy is defined, so none is built (REQ-039). Open question: what infamy does.
+
+The old MOCK failure kinds map as: Imprisoned becomes Captured, Wounded stays Wounded, ControlLoss becomes Fight Broke Out. Which participant is hit is chosen at random, one of the team (the existing runner already picks one victim with `Next(teamSize)`); that this is the rule, and not the owner's, is an open question.
+
+## Establish Storehouse and Establish Safehouse
+
+Owner-stated: the districts, the cost of 50 gold, and a holding on success (verbatim above). Chosen, owner may change:
+
+- **Cost timing.** The 50 gold is charged when the mission is **started**, not when it succeeds, and is **not refunded** on failure. Start is disabled with the text "Not enough gold (need 50)" when the guild's gold is below 50. (Open question: start or success.)
+- **One of each per district.** At most one Storehouse and at most one Safehouse per district. Once one exists, that mission is still listed in the district but greyed with the text "Already established".
+- **Any controller.** Allowed in a district whoever controls it, a rival included.
+- **MOCK requirements.** Establish Storehouse needs Persuasion 1; Establish Safehouse needs Streetwise 1; team 1 (so `teamMax` 4 by the extras rule); duration 20 days. Base chance 50. Band tables above.
+- **Districts (owner).** Establish Storehouse: Warehouse, Docks, Marina, Smugglers' Shore, Off Market (5 districts). Establish Safehouse: every district except Citadel, Ironhold and Old Guard (35 minus 3 = 32 districts). Ids in [section-types-and-yields.md](section-types-and-yields.md).
+- **On success** the holding is added to the player's guild, tied to the district ([guild-assets.md](guild-assets.md)).
+- **Safehouse effect.** A Safehouse has no other effect than the failure score bonus above (chosen).
+
+## Data
+
+Fields (`baseChance`, `optionalSkills`, `failureBands`, `districtIds`, `excludeDistrictIds`, `cost`) are in [data-model.md](../design/data-model.md) "Mission resolution data". Names and shapes are chosen.
+
+## Requirements Satisfied
+
+REQ-027 to REQ-039 ([requirements.md](../spec/requirements.md)). Each states the owner's rule and, where it has one, a chosen reading.
+
+## Open Questions
+
+Not decided by the owner; do not invent answers. Full list: [open-questions.md](../notes/open-questions.md) item 1n.
+
+- The cap on the chance (the owner gave none); control, intel and infamy effects on the chance; what infamy does at all (it only rises on failures so far)
+- What Close Call and Fight Broke Out do exactly
+- Who among several participants is hit (random one chosen)
+- The real band numbers per mission (MOCK now)
+- Whether extras raise yield
+- Whether the Establish cost is charged at start or on success; whether rival-controlled districts allow Establish
+- Whether one Safehouse per district is the limit; whether a Safehouse has effects besides the failure bonus
+- What a Storehouse holds (items are not designed)
+- Killed-character handling (memorial, replacement)
+- The earlier "Make Contact then Smuggle" docks chain (still not built)

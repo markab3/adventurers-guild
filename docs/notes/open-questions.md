@@ -28,7 +28,7 @@ Raised by the owner statements in [missions.md](../features/missions.md), [city-
 - How intel rises and decays; whether intel is per district only
 - Whether "district" and "section" are the same thing
 - Whether the owner's "infiltration" (pickpocket sentence) means intel
-- A mission's success chance and failure consequences (jail, injury, death, infamy)
+- A mission's success chance and failure consequences (jail, injury, death, infamy): the 2026-12-30 owner statement answers part of this; what remains open is in item 1n
 - Whether Assassinate Official raises control (the owner's own question mark: "Increase control?")
 - What contraband items exist and what Make Contact with Supplier unlocks
 - Whether missions take time, and how many missions per month
@@ -120,14 +120,14 @@ Raised by the owner statement of 2026-12-28 ([character-progression.md](../featu
 Raised by the owner statement of 2026-12-28 ([missions.md](../features/missions.md), [game-clock.md](../features/game-clock.md)). Recorded as owner-stated: requirements are (skill, minimum level) pairs, not cumulative across characters; busy characters; a timer on the game clock; a random success roll; rewards on success; random negative consequences on failure. Not stated by the owner, kept TBD or MOCK:
 
 - How long each mission takes (in game days): the owner said on 2026-12-29 that most should be around 20 or 30 days and the mock data is a bit quick (item 1k)
-- The success chance formula: how skills, control, intel, infamy and extra characters combine
+- The success chance formula: answered by the owner on 2026-12-30 for skills and extra characters (item 1n); control, intel and infamy are not in it
 - Reward amounts and kinds
 - The list and likelihood of failure consequences; how long imprisonment or wounds last; how imprisoned characters are freed; how much control is lost
 - Per-mission skill requirements (the lockpicking and intimidation heist is the owner's example only)
 - Game clock speed: now owner-stated verbatim (1 second per game day at 1x, [game-clock.md](../features/game-clock.md)). Built 2026-12-28 with chosen values for the rest: 2x = two days per second, start 1 January 1312, 365-day years with the usual month lengths and no leap years, one tick clamped to 1 real second, the clock runs on every tab, never auto-pauses. Owner to confirm or change
 - Game clock, still open: what happens while the app is in the background or closed (nothing catches up today); whether the clock auto-pauses on events (dialog, mission result, level-up)
 - How long a month is in game days (built calendar: the usual 31/28/31/30/31/30/31/31/30/31/30/31, chosen), whether months roll over automatically and when pay, income and the hires refresh happen (month end now pays wages at calendar month boundaries, item 1h; income and the hires refresh still do not happen)
-- Whether extra characters change success or yield, and by how much
+- Whether extra characters raise yield (the chance bonus is owner-stated 2026-12-30, item 1n)
 - Whether control and intel gate mission availability numerically
 - Level 2 district recruits with an extra skill (owner: "we will get to that"); whether an item can grant an extra stat point (owner: "perhaps")
 - The owner's "One the characters" is read as "Once the characters" (typo, quoted with [sic])
@@ -226,6 +226,27 @@ Owner statement 2026-12-29 (verbatim in [city-map.md](../features/city-map.md)):
 - **The custom folder on Android.** The Godot 4.3 documentation does not give the Android path of `user://` (it says only that it is a sandboxed directory in internal or external storage), so the exact path and how to get files in and out are UNVERIFIED and untested on a device. Whether a more reachable folder (shared storage, a file picker) is wanted is the owner's call.
 - **Rewards per city.** The Slums and Docks rewards are keyed by district id in `Data/district_rewards.json`, not stored in the city file; whether a city file should carry its own reward entries is open.
 - **Minimum district count (chosen 8), minimum area (100 square map units) and the district type list** are chosen limits, owner may change.
+
+## 1n. Mission resolution, failure outcomes, infamy on failure, Establish missions and holdings
+
+Owner statements of 2026-12-30 (verbatim in [missions.md](../features/missions.md) and [mission-resolution.md](../features/mission-resolution.md)): the 50% and 80% bases, +20% per required-skill level above the minimum, +20% per optional skill, up to 3 extras at +10%, +5%, +5%, six failure outcomes by per-mission bands, a Safehouse adding 20% to the failure score, infamy +1 on every failure other than Clean Getaway, Scry only in the Academy and Temple, Establish Storehouse and Establish Safehouse (50 gold). All is spec ahead of code. Every interpretation is marked "chosen, owner may change" in those files. Still open:
+
+- **The cap on the chance.** The owner gave none; the result is clamped to 0 to 100 (chosen). The old MOCK cap 0.95 is replaced.
+- **Control, intel and infamy and the chance.** The earlier owner statements (2026-12-25: higher control and intel improve the chance, infamy makes missions harder) are NOT in the 2026-12-30 formula; none is implemented in it and no term was added. Does the formula stay as it is, or do those terms still apply, and how much?
+- **What infamy does.** The owner now says failures other than Clean Getaway add 1 (reading chosen: once per failed mission, successes add 0, capped at the MOCK maximum 6). Not stated: the scale, what lowers it, how much harder missions get, what the authorities do ([infamy.md](../features/infamy.md)).
+- **What Close Call and Fight Broke Out do exactly.** Chosen: Close Call has no lasting effect (a result message only); Fight Broke Out makes the district lose control (the existing MOCK amount).
+- **Who is hit among several participants** for Captured, Wounded and Killed. Chosen: one random participant.
+- **The real band numbers per mission.** The table in [mission-resolution.md](../features/mission-resolution.md) is MOCK; the owner gave none. Also the score roll (a whole number 0 to 100) and "first band whose upper bound is at or above the score" are chosen.
+- **Whether extras raise yield.** The owner (2026-12-25) said extra characters improve success rate "or yield"; 2026-12-30 gives only the chance. Chosen: they raise the chance only.
+- **Whether the Establish cost is charged at Start or on success.** Chosen: at Start, not refunded on failure.
+- **Whether rival-controlled districts allow Establish.** Chosen: allowed in any district whoever controls it.
+- **Whether one Safehouse per district is the limit** (and one Storehouse). Chosen: one of each per district. Also: what happens when an Establish mission of the same kind is already running in a district (not decided).
+- **Whether a Safehouse has effects besides the failure bonus.** Chosen: none.
+- **What a Storehouse holds.** Items are not designed; the drill-down shows an empty inventory, "No inventory system yet" (chosen).
+- **Killed-character handling.** Chosen: the character is removed from the roster permanently. Open: a memorial, a replacement, any effect on the other participants, and what is lost.
+- **The earlier "Make Contact then Smuggle" docks chain** (item 1l, 2026-12-29) is still not built; Smuggle Contraband stays locked ("Needs a supplier contact").
+- **Scry and custom cities.** Scry and the Establish missions are listed by district id of the built-in Tor-Caelis; a custom city file with other ids would not list Scry. Whether the lists should be by id, by type or in the city file is open.
+- **MOCK optional skills** per mission and the MOCK Establish requirements (Persuasion 1, Streetwise 1, 20 days) are chosen by workers; the owner gave none.
 
 ## Deferred
 
