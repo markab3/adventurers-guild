@@ -20,7 +20,7 @@ public partial class MapView : Control
 
     CityMap? _map;
     IReadOnlyDictionary<string, DistrictDisplay> _display = new Dictionary<string, DistrictDisplay>();
-    IMapRenderer _renderer = new FlatMapRenderer();
+    IMapRenderer _renderer = new CoastalMapRenderer();
     MapCamera? _camera;
     string? _selectedId;
 
@@ -64,10 +64,24 @@ public partial class MapView : Control
         get => _renderer;
         set
         {
+            if (ReferenceEquals(_renderer, value)) return;
+            _renderer.Detach();
             _renderer = value;
             Refresh();
         }
     }
+
+    /// <summary>Name of the renderer class in use ("CoastalMapRenderer" or "FlatMapRenderer"); for tests and the debug toggle.</summary>
+    public string RendererName => _renderer.GetType().Name;
+
+    /// <summary>Switches between the coastal city look and the flat placeholder look (DEBUG toggle).</summary>
+    public void UseFlatRenderer(bool flat) => Renderer = flat ? new FlatMapRenderer() : new CoastalMapRenderer();
+
+    /// <summary>A work counter of the renderer (layer redraws and microseconds, see <see cref="CoastalMapRenderer"/>); 0 when it has none. For tests and measurement.</summary>
+    public long RendererCounter(string name) => _renderer.Counter(name);
+
+    /// <summary>How long the last <see cref="IMapRenderer.Draw"/> call took, in microseconds (the call only positions the cached layers; for measurement, not a device figure).</summary>
+    public long LastDrawMicroseconds { get; private set; }
 
     public override void _Ready()
     {
@@ -296,6 +310,8 @@ public partial class MapView : Control
     public override void _Draw()
     {
         if (_map == null || _camera == null) return;
+        long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         _renderer.Draw(this, CurrentScene(_map));
+        LastDrawMicroseconds = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1_000_000 / System.Diagnostics.Stopwatch.Frequency;
     }
 }

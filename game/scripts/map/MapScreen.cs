@@ -210,6 +210,10 @@ public partial class MapScreen : Control
         var intel = new Button { Name = "DebugIntelOne", Text = "Set intel to 1 in the selected district", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         intel.Pressed += () => DebugSetIntel(_shownId);
         _debugBody.AddChild(intel);
+        // Look of the map: the coastal city (default) or the flat placeholder renderer kept for comparison.
+        var flat = new Button { Name = "DebugFlatMap", Text = "Flat map renderer", ToggleMode = true, CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        flat.Toggled += on => _view.UseFlatRenderer(on);
+        _debugBody.AddChild(flat);
         box.AddChild(_debugBody);
         toggle.Toggled += on => { _debugBody.Visible = on; toggle.Text = on ? "DEBUG ▾" : "DEBUG ▸"; };
         host.AddChild(box);
