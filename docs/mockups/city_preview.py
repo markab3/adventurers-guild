@@ -26,6 +26,7 @@ COLORS = {
 }
 UNKNOWN = "#dddddd"
 SEA = "#6f9bb8"
+GROUND = "#c9d1a0"       # open ground: land outside the districts (outside the wall), where there is no sea
 
 
 def pts(points):
@@ -40,7 +41,7 @@ def render(city, labels=True):
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w + legend_w:g} {h:g}" width="{(w + legend_w) / unit * 0.9:g}" '
         f'height="{h / unit * 0.9:g}" font-family="sans-serif">',
         f"<title>{html.escape(str(city.get('name', 'City')))}</title>",
-        f'<rect x="0" y="0" width="{w:g}" height="{h:g}" fill="{SEA}"/>',   # sea shows through wherever no district is drawn
+        f'<rect x="0" y="0" width="{w:g}" height="{h:g}" fill="{GROUND}"/>',   # open ground shows wherever no district or sea is drawn
         f'<rect x="{w:g}" y="0" width="{legend_w:g}" height="{h:g}" fill="#f4efe4"/>',
     ]
     for ring in city.get("sea", []):

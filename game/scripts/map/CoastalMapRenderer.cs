@@ -16,7 +16,7 @@ namespace AdventurersGuild.Map;
 ///
 /// How it stays cheap on a phone: the picture is split into layers that are drawn once in map space and only moved and
 /// scaled by the camera (Godot keeps the recorded draw commands, so pan and zoom cost no redraw):
-/// back (sea, shore, waves), land (district land and building texture), districts (owner colours, hatching, borders,
+/// back (open ground outside the wall, sea, shore, waves), land (district land and building texture), districts (owner colours, hatching, borders,
 /// selection ring), overlay (river, bridge, cliffs, walls, towers, gates, lighthouse). Only the labels are redrawn on
 /// every pan or zoom step, because they keep a fixed pixel size. The back, land and overlay layers are redrawn only when
 /// the map changes; the districts layer when the display data or the selection changes, or the zoom moves to another
@@ -31,6 +31,13 @@ public sealed class CoastalMapRenderer : IMapRenderer
     static readonly Color RiverBody = new("4b8fc2");
     static readonly Color RiverEdge = new("1f4f78");
     static readonly Color RiverGlint = new("9cccea");
+    // Open ground: the land outside the wall (owner statement 2026-12-30: land to the south-east and a margin of land between
+    // the wall and the map edge). A slightly greener, darker tone than the city parchment.
+    static readonly Color GroundBase = new("c6c893");
+    static readonly Color GroundField = new("d4d29b");
+    static readonly Color GroundFieldDark = new("b9c186");
+    static readonly Color GroundInk = new("8f9d58");
+    static readonly Color FurrowInk = new("9d9c63");
     static readonly Color WallBody = new("b6ad9b");
     static readonly Color WallEdge = new("2e2a24");
     static readonly Color WallTop = new("dcd5c3");
@@ -282,6 +289,8 @@ public sealed class CoastalMapRenderer : IMapRenderer
             (a.X <= 0.01f && b.X <= 0.01f) || (a.Y <= 0.01f && b.Y <= 0.01f)
             || (a.X >= w - 0.01 && b.X >= w - 0.01) || (a.Y >= h - 0.01 && b.Y >= h - 0.01);
 
+        // Open ground under everything: the margin and the south-east beyond the wall; the sea and the districts cover the rest.
+        DrawGround(c, w, h);
         foreach (var sea in _sea)
             if (sea.Length >= 3) c.DrawColoredPolygon(sea, SeaDeep);
 
@@ -325,6 +334,83 @@ public sealed class CoastalMapRenderer : IMapRenderer
             Flush();
         }
         Timed("back", t0);
+    }
+
+    /// <summary>
+    /// The land outside the wall as open ground: a flat tone, grass tufts and a scatter of ploughed field plots (procedural,
+    /// seeded, so the same every time). Nothing is drawn on a district, on the sea, on the river or near the wall. It has no
+    /// effect on taps: only the district polygons select.
+    /// </summary>
+    void DrawGround(CanvasItem c, double w, double h)
+    {
+        c.DrawRect(new Rect2(0, 0, (float)w, (float)h), GroundBase);
+        var districts = _geo.Values.ToArray();
+        var walls = _map!.Decoration.Walls.Select(x => ToV(x.Points)).ToArray();
+        var river = ToV(_map.Decoration.River);
+        float riverClear = (float)_map.Decoration.RiverWidth / 2f;
+
+        bool Free(Vector2 p, float clearance)
+        {
+            if (p.X < 4 || p.Y < 4 || p.X > w - 4 || p.Y > h - 4) return false;
+            foreach (var g in districts)
+                if (g.Bounds.Grow(clearance).HasPoint(p) && (Geometry2D.IsPointInPolygon(p, g.Poly) || PolyDist(g.Poly, p) < clearance)) return false;
+            foreach (var s in _sea)
+                if (s.Length >= 3 && Geometry2D.IsPointInPolygon(p, s)) return false;
+            foreach (var wl in walls)
+                if (LineDist(wl, p) < clearance + 6f) return false;
+            return river.Length < 2 || LineDist(river, p) >= clearance + riverClear;
+        }
+
+        var rng = new Random(23);
+        // Grass tufts: three short strokes each.
+        int tufts = 0;
+        for (int tries = 0; tries < 2600 && tufts < 700; tries++)
+        {
+            var p = new Vector2((float)(rng.NextDouble() * w), (float)(rng.NextDouble() * h));
+            if (!Free(p, 8f)) continue;
+            for (int k = -1; k <= 1; k++)
+                c.DrawLine(p + new Vector2(k * 2.2f, 0), p + new Vector2(k * 3.4f, -4.5f - (float)rng.NextDouble() * 2.5f), new Color(GroundInk, 0.7f), 1.1f, true);
+            tufts++;
+        }
+        // Field plots: a rotated rectangle in a lighter or darker tone, with furrows and a hedge line.
+        int fields = 0;
+        var fieldCentres = new List<Vector2>();
+        for (int tries = 0; tries < 700 && fields < 60; tries++)
+        {
+            var centre = new Vector2((float)(rng.NextDouble() * w), (float)(rng.NextDouble() * h));
+            float hw = 26f + (float)rng.NextDouble() * 34f, hh = 16f + (float)rng.NextDouble() * 22f;
+            float ang = ((float)rng.NextDouble() - 0.5f) * 0.7f;
+            var t = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            var n = new Vector2(-t.Y, t.X);
+            var corners = new[] { centre - t * hw - n * hh, centre + t * hw - n * hh, centre + t * hw + n * hh, centre - t * hw + n * hh };
+            bool ok = Free(centre, 12f) && corners.All(q => Free(q, 12f)) && Free(centre + t * hw * 0.5f, 12f) && Free(centre - t * hw * 0.5f, 12f);
+            // plots do not overlap each other (the previous plots' centres)
+            if (!ok || fieldCentres.Any(f => f.DistanceTo(centre) < 58f)) { continue; }
+            fieldCentres.Add(centre);
+            c.DrawColoredPolygon(corners, rng.NextDouble() < 0.5 ? GroundField : GroundFieldDark);
+            for (float d = -hh + 3f; d < hh - 1f; d += 4.5f)
+                c.DrawLine(centre - t * (hw - 1.5f) + n * d, centre + t * (hw - 1.5f) + n * d, new Color(FurrowInk, 0.4f), 1f, true);
+            c.DrawPolyline(new[] { corners[0], corners[1], corners[2], corners[3], corners[0] }, new Color(GroundInk, 0.8f), 1.6f, true);
+            fields++;
+        }
+        Count("ground_tufts", tufts);
+        Count("ground_fields", fields);
+    }
+
+    static float LineDist(Vector2[] line, Vector2 p)
+    {
+        float best = float.MaxValue;
+        for (int i = 0; i + 1 < line.Length; i++)
+            best = Mathf.Min(best, Geometry2D.GetClosestPointToSegment(p, line[i], line[i + 1]).DistanceTo(p));
+        return best;
+    }
+
+    static float PolyDist(Vector2[] poly, Vector2 p)
+    {
+        float best = float.MaxValue;
+        for (int i = 0; i < poly.Length; i++)
+            best = Mathf.Min(best, Geometry2D.GetClosestPointToSegment(p, poly[i], poly[(i + 1) % poly.Length]).DistanceTo(p));
+        return best;
     }
 
     /// <summary>District land in a parchment or stone tone with a building texture and a light shade on high ground.</summary>
@@ -436,9 +522,10 @@ public sealed class CoastalMapRenderer : IMapRenderer
         var walls = deco.Walls.Select(w => ToV(w.Points)).ToArray();
         foreach (var w in walls)
         {
-            c.DrawPolyline(w, WallEdge, 10f, true);
-            c.DrawPolyline(w, WallBody, 6.4f, true);
-            c.DrawPolyline(w, new Color(WallTop, 0.8f), 1.6f, true);
+            c.DrawPolyline(w, new Color(0f, 0f, 0f, 0.14f), 22f, true);   // soft shadow on the open ground
+            c.DrawPolyline(w, WallEdge, 12.5f, true);
+            c.DrawPolyline(w, WallBody, 8.4f, true);
+            c.DrawPolyline(w, new Color(WallTop, 0.8f), 2f, true);
         }
         foreach (var w in walls) DrawTowers(c, w, gatePoints);
         foreach (var p in gatePoints) DrawGate(c, p, walls);
@@ -570,8 +657,15 @@ public sealed class CoastalMapRenderer : IMapRenderer
             }
             arc += len;
         }
-        // Corner towers at both ends of each wall.
-        foreach (var p in new[] { wall[0], wall[^1] })
+        // Corner towers at both ends of each wall and wherever the wall turns by more than about 20 degrees.
+        var corners = new List<Vector2> { wall[0], wall[^1] };
+        for (int i = 1; i + 1 < wall.Length; i++)
+        {
+            var d1 = (wall[i] - wall[i - 1]).Normalized();
+            var d2 = (wall[i + 1] - wall[i]).Normalized();
+            if (d1.Dot(d2) < 0.94f && wall[i].DistanceTo(wall[i - 1]) > 1f && wall[i + 1].DistanceTo(wall[i]) > 1f) corners.Add(wall[i]);
+        }
+        foreach (var p in corners)
         {
             if (gates.Any(g => g.DistanceTo(p) < 34f)) continue;
             Block(c, p, Vector2.Right, Vector2.Down, 7.5f, 7.5f, new Color("a39b88"));

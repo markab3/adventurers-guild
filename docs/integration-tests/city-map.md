@@ -131,7 +131,7 @@ godot --headless --path game --script "$PWD/tests/integration/coastal_map.gd"   
 |---|---|---|---|
 | CST-01 | `CoastalMapRenderer` is the default and builds for the Tor-Caelis map; its five layers (sea, land, districts, decoration, labels) exist and are `Node2D`, so none can take input | 35 districts, 5 layers, geometry built once | Passed |
 | CST-02 | A tap on each district's label point selects it | 35 of 35 selected, 0 wrong | Passed |
-| CST-03 | Taps on open sea select nothing and leave an existing selection alone | 5 sea taps, 0 selected; selection kept | Passed |
+| CST-03 | Taps on open sea select nothing and leave an existing selection alone (the south-east sea point (1380, 950) was replaced by a south-west one, (80, 1100), 2026-12-30: there is no sea in the south-east now) | 5 sea taps, 0 selected; selection kept | Passed |
 | CST-04 | The river never intercepts a tap: along the river centre line a tap gives the polygon answer; the mouth in the sea selects nothing | 39 taps, 0 differ (2 on open water: selection unchanged); mouth tap selected nothing | Passed |
 | CST-05 | Walls and gates never intercept a tap | 11 taps on the three gates and wall points, 0 differ from the polygon answer | Passed |
 | CST-06 | Flavor text: every district selected; those with flavor show exactly its text in a wrapped `FlavorLabel` right under the name and type tag, inside the scrolling pane; the seven without show no such node | 28 with text, 7 without, 0 problems, pane is in a `ScrollContainer` | Passed |
@@ -140,6 +140,7 @@ godot --headless --path game --script "$PWD/tests/integration/coastal_map.gd"   
 | CST-09 | Pan does not redraw the static layers; selecting redraws only the district layer | 10 drags: sea, land and decoration redraws 0 (builds 1/1/1), district layer 0, labels redrawn every step; a selection adds 1 district redraw only | Passed |
 | CST-10 | Flat renderer kept: `UseFlatRenderer(true)` swaps it (coastal layers removed), tap still selects, switching back rebuilds the layers; the DEBUG panel has the toggle | as stated | Passed |
 | CST-11 | New Game with seeds 3, 7, 62, 119, 4242 (DEBUG new game, same path as New Game): coastal renderer, zoom 1, headquarters label in view | 5 of 5 (headquarters Academy, Market, Docks, Slums, Docks) | Passed |
+| CST-12 | (2026-12-30) Taps on the open ground outside the wall (north, east, south-east, south margin) select nothing and leave the selection alone; the open ground is drawn in the cached back layer | 6 taps, 0 changed the selection; 9 field plots, 405 grass tufts | Passed |
 
 All other integration scripts were re-run after the change (all 20 scripts pass) and `dotnet test AdventurersGuildCore.sln` passes (400 tests); no existing test was changed.
 
@@ -150,3 +151,20 @@ All other integration scripts were re-run after the change (all 20 scripts pass)
 Not executed, blocked by environment: touch on a device, frame rate on a phone, how readable the labels are on a real screen, the iOS build.
 
 Findings: none that block. Notes for the owner: at the lowest zoom on a phone width no label fits its district, so none is shown (the existing label rule); "tap the river selects nothing" is implemented as "the river never intercepts a tap": the river lies on district borders, so a tap on it selects the district under that point, and only where the river runs over open water (its mouth) does a tap select nothing.
+
+## Map fix: land to the south-east, full wall, land margin (2026-12-30, run by the implementer of the card)
+
+Owner statement (verbatim in [../features/city-map.md](../features/city-map.md)): "There is not water to the southeast on the map. Slums, Stretch, and Commons have wall bordering them on that side and there is land on the other side. Also the wall should not extend to the edge of the map. Include some land between the edge and the wall". The map is now 1490 x 1180 (land margin 90, at least 80).
+
+```bash
+dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m     # 541 tests, 0 failed
+python3 docs/mockups/gen_city_map.py --check                                   # up to date
+dotnet run --project tools/CityFile -- validate game/data/maps/tor_caelis.json # OK: 35 districts, 7 warnings (no flavor text), no gap warning
+dotnet build game && godot --headless --path game --import
+for t in tests/integration/*.gd; do godot --headless --path game --script "$PWD/$t"; done   # all 23 scripts: PASS
+```
+
+- **Unit tests (`CityWallTests`)**: no sea point in the south-east region and the sea only on the west and south-west; every wall point at least 80 from the north, east and south edges (and every district vertex too); Slums, The Stretch and Commons each have an edge lying on the wall on their east or south-east side; the wall is one polyline from the coast in the north to the coast in the south passing the north, east, south-east and south sides; the three gates are on the wall, on their own district's border; no district vertex or edge midpoint is outside the wall; taps on the margin, the south-east land and the corners select nothing, and a dense sample of the map selects a district exactly when the point is inside the wall.
+- **Existing tests changed on purpose** (the world changed, per the owner statement): `CityMapDataTests` shared borders accept the wall as an outer border, and "districts + sea cover the map" became "districts tile the walled land, nothing is in two places, no district outside the wall"; `CityMapLayoutTests.Washer...` reads the river's first point on the map edge and its second at the wall; the south-east tap comment. No test was removed.
+- **Integration**: CST-03 test point (1380, 950) was the old south-east sea and is now the south-west sea point (80, 1100); new CST-12 (taps on the open ground select nothing; the open ground is drawn in the cached back layer: 9 field plots, 405 grass tufts). CST-09 still shows the static layers drawn once during pan.
+- **Look check on the dev host (real display, not CI):** the main scene rendered with the Compatibility renderer into a SubViewport and saved to PNG, plus the SVG from `city_preview.py`; see the card's attached description. Not tested on a device.

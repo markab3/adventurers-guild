@@ -62,7 +62,7 @@ xdg-open my_city.svg
 
 A complete small city is the template, [`game/data/maps/_template.json`](../game/data/maps/_template.json) (8 districts, with comments in its `notes` field). The machine-readable description of the format is [`city-file.schema.json`](city-file.schema.json) (JSON Schema, draft 2020-12). The schema describes the shape; the checks that need geometry (overlaps, labels, gaps) are done only by the validator.
 
-Coordinates are in **map space**: x runs right from 0 to `width`, y runs **down** from 0 to `height`. The game fits the map into the screen. Any units work; the built-in city uses 1400 x 1000.
+Coordinates are in **map space**: x runs right from 0 to `width`, y runs **down** from 0 to `height`. The game fits the map into the screen. Any units work; the built-in city uses 1490 x 1180 (a 1400 x 1000 city inside its wall plus a 90 unit margin of open ground on the north, east and south).
 
 ### Top level
 
@@ -107,7 +107,7 @@ Districts are listed in the order of the file. Where a tap lands exactly on a bo
 | Object | Fields | Notes |
 |---|---|---|
 | `river` | `width` (number above 0), `points` (at least 2 `[x, y]`) | Drawn on top of districts; no district is cut |
-| each of `walls` | `id` (text, unique among walls), `points` (at least 2) | A polyline |
+| each of `walls` | `id` (text, unique among walls), `points` (at least 2) | A polyline. The built-in city has one wall from the northern coast round to the southern coast, 90 units inside the map edge, with districts ending at it; the format does not require this |
 | each of `gates` | `id` (unique among gates), `name`, `districtId`, `point` | `districtId` must be the id of a district in the file |
 | each of `markers` | `kind` (for example `bridge`, `lighthouse`), `name`, `districtId`, `point` | `districtId` must be the id of a district in the file |
 
@@ -148,7 +148,7 @@ ERROR [UnknownType] $.districts[2].type (district 'market'): Unknown district ty
 |---|---|
 | `NoFlavorText` | A district has no flavor text (the UI then shows nothing for it) |
 | `NoRewardDistrict` | No district has the id `slums` or `docks`: the monthly district rewards then simply do not apply to this city |
-| `GapsBetweenDistricts` | More than 0.2% of the map is covered by no district and no sea polygon (nobody can tap it) |
+| `GapsBetweenDistricts` | More than 0.2% of the map is covered by no district and no sea polygon (nobody can tap it). When the file has at least one wall, open ground **outside the wall** (uncovered land that connects to the map edge without crossing a district or the sea) is not counted as a gap: it is land outside the city, like the margin in `tor_caelis.json`; only holes inside the city are |
 | `UnknownField` | A key the format does not know; it is ignored |
 
 **The minimum of 8 districts** is chosen: a New Game gives the player and up to five rivals one district each, so 6 is the bare minimum; 8 leaves districts free.

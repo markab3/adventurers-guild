@@ -20,12 +20,12 @@ District polygons are data, not code. Chosen format: one JSON file per map, all 
   "author": "optional",
   "notes": "free text",
   "mock": true,
-  "width": 1400,
-  "height": 1000,
-  "sea": [ [[505.0, 0.0], [492.6, 25.6], "...", [0.0, 1000.0], [0.0, 0.0]], [["..."]] ],
-  "river": { "width": 16, "points": [[942.6, 0.0], "...", [673.8, 426.2]] },
-  "walls": [ { "id": "north_east_wall", "points": [[511.0, 14.0], "..."] } ],
-  "gates": [ { "id": "north_gate", "name": "North Gate", "districtId": "north_gate", "point": [655, 14.0] } ],
+  "width": 1490,
+  "height": 1180,
+  "sea": [ [[505.0, 0.0], [505.0, 90.0], [492.6, 115.6], "...", [170.0, 1090.0], [170.0, 1180.0], [0.0, 1180.0], [0.0, 0.0]] ],
+  "river": { "width": 16, "points": [[942.6, 0.0], [942.6, 90.0], "...", [675.6, 516.5]] },
+  "walls": [ { "id": "city_wall", "points": [[505.0, 90.0], "...", [170.0, 1090.0]] } ],
+  "gates": [ { "id": "north_gate", "name": "North Gate", "districtId": "north_gate", "point": [655.0, 90.0] } ],
   "markers": [ { "kind": "bridge", "name": "Bridge", "districtId": "bridge", "point": [791.4, 309.0] } ],
   "cliffs": [ [[170.0, 1000.0], "..."] ],
   "districts": [
@@ -62,10 +62,10 @@ Map level:
 |---|---|
 | `name` (optional) | Display name of the map in the New Game map list. The file name is the id |
 | `width`, `height` | Size of the map coordinate space. The view fits this into the map area (letterboxed at zoom 1, with pan and zoom) |
-| `sea` | Polygons (lists of `[x, y]`) of open water: the west coast (from the north edge to the south edge, closed over the south-west and north-west corners) and the south-east coast (closed over the south-east corner). Districts and sea polygons together tile the whole map; there is no land outside the districts. The coast is the sea polygons' edges that are not on the map frame |
-| `river` | `{ "width": w, "points": [...] }`: the centre line from the north edge (first point `y = 0`) to the sea (last point on a sea polygon). It is built from the shared borders between the north-west bank (Washer District, Bridge) and the south-east bank (South Shore, Warehouse, Potters' Rise), so Washer District, South Shore, Bridge and Warehouse each have an edge on it. The river is drawn **on top of** those borders; no district is cut by it |
-| `walls` | City wall polylines `{ "id", "points" }`: the landward wall along the north and east edges and a south wall. The walls moved outward once (Oerwall lay outside the old wall); only the current walls are drawn |
-| `gates` | `{ "id", "name", "districtId", "point" }`: North Gate (north wall), Main Gate (east wall, in a low pass), South Gate (south wall). The point lies on a wall inside the district that contains the gate (the owner: the gates are neighbourhoods containing city gates) |
+| `sea` | Polygons (lists of `[x, y]`) of open water: the west and south-west coast only (from the north edge to the south edge, closed over the south-west and north-west corners). **There is no sea in the south-east** (owner 2026-12-30). Inside the wall the districts and the sea tile the land; the land **outside the wall** (the land margin on the north, east and south and the south-east beyond the wall) is open ground: it is in no district and no sea polygon and cannot be selected. The coast is the sea polygons' edges that are not on the map frame |
+| `river` | `{ "width": w, "points": [...] }`: the centre line from the north edge (first point `y = 0`, then straight down through the land margin to the wall) to the sea (last point on a sea polygon). It is built from the shared borders between the north-west bank (Washer District, Bridge) and the south-east bank (South Shore, Warehouse, Potters' Rise), so Washer District, South Shore, Bridge and Warehouse each have an edge on it. The river is drawn **on top of** those borders; no district is cut by it |
+| `walls` | City wall polylines `{ "id", "points" }`. The built-in city has one, `city_wall`: continuous from the coast in the north (`[505, 90]`) along the north, east, south-east (the border of The Stretch, Commons and the Slums) and south sides to the coast in the south (`[170, 1090]`). It is the outer border of the districts on those sides (no district goes beyond it) and lies **90 map units** (chosen, owner may change; at least 80) inside the north, east and south map edges. The walls moved outward once (Oerwall lay outside the old wall); only the current wall is drawn |
+| `gates` | `{ "id", "name", "districtId", "point" }`: North Gate (north wall), Main Gate (east wall, in a low pass), South Gate (south wall). The point lies on the wall, on the border of the district that contains the gate (the wall is the district's outer border) (the owner: the gates are neighbourhoods containing city gates) |
 | `markers` | `{ "kind", "name", "districtId", "point" }`: `bridge` (on the river, on the border of Bridge) and `lighthouse` (at the tip of North Lighthouse) |
 | `cliffs` | Polylines along the west and south-west coast (the coast edges of North Lighthouse, Mist View and Watch Cliffs, and of Smugglers' Shore and The Brambles). Hints for drawing cliffs |
 
@@ -82,10 +82,10 @@ Rules and code: `src/AdventurersGuild.Core/CityMap.cs` (`District`, `CityMap`, `
 **How the file is generated** (`docs/mockups/gen_city_map.py`, deterministic, standard library only; run from the repo root, `python3 docs/mockups/gen_city_map.py`; `--check` compares with the committed file):
 
 1. 35 hand-authored **site points** (one per district, in sketch pixels, converted to map units), placed from the owner's sketch and kept consistent with the layout statements.
-2. A hand-authored **land outline** (the coast, in sketch pixels) with seeded midpoint jitter. Everything outside it is sea.
+2. A hand-authored **land outline** (the west and south-west coast, in sketch pixels) with seeded midpoint jitter; on the north, east, south-east and south the outline is the **city wall** (the old south-east coast line, now a nearly straight wall). Only the west and south-west is sea.
 3. **Cells**: the land is cut into triangles; each triangle is clipped by the half-plane closer to a site than to every other site (convex, so connected), and the pieces of one district are merged again. This gives the Voronoi cells of the sites restricted to the land (concave where the coast bends). The same bisector lines serve both neighbours and vertices are snapped together: no gaps and no overlaps.
 4. **Irregular borders**: every interior border longer than 55 units gets two sideways-bent points, identical for both neighbours, so cells are building-like, not a grid, and some are concave.
-5. The **river** follows actual shared borders (above); walls, gates, markers and cliffs are derived from the coast and the districts. The script asserts the owner's adjacency statements before writing the file; the same statements are unit tested (`CityMapLayoutTests`).
+5. The **river** follows actual shared borders (above); the wall is the land outline's landward boundary; gates are points on it; markers and cliffs are derived from the coast and the districts. **Land margin:** the script builds the city inside its wall in a local 1400 x 1000 frame, then moves everything down by `LAND_MARGIN` (90) and enlarges the canvas (1490 x 1180), so the wall is 90 from the north, east and south edges; the sea and the river run on to the map edge. The script asserts the owner's adjacency statements before writing the file; the same statements are unit tested (`CityMapLayoutTests`).
 6. District **flavor** is read from `docs/features/districts.md`, never written in the script.
 
 ### Character identity (chosen, owner may change)

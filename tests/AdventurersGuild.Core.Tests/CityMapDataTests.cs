@@ -183,24 +183,35 @@ public class CityMapDataTests
             if (frame || edges.Contains((b, a))) continue;
             var mid = new MapPoint((a.X + b.X) / 2, (a.Y + b.Y) / 2);
             bool onCoast = sea.Any(s => new[] { a, b, mid }.All(p => RingDist(s, p.X, p.Y) < 0.3));
-            Assert.True(onCoast, $"edge {a}-{b} has no neighbour and is not on the coast: gap or T-junction");
+            // The city wall (north, east, south-east, south) is the outer border of the districts there.
+            bool onWall = m.Decoration.Walls.Any(w => new[] { a, b, mid }.All(p => LineDist(w.Points, p.X, p.Y) < 0.3));
+            Assert.True(onCoast || onWall, $"edge {a}-{b} has no neighbour and is not on the coast or the wall: gap or T-junction");
         }
     }
 
     [Fact]
-    public void NoOverlaps_AndDistrictsPlusSeaCoverTheWholeMap()
+    public void NoOverlaps_AndDistrictsPlusSeaPlusOpenGroundOutsideTheWallCoverTheWholeMap()
     {
         var m = Map.Value;
         double land = m.Districts.Sum(d => SignedArea(d.Polygon));
         double sea = m.Decoration.Sea.Sum(s => Math.Abs(SignedArea(s)));
-        Assert.True(Math.Abs(land + sea - m.Width * m.Height) < m.Width * m.Height * 0.0005, $"land {land} + sea {sea} vs {m.Width * m.Height}");
+        var outline = CityWallTests.CityOutline(m);
+        double walled = Math.Abs(SignedArea(outline));
+        // Inside the wall the districts and the coast tile the walled land exactly; the rest of the map is sea or open ground.
+        Assert.True(Math.Abs(land - walled) < walled * 0.0005, $"districts {land} vs the walled land {walled}");
+        Assert.True(land + sea < m.Width * m.Height, "there is open ground outside the wall");
 
-        // Sampling check on points off the shared borders: exactly one district or sea polygon contains each.
+        // Sampling check on points off the shared borders: exactly one district contains each point inside the wall,
+        // and no district contains a point outside it; a sea polygon never overlaps a district.
         for (double x = 3.37; x < m.Width; x += 9)
             for (double y = 3.61; y < m.Height; y += 9)
             {
-                int hits = m.Districts.Count(d => d.Contains(x, y)) + m.Decoration.Sea.Count(s => InRing(s, x, y));
-                Assert.True(hits == 1, $"point ({x},{y}) is in {hits} districts or sea polygons");
+                int districts = m.Districts.Count(d => d.Contains(x, y));
+                int seas = m.Decoration.Sea.Count(s => InRing(s, x, y));
+                bool inside = InRing(outline, x, y);
+                Assert.True(districts + seas <= 1, $"point ({x},{y}) is in {districts} districts and {seas} sea polygons");
+                if (inside) Assert.True(districts == 1, $"point ({x},{y}) is inside the wall but in {districts} districts");
+                else Assert.True(districts == 0, $"point ({x},{y}) is outside the wall but in a district");
             }
     }
 
