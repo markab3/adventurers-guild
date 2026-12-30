@@ -42,7 +42,7 @@ Quoted exactly as written, typos included ("impoves", and the double space after
 | Per-mission chances for the outcomes as percentage bands, most severe closest to 0%; not every mission has every outcome | **owner-stated** (REQ-034) |
 | A Safehouse in the mission's district adds 20% to the score for negative effects | **owner-stated** (REQ-035) |
 | Scry only in the Academy and Temple districts | **owner-stated** (REQ-036) |
-| Every failure other than Clean Getaway adds 1 to infamy | **owner-stated** (REQ-039); once per mission, success adds 0 and the cap at 6 are chosen |
+| Every failure other than Clean Getaway adds 1 to infamy | **owner-stated** (REQ-039); once per mission and success adds 0 are chosen; the cap at 10 is **owner-stated** (2026-12-30): "Infamy cap at 10." |
 | Establish Storehouse and Establish Safehouse: districts, 50 gold, a holding on success | **owner-stated** (REQ-037, REQ-038) |
 | Everything in "Interpretations" below | **chosen, owner may change** |
 | Every band number, every MOCK requirement | **MOCK** |
@@ -182,7 +182,7 @@ Fields (`baseChance`, `optionalSkills`, `failureBands`, `districtIds`, `excludeD
 - `MissionChance.SuccessChance(mission, assigned, district)` returns a `ChanceBreakdown` (base, a bonus per required skill with the best level found, a flat bonus per optional skill, the extras count and bonus, the raw sum and the clamped total). It is pure; the district argument is accepted but no term uses it. More than 3 characters beyond `teamMin` throws; `MissionCoverage` and `MissionRunner.Start` refuse the same team with "Takes at most N characters".
 - `MissionRunner` rolls in this order from the seeded `Random`: `NextDouble() * 100` against the chance (success when below it); on failure `Next(101)` for the score, then `Next(teamSize)` for the victim of Captured, Wounded or Killed. The result record carries the outcome, score used, whether the Safehouse bonus was added, the chance, the infamy change and the affected character.
 - A killed character is not in the result's participant list (they left the roster); they appear as the result's affected character with the outcome Killed. Everyone else on the mission is freed first, then the character is removed through `GuildState.RemoveCharacter`; if that empties the roster the guild dissolves and the runner drops everything running (choice: the dissolving mission still reports its result).
-- The infamy change is what was actually added, so it is 0 at the cap of 6.
+- The infamy change is what was actually added, so it is 0 at the cap of 10.
 - Establish: the start order of checks is district, "Already established" (a holding of that kind in the district, or one already being established there), team, coverage, then gold ("Not enough gold (need 50)"). The 50 gold is charged only when everything else passes.
 - The Holdings screen lists every holding with its kind and district.
 
