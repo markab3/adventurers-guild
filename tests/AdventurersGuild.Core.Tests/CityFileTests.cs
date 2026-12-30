@@ -316,6 +316,20 @@ public class CityFileTests
     }
 
     [Fact]
+    public void OpenGroundOutsideTheWall_IsNotAGap_WhenTheCityHasAWall()
+    {
+        var c = Valid();   // the same strip with no district and no sea, but now a wall: the strip reaches the map edge, so it is land outside the wall
+        D(c, 0)["polygon"] = new JsonArray(Pt(0, 0), Pt(100, 0), Pt(100, 50), Pt(0, 50));
+        D(c, 0)["label"] = Pt(50, 25);
+        D(c, 1)["polygon"] = new JsonArray(Pt(100, 0), Pt(200, 0), Pt(200, 50), Pt(100, 50));
+        D(c, 1)["label"] = Pt(150, 25);
+        c["walls"] = new JsonArray(new JsonObject { ["id"] = "wall", ["points"] = new JsonArray(Pt(0, 50), Pt(200, 50)) });
+        var r = Check(c);
+        Assert.True(r.IsValid, string.Join("\n", r.Errors));
+        Assert.DoesNotContain(r.Warnings, w => w.Code == CityFile.GapsBetweenDistricts);
+    }
+
+    [Fact]
     public void SeaCoversWhatDistrictsLeave_SoNoGapWarning()
     {
         var c = Valid();

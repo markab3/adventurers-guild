@@ -340,6 +340,7 @@ public static class CityFile
             Items(root, "walls", "$.walls", (w, p) =>
             {
                 Str(w, "id", p, null, true, out _);
+                _wallCount++;
                 if (!w.TryGetProperty("points", out var wp)) Err(MissingField, p + ".points", null, "Missing the wall's \"points\".");
                 else BoundsAll(Points(wp, p + ".points", null, 2, BadValue, "A wall needs at least 2 points"), p + ".points", null);
             }, "id");
@@ -522,6 +523,38 @@ public static class CityFile
                         else Overlap(good[owner[k]], d, $"(both contain [{Fmt(px)}, {Fmt(py)}])");
                     }
             }
+            // When the city has walls, open ground outside them is not a gap: uncovered, non-sea cells that connect to the
+            // map edge through other uncovered, non-sea cells are land outside the wall (nothing there can be tapped on purpose).
+            var open = new bool[nx * ny];
+            bool IsUncovered(int gx, int gy)
+            {
+                double px = (gx + 0.37) * step, py = (gy + 0.61) * step;
+                if (px > _w || py > _h) return false;
+                int k = gx * ny + gy;
+                return !covered[k] && !_sea.Any(s => Geo.InRing(s, px, py) || Geo.RingDist(s, px, py) < 0.05);
+            }
+            if (_wallCount > 0)
+            {
+                var queue = new Queue<(int, int)>();
+                for (int gx = 0; gx < nx; gx++)
+                    for (int gy = 0; gy < ny; gy++)
+                        if ((gx == 0 || gy == 0 || gx == nx - 1 || gy == ny - 1) && IsUncovered(gx, gy) && !open[gx * ny + gy])
+                        {
+                            open[gx * ny + gy] = true;
+                            queue.Enqueue((gx, gy));
+                        }
+                while (queue.Count > 0)
+                {
+                    var (cx, cy) = queue.Dequeue();
+                    foreach (var (ddx, ddy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int qx = cx + ddx, qy = cy + ddy;
+                        if (qx < 0 || qy < 0 || qx >= nx || qy >= ny || open[qx * ny + qy] || !IsUncovered(qx, qy)) continue;
+                        open[qx * ny + qy] = true;
+                        queue.Enqueue((qx, qy));
+                    }
+                }
+            }
             int total = 0, gaps = 0;
             MapPoint? firstGap = null;
             for (int gx = 0; gx < nx; gx++)
@@ -531,7 +564,7 @@ public static class CityFile
                     if (px > _w || py > _h) continue;
                     total++;
                     int k = gx * ny + gy;
-                    if (covered[k]) continue;
+                    if (covered[k] || open[k]) continue;
                     if (_sea.Any(s => Geo.InRing(s, px, py) || Geo.RingDist(s, px, py) < 0.05)) continue;
                     gaps++;
                     firstGap ??= new MapPoint(px, py);
@@ -543,6 +576,7 @@ public static class CityFile
 
         // Sea polygons only tell water from a gap in the gap check.
         readonly List<List<MapPoint>> _sea = new();
+        int _wallCount;
 
         static (double MinX, double MinY, double MaxX, double MaxY) Box(List<MapPoint> p) =>
             (p.Min(q => q.X), p.Min(q => q.Y), p.Max(q => q.X), p.Max(q => q.Y));

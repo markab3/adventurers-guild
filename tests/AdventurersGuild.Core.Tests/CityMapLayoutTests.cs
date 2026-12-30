@@ -120,8 +120,10 @@ public class CityMapLayoutTests
     [Fact]
     public void Washer_IsTheNorthernmostRiverBorderingDistrict_FurthestUpstream()
     {
-        var upstream = M.Decoration.River[0];
-        Assert.Equal(0, upstream.Y);
+        // The river comes in from the north map edge, straight through the land margin, and meets the districts at the wall.
+        Assert.Equal(0, M.Decoration.River[0].Y);
+        var upstream = M.Decoration.River[1];
+        Assert.Equal(M.Decoration.River[0].X, upstream.X);
         Assert.Contains(RiverTouch("washer_district"), p => p == upstream);
         double WasherTop = RiverTouch("washer_district").Min(p => p.Y);
         foreach (var id in new[] { "bridge", "warehouse" })
@@ -173,7 +175,7 @@ public class CityMapLayoutTests
             Assert.Equal(d.Id, M.HitTest(d.Label.X + 0.01, d.Label.Y + 0.01)?.Id);
         }
         Assert.Null(M.HitTest(20, 500));                    // open sea on the west
-        Assert.Null(M.HitTest(M.Width - 5, M.Height - 5));  // south-east sea
+        Assert.Null(M.HitTest(M.Width - 5, M.Height - 5));  // south-east: open ground outside the wall (no sea there, owner statement 2026-12-30)
     }
 
     [Fact]

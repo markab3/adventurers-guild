@@ -1,4 +1,4 @@
-# Integration check: the coastal city map look and the district flavor text (cases CST-01..CST-11).
+# Integration check: the coastal city map look and the district flavor text (cases CST-01..CST-12).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/coastal_map.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case, then the measured numbers (INFO lines).
@@ -157,7 +157,7 @@ func _initialize() -> void:
 	await process_frame
 
 	# CST-03: a tap on the sea selects nothing, and leaves an existing selection alone.
-	var sea_points := [Vector2(100, 100), Vector2(200, 500), Vector2(60, 900), Vector2(1380, 950), Vector2(300, 700)]
+	var sea_points := [Vector2(100, 100), Vector2(200, 500), Vector2(60, 900), Vector2(80, 1100), Vector2(300, 700)]
 	var sea_bad := 0
 	var sea_tapped := 0
 	for p in sea_points:
@@ -175,6 +175,27 @@ func _initialize() -> void:
 	map2.Select("slums")
 	await tap(vpc2, origin2 + map2.MapToLocal(sea_points[1]))
 	check("CST-03", selected(map2) == "slums", "a sea tap leaves the selection alone ('%s')" % selected(map2))
+
+	# CST-12: land outside the wall (the land margin and the south-east beyond the wall) is open ground, not sea and not a
+	# district: a tap there selects nothing and leaves the selection alone (owner statement 2026-12-30, docs/features/city-map.md).
+	var ground_points := [Vector2(700, 40), Vector2(1200, 30), Vector2(1450, 300), Vector2(1440, 700), Vector2(1400, 1050), Vector2(1300, 1100), Vector2(500, 1130)]
+	var ground_bad := 0
+	var ground_tapped := 0
+	map2.Select("slums")
+	for p in ground_points:
+		if in_sea(p) or expected_district(p) != "":
+			check("CST-12", false, "test point %s is not open ground in the data" % p)
+			continue
+		var local: Vector2 = map2.MapToLocal(p)
+		if time2.has_point(origin2 + local) or not Rect2(Vector2.ZERO, map2.size).has_point(local):
+			continue
+		await tap(vpc2, origin2 + local)
+		ground_tapped += 1
+		if selected(map2) != "slums":
+			ground_bad += 1
+	check("CST-12", ground_tapped >= 3 and ground_bad == 0, "%d taps on the open ground outside the wall, %d changed the selection (expected 0)" % [ground_tapped, ground_bad])
+	check("CST-12", map2.get_node_or_null("SeaLayer") != null and int(map2.RendererCounter("ground_fields")) > 0 and int(map2.RendererCounter("ground_tufts")) > 0,
+		"the open ground is drawn in the cached back layer: %d field plots, %d grass tufts" % [ctr(map2, "ground_fields"), ctr(map2, "ground_tufts")])
 
 	# CST-04: the river never takes a tap: along the river centre line a tap selects the district the polygons give, or
 	# nothing where the river is over open water, exactly as without a river; the mouth in the sea selects nothing.

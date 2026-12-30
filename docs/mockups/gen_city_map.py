@@ -12,8 +12,10 @@ How the map is built (geometry is MOCK placeholder data, not a game rule; format
      point positions in sketch pixels, converted to map units by sketch()) and kept consistent with the owner's
      layout statements (docs/features/city-map.md). The adjacency the owner stated is asserted at the end of
      this script and again by the unit tests (tests/AdventurersGuild.Core.Tests/CityMapLayoutTests.cs).
-  2. LAND: a hand-authored coast outline (sketch pixels), made rougher with seeded midpoint jitter. Everything
-     outside the land is sea.
+  2. LAND: a hand-authored coast outline (sketch pixels), made rougher with seeded midpoint jitter. On the west and
+     south-west the sea lies beyond the coast. On the north, east, south-east and south the land is bounded by the
+     CITY WALL (the wall is the district boundary there; no district goes beyond it). There is no sea in the
+     south-east (owner statement 2026-12-30, docs/features/city-map.md); the old south-east coast line is now the wall.
   3. CELLS: each district is the land polygon clipped by the half-plane closer to its own site than to every
      other site (so the cells are the Voronoi cells of the sites, restricted to the land). The same bisector
      lines are used on both sides of a border, vertices are snapped together: no gaps, no overlaps.
@@ -22,8 +24,13 @@ How the map is built (geometry is MOCK placeholder data, not a game rule; format
   5. RIVER: the centre line is built from the actual shared borders Washer District | South Shore,
      Bridge | South Shore and Bridge | Warehouse, from the north edge to the sea. The river is decoration drawn
      on top of those borders; no district is cut by it.
-  6. DECORATION: sea polygons, city walls and gates, bridge and lighthouse markers, cliff polylines (coast edges
+  6. DECORATION: the sea polygon, the city wall and gates, bridge and lighthouse markers, cliff polylines (coast edges
      of the cliff districts). None of it has any gameplay effect.
+  7. LAND MARGIN: everything above is built in a local frame (W x H, the old canvas) in which the wall lies on the
+     frame. At the end the whole city is moved down by LAND_MARGIN and the canvas is enlarged (north, east and south
+     by LAND_MARGIN), so the wall is LAND_MARGIN map units from the north, east and south map edges. The land between
+     the wall and the edge is not a district (open ground, nothing can be selected there). The sea stays on the west
+     and south-west at the edge of the map.
 District flavor text is read from docs/features/districts.md (the owner's words), never written here.
 """
 import json
@@ -34,7 +41,9 @@ import re
 import sys
 
 SEED = 2935
-W, H = 1400, 1000
+W, H = 1400, 1000          # local frame: the city inside the wall (the wall is on this frame's north, east and south edges)
+LAND_MARGIN = 90           # chosen, owner may change: open ground between the wall and the map edge (north, east, south); at least 80
+MAP_W, MAP_H = W + LAND_MARGIN, H + 2 * LAND_MARGIN
 BEND_MIN_LENGTH = 55
 SNAP = 0.05
 RIVER_WIDTH = 16
@@ -241,7 +250,7 @@ def build_land(rnd):
     b[0] = (b[0][0], float(H))
     b[-1] = (float(W), b[-1][1])              # on the east edge
     a = jitter_line(a, rnd)
-    b = jitter_line(b, rnd)
+    b = jitter_line(b, rnd, amount=0.02)      # the south-east line is a WALL now: nearly straight (same random draws)
     coast_a = [(round(x, 1), round(y, 1)) for x, y in a]
     coast_b = [(round(x, 1), round(y, 1)) for x, y in b]
     land = coast_a + coast_b + [(float(W), 0.0)]
@@ -540,9 +549,9 @@ def build(root):
     by_id = dict(zip(IDS, polys))
     flavor = read_flavor(os.path.join(root, "docs/features/districts.md"))
 
-    # Sea polygon A: the west coast (north edge to south edge), closed over the south-west and north-west map corners.
-    # Sea polygon B: the south-east coast (south edge to east edge), closed over the south-east corner.
-    sea = [rnd1(coast_a + [(0.0, float(H)), (0.0, 0.0)]), rnd1(coast_b + [(float(W), float(H))])]
+    # The sea: the west and south-west coast only (closed over the south-west and north-west map corners). There is no
+    # sea in the south-east: the old south-east coast line (coast_b) is the city wall now.
+    sea = [rnd1(coast_a + [(0.0, float(H)), (0.0, 0.0)])]
 
     districts = []
     for (name, short, typ, elev, _), i in zip(SITES, IDS):
@@ -581,28 +590,33 @@ def build(root):
     if best[0] > 0.3:
         river.append((round(best[1][0], 1), round(best[1][1], 1)))
 
-    # City walls: along the north and east land edges, and along the south edge (inset into the land).
-    inset = 14.0
-    top_y = inset
-    wall_ne = [(round(x, 1), round(y, 1)) for x, y in
-               [(coast_a[0][0] + 6, top_y), (W * 0.5, top_y), (W * 0.8, top_y), (W - inset, top_y),
-                (W - inset, H * 0.15), (W - inset, H * 0.3), (W - inset, H * 0.45), (W - inset, coast_b[-1][1] - 8)]]
-    bx0, bx1 = coast_a[-1][0] + 6, coast_b[0][0] - 6
-    wall_s = [(round(bx0 + (bx1 - bx0) * t / 4, 1), H - inset) for t in range(5)]
-    sx, sy = mapxy(SITES[IDX["south_gate"]][4])
+    # City wall: ONE continuous line from the coast in the north (start of the west coast) along the north edge of the
+    # local frame, down the east edge, along the old south-east coast line (back towards the south edge) and along the
+    # south edge to the coast in the south (end of the west coast). It is the outer boundary of the districts on those
+    # sides, so every district that borders the wall stops exactly at it. Gates are points on the wall.
     nx_, ny_ = mapxy(SITES[IDX["north_gate"]][4])
+    sx, sy = mapxy(SITES[IDX["south_gate"]][4])
     mx_, my_ = mapxy(SITES[IDX["main_gate"]][4])
     gates = [
-        {"id": "north_gate", "name": "North Gate", "districtId": "north_gate", "point": [round(nx_), inset]},
-        {"id": "main_gate", "name": "Main Gate", "districtId": "main_gate", "point": [W - inset, round(my_)]},
-        {"id": "south_gate", "name": "South Gate", "districtId": "south_gate", "point": [round(sx), H - inset]},
+        {"id": "north_gate", "name": "North Gate", "districtId": "north_gate", "point": [float(round(nx_)), 0.0]},
+        {"id": "main_gate", "name": "Main Gate", "districtId": "main_gate", "point": [float(W), float(round(my_))]},
+        {"id": "south_gate", "name": "South Gate", "districtId": "south_gate", "point": [float(round(sx)), float(H)]},
     ]
-    # Wall polylines must pass through their gates: insert the gate point into the wall.
-    wall_ne = sorted(set(wall_ne + [tuple(gates[0]["point"]), tuple(gates[1]["point"])]),
-                     key=lambda p: (p[1] > inset, p[0] if p[1] <= inset else p[1]))
-    wall_s = sorted(set(wall_s + [tuple(gates[2]["point"])]))
-    walls = [{"id": "north_east_wall", "points": [list(p) for p in wall_ne]},
-             {"id": "south_wall", "points": [list(p) for p in wall_s]}]
+    gx_n, gy_m, gx_s = float(round(nx_)), float(round(my_)), float(round(sx))
+    wall_raw = ([coast_a[0], (round((coast_a[0][0] + gx_n) / 2, 1), 0.0), (gx_n, 0.0),
+                 (round((gx_n + W) / 2, 1), 0.0), (round(W * 0.85, 1), 0.0), (float(W), 0.0)]
+                + [(float(W), round(coast_b[-1][1] * t, 1)) for t in (0.25, 0.5)] + [(float(W), gy_m)]
+                + [(float(W), round(coast_b[-1][1] * 0.9, 1))]
+                + list(reversed(coast_b))
+                + [(round((coast_b[0][0] + gx_s) / 2 + 40, 1), float(H)), (gx_s, float(H)),
+                   (round((gx_s + coast_a[-1][0]) / 2, 1), float(H)), coast_a[-1]])
+    wall_raw = [(float(x), float(y)) for x, y in wall_raw]
+    # Drop repeated points (the list is already in order along the line).
+    wall_pts = []
+    for q in wall_raw:
+        if not wall_pts or wall_pts[-1] != q:
+            wall_pts.append(q)
+    walls = [{"id": "city_wall", "points": [list(q) for q in wall_pts]}]
 
     # Markers.
     br = by_id["bridge"]
@@ -637,7 +651,38 @@ def build(root):
         "districts": districts,
     }
     check_layout(by_id, river, sea)
-    return data
+    return add_land_margin(data)
+
+
+def add_land_margin(data):
+    """Move the city (built inside its wall in the local frame) down by LAND_MARGIN and enlarge the canvas: the wall
+    is then LAND_MARGIN from the north, east and south map edges. The sea and the river run on to the map edge."""
+    m = LAND_MARGIN
+
+    def mv(p):
+        return [p[0], round(p[1] + m, 1)]
+
+    def mvs(ps):
+        return [mv(p) for p in ps]
+    out = dict(data)
+    out["width"], out["height"] = MAP_W, MAP_H
+    sea = mvs(data["sea"][0])
+    # The shifted sea polygon is [coast..., (0, H+m), (0, m)]: run it on to the map edge in the north and the south.
+    coast = sea[:-2]
+    out["sea"] = [[[coast[0][0], 0.0]] + coast + [[coast[-1][0], float(MAP_H)], [0.0, float(MAP_H)], [0.0, 0.0]]]
+    river = mvs(data["river"]["points"])
+    river.insert(0, [river[0][0], 0.0])                       # the river comes in from the map edge, through the margin
+    out["river"] = {"width": data["river"]["width"], "points": river}
+    out["walls"] = [{"id": w["id"], "points": mvs(w["points"])} for w in data["walls"]]
+    out["gates"] = [dict(g, point=mv(g["point"])) for g in data["gates"]]
+    out["markers"] = [dict(k, point=mv(k["point"])) for k in data["markers"]]
+    out["cliffs"] = [mvs(c) for c in data["cliffs"]]
+    out["districts"] = [dict(d, label=[d["label"][0], d["label"][1] + m], polygon=mvs(d["polygon"]))
+                        for d in data["districts"]]
+    out["notes"] = data["notes"] + (f" The city lies inside one continuous wall; between the wall and the map edge on the "
+                                   f"north, east and south there are {LAND_MARGIN} map units of open ground (not a district, "
+                                   "cannot be selected). There is no sea in the south-east.")
+    return out
 
 
 # ---------------------------------------------------------------- layout assertions (also unit tested in C#)
@@ -724,8 +769,10 @@ def svg(data):
     colors = {"Gate": "#c9b27c", "Residential": "#d8cfb8", "Craft": "#c8a98a", "Coast": "#b9c9c0", "Military": "#b89aa0",
               "Warehouses": "#b0a58f", "Docks": "#9fb4c4", "BlackMarket": "#b89868", "Market": "#e0c070", "Park": "#a8c890", "Inns": "#d0b090",
               "Noble": "#c8a8d8", "Civic": "#c0c0d0", "Slums": "#9c8f86", "Temple": "#e8e0a0", "Academy": "#a0c0e0"}
-    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {data["width"]} {data["height"]}" width="1400" height="1000">',
-         '<rect width="100%" height="100%" fill="#6f9bb8"/>']
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {data["width"]} {data["height"]}" width="{data["width"]}" height="{data["height"]}">',
+         '<rect width="100%" height="100%" fill="#c9d1a0"/>']
+    for ring in data["sea"]:
+        o.append('<polygon fill="#6f9bb8" points="%s"/>' % " ".join(f"{x},{y}" for x, y in ring))
     for d in data["districts"]:
         p = " ".join(f"{x},{y}" for x, y in d["polygon"])
         o.append(f'<polygon points="{p}" fill="{colors.get(d["type"], "#ddd")}" stroke="#333" stroke-width="1.5"/>')
