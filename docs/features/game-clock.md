@@ -12,6 +12,12 @@ Owner statement 2026-12-28 (verbatim):
 
 > "If we do not already have a game clock/loop, I want to have one built. Show a date at the top left in format "20 January 1312". Start at 1312 for the year. A day should be the basis unit of time passed and should take 1 second of real time at 1x speed. Have the date display added and wire up the time speed buttons"
 
+Owner statement 2026-12-29 on mission length (verbatim):
+
+> "Mission times are fine in days, though the current mock data is a bit quick. Most missions should be around 20 or 30 days."
+
+Effect on the clock (not a rule): at 1 game day per real second, a 20 or 30 day mission takes 20 or 30 real seconds at 1x and half that at 2x. The MOCK mission durations are now 10 to 30 game days (table in [missions.md](missions.md)). Calendar months are 28 to 31 game days, so about one mission fits in a month. The month length and the clock speed are unchanged and still undecided by the owner (item 1g).
+
 Earlier owner statement for the buttons: Pause, Play, 2x, top right, floating over the map ("Put time controls at the top right - floating over the map", [main-ui.md](main-ui.md)).
 
 The earlier paraphrase of the clock statement (recorded from the mission-spec card, not verbatim) is replaced by the verbatim text above. Mission durations count in game days (see [missions.md](missions.md)).

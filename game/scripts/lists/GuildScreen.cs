@@ -57,7 +57,7 @@ public partial class GuildScreen : ListScreen
         Callable.From(() => Scroll.ScrollVertical = scroll).CallDeferred();   // keep the reading position
     }
 
-    /// <summary>"Idle", "Busy: Burglary in Noble Quarter", "Wounded, 6 days left" or "Imprisoned, 10 days left".</summary>
+    /// <summary>"Idle", "Busy: Burglary in Noble Quarter", "Wounded, 30 days left" or "Imprisoned, 50 days left".</summary>
     static string StatusOf(MockData.Character c) => MissionPlay.StatusText(c);
 
     /// <summary>

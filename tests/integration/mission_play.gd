@@ -59,6 +59,20 @@ func select_district(vpc: SubViewport, scene: Control, id: String) -> Dictionary
 			rows[b.get_meta("mission")] = b
 	return rows
 
+# Missions now last 10 to 30 days, so the Patrol loop below spans many months without income (Patrol pays nothing)
+# and month-end wages would eventually drop characters and cancel missions. The DEBUG gold control on the Hires
+# screen keeps the loop on what it tests (result cards, status, control, level-ups), not on the wage rule.
+func top_up_gold(scene: Control) -> void:
+	scene.ShowScreen(2)
+	await process_frame
+	await process_frame
+	var hires: Node = scene.get_node("%HiresScreen")
+	hires.find_child("DebugGoldInput", true, false).text = "100000"
+	hires.find_child("DebugGoldSet", true, false).emit_signal("pressed")
+	scene.ShowScreen(0)
+	await process_frame
+	await process_frame
+
 func dialog(scene: Control) -> Control:
 	return scene.find_child("MissionDialog", true, false)
 
@@ -144,42 +158,42 @@ func _initialize() -> void:
 	var rm: Control = scene.get_node("%RunningMissions")
 	var a1: Control = rm.find_child("Active_1", true, false)
 	check("MP-03", rm.find_child("Active_0", true, false).find_child("ActiveName", true, false).text == "Burglary \u00b7 Noble Quarter" and a1.find_child("ActiveName", true, false).text == "Pickpocket \u00b7 Market Square", "rows: '%s' and '%s'" % [rm.find_child("Active_0", true, false).find_child("ActiveName", true, false).text, a1.find_child("ActiveName", true, false).text])
-	check("MP-03", a1.find_child("ActiveTeam", true, false).text == mira_name and a1.find_child("ActiveLeft", true, false).text == "2 days left" and a1.find_child("ActiveBar", true, false).value == 0.0, "team '%s', '%s', bar %s" % [a1.find_child("ActiveTeam", true, false).text, a1.find_child("ActiveLeft", true, false).text, a1.find_child("ActiveBar", true, false).value])
-	check("MP-03", rm.find_child("Active_0", true, false).find_child("ActiveLeft", true, false).text == "6 days left", "Burglary '%s' (MOCK 6 days)" % rm.find_child("Active_0", true, false).find_child("ActiveLeft", true, false).text)
+	check("MP-03", a1.find_child("ActiveTeam", true, false).text == mira_name and a1.find_child("ActiveLeft", true, false).text == "10 days left" and a1.find_child("ActiveBar", true, false).value == 0.0, "team '%s', '%s', bar %s" % [a1.find_child("ActiveTeam", true, false).text, a1.find_child("ActiveLeft", true, false).text, a1.find_child("ActiveBar", true, false).value])
+	check("MP-03", rm.find_child("Active_0", true, false).find_child("ActiveLeft", true, false).text == "20 days left", "Burglary '%s' (MOCK 20 days)" % rm.find_child("Active_0", true, false).find_child("ActiveLeft", true, false).text)
 
 	# MP-04: Paused (the default speed): 30 real seconds change nothing.
 	scene.SetSpeed(0)
 	for i in 30:
 		scene.AdvanceClock(1.0)
 	await process_frame
-	check("MP-04", scene.DateText == "1 January 1312" and a1.find_child("ActiveLeft", true, false).text == "2 days left" and a1.find_child("ActiveBar", true, false).value == 0.0 and cards(scene).size() == 0, "date '%s', '%s', bar %s, no result" % [scene.DateText, a1.find_child("ActiveLeft", true, false).text, a1.find_child("ActiveBar", true, false).value])
+	check("MP-04", scene.DateText == "1 January 1312" and a1.find_child("ActiveLeft", true, false).text == "10 days left" and a1.find_child("ActiveBar", true, false).value == 0.0 and cards(scene).size() == 0, "date '%s', '%s', bar %s, no result" % [scene.DateText, a1.find_child("ActiveLeft", true, false).text, a1.find_child("ActiveBar", true, false).value])
 
-	# MP-05: half a game day at 1x fills a quarter of a 2-day mission; one whole day leaves 1 day.
+	# MP-05: half a game day at 1x fills 5 percent of a 10-day mission; one whole day leaves 9 days.
 	scene.SetSpeed(1)
 	scene.AdvanceClock(0.5)
 	scene.SetSpeed(0)
 	await process_frame
 	var bar: float = a1.find_child("ActiveBar", true, false).value
-	check("MP-05", abs(bar - 0.25) < 0.01 and a1.find_child("ActiveLeft", true, false).text == "2 days left", "after 0.5 day: bar %s (expect 0.25), '%s'" % [bar, a1.find_child("ActiveLeft", true, false).text])
+	check("MP-05", abs(bar - 0.05) < 0.01 and a1.find_child("ActiveLeft", true, false).text == "10 days left", "after 0.5 day: bar %s (expect 0.05), '%s'" % [bar, a1.find_child("ActiveLeft", true, false).text])
 	scene.SetSpeed(1)
 	scene.AdvanceClock(0.5)
 	scene.SetSpeed(0)
 	await process_frame
 	rm = scene.get_node("%RunningMissions")
 	a1 = rm.find_child("Active_1", true, false)
-	check("MP-05", scene.DateText == "2 January 1312" and a1.find_child("ActiveLeft", true, false).text == "1 day left" and abs(a1.find_child("ActiveBar", true, false).value - 0.5) < 0.01 and cards(scene).size() == 0, "after 1 day: '%s', '%s', bar %s" % [scene.DateText, a1.find_child("ActiveLeft", true, false).text, a1.find_child("ActiveBar", true, false).value])
+	check("MP-05", scene.DateText == "2 January 1312" and a1.find_child("ActiveLeft", true, false).text == "9 days left" and abs(a1.find_child("ActiveBar", true, false).value - 0.1) < 0.01 and cards(scene).size() == 0, "after 1 day: '%s', '%s', bar %s" % [scene.DateText, a1.find_child("ActiveLeft", true, false).text, a1.find_child("ActiveBar", true, false).value])
 
-	# MP-06: day 2: Pickpocket finishes. One result card; Mira is Available again unless the card says she was hurt;
+	# MP-06: day 10: Pickpocket finishes. One result card; Mira is Available again unless the card says she was hurt;
 	# the gold, status and strip all agree with the card.
 	var gold_before := gold(scene)
-	run_days(scene, 1)
+	run_days(scene, 9)
 	await process_frame
 	await process_frame
 	var cs := cards(scene)
-	check("MP-06", cs.size() == 1 and scene.DateText == "3 January 1312", "one result card on '%s'" % scene.DateText)
+	check("MP-06", cs.size() == 1 and scene.DateText == "11 January 1312", "one result card on '%s'" % scene.DateText)
 	var lines: Array = card_lines(cs[0])
 	var success: bool = lines[0] == "Pickpocket: success"
-	check("MP-06", lines[0] in ["Pickpocket: success", "Pickpocket: failure"] and lines[1] == "Market Square \u00b7 3 January 1312", "headline '%s', where '%s'" % [lines[0], lines[1]])
+	check("MP-06", lines[0] in ["Pickpocket: success", "Pickpocket: failure"] and lines[1] == "Market Square \u00b7 11 January 1312", "headline '%s', where '%s'" % [lines[0], lines[1]])
 	check("MP-06", gold(scene) == gold_before + (40 if success else 0) and (("Reward: 40 gold" in lines) == success), "gold %d -> %d, reward line present: %s" % [gold_before, gold(scene), "Reward: 40 gold" in lines])
 	g = await read_guild(scene)
 	var hurt := ""
@@ -190,18 +204,18 @@ func _initialize() -> void:
 	if hurt == "":
 		check("MP-06", mira_status == "Idle" and strip_text(scene).begins_with("Missions in progress (1)"), "Mira unhurt: '%s', strip '%s'" % [mira_status, strip_text(scene)])
 	else:
-		var word := "Wounded, 6 days left" if " is wounded" in hurt else "Imprisoned, 10 days left"
-		check("MP-06", mira_status == word and hurt.ends_with("(9 January 1312)" if " is wounded" in hurt else "(13 January 1312)"), "Mira hurt: card '%s', Guild '%s' (MOCK 6 / 10 days)" % [hurt, mira_status])
+		var word := "Wounded, 30 days left" if " is wounded" in hurt else "Imprisoned, 50 days left"
+		check("MP-06", mira_status == word and hurt.ends_with("(10 February 1312)" if " is wounded" in hurt else "(2 March 1312)"), "Mira hurt: card '%s', Guild '%s' (MOCK 30 / 50 days)" % [hurt, mira_status])
 	print("INFO MP-06: Pickpocket result with the MOCK seed: %s" % [lines])
 	await dismiss_all(scene)
 	check("MP-06", cards(scene).size() == 0, "Dismiss removes the card")
 
-	# MP-07: Burglary (Sela, MOCK 6 days) finishes on day 6: second card, Sela's status follows it.
-	run_days(scene, 4)
+	# MP-07: Burglary (Sela, MOCK 20 days) finishes on day 20: second card, Sela's status follows it.
+	run_days(scene, 10)
 	await process_frame
 	await process_frame
 	cs = cards(scene)
-	check("MP-07", cs.size() == 1 and scene.DateText == "7 January 1312" and card_lines(cs[0])[0].begins_with("Burglary: "), "Burglary card on '%s': %s" % [scene.DateText, card_lines(cs[0])[0] if cs.size() == 1 else "<none>"])
+	check("MP-07", cs.size() == 1 and scene.DateText == "21 January 1312" and card_lines(cs[0])[0].begins_with("Burglary: "), "Burglary card on '%s': %s" % [scene.DateText, card_lines(cs[0])[0] if cs.size() == 1 else "<none>"])
 	lines = card_lines(cs[0])
 	g = await read_guild(scene)
 	var sela_hurt := false
@@ -210,7 +224,7 @@ func _initialize() -> void:
 			sela_hurt = true
 	check("MP-07", (g[sela_name]["status"] != "Idle") == sela_hurt and not g[sela_name]["status"].begins_with("Busy"), "Sela no longer Busy: '%s' (card hurt: %s)" % [g[sela_name]["status"], sela_hurt])
 	print("INFO MP-07: Burglary result with the MOCK seed: %s" % [lines])
-	check("MP-07", g[jory_name]["status"] == "Wounded, 18 days left", "Jory's remaining time counts down on the Guild screen: '%s' (24 - 6 days)" % g[jory_name]["status"])
+	check("MP-07", g[jory_name]["status"] == "Wounded, 4 days left", "Jory's remaining time counts down on the Guild screen: '%s' (24 - 20 days)" % g[jory_name]["status"])
 	await dismiss_all(scene)
 	await tap_node(vpc, scene.get_node("%RunningMissions").find_child("RunningToggle", true, false))
 	check("MP-07", strip_text(scene).begins_with("Missions in progress (0)"), "nothing running: '%s'" % strip_text(scene))
@@ -225,6 +239,7 @@ func _initialize() -> void:
 	var attempts := 0
 	var stalls := 0
 	while attempts < 150 and not (seen_levelup and seen_control and seen_wound):
+		await top_up_gold(scene)
 		rows = await select_district(vpc, scene, "slums")
 		await tap_node(vpc, rows["Patrol"])
 		dlg = dialog(scene)
@@ -247,7 +262,7 @@ func _initialize() -> void:
 		await tap_node(vpc, dlg.find_child("StartButton", true, false))
 		attempts += 1
 		var day_before: String = scene.DateText
-		run_days(scene, 3)
+		run_days(scene, 20)
 		await process_frame
 		await process_frame
 		cs = cards(scene)
@@ -285,11 +300,11 @@ func _initialize() -> void:
 				if l.begins_with(who + " is wounded, back in "):
 					if not seen_wound:
 						var st: String = g[who]["status"]
-						check("MP-11", st == "Wounded, 6 days left", "%s: card '%s', Guild '%s' (MOCK 6 days)" % [who, l, st])
+						check("MP-11", st == "Wounded, 30 days left", "%s: card '%s', Guild '%s' (MOCK 30 days)" % [who, l, st])
 						run_days(scene, 1)
 						await process_frame
 						var g2: Dictionary = await read_guild(scene)
-						check("MP-11", g2[who]["status"] == "Wounded, 5 days left", "one day later: '%s'" % g2[who]["status"])
+						check("MP-11", g2[who]["status"] == "Wounded, 29 days left", "one day later: '%s'" % g2[who]["status"])
 						g = g2
 					seen_wound = true
 		# Whoever came back unhurt is Idle again (no stuck Busy state).

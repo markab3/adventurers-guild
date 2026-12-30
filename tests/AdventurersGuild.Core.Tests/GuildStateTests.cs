@@ -102,9 +102,9 @@ public class GuildStateTests
     {
         var g = new GuildState(100, new[] { Member("a", 10) });
         var runner = new MissionRunner(MissionCatalogue.Default.Settings, new ScriptedRoll(0.0), g);
-        var mission = MissionCatalogue.Default.Get("pickpocket");   // MOCK: 2 days, 40 gold
+        var mission = MissionCatalogue.Default.Get("pickpocket");   // MOCK: 10 days, 40 gold
         Assert.True(runner.Start(mission, new[] { g.Roster[0].Agent }, new MissionDistrict("market_square", "Market"), new GameDate(0)).Started);
-        var results = runner.Advance(new GameDate(2));
+        var results = runner.Advance(new GameDate(mission.DurationDays));
         Assert.True(Assert.Single(results).Success);
         Assert.Equal(140, g.Gold);
     }
@@ -366,7 +366,7 @@ public class MonthEndTests
         var active = Assert.Single(runner.Active);
         Assert.Equal(new[] { stays.Id }, active.Team.Select(t => t.Id));
         Assert.Equal(StatusKind.Busy, stays.Agent.Status.Kind);
-        Assert.Equal(new GameDate(2), active.FinishDate);
+        Assert.Equal(new GameDate(MissionCatalogue.Default.Get("pickpocket").DurationDays), active.FinishDate);
     }
 
     [Fact]
