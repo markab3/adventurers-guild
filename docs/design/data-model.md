@@ -197,7 +197,7 @@ Owner-stated (verbatim in [guild-finances.md](../features/guild-finances.md)): t
 | Entity / field | Meaning |
 |---|---|
 | `GuildState.Gold` | Int, never negative. Starts at the MOCK 1,240 (`MockData.Gold`); hire fees and wages reduce it, mission rewards raise it |
-| `GuildState.Infamy` | Int, 0 to `GuildState.InfamyMax` (MOCK 6, the status bar's six pips). 0 at a New Game (owner 2026-12-30). `ChangeInfamy(delta)` changes it within the range and raises `Changed` when it moved; nothing calls it yet (the owner has not defined how infamy rises or falls). The status bar lights `Infamy` pips |
+| `GuildState.Infamy` | Int, 0 to `GuildState.InfamyMax` (10, owner statement 2026-12-30: "Infamy cap at 10."; the status bar draws ten pips). 0 at a New Game (owner 2026-12-30). `ChangeInfamy(delta)` changes it within the range and raises `Changed` when it moved; nothing calls it yet (the owner has not defined how infamy rises or falls). The status bar lights `Infamy` pips |
 | `GuildState.Roster` | List of `GuildMember`, in the order they joined |
 | `GuildMember` | `Id`, `Name`, `Role`, `PortraitId`, ability scores, `MonthlyWage` and a `MissionAgent` (status and progression, see above). Wage and scores come from the hire candidate (MOCK values) |
 | `GuildState.TotalMonthlyWages` | Sum of `MonthlyWage` over the whole roster, whatever the status |

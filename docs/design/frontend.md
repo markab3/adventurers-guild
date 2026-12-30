@@ -127,7 +127,7 @@ Chosen values in [game-clock.md](../features/game-clock.md). Code: `src/Adventur
 - `GameDate` is a `readonly record struct` holding whole days since 1 January 1312; `Day`, `Month`, `MonthName`, `Year` and `ToString()` ("20 January 1312", invariant culture). 365-day years, no leap years.
 - `GameClock(TimeState)` holds the `Date`, a decimal day fraction and raises `DayAdvanced(GameDate)` once per whole day crossed, in order. `Tick(realSeconds)` clamps the delta to `MaxTickRealSeconds` (1.0) and multiplies by 0, 1 or 2.
 - `Main` (the root of `main.tscn`, which only New Game loads) creates one `GameClock` sharing `%TimeControls`'s `TimeState`, calls `Tick(delta)` from `_Process` (on every tab) and rewrites `%DateLabel` on `DayAdvanced`. Test hooks on `Main`: `SetSpeed(int)`, `AdvanceClock(double)`, `DateText`.
-- Status bar row: `DateLabel`, `GoldLabel`, `WagesLabel` ("(-380)" at the start: the live `GuildState.TotalMonthlyWages`), separator, `InfamyLabel`, `Pips` (6 px wide each), item gap 3 px. It fits 360 px wide with the longest date ("28 September 1312"); `tests/integration/game_clock.gd` GC-15 checks that no item leaves the bar.
+- Status bar row: `DateLabel`, `GoldLabel`, `WagesLabel` ("(-380)" at the start: the live `GuildState.TotalMonthlyWages`), separator, `InfamyLabel`, `Pips` (ten, `GuildState.InfamyMax`, 4 px wide each, no gap), item gap 3 px. It fits 360 px wide with the longest date ("28 September 1312"); `tests/integration/game_clock.gd` GC-15 checks that no item leaves the bar, and `main_ui_layout.gd` MUI-17 checks the ten pips at 390, 360 and 1080 px wide.
 
 ### Title Screen
 

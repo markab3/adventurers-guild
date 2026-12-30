@@ -559,6 +559,23 @@ public class InfamyOnFailureTests
     }
 
     [Fact]
+    public void TenFailures_ReachTheCapOfTen_TheEleventhAddsNothing()
+    {
+        Assert.Equal(10, GuildState.InfamyMax);   // owner 2026-12-30: "Infamy cap at 10."
+        var guild = new GuildState(0, Enumerable.Range(0, 6).Select(i => ResolutionFixtures.Member("m" + i, ("Lockpicking", 2), ("Intimidation", 1))).ToArray());
+        for (int i = 1; i <= 10; i++)
+        {
+            var (r, _) = RunHeist(new ScriptedRandom(new[] { 0.99 }, new[] { 70 }), g: guild);   // Close Call
+            Assert.Equal(1, r.InfamyChange);
+            Assert.Equal(i, guild.Infamy);
+        }
+        var (eleventh, _) = RunHeist(new ScriptedRandom(new[] { 0.99 }, new[] { 70 }), g: guild);
+        Assert.Equal(FailureOutcome.CloseCall, eleventh.Outcome);
+        Assert.Equal(0, eleventh.InfamyChange);
+        Assert.Equal(10, guild.Infamy);
+    }
+
+    [Fact]
     public void OneFailedMission_WithSeveralParticipants_AddsExactlyOne()
     {
         var (r, guild) = RunHeist(new ScriptedRandom(new[] { 0.99 }, new[] { 20, 1 }), teamSize: 5);

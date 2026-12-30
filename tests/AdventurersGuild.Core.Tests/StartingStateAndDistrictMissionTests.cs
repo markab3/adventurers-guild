@@ -6,7 +6,7 @@ using Xunit;
 
 namespace AdventurersGuild.Core.Tests;
 
-/// <summary>Infamy on the guild state (owner 2026-12-30: starts at 0; the scale of 6 is MOCK, nothing changes it yet).</summary>
+/// <summary>Infamy on the guild state (owner 2026-12-30: starts at 0; the cap is 10, owner 2026-12-30: "Infamy cap at 10.").</summary>
 public class InfamyTests
 {
     [Fact]
@@ -40,7 +40,7 @@ public class InfamyTests
         Assert.Equal(0, g.ChangeInfamy(-5));
         Assert.Equal(0, changed);
         Assert.Equal(GuildState.InfamyMax, g.ChangeInfamy(int.MaxValue));
-        Assert.Equal(6, GuildState.InfamyMax);
+        Assert.Equal(10, GuildState.InfamyMax);
         Assert.Equal(GuildState.InfamyMax, g.ChangeInfamy(1));
         Assert.Equal(1, changed);
         Assert.Equal(0, g.ChangeInfamy(int.MinValue));

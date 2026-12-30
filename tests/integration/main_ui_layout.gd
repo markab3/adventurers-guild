@@ -1,4 +1,4 @@
-# Integration check for docs/integration-tests/main-ui.md (cases MUI-01..MUI-10, MUI-16).
+# Integration check for docs/integration-tests/main-ui.md (cases MUI-01..MUI-10, MUI-16, MUI-17).
 # Layout: thin status bar on top, content area, four-button tab bar at the bottom (portrait).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
@@ -46,6 +46,26 @@ func run_at(size: Vector2i, tag: String) -> void:
 		"all three inside viewport %s (status %s, content %s, tabs %s)" % [vp, sr, cr, tr])
 	check("MUI-05 " + tag, sr.size.y <= 50.0 and sr.size.x >= size.x - 0.5,
 		"status bar is thin (height %s <= 50; headless text metrics are inflated, see docs) and full width (%s)" % [sr.size.y, sr.size.x])
+
+	# MUI-17: the ten infamy pips (4 px wide, no gap) fit the thin status bar next to date, gold and wages: no item
+	# leaves the bar, the row's minimum width is not wider than the viewport, nothing overlaps. Display only: the 44 px rule does not apply.
+	var row: Control = status.get_node("Row")
+	var fit_ok := row.get_combined_minimum_size().x <= size.x
+	var spans := []
+	for c in row.get_children():
+		if c is Control and c.visible:
+			var r: Rect2 = c.get_global_rect()
+			if r.position.x < sr.position.x - 0.5 or r.end.x > sr.end.x + 0.5 or r.position.y < sr.position.y - 0.5 or r.end.y > sr.end.y + 0.5:
+				fit_ok = false
+			if not spans.is_empty() and r.position.x < spans[-1] - 0.5:
+				fit_ok = false
+			spans.append(r.end.x)
+	var pip_row: Control = scene.get_node("%Pips")
+	var pip_ok := pip_row.get_child_count() == 10 and pip_row.get_theme_constant("separation") == 0
+	for p in pip_row.get_children():
+		if p.size.x != 4.0 or not sr.encloses(p.get_global_rect()):
+			pip_ok = false
+	check("MUI-17 " + tag, fit_ok and pip_ok, "10 pips 4 px wide, gap 0: row needs %s of %s px, last item ends at %s (bar ends %s), all inside the bar" % [row.get_combined_minimum_size().x, size.x, spans[-1], sr.end.x])
 
 	# MUI-06: four tab buttons, each at least 44 px high, side by side.
 	var tab_ok := true
@@ -104,8 +124,8 @@ func _initialize() -> void:
 	var wages: Label = scene.get_node("%WagesLabel")
 	var date: Label = scene.get_node("%DateLabel")
 	var pips: Control = scene.get_node("%Pips")
-	check("MUI-10", gold.text.contains("1,240") and wages.text.contains("380") and date.text == "1 January 1312" and scene.get_node_or_null("%MonthLabel") == null and pips.get_child_count() == 6,
-		"status bar text: '%s' '%s' '%s', %d pips (gold, wages, infamy MOCK; date is the game clock; old MONTH item gone)" % [gold.text, wages.text, date.text, pips.get_child_count()])
+	check("MUI-10", gold.text.contains("1,240") and wages.text.contains("380") and date.text == "1 January 1312" and scene.get_node_or_null("%MonthLabel") == null and pips.get_child_count() == 10,
+		"status bar text: '%s' '%s' '%s', %d pips (gold, wages MOCK; infamy cap 10, owner; date is the game clock; old MONTH item gone)" % [gold.text, wages.text, date.text, pips.get_child_count()])
 	var lit := pips.get_children().filter(func(p): return p.get_meta("on")).size()
 	check("MUI-16", lit == 0, "infamy starts at 0: %d of %d pips lit (owner 2026-12-30)" % [lit, pips.get_child_count()])
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])

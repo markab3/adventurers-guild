@@ -107,6 +107,6 @@ Owner statements: "Infamy starts at 0 for a new game." and "At least one of the 
 | NG-09 | The player's guild always starts with a character holding Gather Information 1, for 1 to 8 recruits and 150 seeds each (1,200 worlds) | Pass (xUnit `StartingGatherInformationTests`) |
 | NG-10 | Every guild (5 enemies) starts the same way; every holder has Cha 10 or more; every character is level 1 with all counts 0 and one skill that the stat rule allows | Pass (xUnit) |
 | NG-11 | Stats that cannot reach Cha 10 are re-rolled from the seeded stream, deterministically (same settings, same characters); a stat range that cannot reach 10 leaves the random skills alone | Pass (xUnit) |
-| NG-12 | The status bar shows 6 pips with 0 lit at a New Game (`main_ui_layout.gd` MUI-16) | Pass (headless) |
+| NG-12 | The status bar shows 10 pips with 0 lit at a New Game (`main_ui_layout.gd` MUI-16) | Pass (headless) |
 
 Not executed: the Guild screen on a device; iOS.

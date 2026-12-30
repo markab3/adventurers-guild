@@ -153,7 +153,11 @@ The owner named the six outcomes only. The effects are chosen:
 
 ### Infamy on failure (owner statement 2026-12-30; reading chosen, owner may change)
 
-Owner: "All failures other than clean Getaway add 1 to infamy." Reading: every failed mission whose outcome is not Clean Getaway (so Close Call, Fight Broke Out, Captured, Wounded or Killed) adds exactly 1 infamy, once per failed mission, not per affected character; Clean Getaway and every success add 0; infamy is capped at the MOCK maximum of 6 (the owner gave no scale; see [infamy.md](infamy.md)). No other effect of infamy is defined, so none is built (REQ-039). Open question: what infamy does.
+Owner statement, the cap (2026-12-30, verbatim):
+
+> "Infamy cap at 10."
+
+Owner: "All failures other than clean Getaway add 1 to infamy." Reading: every failed mission whose outcome is not Clean Getaway (so Close Call, Fight Broke Out, Captured, Wounded or Killed) adds exactly 1 infamy, once per failed mission, not per affected character; Clean Getaway and every success add 0; infamy is capped at 10 (owner, 2026-12-30, verbatim: "Infamy cap at 10."; see [infamy.md](infamy.md)), so the eleventh failure from 0 adds nothing. No other effect of infamy is defined, so none is built (REQ-039). Open question: what infamy does.
 
 The old MOCK failure kinds map as: Imprisoned becomes Captured, Wounded stays Wounded, ControlLoss becomes Fight Broke Out. Which participant is hit is chosen at random, one of the team (the existing runner already picks one victim with `Next(teamSize)`); that this is the rule, and not the owner's, is an open question.
 

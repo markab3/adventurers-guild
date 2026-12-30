@@ -137,7 +137,7 @@ func test_clock() -> void:
 	for c in status.get_node("Row").get_children():
 		if c is Control and c != date and c.visible and c.get_global_rect().position.x < dr.position.x:
 			first_left = false
-	check("GC-14", first_left and dr.position.x - sr.position.x < 16.0 and scene.get_node("%GoldLabel").text.begins_with("GOLD") and scene.get_node("%Pips").get_child_count() == 6,
+	check("GC-14", first_left and dr.position.x - sr.position.x < 16.0 and scene.get_node("%GoldLabel").text.begins_with("GOLD") and scene.get_node("%Pips").get_child_count() == 10,
 		"date at the left of the status bar (x %s), gold and infamy kept" % dr.position.x)
 
 	vpc.queue_free()

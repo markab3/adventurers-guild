@@ -155,7 +155,7 @@ public partial class Main : Control
             var pip = new Panel
             {
                 Name = $"Pip{i}",
-                CustomMinimumSize = new Vector2(6, 14),
+                CustomMinimumSize = new Vector2(4, 14),
                 MouseFilter = MouseFilterEnum.Ignore,
             };
             pip.AddThemeStyleboxOverride("panel", new StyleBoxFlat

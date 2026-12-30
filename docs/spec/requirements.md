@@ -27,7 +27,7 @@ REQ-003: Higher control and higher intel in a district give a better chance of m
 REQ-004: The player wins by destroying all other guilds or by having control over all districts. The player loses when they have no characters or no holdings (buildings); either alone loses. Control over the city government is deferred and is not a win condition. See [victory-and-rivals.md](../features/victory-and-rivals.md).
   *Testable when:* a win state is reached when the last other guild is destroyed or when all districts are controlled by the player's guild; a lose state is reached when the player has zero characters or zero holdings.
 
-REQ-005: The guild has an infamy level that makes missions harder and directs authorities to the guild more often. Scale and effects are TBD. See [infamy.md](../features/infamy.md).
+REQ-005: The guild has an infamy level that makes missions harder and directs authorities to the guild more often. The scale's top is 10 (REQ-040); effects are TBD. See [infamy.md](../features/infamy.md).
   *Testable when:* TBD (needs the owner's infamy scale and effect sizes).
   *Update 2026-12-30:* the owner stated how infamy rises on failed missions (REQ-039); its effects are still TBD.
 
@@ -130,8 +130,11 @@ REQ-037: The mission Establish Storehouse is offered in the Warehouse, Docks, Ma
 REQ-038: The mission Establish Safehouse is offered in every district except Citadel, Ironhold and Old Guard, costs 50 gold, and on success puts a Safehouse holding in the district (owner, 2026-12-30). Readings chosen, owner may change: as REQ-037 for the cost timing and the limit of one per district. See [mission-resolution.md](../features/mission-resolution.md), [guild-assets.md](../features/guild-assets.md).
   *Testable when:* Establish Safehouse is listed in 32 districts and not in `citadel`, `ironhold` or `old_guard`; it cannot be started with under 50 gold; a started mission reduces gold by 50; after it succeeds the guild has a Safehouse holding whose district is that district.
 
-REQ-039: Every failed mission whose outcome is not Clean Getaway adds 1 to the guild's infamy (owner, 2026-12-30: "All failures other than clean Getaway add 1 to infamy."). Readings chosen, owner may change: exactly 1 per failed mission, once per mission and not per affected character; a success adds 0; infamy is capped at the MOCK maximum of 6 (the owner gave no scale). No other effect of infamy is defined and none is built. See [infamy.md](../features/infamy.md), [mission-resolution.md](../features/mission-resolution.md).
-  *Testable when:* with infamy 0, a failure with outcome Close Call, Fight Broke Out, Captured, Wounded or Killed leaves infamy at 1, and a failure with Clean Getaway leaves it at 0; a success leaves it unchanged; a failure with Wounded on a team of three adds 1, not 3; at infamy 6 a failure leaves it at 6.
+REQ-039: Every failed mission whose outcome is not Clean Getaway adds 1 to the guild's infamy (owner, 2026-12-30: "All failures other than clean Getaway add 1 to infamy."). Readings chosen, owner may change: exactly 1 per failed mission, once per mission and not per affected character; a success adds 0; infamy is capped at 10 (REQ-040). No other effect of infamy is defined and none is built. See [infamy.md](../features/infamy.md), [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* with infamy 0, a failure with outcome Close Call, Fight Broke Out, Captured, Wounded or Killed leaves infamy at 1, and a failure with Clean Getaway leaves it at 0; a success leaves it unchanged; a failure with Wounded on a team of three adds 1, not 3; at infamy 10 a failure leaves it at 10; ten failures from 0 reach 10 and the eleventh adds nothing.
+
+REQ-040: The guild's infamy has a maximum of 10 (owner, 2026-12-30, verbatim: "Infamy cap at 10."). Infamy never goes above 10; a failure at 10 adds nothing. The status bar draws ten pips. What infamy does at any value is not stated and not built. See [infamy.md](../features/infamy.md), [mission-resolution.md](../features/mission-resolution.md).
+  *Testable when:* `GuildState.InfamyMax` is 10; from infamy 0, ten failures other than Clean Getaway give infamy 10 and an eleventh leaves it at 10 (result change 0); the status bar shows ten pips and none is clipped or overlaps the date, gold or wages at 360 and 390 px wide.
 
 ## Non-Functional Requirements
 
