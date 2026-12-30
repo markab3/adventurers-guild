@@ -88,8 +88,9 @@ func _initialize() -> void:
 	check("NG-06", not (" ".join(texts)).contains("Thieves"), "Holdings labels %s" % [texts])
 
 	# NG-07: the maps folder holds the map files (file name = map id); each has a name, unique district ids and at least 20 districts;
-	# "tor_caelis" (name "Tor-Caelis") is there. The old file name no longer exists.
-	var files := Array(DirAccess.get_files_at("res://data/maps")).filter(func(f): return f.ends_with(".json"))
+	# "tor_caelis" (name "Tor-Caelis") is there. The old file name no longer exists. A file whose name starts with an underscore is
+	# not a map (the city file template, docs/city-files.md), so it is skipped here like the game skips it.
+	var files := Array(DirAccess.get_files_at("res://data/maps")).filter(func(f): return f.ends_with(".json") and not f.begins_with("_"))
 	var ok7 := files.has("tor_caelis.json") and not FileAccess.file_exists("res://data/mock_city_districts.json")
 	for f in files:
 		var m: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/" + f))

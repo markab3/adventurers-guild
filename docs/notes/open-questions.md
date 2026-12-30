@@ -211,6 +211,19 @@ Owner statements of 2026-12-29, batches 1 to 4 (verbatim in [districts.md](../fe
 - **Name spellings:** Traveller's or Traveler's Hearth; Potters' or Potter's Rise; Artisans District (the sketch says "Artisan"); Smiths (the owner wrote "a Smith district" and "smithy district").
 - **The map's name.** RESOLVED 2026-12-29: "City name shall be Tor-Caelis" (map id `tor_caelis`).
 
+## 1m. City files: export, import and custom cities
+
+Owner statement 2026-12-29 (verbatim in [city-map.md](../features/city-map.md)): "The information for the city should be able to be exported and imported. I want to have a file with all the districts in it so I can edit or create new ones and add them to the game easily." Built (see [city-files.md](../city-files.md)); still open:
+
+- **Polygon-free authoring.** Whether the author may give only a centre point per district and the game builds the cells (the generator `docs/mockups/gen_city_map.py` already does this in Python). Not built.
+- **An in-game map editor.** Not built; editing is by hand in a text editor, with `validate` and `city_preview.py`.
+- **Sharing cities between players.** Not built.
+- **Format migration** when `formatVersion` changes. Today only 1 is accepted; no migration exists.
+- **Where the export button lives.** It is on the New Game settings screen because that is the only place that exists (chosen, owner may change).
+- **The custom folder on Android.** The Godot 4.3 documentation does not give the Android path of `user://` (it says only that it is a sandboxed directory in internal or external storage), so the exact path and how to get files in and out are UNVERIFIED and untested on a device. Whether a more reachable folder (shared storage, a file picker) is wanted is the owner's call.
+- **Rewards per city.** The Slums and Docks rewards are keyed by district id in `Data/district_rewards.json`, not stored in the city file; whether a city file should carry its own reward entries is open.
+- **Minimum district count (chosen 8), minimum area (100 square map units) and the district type list** are chosen limits, owner may change.
+
 ## Deferred
 
 Owner: "Put government control off for now." The third win condition (enough control over the city government) is deferred, with its questions (what "enough" means, how it is gained). Not designed; see [victory-and-rivals.md](../features/victory-and-rivals.md).

@@ -75,3 +75,24 @@ Real flow: title scene, New Game button, the settings screen (the screen's own m
 | NGS-14 | Continue Game stays a no-op | Pass |
 
 Not executed: on-screen keyboard on a phone (blocked by environment), touch, rendering, iOS.
+
+## Custom city files: import and export (2026-12-29, city file card, run by the implementer)
+
+Script: `tests/integration/custom_maps.gd` (CF-01..CF-10). Run: `godot --headless --path game --script "$PWD/tests/integration/custom_maps.gd"` (exit 0 = pass). It points the game at a temporary custom maps folder (`user://cf_test_maps`, through the `AG_USER_MAPS` variable) and deletes it again at the end. Real flow: title New Game, the settings screen (reads the folder when it opens), Start, the main scene.
+
+| Case | Checks | Result |
+|---|---|---|
+| CF-01 | A valid custom file shows in the Map list as "Grid City (Custom)", enabled; the built-in "Tor-Caelis" is first and not labelled | PASS |
+| CF-02 | Four bad files (unknown type plus a long shortName, not JSON, empty, an id already used by the built-in map) are listed greyed (disabled) with file name and first problem; a `_` file and a `.txt` are not listed | PASS |
+| CF-03 | A bad file cannot be selected; the good one can | PASS |
+| CF-04 | New Game on the custom city with 7 seeds (1, 2, 3, 7, 42, 99, 4242), 4 enemies: the map shown is the custom one, the headquarters is one of its districts, exactly one district is the player's, a tap hits the right custom district | PASS (7 of 7) |
+| CF-05 | Mission availability follows the type: the Noble district lists Burglary, the Park district does not and lists Gather Intel | PASS |
+| CF-06 | The folder is read again when the screen opens: an added file appears, a removed one disappears | PASS |
+| CF-07 | Export maps writes `<folder>/exports/tor_caelis.json`, the message holds the full path, the file has `formatVersion` 1, id `tor_caelis`, the same 35 district ids and polygons as the built-in file | PASS |
+| CF-08 | The exported file, copied up one folder under another id, loads as a custom map; the exports folder itself is not read as maps | PASS |
+| CF-09 | New Game on that re-imported 35 district copy starts | PASS |
+| CF-10 | With no custom folder the list is just "Tor-Caelis" and nothing crashes | PASS |
+
+Other scripts re-run after this change: all 22 scripts in `tests/integration` pass (`new_game.gd` NG-07 now skips files whose name starts with `_`, because the city template `_template.json` is in the maps folder and is not a map; the check itself is unchanged). `lists_screens.gd` needs `godot --headless --path game --import` first in a fresh worktree (portraits not imported yet); after the import it passes. Unit tests: 473 pass (`CityFileTests`, `CustomMapTests`).
+
+Not executed (blocked by environment): Android file access (where `user://maps/` really is on a device, `adb push`, reading and writing there), the look of the greyed entries and the path hint on a phone, and anything iOS.

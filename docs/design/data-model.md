@@ -8,13 +8,18 @@ TBD, except the district geometry file below.
 
 ### District geometry file (chosen, owner may change)
 
+> **City files (2026-12-29).** This file format is now the **city file** format, documented field by field in [../city-files.md](../city-files.md) (JSON Schema: [../city-file.schema.json](../city-file.schema.json)). It gained `formatVersion` (1), `id`, optional `author` and `notes` (the former free text `note` became `notes`), and a strict loader and writer in Core (`CityFile`, all problems reported with district id and JSON path). The sections below describe the geometry and are still correct; where they differ from city-files.md, city-files.md wins (for example the minimum is 8 districts for any city; the 20-district check below applies to the built-in maps only). Custom cities are read from `user://maps/`. District types are listed in `game/data/district_types.json`. The monthly district rewards are not in the file (`Data/district_rewards.json`, keyed by district id).
+
 District polygons are data, not code. Chosen format: one JSON file per map, all in `game/data/maps/` (owner 2026-12-29: maps will be static and selectable at New Game). The file name without `.json` is the **map id** and the optional top-level `"name"` is its display name (the id when absent); `MapCatalogue` (Core) lists the files and loads a map by id, so a new map is added by dropping a file in the folder (every file must pass the map validity unit tests: valid polygons, no overlaps, at least 20 districts, unique ids). The current and only file is `game/data/maps/tor_caelis.json` (id `tor_caelis`, name "Tor-Caelis", owner statement 2026-12-29: "City name shall be Tor-Caelis"; it replaced `old_city.json`, which before that replaced `game/data/mock_city_districts.json`). It holds the owner-confirmed **35 districts** ([districts.md](../features/districts.md)) on a 1400 x 1000 map, laid out from the owner's sketch (`docs/mockups/city-map-sketch.jpg`) and the layout statements in [city-map.md](../features/city-map.md), generated reproducibly by `docs/mockups/gen_city_map.py` (seed 2935, standard library only; see "How the file is generated"). Geometry, types and elevation hints are **MOCK**; names and flavor text are the owner's. The file carries `"mock": true` and a note saying so. The 28-district mock (and the 11-district mockup map before it) is gone; the removed ids are listed in the CHANGELOG entry of 2026-12-29 ("The 35-district Tor-Caelis map").
 
 ```json
 {
-  "mock": true,
+  "formatVersion": 1,
+  "id": "tor_caelis",
   "name": "Tor-Caelis",
-  "note": "free text",
+  "author": "optional",
+  "notes": "free text",
+  "mock": true,
   "width": 1400,
   "height": 1000,
   "sea": [ [[505.0, 0.0], [492.6, 25.6], "...", [0.0, 1000.0], [0.0, 0.0]], [["..."]] ],

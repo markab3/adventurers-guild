@@ -40,6 +40,9 @@ public partial class NewGameScreen : Control
     /// <summary>The settings as the screen shows them right now: always in range, with the seed that will be used.</summary>
     public NewGameSettings Settings => new NewGameSettings(_enemies, _mapId, _gold, _recruits, SeedInUse).Clamped(_content);
 
+    /// <summary>Id of the map selected now (a method so a GDScript test can read it).</summary>
+    public string SelectedMapId() => _mapId;
+
     /// <summary>The seed that will be used: the typed seed (digits as that number, other text hashed) or the random one shown.</summary>
     public int SeedInUse => SeedText.ToSeed(_seedText) ?? _randomSeed;
 
@@ -49,6 +52,7 @@ public partial class NewGameScreen : Control
     public override void _Ready()
     {
         Theme = StoneTheme.Build();
+        MockData.ReloadMaps();   // custom city files copied in since the last look appear in the list (docs/city-files.md)
         _content = MockData.NewGameContent;
         _mapId = _content.Maps.DefaultMapId;
         _randomSeed = NewGameSettings.RandomSeed();
@@ -90,11 +94,33 @@ public partial class NewGameScreen : Control
         var mapList = new VBoxContainer { Name = "MapList" };
         mapList.AddThemeConstantOverride("separation", 4);
         maps.AddChild(mapList);
+        int badIndex = 0;
         foreach (var info in _content.Maps.Maps)
         {
+            if (!info.Selectable)
+            {
+                // A custom file that failed validation: greyed, not selectable, with the first problem as text.
+                var bad = new VBoxContainer { Name = $"BadMap_{badIndex}" };
+                bad.AddThemeConstantOverride("separation", 2);
+                var grey = new Button
+                {
+                    Name = $"BadMapButton_{badIndex}", Text = info.Name + " (Custom)", Disabled = true,
+                    CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight),
+                };
+                var why = new Label
+                {
+                    Name = $"BadMapProblem_{badIndex}", Text = $"{info.FileName}: {info.Problem}", ThemeTypeVariation = "HintLabel",
+                    AutowrapMode = TextServer.AutowrapMode.WordSmart, Modulate = new Color(1, 1, 1, 0.7f),
+                };
+                bad.AddChild(grey);
+                bad.AddChild(why);
+                mapList.AddChild(bad);
+                badIndex++;
+                continue;
+            }
             var b = new Button
             {
-                Name = "Map_" + info.Id, Text = info.Name, ToggleMode = true, ButtonGroup = _mapGroup,
+                Name = "Map_" + info.Id, Text = info.Custom ? info.Name + " (Custom)" : info.Name, ToggleMode = true, ButtonGroup = _mapGroup,
                 CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), ButtonPressed = info.Id == _mapId,
             };
             string id = info.Id;
@@ -102,6 +128,11 @@ public partial class NewGameScreen : Control
             mapList.AddChild(b);
             _mapButtons[info.Id] = b;
         }
+        // Custom cities: where the files go, and the export of the built-in maps to start from (docs/city-files.md).
+        maps.AddChild(Hint($"Custom cities: put city files (.json) in {MockData.CustomMapsFolderPath}"));
+        var export = new Button { Name = "ExportMapsButton", Text = "Export maps", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        export.Pressed += ExportMaps;
+        maps.AddChild(export);
 
         // Starting gold: a number entry.
         var gold = Section(content, "Starting gold");
@@ -247,6 +278,24 @@ public partial class NewGameScreen : Control
         _mapId = id;
         _mapButtons[id].ButtonPressed = true;
         SetEnemies(_enemies);   // a map with fewer districts may allow fewer enemies
+    }
+
+    /// <summary>
+    /// "Export maps": writes the built-in map(s) as city files to <c>exports/&lt;id&gt;.json</c> in the custom maps folder and shows the full
+    /// path(s) in the message, so the files can be copied off the device. The exports are not read back as maps.
+    /// </summary>
+    public void ExportMaps()
+    {
+        try
+        {
+            var paths = MockData.ExportBuiltInMaps();
+            Say("Exported to " + string.Join(", ", paths));
+        }
+        catch (Exception e)
+        {
+            Say("Export failed: " + e.Message);
+        }
+        KeepVisible(_message);
     }
 
     /// <summary>Types into the seed box: blank uses the random seed shown, digits are that number, other text is hashed. The number shown updates at once.</summary>

@@ -11,6 +11,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{6E57FD6C
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdventurersGuild.Core.Tests", "tests\AdventurersGuild.Core.Tests\AdventurersGuild.Core.Tests.csproj", "{586EB145-A68B-4970-AFBA-7175F976DDC5}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{D28C427F-599A-49C6-A7F7-3718EDFFEA5B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CityFile", "tools\CityFile\CityFile.csproj", "{E39B32DD-E3FA-4D1D-9C8D-F6B9EAB5FB7A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -28,9 +32,14 @@ Global
 		{586EB145-A68B-4970-AFBA-7175F976DDC5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{586EB145-A68B-4970-AFBA-7175F976DDC5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{586EB145-A68B-4970-AFBA-7175F976DDC5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E39B32DD-E3FA-4D1D-9C8D-F6B9EAB5FB7A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E39B32DD-E3FA-4D1D-9C8D-F6B9EAB5FB7A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E39B32DD-E3FA-4D1D-9C8D-F6B9EAB5FB7A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E39B32DD-E3FA-4D1D-9C8D-F6B9EAB5FB7A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{A914AD6A-BD15-4F84-BCC8-3065A4365972} = {2D24D4FD-D542-445B-8866-ED3D938A87D5}
 		{586EB145-A68B-4970-AFBA-7175F976DDC5} = {6E57FD6C-2EC0-45B4-8229-F8B0F7EA9968}
+		{E39B32DD-E3FA-4D1D-9C8D-F6B9EAB5FB7A} = {D28C427F-599A-49C6-A7F7-3718EDFFEA5B}
 	EndGlobalSection
 EndGlobal
