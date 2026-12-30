@@ -81,6 +81,14 @@ Chosen by the worker when building the mockups; these are not owner statements. 
 
 **New Game settings screen (built 2026-12-29).** After the player taps New Game on the title screen a settings screen is shown before the game starts. Its contents are the owner-stated list and nothing else: number of enemy guilds, map (chosen from a list of static maps), starting gold, starting number of recruits, and a seed. The seed that will be used is always visible. Chosen, owner may change (details, ranges and defaults in [new-game.md](new-game.md) "New Game settings"): a randomly drawn seed is shown from the start with a Reroll button; typing replaces it; blank means use the seed shown; a typed non-number is hashed to a number so words work as seeds, and the resulting number is shown; a Start button begins the game with the values shown. Built look and controls (chosen, owner may change; full table in [new-game.md](new-game.md) "Settings screen"): stone panels in a vertical scroll, steppers for enemy guilds (1 to 5) and recruits (1 to 8), a button list for the map (shown as "Old City"), a number box for gold (0 to 10,000), a seed box with the line "Seed that will be used: <number>" and a Reroll button, a stone warning message when a value is clamped, and Back and Start pinned at the bottom above the safe area; every control at least 44 px; the screen shrinks above the on-screen keyboard. There is no Reset to defaults and no other setting.
 
+## Owner Statement: flavor text when a district is selected (2026-12-29, verbatim)
+
+The owner, after describing the districts (batch 4, last sentences; the leading space is the owner's):
+
+> " I think that's it. Each district should get this flavor text shown when you select it."
+
+So every district has flavor text that is shown when the district is selected. **Chosen, owner may change:** a district's flavor text is the owner's in-world description with designer asides removed (the owner's own words; one change, Ironhold; Oerwall flagged and left as written). The text of all 35 districts and the list of changes are in [districts.md](districts.md). Districts the owner has not described (North Gate, Main Gate, South Gate, Docks, Artisans District, Smiths, Potters' Rise) have "No owner description yet" and no text is invented. **Not decided:** where it appears (the action pane is the obvious candidate, not chosen), its look, and what the pane shows for a district without text. Not built: the action pane does not show flavor text yet. Same statement in [city-map.md](city-map.md).
+
 ## Requirements Satisfied
 
 REQ-023 (the New Game settings list); otherwise TBD (no other requirements defined yet)
@@ -179,6 +187,7 @@ TBD
 Not decided by the owner; do not invent answers:
 
 - Screen contents beyond the owner statements above (mockups show placeholders)
+- Flavor text on selecting a district: where and how it is shown, and the text for districts with no owner description (owner: "Each district should get this flavor text shown when you select it."; [districts.md](districts.md))
 - The New Game settings screen: the built layout, controls and look are chosen (owner stated only the list of settings and that the seed to be used is visible); whether settings are remembered between games (chosen: not)
 - Orientation is resolved as portrait (chosen, owner may change): the owner's notes put the map on top and the action pane at the bottom. Landscape is not designed
 - Character detail view (the owner asked only for a list of characters)

@@ -1,6 +1,26 @@
-# Provisional district list from the owner's sketch (NOT decided)
+# Provisional district list from the owner's sketch (SUPERSEDED)
 
-Status: note, non-authoritative (lowest rank, see `AGENTS.md`). Written 2026-12-29.
+Status: **SUPERSEDED (2026-12-29) by [districts.md](../features/districts.md)**, the owner-confirmed list of 35 districts with the owner's descriptions. This file is kept as history only; do not use its list. Note, non-authoritative (lowest rank, see `AGENTS.md`). Written 2026-12-29.
+
+## Resolved questions (by the owner's statements of 2026-12-29, batches 1 to 4, recorded in [districts.md](../features/districts.md))
+
+The concierge's reading of the owner's statements; the owner confirmed the final list is complete ("I think that's it"). Question numbers refer to "Open questions for the owner" below.
+
+| Question | Answer |
+|---|---|
+| 1. Barracks removed or kept | Barracks is not a district. **Ironhold** is the district with the barracks ("a special name for the district with the barracks in it"). |
+| 2. Docks and Artisan one or two | **Two** districts: "Docks and Artisans District are distinct." The name is Artisans District. |
+| 3. The wall district's name | **Oerwall** (from "over wall"; a part of the city that used to be just over the old walls). |
+| 4. Big Warehouse Hill one or two | **Two** districts: Warehouse and Big Hill. |
+| 5. Moonstone and Moonstone Bridge | **Two** districts: Moonstone (next to the Temple district) and Bridge (in the north). "Bridge" is not short for Moonstone Bridge. |
+| 6. Main Gate the east gate | Yes: "There is no East Gate just Main Gate on the eastern side." The Main Gate is the only east gate. |
+| 7. The Slums name | **Slums** ("Slums are slums."). The proposal's The Rookery is not adopted. |
+| 8. How the 37-district proposal maps | Still open: [open-questions.md](open-questions.md) item 1l. |
+| 9. Gate missions, rewards, yields | Still open (TBD): [open-questions.md](open-questions.md) items 1k and 1l. |
+
+Also resolved: the sketch's "Wash" is the **Washer District** ("Wash and washer are the same"); **Smiths** (the owner "included a Smith district") and **Potters' Rise** (the concierge's proposal, accepted; between Warehouse and Docks) are in the list; North Gate and South Gate are neighbourhoods that contain city gates, and the Main Gate is the gate district on the eastern side. The list has 35 districts.
+
+Everything below is the original provisional text, unchanged, for history.
 
 The owner drew a map with district names ([city-map-sketch.jpg](../mockups/city-map-sketch.jpg)) and said: "pull layout for the map and districts from there ... For any that are ambiguous, ask for clarification" (verbatim statements: [city-map.md](../features/city-map.md)). This list is the concierge's reading of the handwriting. It is **provisional**: nothing here is built, and `game/data/maps/old_city.json`, the code and the requirements are unchanged.
 

@@ -70,6 +70,7 @@ docs/
 │   ├── characters.md
 │   ├── character-progression.md        # Levels, skill levels, level-up screen
 │   ├── city-map.md
+│   ├── districts.md                    # The 35 districts: owner descriptions, flavor text
 │   ├── section-types-and-yields.md
 │   ├── missions.md                     # Requirements, assignment, timer, outcomes
 │   ├── game-clock.md                   # Game days, date, clock speed
@@ -91,7 +92,7 @@ docs/
 ├── notes/
 │   ├── open-questions.md               # Undecided items; not authoritative
 │   ├── district-proposals.md           # Concierge PROPOSAL of districts, rewards, missions; not owner decided
-│   ├── map-districts-provisional.md    # District list read from the owner's map sketch; PROVISIONAL
+│   ├── map-districts-provisional.md    # Old district list from the owner's sketch; SUPERSEDED by features/districts.md
 │   ├── tooling-gaps.md                 # Dev host audit for Godot mobile builds
 │   └── terms-and-store-rules.md        # Sourced quotes: AI image terms, Play and App Store rules; not legal advice
 └── CHANGELOG.md
@@ -112,5 +113,5 @@ docs/
 | How missions and the game clock work | `docs/features/missions.md`, `docs/features/game-clock.md` |
 | How gold, hiring cost and month-end pay work | `docs/features/guild-finances.md`, `docs/features/monthly-cycle.md` |
 | How a New Game starts and what the player may see of a district | `docs/features/new-game.md`, `docs/features/city-map.md` |
-| The owner's map statements, map sketch and provisional district list | `docs/features/city-map.md`, `docs/notes/map-districts-provisional.md`, `docs/mockups/city-map-sketch.jpg` |
+| The owner's map statements, layout, map sketch and the 35 districts with their descriptions | `docs/features/city-map.md`, `docs/features/districts.md`, `docs/mockups/city-map-sketch.jpg` (old list, superseded: `docs/notes/map-districts-provisional.md`) |
 | What the UI should look like | `docs/mockups/README.md`, `docs/features/main-ui.md` |
