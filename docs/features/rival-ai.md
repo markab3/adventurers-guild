@@ -1,6 +1,6 @@
 # Rival AI
 
-**Status:** Partly built. Written 2026-12-30. Built (card "Rival world rules", 2026-12-30): the rival goal field, rival gold and district income, the control contest and guild-generic missions. NOT built: the computer player itself (the Income strategy, the daily decision pass, determinism of rival play) and the debug panel line; those are the next cards.
+**Status:** Built, Income strategy only. Written 2026-12-30. Built (card "Rival world rules", 2026-12-30): the rival goal field, rival gold and district income, the control contest and guild-generic missions. Built (card "Computer player", 2026-12-30): the computer player itself, `RivalPlanner` in Core, with the Income strategy for every goal ([Built: the computer player](#built-the-computer-player-card-computer-player-2026-12-30) below). NOT built: the Territory, Domination and Influence strategies, the debug panel goal line and the win condition.
 
 ## Summary
 
@@ -66,7 +66,7 @@ Rival guild state (goal, gold) and the income table: [data-model.md](../design/d
 
 ## Built so far (card "Rival world rules", 2026-12-30)
 
-World rules in `src/AdventurersGuild.Core`, tested in `tests/AdventurersGuild.Core.Tests/RivalWorldTests.cs`. No rival acts yet.
+World rules in `src/AdventurersGuild.Core`, tested in `tests/AdventurersGuild.Core.Tests/RivalWorldTests.cs`. (The next card made the rivals act, see below.)
 
 - **Goal.** `RivalGoal` and `GuildRecord.Goal` (null for the player). Drawn by `NewGameGenerator` AFTER everything else from the seeded stream (one `Next(4)` per rival in guild order), so the characters, territories and hires of a seed are unchanged by it. Tests: deterministic per seed, all four appear, roughly uniform, and no player-facing model has a goal member (a reflection scan of the Core view-side records and a source scan of the map, action pane, card and list scripts, plus a check that any script mentioning the goal sits in a DEBUG-ONLY (REMOVE) block). The goal is stored in the world; there is no save file yet, so "saved with the world" means it lives in `GuildRecord`.
 - **Gold.** Every guild has a `GuildState`; a rival's starts at the New Game starting gold. `GuildRecord.Gold`. Rival wages and hiring are not modelled.
@@ -74,3 +74,49 @@ World rules in `src/AdventurersGuild.Core`, tested in `tests/AdventurersGuild.Co
 - **Guild-generic missions.** `MissionRunner` takes an optional guild id (default: the player); one runner per guild. See [mission-resolution.md](mission-resolution.md). `GuildRecord.IsEliminated` is true for a rival with no characters (the player's empty roster stays the GameOver state).
 - **Income.** `DistrictIncomeTable` (`Data/district_income.json`) paid at month end to every holder, the player included; rivals' income is never reported. See [guild-finances.md](guild-finances.md).
 - **Not changed (flag for the next cards):** `WorldState.OwnerOf` and the map's owner display still follow the START territory list, not `HolderOf`; once rivals gain and lose control they can differ. The map and the district snapshot rules are untouched by this card.
+
+## Built: the computer player (card "Computer player", 2026-12-30)
+
+`RivalPlanner` in `src/AdventurersGuild.Core/RivalPlanner.cs`, tested in `tests/AdventurersGuild.Core.Tests/RivalPlannerTests.cs`, simulated by `tools/RivalSim`. Plain C#, no Godot. Everything here is **chosen, owner may change** except what the owner statement above says; all numbers are MOCK.
+
+### Hook and cost
+
+- `RivalPlanner.Attach(clock)` subscribes to `GameClock.DayAdvanced`; the game wires it in `MissionPlay.Begin` (one runner per rival, one `Random` seeded from the world seed). No UI was added and rival activity is never reported to the player.
+- The clock raises `DayAdvanced` once per game day, in order. One `GameClock.Tick` accepts at most `MaxTickRealSeconds` (1 s) of real time, and at 2x that is 2 game days, so **one tick runs at most 2 days of rival planning** (a long pause or a background frame is cut to 1 s; tested).
+- Cost: a day on which no rival character is Available (the usual case, missions last 10 to 30 days) is one pass over the rosters plus the runners' own advance, about 450 bytes allocated for two rivals. Over 365 days with five rivals the average is about 8 KB allocated and 0.08 ms per day (measured by the tests, which fail above 100 KB and 5 ms).
+
+### Algorithm per game day
+
+1. Every rival runner is brought up to the day first (recoveries, finished missions resolve through the same `MissionRunner` and resolution as the player's; every failure outcome applies; a killed character leaves the rival; a rival with no characters is `IsEliminated`). Then each non-eliminated rival plans, in world guild order. All draws come from the one injected seeded `Random`, in a fixed order, so the same seed and the same player actions play out identically (tested over 365 days).
+2. Available characters (not Busy, Wounded or Imprisoned) are collected. None: nothing more happens that day.
+3. **Targets.** Every district with income above 0 that the rival does not hold and that is not another guild's headquarters (a guild's own headquarters is held, so it is never in the list) is scored: monthly income divided by the control still needed to hold it (threshold minus the rival's own control, at least 1). The list is sorted by that score, best first, ties broken by the seeded `Random`. Districts where another rival already runs a control mission come after all others (see "Found with the simulation" below).
+4. **Control missions first.** Walking the targets from the best, the rival starts control-raising missions there (missions with `controlGain`: Bribe Guards, Patrol, Blackmail, Assassinate Official; biggest gain first, then smaller teams) while the gain already under way there (its own running missions) plus the gain planned today is below the control still needed. A mission is used only when the district allows it by type or id, its own control reaches `minControl`, it is not permanently locked (Blackmail is today: `lockedReason`), it is paid for, and a team can cover it. The team is the characters who cover the requirements (greedy: most uncovered requirements first, earlier roster first), padded to `teamMin` with other available characters. Never more than `teamMin` plus 3.
+5. **Filler.** Any character still idle gets any other legal mission: gold reward first (so Heist, Burglary, Pickpocket before the rest), in the target district when allowed and else a uniformly random allowed district. With the shipped data Patrol needs no skill and is allowed everywhere, so step 4 already keeps everyone busy and filler rarely runs.
+6. **Extras.** Only a character who can start nothing at all is added, as an extra, to a mission planned the same day that has room (one extra per mission in turn). Extras raise the success chance only (+10, +5, +5, [mission-resolution.md](mission-resolution.md)).
+7. **Start.** Every planned mission is started through `MissionRunner.Start` (the same validation, cost and locks as the player's). A refusal is counted (`RefusedTotal`, asserted 0 in tests), never retried within the day.
+
+Rivals know the whole map (the intel lock is treated as met), have no infamy, pay missions from their own gold and never use the player's characters or gold. They never start Establish missions in this version, so the 50 gold cost is only ever checked, never spent.
+
+### Strategy by goal
+
+`RivalPlanner.StrategyFor(goal)` returns `Income` for **every** goal, including none. This is a **placeholder** until the Territory, Domination and Influence strategies are designed; Influence stays without behaviour. The planner reads no goal anywhere else (a test scans its source), and a rival plays the same game whatever goal it has (a test hashes the world for all four goals). The goal is still hidden from the player.
+
+### Interpretations added by this card (chosen, owner may change)
+
+14. A rival sees the other rivals' running control missions and ranks a district where one is running after all others. Reason: see below.
+15. Never more control missions at a district than useful: running plus planned gain stops at the control still needed (counting the rival's own missions only). The card's phrase "at most the number of available characters" is met because each mission takes at least one character.
+16. Rivals do not start Establish missions and do not use locked missions (`lockedReason`); filler is ranked by gold reward.
+17. Districts with no income (Park, Slums, Museum) are never targets.
+18. "Reachable" (the card's word) means any district: Patrol needs no skill and is allowed everywhere, so every district with income can be targeted.
+
+### Found with the simulation (`tools/RivalSim`)
+
+- With the plain rule, all rivals plan on day 1 with the same information and pick the same best district (Pearl). Control is zero-sum, so their patrols only take control from each other and none reaches the threshold: after 365 days no rival held anything beyond its start. Interpretation 14 fixes this without changing a rule or any MOCK number.
+- With it, over 8 seeds and 3 rivals for 365 days, the rivals hold 4 to 6 districts between them at the end (each started with 1), nobody is eliminated, the player's districts (the player idle) are not taken (rivals never target a headquarters), and a rival's control rises in steps of 5 per successful Patrol. Growth is slow: about one extra district per rival per year. The MOCK control gains were tried at Patrol 10 and Bribe Guards 15 (5 to 9 districts held) and left at their values: tuning them is the owner's call. Territory is also lost again (fights, other rivals), so the held count moves up and down.
+- Hand run results are in the PR description.
+
+Run it: `dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemies 3` (add `--quiet` for the one-line summaries only). The goal is printed there as test output; it is never shown in the game.
+
+### Not built
+
+The Territory, Domination and Influence strategies, rival wages, hiring, recruits and infamy, notifications, the win condition, the debug panel goal line, the map and action pane following `HolderOf` instead of the start territory (`OwnerOf`), and rivals running Establish missions. See [open-questions.md](../notes/open-questions.md) item 1p.

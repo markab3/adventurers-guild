@@ -24,6 +24,9 @@ Requires the .NET 8 SDK. Godot 4.3 mono is needed only for the Godot steps.
 # Unit tests (the same command CI runs, plus the same hang protection)
 dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
 
+# Rival simulation (prints per rival goal, districts held, gold, missions, outcomes; test output only)
+dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemies 3
+
 # Godot C# build and headless import
 dotnet build game
 godot --headless --path game --import

@@ -1,5 +1,16 @@
 # Changelog
 
+## Computer player built, Income strategy (2026-12-30)
+
+Card "Computer player: income strategy, keep every character busy" (card 3 of 4). Core logic with xUnit tests (`RivalPlannerTests.cs`, 28 tests), a simulation tool, no UI. Spec: [`features/rival-ai.md`](features/rival-ai.md) "Built: the computer player" (owner statement verbatim there and in `victory-and-rivals.md`).
+
+- **`RivalPlanner` (Core).** On each `GameClock.DayAdvanced` every rival runner advances (finished missions resolve through the same `MissionRunner`), then each non-eliminated rival, in guild order, starts missions with its Available characters: targets scored by district income / control still needed to hold, control-raising missions first, any other legal mission after, extras only for a character who could start nothing. Same coverage, availability, team size, locks and costs as the player; deterministic with the injected seeded `Random`. Every goal plays the Income strategy (`StrategyFor`, placeholder); the goal is read nowhere else.
+- **Hook.** `MissionPlay.Begin` creates and attaches the planner (seeded from the world seed). No new UI; rival activity is never reported. One clock tick runs at most 2 game days of planning. Idle days allocate about 450 bytes; 365 days with five rivals average 8 KB and 0.08 ms per day.
+- **Found with the simulation:** with the plain scoring all rivals pick the same district (Pearl) and, control being zero-sum, none ever reaches the threshold. A rival now ranks districts where another rival already runs a control mission after all others (chosen, owner may change). MOCK data was NOT changed (Patrol 10 and Bribe Guards 15 were tried and left).
+- **`tools/RivalSim`.** `dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemies 3`: per rival goal, districts held over time, gold, missions started, outcomes, control, and a one-line summary per seed. Added to the solution.
+- **Tests:** busy every day for a year, best-score targeting, headquarters and held districts skipped, no overbooking, coverage / district type / `minControl` / cost respected, extras, control and holder change at the threshold, the player's territory taken zero-sum, determinism over 365 days, 200 seeds x 365 days with 1 to 5 rivals (about 3 s), elimination, no use of the player's characters or gold, goal-independence, cost limits. No existing test or MOCK value changed.
+- **Not built:** the other strategies, rival wages and hiring, Establish by rivals, the debug panel goal line, the map following `HolderOf`, the win condition.
+
 ## Rival world rules built (2026-12-30)
 
 Card "Rival world rules: control contest, rival gold and income, hidden goals" (card 2 of 4). Core logic with xUnit tests (`RivalWorldTests.cs`), no AI yet; spec in [`features/rival-ai.md`](features/rival-ai.md) (owner statement verbatim there).

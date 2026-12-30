@@ -34,6 +34,8 @@ public static class MissionPlay
     public static event Action<MonthEndResult>? MonthPaid;
 
     static MonthEnd? _monthEnd;
+    static RivalPlanner? _rivalPlanner;
+    const int RivalSeedMask = 0x52495641;   // keeps the rivals' random stream apart from the world's own seed
     static bool _generated;
 
     /// <summary>Raised once at the end of <see cref="Begin"/>: a new world is in place (the map re-centres on the starting territory).</summary>
@@ -77,6 +79,10 @@ public static class MissionPlay
         _runner.MissionFinished += r => Finished?.Invoke(r);
         _runner.MissionCancelled += _ => Changed?.Invoke();
         _runner.Attach(clock);
+        // The computer player: every rival plays on each game day (Core RivalPlanner, Income strategy). No UI, no reports to the player.
+        // Seeded from the world seed, so the same seed and the same player actions give the same game.
+        _rivalPlanner = new RivalPlanner(_world, Catalogue, DistrictIncomeTable.Default, new Random(_world.Seed ^ RivalSeedMask));
+        _rivalPlanner.Attach(clock);
         // Month end after the runner, so missions finishing on the first of a month are resolved before wages are paid.
         _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner, _world, DistrictRewardTable.Default, DistrictIncomeTable.Default);
         _monthEnd.MonthPaid += r =>
@@ -117,6 +123,7 @@ public static class MissionPlay
         _districtNames.Clear();
         _districts.Clear();
         _world = null;
+        _rivalPlanner = null;
     }
 
     /// <summary>The mission with this name, or null when the MOCK catalogue has none.</summary>
