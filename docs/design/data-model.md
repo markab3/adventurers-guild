@@ -96,12 +96,12 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 ```json
 {
   "mock": true, "note": "...",
-  "settings": { "woundedDays": 6, "imprisonedDays": 10, "controlLossAmount": 5,
+  "settings": { "woundedDays": 30, "imprisonedDays": 50, "controlLossAmount": 5,
                 "extraAgentChanceBonus": 0.05, "maxSuccessChance": 0.95 },
   "missions": [
     { "id": "heist", "name": "Heist", "districtTypes": ["Museum", "Noble"],
       "requirements": [ { "skill": "Lockpicking", "minLevel": 2 }, { "skill": "Intimidation", "minLevel": 1 } ],
-      "teamMin": 2, "teamMax": 4, "durationDays": 12, "successChance": 0.40, "rewardGold": 500,
+      "teamMin": 2, "teamMax": 4, "durationDays": 30, "successChance": 0.40, "rewardGold": 500,
       "failureTable": [ { "kind": "Imprisoned", "weight": 4 }, { "kind": "Wounded", "weight": 2 }, { "kind": "ControlLoss", "weight": 2 } ] }
   ]
 }
@@ -113,7 +113,7 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 | `districtTypes` | District types (as in `old_city.json`) the mission may run in; empty means any. MOCK |
 | `requirements` | List of `{skill, minLevel}`; skill names must exist in `skills.json`; `minLevel` 1 to 3; may be empty |
 | `teamMin`, `teamMax` | Team size limits, `1 <= teamMin <= teamMax`. MOCK |
-| `durationDays` | Game days (at least 1). MOCK |
+| `durationDays` | Game days (at least 1). MOCK; 10 to 30 at present (table in [missions.md](../features/missions.md)) |
 | `successChance` | 0 to 1. MOCK. Extra characters beyond `teamMin` add `settings.extraAgentChanceBonus` each, capped at `settings.maxSuccessChance` (a mission whose own chance is above the cap is not lowered). Control, intel and infamy do NOT enter the chance yet (formula TBD) |
 | `rewardGold` | Gold added to the guild on success. MOCK; extras do not change it |
 | `failureTable` | Weighted `Imprisoned`, `Wounded`, `ControlLoss`; exactly one is picked per failure. Empty or all-zero means no consequence |

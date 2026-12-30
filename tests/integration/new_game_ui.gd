@@ -225,7 +225,7 @@ func _initialize() -> void:
 	await frames()
 	check("NGU-10", started, "Gather Intel started with a character who has Gather Information")
 	scene.SetSpeed(1)
-	for i in 3:
+	for i in 15:   # Gather Intel is 15 game days (MOCK)
 		scene.AdvanceClock(1.0)
 	scene.SetSpeed(0)
 	await frames()

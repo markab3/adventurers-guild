@@ -161,7 +161,7 @@ func _initialize() -> void:
 			same = false
 	check("CH-02", same, "stats unchanged after saving a level-up")
 
-	# CH-02 (part): play missions to the end (Pickpocket by Mira, then 12 days) and compare the stats again.
+	# CH-02 (part): play missions to the end (Pickpocket by Mira, then 30 days) and compare the stats again.
 	scene.get_node("%MapTab").button_pressed = true
 	await process_frame
 	var districts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/old_city.json"))["districts"]
@@ -182,7 +182,7 @@ func _initialize() -> void:
 	await tap_node(vpc, dlg.find_child("Row_mira", true, false))
 	await tap_node(vpc, dlg.find_child("StartButton", true, false))
 	scene.SetSpeed(1)
-	for i in 12:
+	for i in 30:
 		scene.AdvanceClock(1.0)
 	scene.SetSpeed(0)
 	await process_frame
@@ -196,7 +196,7 @@ func _initialize() -> void:
 		if after_missions[nm]["stats"] != before[nm]["stats"]:
 			same = false
 			detail.append("%s %s -> %s" % [nm, before[nm]["stats"], after_missions[nm]["stats"]])
-	check("CH-02", same, "stats unchanged after 12 game days with missions finished %s" % [detail])
+	check("CH-02", same, "stats unchanged after 30 game days with missions finished %s" % [detail])
 	var mira_after: String = row(guild, "mira").find_child("ProgressLabel", true, false).text
 	var mc: Array = counts_of(row(guild, "mira"))
 	check("CH-05", mc[0] >= 7 and mc[1] >= 4 and mc[1] <= mc[0], "Mira's attempt count rose after the mission finished: '%s' (was '%s')" % [mira_after, mira_progress])

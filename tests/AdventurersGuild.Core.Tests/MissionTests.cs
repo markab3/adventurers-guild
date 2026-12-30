@@ -183,7 +183,8 @@ public class MissionRunnerTests
     static MissionAgent Agent(string id, params (string skill, int level)[] skills) =>
         new(id, id.ToUpperInvariant(), CharacterProgression.NewHire(skills.Select(s => new KeyValuePair<string, int>(s.skill, s.level))));
 
-    static MissionDef Pickpocket => MissionCatalogue.Default.Get("pickpocket"); // MOCK: 1..2 agents, 2 days, 0.75, 40 gold
+    static MissionDef Pickpocket => MissionCatalogue.Default.Get("pickpocket"); // MOCK: 1..2 agents, 10 days, 0.75, 40 gold
+    static int PD => Pickpocket.DurationDays;   // follows the MOCK duration so the tests do not hard-code it
 
     static MissionRunner Runner(Random rng, int gold = 100) => new(Settings, rng, new GuildState(gold));
 
@@ -197,7 +198,7 @@ public class MissionRunnerTests
         Assert.True(res.Started);
         Assert.Equal(StatusKind.Busy, a.Status.Kind);
         Assert.Equal("pickpocket", a.Status.MissionId);
-        Assert.Equal(new GameDate(12), res.Active!.FinishDate);
+        Assert.Equal(new GameDate(10 + PD), res.Active!.FinishDate);
         Assert.Single(r.Active);
     }
 
@@ -250,7 +251,7 @@ public class MissionRunnerTests
         Assert.Empty(r.Advance(new GameDate(1)));
         Assert.Equal(StatusKind.Busy, a.Status.Kind);
         Assert.Equal(100, r.Guild.Gold);
-        Assert.Single(r.Advance(new GameDate(2)));
+        Assert.Single(r.Advance(new GameDate(PD)));
     }
 
     [Fact]
@@ -259,7 +260,7 @@ public class MissionRunnerTests
         var r = Runner(new ScriptedRandom(new[] { 0.0 }));   // roll 0 < chance: success
         var a = Agent("a", ("Thievery", 1));
         r.Start(Pickpocket, new[] { a }, Market, GameDate.Start);
-        var result = Assert.Single(r.Advance(new GameDate(2)));
+        var result = Assert.Single(r.Advance(new GameDate(PD)));
 
         Assert.True(result.Success);
         Assert.Equal(40, result.GoldGained);
@@ -286,7 +287,7 @@ public class MissionRunnerTests
         for (int i = 0; i < 3; i++)
         {
             r.Start(Pickpocket, new[] { a }, Market, day);
-            day = day.AddDays(2);
+            day = day.AddDays(PD);
             r.Advance(day);
             pending.Add(a.Progress.PendingLevelUps);
         }
@@ -303,7 +304,7 @@ public class MissionRunnerTests
         var a = Agent("a", ("Thievery", 1));
         var b = Agent("b");
         r.Start(Pickpocket, new[] { a, b }, Market, GameDate.Start);
-        r.Advance(new GameDate(2));
+        r.Advance(new GameDate(PD));
         Assert.All(new[] { a, b }, c => { Assert.Equal(1, c.Progress.MissionsAttempted); Assert.Equal(1, c.Progress.MissionsSucceeded); });
     }
 
@@ -315,7 +316,7 @@ public class MissionRunnerTests
         var a = Agent("a", ("Thievery", 1));
         var b = Agent("b");
         r.Start(Pickpocket, new[] { a, b }, Market, GameDate.Start);
-        var result = Assert.Single(r.Advance(new GameDate(2)));
+        var result = Assert.Single(r.Advance(new GameDate(PD)));
 
         Assert.False(result.Success);
         Assert.Equal(FailureKind.Imprisoned, result.Failure);
@@ -323,7 +324,7 @@ public class MissionRunnerTests
         Assert.Equal(100, r.Guild.Gold);
         Assert.Equal(StatusKind.Available, a.Status.Kind);
         Assert.Equal(StatusKind.Imprisoned, b.Status.Kind);
-        var until = new GameDate(2 + Settings.ImprisonedDays);
+        var until = new GameDate(PD + Settings.ImprisonedDays);
         Assert.Equal(until, b.Status.Until);
         Assert.Equal(CharacterOutcome.Imprisoned, result.Participants[1].Outcome);
         Assert.Contains("B is imprisoned", result.Summary);
@@ -345,14 +346,14 @@ public class MissionRunnerTests
         var r = Runner(new ScriptedRandom(new[] { 0.99, 0.99 }, new[] { 0 }));
         var a = Agent("a", ("Thievery", 1));
         r.Start(Pickpocket, new[] { a }, Market, GameDate.Start);
-        var result = Assert.Single(r.Advance(new GameDate(2)));
+        var result = Assert.Single(r.Advance(new GameDate(PD)));
         Assert.Equal(FailureKind.Wounded, result.Failure);
         Assert.Equal(StatusKind.Wounded, a.Status.Kind);
-        Assert.Equal(new GameDate(2 + Settings.WoundedDays), a.Status.Until);
+        Assert.Equal(new GameDate(PD + Settings.WoundedDays), a.Status.Until);
         // A wounded character cannot be assigned until recovered.
         Assert.False(r.Start(Pickpocket, new[] { a }, Market, new GameDate(3)).Started);
-        r.Advance(new GameDate(2 + Settings.WoundedDays));
-        Assert.True(r.Start(Pickpocket, new[] { a }, Market, new GameDate(2 + Settings.WoundedDays)).Started);
+        r.Advance(new GameDate(PD + Settings.WoundedDays));
+        Assert.True(r.Start(Pickpocket, new[] { a }, Market, new GameDate(PD + Settings.WoundedDays)).Started);
     }
 
     [Fact]
@@ -378,7 +379,7 @@ public class MissionRunnerTests
         var r = Runner(new ScriptedRandom(new[] { 0.99 }));   // a second roll would throw (queue empty)
         var a = Agent("a", ("Thievery", 1));
         r.Start(def, new[] { a }, Market, GameDate.Start);
-        var result = Assert.Single(r.Advance(new GameDate(2)));
+        var result = Assert.Single(r.Advance(new GameDate(PD)));
         Assert.False(result.Success);
         Assert.Null(result.Failure);
         Assert.Equal(StatusKind.Available, a.Status.Kind);
@@ -404,11 +405,11 @@ public class MissionRunnerTests
         var alone = Runner(new ScriptedRandom(new[] { 0.78, 0.0 }, new[] { 0 }));
         var a1 = Agent("a", ("Thievery", 1));
         alone.Start(Pickpocket, new[] { a1 }, Market, GameDate.Start);
-        Assert.False(Assert.Single(alone.Advance(new GameDate(2))).Success);
+        Assert.False(Assert.Single(alone.Advance(new GameDate(PD))).Success);
 
         var team = Runner(new ScriptedRandom(new[] { 0.78 }));
         team.Start(Pickpocket, new[] { Agent("a", ("Thievery", 1)), Agent("b") }, Market, GameDate.Start);
-        Assert.True(Assert.Single(team.Advance(new GameDate(2))).Success);
+        Assert.True(Assert.Single(team.Advance(new GameDate(PD))).Success);
     }
 
     static (List<string> log, int gold, int control) Simulate(int seed)
@@ -469,7 +470,7 @@ public class MissionRunnerTests
         var b = Agent("b", ("Thievery", 1));
         r.Start(Pickpocket, new[] { a }, Market, GameDate.Start);
         r.Start(Pickpocket, new[] { b }, Market, GameDate.Start);
-        var results = r.Advance(new GameDate(2));
+        var results = r.Advance(new GameDate(PD));
         Assert.Equal(new[] { true, false }, results.Select(x => x.Success));
     }
 
@@ -480,18 +481,20 @@ public class MissionRunnerTests
         var r = Runner(new ScriptedRandom(new[] { 0.0 }));
         r.Attach(clock);
         var a = Agent("a", ("Thievery", 1));
-        Assert.True(r.Start(Pickpocket, new[] { a }, Market, clock.Date).Started);   // 2 game days
+        Assert.True(r.Start(Pickpocket, new[] { a }, Market, clock.Date).Started);   // PD game days (10 at present)
 
         clock.Tick(1.0);                                  // paused: nothing
         Assert.Equal(StatusKind.Busy, a.Status.Kind);
 
         clock.Time.Set(TimeSpeed.Play);
-        clock.Tick(1.0);                                  // day 1 of 2
+        clock.Tick(1.0);                                  // day 1 of PD
         Assert.Equal(StatusKind.Busy, a.Status.Kind);
         clock.Time.Set(TimeSpeed.Paused);
         clock.Tick(1.0);
         Assert.Equal(StatusKind.Busy, a.Status.Kind);
         clock.Time.Set(TimeSpeed.Double);
+        for (int i = 0; i < (PD - 2) / 2; i++) clock.Tick(1.0);   // 2x: two days per second, PD - 1 days in all
+        Assert.Equal(StatusKind.Busy, a.Status.Kind);
         clock.Tick(0.5);                                  // 2x: one more day, mission finishes
         Assert.Equal(StatusKind.Available, a.Status.Kind);
         Assert.Equal(140, r.Guild.Gold);
@@ -505,7 +508,7 @@ public class MissionRunnerTests
         var seen = new List<MissionResult>();
         r.MissionFinished += seen.Add;
         r.Start(Pickpocket, new[] { Agent("a", ("Thievery", 1)) }, Market, GameDate.Start);
-        var returned = r.Advance(new GameDate(2));
+        var returned = r.Advance(new GameDate(PD));
         Assert.Equal(returned, seen);
         Assert.Equal("market_square", seen[0].DistrictId);
         Assert.Contains("40 gold", seen[0].Summary);

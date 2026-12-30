@@ -137,7 +137,7 @@ public static class MissionPlay
     public static ActiveMission? ActiveFor(MockData.Character c) =>
         _runner.Active.FirstOrDefault(m => m.Team.Any(a => a.Id == c.Id));
 
-    /// <summary>"Busy: Burglary in Noble Quarter", "Wounded, 24 days left", "Imprisoned, 10 days left", or "Idle" when available.</summary>
+    /// <summary>"Busy: Burglary in Noble Quarter", "Wounded, 24 days left", "Imprisoned, 50 days left", or "Idle" when available.</summary>
     public static string StatusText(MockData.Character c)
     {
         var st = c.Agent.Status;

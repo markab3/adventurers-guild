@@ -12,6 +12,8 @@ Owner-stated facts plus the month-end pay defined by the owner statement of 2026
 - Characters must be paid at the end of each month.
 - Verbatim (2026-12-25): "If you can't pay your characters they might leave at the end of the month." Recorded meaning: unpaid characters might leave at month end. The chance, which characters, and any warning: TBD.
 
+Note (2026-12-29): the owner said most missions should be around 20 or 30 days ([missions.md](missions.md)); the MOCK durations are now 10 to 30 game days. A calendar month is 28 to 31 game days, so monthly pay now arrives after roughly one mission per character. MOCK numbers only; no rule changed.
+
 Note (2026-12-28): missions run on the [game clock](game-clock.md) and their durations count in game days ([missions.md](missions.md)). The owner has not said how long a month is in game days (TBD, [open-questions.md](../notes/open-questions.md) items 1g and 1h); calendar months were chosen on 2026-12-29 (below).
 
 Verbatim (owner, 2026-12-29), recorded also in [guild-finances.md](guild-finances.md) and [guild-roster.md](guild-roster.md):

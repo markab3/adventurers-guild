@@ -67,13 +67,43 @@ Each point is marked **owner-stated** (from the statement above) or **TBD** (not
 | Coverage | Different skills may be covered by different characters. One character may provide several skills, or two characters may each provide one. A requirement is covered when one assigned character holds that skill at the minimum level or higher. Skill levels are **not cumulative**: two characters with level 1 lockpicking do not equal one with level 2. | owner-stated (REQ-012) |
 | Starting | Once the characters are chosen, the mission can be started. Reading: the mission can be started only when every skill requirement is covered (REQ-014). | owner-stated; "only when" is a reading of "once chosen" plus the requirements |
 | Busy characters | Assigned characters are set as busy for the duration of the mission and cannot be used elsewhere (REQ-013). | owner-stated |
-| Timer | Each mission has a time to complete as the game clock ticks. Durations count in game days ([game-clock.md](game-clock.md)). | owner-stated; how long each mission takes is TBD |
+| Timer | Each mission has a time to complete as the game clock ticks. Durations count in game days ([game-clock.md](game-clock.md)). | owner-stated; how long each mission takes is TBD (MOCK values: 10 to 30 game days, see "Owner Statement: mission length") |
 | Success roll | When the timer completes, the mission has a randomized chance for success. Higher control and intel give a better chance, infamy makes it harder, extra characters may improve it (earlier statements). | roll: owner-stated; the formula combining skills, control, intel, infamy and extra characters is TBD |
 | Rewards | On success, rewards may be obtained (money from a bank heist, for example). | owner-stated; amounts and kinds TBD |
 | Failure consequences | On failure, negative consequences are randomly applied, like imprisoned or wounded characters or decreased control in the area. | owner-stated as examples; the full list, likelihoods, how long imprisonment or wounds last, how imprisoned characters are freed and how much control is lost are TBD |
 | Character status | Busy, imprisoned and wounded are character statuses (names chosen, owner may change; see [data-model.md](../design/data-model.md)). | busy owner-stated; imprisoned and wounded named by the owner as failure examples |
 
 Not stated, TBD: whether extra characters change success or yield and by how much; whether control and intel gate mission availability numerically (the earlier statement says missions are gated by district intel and control, with no numbers); what a mission attempt counts as for the progression counts ([character-progression.md](character-progression.md)).
+
+## Owner Statement: mission length (2026-12-29, verbatim)
+
+> "Mission times are fine in days, though the current mock data is a bit quick. Most missions should be around 20 or 30 days."
+
+Reading: durations stay in game days; the earlier MOCK values (2 to 12 days) were too short. The MOCK durations were lengthened to 10 to 30 game days. At one real second per game day (owner-stated, [game-clock.md](game-clock.md)) that is 10 to 30 real seconds at 1x; most missions are 20 or 30. Which missions are longer or shorter in the real game is not decided.
+
+MOCK durations (chosen, owner may change):
+
+| Mission | Game days | Real seconds at 1x | Why (chosen, owner may change) |
+|---|---|---|---|
+| Pickpocket | 10 | 10 | Short mission (owner example) |
+| Scry | 10 | 10 | Short mission (owner example) |
+| Gather Intel | 15 | 15 | Short mission (owner example) |
+| Bribe Guards | 20 | 20 | Most missions |
+| Burglary | 20 | 20 | Most missions |
+| Blackmail | 20 | 20 | Most missions |
+| Make Contact with Supplier | 20 | 20 | Most missions |
+| Purchase Contraband | 20 | 20 | Most missions |
+| Fence Items | 20 | 20 | Most missions |
+| Shakedown | 20 | 20 | Most missions |
+| Patrol | 20 | 20 | Most missions |
+| Tail Agent | 20 | 20 | Most missions |
+| Smuggle Contraband | 30 | 30 | Long mission |
+| Heist | 30 | 30 | Long mission (owner example) |
+| Assassinate Official | 30 | 30 | Long mission (owner example) |
+| Root Out Enemy Holding | 30 | 30 | Long mission (owner example) |
+| Call in Hit | 30 | 30 | Long mission |
+
+All values are MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json`, chosen by a worker, owner may change. 2x speed halves the real seconds. Recovery times (MOCK settings, kept proportionate to the longer missions, about five times the old values): wounded 30 game days (was 6), imprisoned 50 game days (was 10). The calendar months are 28 to 31 game days, so one mission now takes about one month; monthly pay arrives after roughly one mission per character (see [monthly-cycle.md](monthly-cycle.md), [open-questions.md](../notes/open-questions.md) item 1k). No rule changed: the MOCK start wound of Jory (24 days, `MockData.StartWoundedDays`) was left as it was.
 
 ## Owner Statement: team size (2026-12-25, verbatim)
 
@@ -142,7 +172,7 @@ TBD
 Not decided by the owner; do not invent answers. Full list in [open-questions.md](../notes/open-questions.md):
 
 - Mission resolution and risk: the success chance formula (how skills, control, intel, infamy and extra characters combine)
-- Mission duration and relation to the month, and how many missions per month
+- Mission duration and relation to the month, and how many missions per month (owner 2026-12-29: most around 20 or 30 days; the per-mission values are MOCK)
 - Skill thresholds beyond the example (the stat requirements for skill levels are owner-stated, 10 / 13 / 16; which skills each mission needs is not)
 - Pickpocketing versus Thievery (skill conflict above)
 - Rewards (amounts and kinds) and the list and likelihood of failure consequences; how long imprisonment or wounds last; how imprisoned characters are freed; how much control is lost
