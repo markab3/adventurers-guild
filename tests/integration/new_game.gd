@@ -2,8 +2,8 @@
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/new_game.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
-# The running game uses the MOCK world seed (MockData.WorldSeed = 1) until the New Game wiring card; with it the player starts in the
-# Slums and Crimson Hand in the Smithy Close, Silver Serpents in Warehouse Row, Iron Syndicate in Bathhouse Row (checked by the unit
+# The running game uses the MOCK world seed (MockData.WorldSeed = 119) until the New Game wiring card; with it the player starts in the
+# Slums and Crimson Hand in Smiths, Silver Serpents in The Stretch, Iron Syndicate in Artisans District (checked by the unit
 # tests' generator, which is deterministic per seed). Gather Intel raising intel is covered by the Core unit tests (WorldTests.cs):
 # no MOCK roster character has the Gather Information skill, so it cannot be started through this UI.
 # Owner statement asserted (docs/features/new-game.md): a level of intel is needed to know whether a rival controls a district.
@@ -48,8 +48,8 @@ func _initialize() -> void:
 	await process_frame
 	var pane: Control = scene.get_node("%ActionContent")
 
-	# NG-01: the data no longer names a district "Thieves' Warren"; the old headquarters district is the ordinary district The Warrens.
-	check("NG-01", districts.has("the_warrens") and not districts.has("thieves_warren") and districts["the_warrens"]["name"] == "The Warrens" and districts["the_warrens"]["type"] == "Slums", "district The Warrens (type Slums) replaces Thieves' Warren")
+	# NG-01: the map has the 35 owner districts; the old 28-district MOCK ids (thieves_warren, the_warrens, noble_quarter ...) are gone.
+	check("NG-01", districts.size() == 35 and not districts.has("thieves_warren") and not districts.has("the_warrens") and districts["slums"]["type"] == "Slums", "the 35-district Tor-Caelis map: no Thieves' Warren, no Warrens district, Slums is type Slums")
 
 	# NG-02: the player's own starting district is known without any intel: control and territory are shown.
 	await select_district(vpc, scene, "slums")
@@ -59,13 +59,13 @@ func _initialize() -> void:
 	check("NG-02", pips.get_children().filter(func(p): return p.get_meta("on")).size() == 0, "starting intel is 0 even in the own district")
 
 	# NG-03: a rival's starting district, a neutral district and the old HQ district are all unknown with no intel.
-	for id in ["smithy_close", "warehouse_row", "bathhouse_row", "market_square", "the_warrens", "docks"]:
+	for id in ["smiths", "the_stretch", "artisans_district", "market", "commons", "docks"]:
 		await select_district(vpc, scene, id)
 		var t: String = pane.find_child("ControlLabel", true, false).text
 		check("NG-03", t == "Unknown: need intel" and pane.find_child("RivalNote", true, false) == null, "%s: '%s', no rival note" % [id, t])
 
 	# NG-04: every district, known or not, lists Gather Intel as an open mission.
-	for id in ["slums", "smithy_close", "noble_quarter", "docks", "graveyard", "gardens"]:
+	for id in ["slums", "smiths", "pearl", "docks", "commons", "temple"]:
 		await select_district(vpc, scene, id)
 		var found := false
 		for b in pane.find_children("*", "Button", true, false):

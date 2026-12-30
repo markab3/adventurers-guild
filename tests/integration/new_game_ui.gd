@@ -3,8 +3,8 @@
 #   godot --headless --path game --script "$PWD/tests/integration/new_game_ui.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
 # Uses the REAL flow: the title scene, the New Game button (a fresh seed from the system clock) and the DEBUG panel's
-# "new game with seed" (debug builds only) for fixed seeds. Fixed seeds used (MOCK world, generator in Core): 1 starts the player in
-# the Slums; 4 starts in Customs Quay and gives one starting character the Gather Information skill (found by probing seeds 1..30).
+# "new game with seed" (debug builds only) for fixed seeds. Fixed seeds used (MOCK world, generator in Core): 119 starts the player in
+# the Slums; 62 starts in Docks and gives one starting character the Gather Information skill (found by probing seeds 1..6000 on the Tor-Caelis map).
 # Rival ownership is checked in the render model (MapView.DisplayOwnerOf), which is what the renderer draws from: a district
 # whose owner is not Rival has no rival colour. Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 # Owner statement asserted (docs/features/new-game.md): single territory and holding called the headquarters, four level 1 characters
@@ -108,18 +108,18 @@ func _initialize() -> void:
 	var seed_b := seed_of(scene)
 	check("NGU-01", seed_a != seed_b and seed_a > 0 and seed_b > 0, "two New Games: seeds %d and %d, not the legacy MOCK start (label '%s')" % [seed_a, seed_b, scene.find_child("DebugSeedLabel", true, false).text])
 
-	# NGU-02: different seeds give different starting districts (seed 1: Slums, seed 4: Customs Quay), and the map is centred on it.
-	scene = await debug_new_game(1)
+	# NGU-02: different seeds give different starting districts (seed 119: Slums, seed 62: Docks), and the map is centred on it.
+	scene = await debug_new_game(119)
 	var hq1: String = await hq_district(scene)
-	scene = await debug_new_game(4)
+	scene = await debug_new_game(62)
 	var hq4: String = await hq_district(scene)
-	check("NGU-02", seed_of(scene) == 4 and hq1 == "Slums" and hq4 == "Customs Quay" and hq1 != hq4, "seed 1 starts in '%s', seed 4 in '%s'" % [hq1, hq4])
+	check("NGU-02", seed_of(scene) == 62 and hq1 == "Slums" and hq4 == "Docks" and hq1 != hq4, "seed 119 starts in '%s', seed 62 in '%s'" % [hq1, hq4])
 	# The map starts at zoom 1 with the starting territory in view (centred unless the pan limits stop it).
 	var holder := current_scene
 	var map0: Control = holder.get_node("%MapArea")
-	var cd: Dictionary = districts["customs_quay"]
+	var cd: Dictionary = districts["docks"]
 	var local_label: Vector2 = map0.MapToLocal(Vector2(cd["label"][0], cd["label"][1]))
-	check("NGU-02", abs(map0.ZoomScale - 1.0) < 0.01 and Rect2(Vector2.ZERO, map0.size).has_point(local_label), "zoom %.2f, Customs Quay label at %s inside the %s view" % [map0.ZoomScale, local_label, map0.size])
+	check("NGU-02", abs(map0.ZoomScale - 1.0) < 0.01 and Rect2(Vector2.ZERO, map0.size).has_point(local_label), "zoom %.2f, Docks label at %s inside the %s view" % [map0.ZoomScale, local_label, map0.size])
 
 	# NGU-03: four characters, level 1, each with exactly one skill chip (a legal one: the generator is unit tested per stats).
 	scene = holder
@@ -149,7 +149,7 @@ func _initialize() -> void:
 	await frames()
 	var counts := owners(scene)
 	var map: Control = scene.get_node("%MapArea")
-	check("NGU-05", counts["You"] == 1 and map.DisplayOwnerOf("customs_quay") == "You" and map.DisplayIsHeadquarters("customs_quay"), "districts drawn as yours: %d, Customs Quay: %s, star on it: %s" % [counts["You"], map.DisplayOwnerOf("customs_quay"), map.DisplayIsHeadquarters("customs_quay")])
+	check("NGU-05", counts["You"] == 1 and map.DisplayOwnerOf("docks") == "You" and map.DisplayIsHeadquarters("docks"), "districts drawn as yours: %d, Docks: %s, star on it: %s" % [counts["You"], map.DisplayOwnerOf("docks"), map.DisplayIsHeadquarters("docks")])
 	var star_count := 0
 	for id in districts:
 		if map.DisplayIsHeadquarters(id):
@@ -158,7 +158,7 @@ func _initialize() -> void:
 	scene.get_node("%HoldingsTab").button_pressed = true
 	await frames()
 	var hrows: Array = scene.get_node("%HoldingsScreen").find_children("Building_*", "Button", true, false)
-	check("NGU-05", hrows.size() == 1 and hrows[0].find_child("NameLabel", true, false).text == "Headquarters" and hrows[0].find_child("DetailLabel", true, false).text == "Customs Quay", "Holdings rows %d: '%s' in '%s'" % [hrows.size(), hrows[0].find_child("NameLabel", true, false).text, hrows[0].find_child("DetailLabel", true, false).text])
+	check("NGU-05", hrows.size() == 1 and hrows[0].find_child("NameLabel", true, false).text == "Headquarters" and hrows[0].find_child("DetailLabel", true, false).text == "Docks", "Holdings rows %d: '%s' in '%s'" % [hrows.size(), hrows[0].find_child("NameLabel", true, false).text, hrows[0].find_child("DetailLabel", true, false).text])
 
 	# NGU-06: no rival is drawn anywhere without intel: 15 or so districts unknown, none Rival, no last-known date.
 	check("NGU-06", counts["Rival"] == 0 and counts["Unknown"] == districts.size() - 1 and counts["Neutral"] == 0, "render model %s" % [counts])
@@ -170,7 +170,7 @@ func _initialize() -> void:
 
 	# NGU-07: an unknown district's pane says so and hides owner, control and rival name; intel pips show; Gather Intel is open.
 	var vp_scene: Control = scene
-	await select_district_direct(vp_scene, "market_square")
+	await select_district_direct(vp_scene, "market")
 	var pane: Control = scene.get_node("%ActionContent")
 	var note := pane.find_child("UnknownNote", true, false)
 	var ctl: String = pane.find_child("ControlLabel", true, false).text
@@ -184,24 +184,24 @@ func _initialize() -> void:
 	check("NGU-07", pips != null and pips.get_child_count() == 6 and gather_open, "%d intel pips, Gather Intel open: %s" % [pips.get_child_count(), gather_open])
 
 	# NGU-08: the own district shows the Headquarters marker and control without intel.
-	await select_district_direct(vp_scene, "customs_quay")
+	await select_district_direct(vp_scene, "docks")
 	check("NGU-08", pane.find_child("HeadquartersLabel", true, false) != null and pane.find_child("ControlLabel", true, false).text == "Control 60  (territory)", "own district pane: HQ label %s, '%s'" % [pane.find_child("HeadquartersLabel", true, false) != null, pane.find_child("ControlLabel", true, false).text])
 
 	# NGU-09: DEBUG intel 1 in one district reveals it; once raised everywhere, rivals appear on the map: exactly three rival districts (one each).
 	var ms: Control = scene.get_node("%MapScreen")
-	ms.DebugSetIntel("market_square")
+	ms.DebugSetIntel("market")
 	await frames()
-	check("NGU-09", map.DisplayOwnerOf("market_square") in ["Neutral", "Rival"], "Market Square after intel 1: %s" % map.DisplayOwnerOf("market_square"))
+	check("NGU-09", map.DisplayOwnerOf("market") in ["Neutral", "Rival"], "Market after intel 1: %s" % map.DisplayOwnerOf("market"))
 	for id in districts:
 		ms.DebugSetIntel(id)
 	await frames()
 	counts = owners(scene)
 	check("NGU-09", counts["Rival"] == 3 and counts["You"] == 1 and counts["Unknown"] == 0 and counts["Neutral"] == districts.size() - 4, "intel 1 everywhere: %s" % [counts])
 
-	# NGU-10: a successful Gather Intel mission reveals the district (seed 4, a character with Gather Information; MOCK mission seed).
-	scene = await debug_new_game(4)
+	# NGU-10: a successful Gather Intel mission reveals the district (seed 62, a character with Gather Information; MOCK mission seed).
+	scene = await debug_new_game(62)
 	map = scene.get_node("%MapArea")
-	var target := "market_square"
+	var target := "market"
 	check("NGU-10", map.DisplayOwnerOf(target) == "Unknown", "before: %s" % map.DisplayOwnerOf(target))
 	await select_district_direct(scene, target)
 	pane = scene.get_node("%ActionContent")
@@ -247,14 +247,14 @@ func _initialize() -> void:
 		scene.get_node(tab).button_pressed = true
 		await frames()
 		texts.append_array(all_texts(scene))
-	await select_district_direct(scene, "customs_quay")
+	await select_district_direct(scene, "docks")
 	texts.append_array(all_texts(scene))
 	var joined := " ".join(texts)
 	check("NGU-11", not joined.contains("Thieves") and joined.contains("Headquarters"), "%d texts scanned, none mentions Thieves' Warren, Headquarters present" % texts.size())
 
 	# NGU-12: the DEBUG panel shows the seed and has the typed and fixed seed buttons and the intel button.
 	var dbg := scene.find_child("DebugPanel", true, false)
-	check("NGU-12", dbg != null and dbg.find_child("DebugSeedInput", true, false) != null and dbg.find_child("DebugNewGameSeed", true, false) != null and dbg.find_child("DebugNewGameFixed", true, false) != null and dbg.find_child("DebugIntelOne", true, false) != null and seed_of(scene) == 4, "DEBUG panel present, seed %d" % seed_of(scene))
+	check("NGU-12", dbg != null and dbg.find_child("DebugSeedInput", true, false) != null and dbg.find_child("DebugNewGameSeed", true, false) != null and dbg.find_child("DebugNewGameFixed", true, false) != null and dbg.find_child("DebugIntelOne", true, false) != null and seed_of(scene) == 62, "DEBUG panel present, seed %d" % seed_of(scene))
 
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)

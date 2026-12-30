@@ -62,7 +62,7 @@ func _initialize() -> void:
 	await process_frame
 
 	# MI-01: a Thievery-1 character (Doran, the boundary level) can be assigned to Pickpocket in the market.
-	var rows := await select_district(vpc, scene, "market_square")
+	var rows := await select_district(vpc, scene, "market")
 	check("MI-01", rows.has("Pickpocket") and not rows["Pickpocket"].disabled, "Pickpocket row present and enabled in the market")
 	await tap_node(vpc, rows["Pickpocket"])
 	var dlg := dialog(scene)
@@ -84,7 +84,7 @@ func _initialize() -> void:
 	dlg = dialog(scene)
 	var d2: Button = dlg.find_child("Row_doran", true, false)
 	var band = d2.find_child("ReasonLabel", true, false)
-	check("MI-01b", d2.disabled and band != null and band.text == "Busy: Pickpocket in Market Square", "Doran busy for Gather Intel: '%s'" % (band.text if band else "<none>"))
+	check("MI-01b", d2.disabled and band != null and band.text == "Busy: Pickpocket in Market", "Doran busy for Gather Intel: '%s'" % (band.text if band else "<none>"))
 	await tap_node(vpc, d2)
 	check("MI-01b", not d2.button_pressed and dlg.find_child("StartButton", true, false).disabled, "tapping the greyed row selects nothing, Start stays disabled")
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
@@ -100,11 +100,11 @@ func _initialize() -> void:
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
 	# MI-03: Pickpocket needs no minimum control: unlocked in districts at control 0, 18, 72, 95 (MOCK values).
-	for id in ["graveyard", "market_square", "slums"]:
+	for id in ["commons", "market", "slums"]:
 		var r := await select_district(vpc, scene, id)
 		check("MI-03 " + id, r.has("Pickpocket") and not r["Pickpocket"].disabled and not r["Pickpocket"].get_meta("locked"), "Pickpocket unlocked (district control per MOCK file)")
 	# Dialog can be opened from a control-0 district too.
-	var gr := await select_district(vpc, scene, "graveyard")
+	var gr := await select_district(vpc, scene, "commons")
 	await tap_node(vpc, gr["Pickpocket"])
 	dlg = dialog(scene)
 	check("MI-03 graveyard", dlg != null and dlg.find_child("Row_mira", true, false) != null and not dlg.find_child("Row_mira", true, false).disabled, "dialog opens at control 0 and offers an eligible character")
@@ -112,7 +112,7 @@ func _initialize() -> void:
 		await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
 	# MI-05: Shakedown in the market is locked at control 18 and does not open the dialog (REQ-002, value of 'high' TBD).
-	rows = await select_district(vpc, scene, "market_square")
+	rows = await select_district(vpc, scene, "market")
 	var sk: Button = rows["Shakedown"]
 	check("MI-05", sk.disabled and sk.get_meta("locked"), "Shakedown locked at the market's control")
 	await tap_node(vpc, sk)

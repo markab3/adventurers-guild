@@ -8,44 +8,80 @@ TBD, except the district geometry file below.
 
 ### District geometry file (chosen, owner may change)
 
-District polygons are data, not code. Chosen format: one JSON file per map, all in `game/data/maps/` (owner 2026-12-29: maps will be static and selectable at New Game). The file name without `.json` is the **map id** and the optional top-level `"name"` is its display name (the id when absent); `MapCatalogue` (Core) lists the files and loads a map by id, so a new map is added by dropping a file in the folder (every file must pass the map validity unit tests: valid polygons, no overlaps, at least 20 districts, unique ids). The current and only file, `game/data/maps/old_city.json` (id `old_city`, name "Old City"; before 2026-12-29 `game/data/mock_city_districts.json`), is **MOCK**: 28 placeholder districts (since 2026-12-28; before that the 11 districts of the approved mockups) on a 1000 x 1100 map, generated reproducibly by `docs/mockups/gen_city.py` (seed 2812: Voronoi cells of spread seed points, shared borders bent identically on both sides, one polygon orientation). The 11 original district ids were kept. `docs/mockups/gen.py` still builds the old 11-district mockup picture `map.svg.html`. Names, types and shapes are placeholders, not a real city and not game content. The file also carries `"mock": true` and a note saying so.
+District polygons are data, not code. Chosen format: one JSON file per map, all in `game/data/maps/` (owner 2026-12-29: maps will be static and selectable at New Game). The file name without `.json` is the **map id** and the optional top-level `"name"` is its display name (the id when absent); `MapCatalogue` (Core) lists the files and loads a map by id, so a new map is added by dropping a file in the folder (every file must pass the map validity unit tests: valid polygons, no overlaps, at least 20 districts, unique ids). The current and only file is `game/data/maps/tor_caelis.json` (id `tor_caelis`, name "Tor-Caelis", owner statement 2026-12-29: "City name shall be Tor-Caelis"; it replaced `old_city.json`, which before that replaced `game/data/mock_city_districts.json`). It holds the owner-confirmed **35 districts** ([districts.md](../features/districts.md)) on a 1400 x 1000 map, laid out from the owner's sketch (`docs/mockups/city-map-sketch.jpg`) and the layout statements in [city-map.md](../features/city-map.md), generated reproducibly by `docs/mockups/gen_city_map.py` (seed 2935, standard library only; see "How the file is generated"). Geometry, types and elevation hints are **MOCK**; names and flavor text are the owner's. The file carries `"mock": true` and a note saying so. The 28-district mock (and the 11-district mockup map before it) is gone; the removed ids are listed in the CHANGELOG entry of 2026-12-29 ("The 35-district Tor-Caelis map").
 
 ```json
 {
   "mock": true,
-  "name": "Old City",
+  "name": "Tor-Caelis",
   "note": "free text",
-  "width": 360,
-  "height": 340,
+  "width": 1400,
+  "height": 1000,
+  "sea": [ [[505.0, 0.0], [492.6, 25.6], "...", [0.0, 1000.0], [0.0, 0.0]], [["..."]] ],
+  "river": { "width": 16, "points": [[942.6, 0.0], "...", [673.8, 426.2]] },
+  "walls": [ { "id": "north_east_wall", "points": [[511.0, 14.0], "..."] } ],
+  "gates": [ { "id": "north_gate", "name": "North Gate", "districtId": "north_gate", "point": [655, 14.0] } ],
+  "markers": [ { "kind": "bridge", "name": "Bridge", "districtId": "bridge", "point": [791.4, 309.0] } ],
+  "cliffs": [ [[170.0, 1000.0], "..."] ],
   "districts": [
     {
-      "id": "market_square",
-      "name": "Market Square",
+      "id": "market",
+      "name": "Market",
       "shortName": "Market",
       "type": "Market",
-      "label": [230, 143],
-      "polygon": [[226.0, 54.2], [281.3, 54.1], [271.5, 137.0]]
+      "elevation": 40,
+      "label": [1000, 640],
+      "flavor": "Market district is the bustling central marketplace. ...",
+      "polygon": [[950.0, 560.0], [1010.5, 570.2], [1004.0, 700.0]]
     }
   ]
 }
 ```
 
+Per district:
+
 | Field | Meaning |
 |---|---|
-| `name` (top level, optional) | Display name of the map in the New Game map list. The file name is the id |
-| `width`, `height` | Size of the map coordinate space. The view fits this into the map area, uniformly scaled and centred (no pan or zoom). |
-| `id` | Unique, stable text id. Game state and mock state key on it. |
-| `name` | Display name, shown in the action pane. |
-| `shortName` | Optional; the label drawn on the map. Falls back to `name`. |
-| `type` | District type as free text, shown as the type tag. The set of types is not decided (owner statements name market, temple district, slums, docks; see `docs/features/section-types-and-yields.md`). |
-| `label` | `[x, y]` where the label is centred, in map space. |
-| `polygon` | At least 3 `[x, y]` points in map space, in order around the border. Concave shapes are allowed; the polygon must not cross itself. |
+| `id` | Unique, stable text id: the snake_case of the name (apostrophes dropped: `potters_rise`, `travellers_hearth`, `smugglers_shore`, `the_heights`). Game state and mock state key on it |
+| `name` | The owner's name of the district, shown in the action pane |
+| `shortName` | Label drawn on the map, at most 12 characters; falls back to `name` |
+| `type` | District type as free text, MOCK and chosen (below). Drives the mission catalogue's `districtTypes` |
+| `label` | `[x, y]` where the label is centred, in map space; always inside the polygon |
+| `polygon` | At least 3 `[x, y]` points in map space, in order around the border, one orientation for every district (positive signed area in y-down coordinates). Concave shapes are allowed; the polygon must not cross itself. Neighbours use identical points along a shared border |
+| `flavor` | The owner's in-world description of the district, copied from the "Flavor text" lines of [districts.md](../features/districts.md) (owner words; one designer aside removed for Ironhold). **Empty string** where the owner has not described the district (North Gate, Main Gate, South Gate, Docks, Artisans District, Smiths, Potters' Rise): the UI shows nothing for it; no text is invented. Optional in the file (absent = empty) |
+| `elevation` | Optional relative height hint, 0 to 100, MOCK (chosen). Only where the owner described heights: The Heights 90, Big Hill 70, Citadel 60 (rocky outcrop), North Lighthouse 55 (tall cliffs), Watch Cliffs 55, Main Gate 10 (low pass), The Brambles 8 (low and flat), Basin 5 (low). Decoration: no rule uses it |
 
-Rules and code: `src/AdventurersGuild.Core/CityMap.cs` (`District`, `CityMap`, `MapFit`). `CityMap.FromJson` validates the file and throws `FormatException` on missing fields, fewer than 3 points or duplicate ids.
+Map level:
 
-- **Hit test.** `District.Contains(x, y)` uses the even-odd rule and counts the border as inside. `CityMap.HitTest(x, y)` returns the first district in file order that contains the point, so a tap exactly on a border shared by two districts selects the one listed first (deterministic, chosen).
+| Field | Meaning |
+|---|---|
+| `name` (optional) | Display name of the map in the New Game map list. The file name is the id |
+| `width`, `height` | Size of the map coordinate space. The view fits this into the map area (letterboxed at zoom 1, with pan and zoom) |
+| `sea` | Polygons (lists of `[x, y]`) of open water: the west coast (from the north edge to the south edge, closed over the south-west and north-west corners) and the south-east coast (closed over the south-east corner). Districts and sea polygons together tile the whole map; there is no land outside the districts. The coast is the sea polygons' edges that are not on the map frame |
+| `river` | `{ "width": w, "points": [...] }`: the centre line from the north edge (first point `y = 0`) to the sea (last point on a sea polygon). It is built from the shared borders between the north-west bank (Washer District, Bridge) and the south-east bank (South Shore, Warehouse, Potters' Rise), so Washer District, South Shore, Bridge and Warehouse each have an edge on it. The river is drawn **on top of** those borders; no district is cut by it |
+| `walls` | City wall polylines `{ "id", "points" }`: the landward wall along the north and east edges and a south wall. The walls moved outward once (Oerwall lay outside the old wall); only the current walls are drawn |
+| `gates` | `{ "id", "name", "districtId", "point" }`: North Gate (north wall), Main Gate (east wall, in a low pass), South Gate (south wall). The point lies on a wall inside the district that contains the gate (the owner: the gates are neighbourhoods containing city gates) |
+| `markers` | `{ "kind", "name", "districtId", "point" }`: `bridge` (on the river, on the border of Bridge) and `lighthouse` (at the tip of North Lighthouse) |
+| `cliffs` | Polylines along the west and south-west coast (the coast edges of North Lighthouse, Mist View and Watch Cliffs, and of Smugglers' Shore and The Brambles). Hints for drawing cliffs |
+
+`sea`, `river`, `walls`, `gates`, `markers` and `cliffs` are **decoration with no gameplay effect** (owner: the river "doesn't really effect gameplay, but makes the map more immersive"). They are optional in the file; Core reads them into `CityMap.Decoration` (`MapDecoration`) and the flat renderer ignores them until the rendering card. Drawing them and showing `flavor` on selection is the next card.
+
+Rules and code: `src/AdventurersGuild.Core/CityMap.cs` (`District`, `CityMap`, `MapDecoration`, `MapFit`). `CityMap.FromJson` validates the file and throws `FormatException` on missing fields, fewer than 3 points or duplicate ids.
+
+- **Hit test.** `District.Contains(x, y)` uses the even-odd rule and counts the border as inside. `CityMap.HitTest(x, y)` returns the first district in file order that contains the point, so a tap exactly on a border shared by two districts selects the one listed first (deterministic, chosen). A point in the sea belongs to no district (null: a tap on the sea selects nothing).
 - Whether "district" and "section" are the same thing is an owner open question; the file and code say "district".
 - Per-district state (owner, control, intel, last known age, missions, bonus) is **not** in this file. Until real game state exists it is MOCK, in `game/scripts/mock/MockData.cs`.
+
+**District types (MOCK, chosen, owner may change).** The owner gave no types; these are placeholders that make the mission catalogue's `districtTypes` work. Gate: North Gate, Main Gate, South Gate. Residential: Northreach, Mist View, Bridge, South Shore, Big Hill, The Heights, Basin, Oerwall, The Stretch, The Brambles. Craft: Washer District, Potters' Rise, Artisans District, Smiths. Coast: North Lighthouse, Marina, Smugglers' Shore. Military: Watch Cliffs, Ironhold. Warehouses: Warehouse. Docks: Docks. Market: Market, Off Market. Park: Commons. Inns: Traveller's Hearth. Civic: Citadel. Slums: Slums. Temple: Temple. Academy: Academy. **Noble: Pearl (the wealthiest district), Old Guard (administrative elites and military leaders) and Moonstone (many clerics and well-to-do people).** The mission catalogue lists Burglary and Assassinate Official for `Noble` only and Heist for `Museum` or `Noble`: the map has three Noble districts so each of those missions is offered somewhere (Heist through Noble; there is no Museum district, the Academy and Temple are not Museums). Every other mission has an empty `districtTypes` (any district), so every district offers at least Gather Intel. Which missions belong to which district is an open owner question (open-questions item 1l).
+
+**How the file is generated** (`docs/mockups/gen_city_map.py`, deterministic, standard library only; run from the repo root, `python3 docs/mockups/gen_city_map.py`; `--check` compares with the committed file):
+
+1. 35 hand-authored **site points** (one per district, in sketch pixels, converted to map units), placed from the owner's sketch and kept consistent with the layout statements.
+2. A hand-authored **land outline** (the coast, in sketch pixels) with seeded midpoint jitter. Everything outside it is sea.
+3. **Cells**: the land is cut into triangles; each triangle is clipped by the half-plane closer to a site than to every other site (convex, so connected), and the pieces of one district are merged again. This gives the Voronoi cells of the sites restricted to the land (concave where the coast bends). The same bisector lines serve both neighbours and vertices are snapped together: no gaps and no overlaps.
+4. **Irregular borders**: every interior border longer than 55 units gets two sideways-bent points, identical for both neighbours, so cells are building-like, not a grid, and some are concave.
+5. The **river** follows actual shared borders (above); walls, gates, markers and cliffs are derived from the coast and the districts. The script asserts the owner's adjacency statements before writing the file; the same statements are unit tested (`CityMapLayoutTests`).
+6. District **flavor** is read from `docs/features/districts.md`, never written in the script.
 
 ### Character identity (chosen, owner may change)
 
@@ -110,7 +146,7 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 | Field | Meaning |
 |---|---|
 | `minControl`, `minIntel`, `lockedReason` | Optional, MOCK. The player's control or intel in the district needed to start the mission, or a reason that keeps it always locked (see World state) |
-| `districtTypes` | District types (as in `old_city.json`) the mission may run in; empty means any. MOCK |
+| `districtTypes` | District types (as in `tor_caelis.json`, see "District types" above) the mission may run in; empty means any. MOCK |
 | `requirements` | List of `{skill, minLevel}`; skill names must exist in `skills.json`; `minLevel` 1 to 3; may be empty |
 | `teamMin`, `teamMax` | Team size limits, `1 <= teamMin <= teamMax`. MOCK |
 | `durationDays` | Game days (at least 1). MOCK; 10 to 30 at present (table in [missions.md](../features/missions.md)) |
@@ -153,7 +189,7 @@ Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game st
 | Entity / field | Meaning |
 |---|---|
 | `WorldSettings` | `ControlThreshold` (MOCK 50), `ControlMax` (MOCK 100), `IntelMax` (the pip count, MOCK 6), `IntelToKnowOwner` (chosen 1). Supplied by the caller; Core holds no defaults (MOCK values in `MockData`) |
-| `WorldState` | The `CityMap` (district list: id, name, type; from `old_city.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
+| `WorldState` | The `CityMap` (district list: id, name, type; from `tor_caelis.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
 | `GuildRecord` | `Id`, `Name`, `ColorId` (hex colour), `IsPlayer`, `Characters` (`GuildMember`s; the live roster for the player), `Territories` (district ids), `Holdings`. The player's record carries a `GuildState` (gold); a rival has none (rival gold is not modelled) |
 | `Holding` | `Id`, `Kind` (only `Headquarters`), `Name` (`Headquarters`), `DistrictId` |
 | Control | Per guild per district, 0..`ControlMax`; `ControlOf(guildId, districtId)`. Absent means 0 |

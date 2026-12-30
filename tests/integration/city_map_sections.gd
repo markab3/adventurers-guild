@@ -57,7 +57,7 @@ func _initialize() -> void:
 	check("CMP-11", ids.size() >= 20, "%d districts (at least 20 wanted)" % ids.size())
 	check("CMP-11", float(data["width"]) > map.size.x * 2.0 and float(data["height"]) > map.size.y * 2.0, "map %sx%s vs view %s" % [data["width"], data["height"], map.size])
 	# CMP-02: the owner's named section types are present (market, docks, slums, temple district).
-	for want in ["market_square", "docks", "slums", "temple_district"]:
+	for want in ["market", "docks", "slums", "temple"]:
 		check("CMP-02 " + want, ids.has(want), "section '%s' is in the district data" % want)
 	# CMP-03: sections are valid areas and follow shapes, not a grid.
 	var w: float = data["width"]

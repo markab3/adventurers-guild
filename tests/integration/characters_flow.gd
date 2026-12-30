@@ -167,7 +167,7 @@ func _initialize() -> void:
 	var districts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/tor_caelis.json"))["districts"]
 	var market: Dictionary = {}
 	for d in districts:
-		if d["id"] == "market_square":
+		if d["id"] == "market":
 			market = d
 	var map: Control = scene.get_node("%MapArea")
 	map.ShowAll()

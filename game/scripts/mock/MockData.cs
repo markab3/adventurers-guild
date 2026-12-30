@@ -69,7 +69,7 @@ public static class MockData
     /// MOCK seed of the world the running game uses until the New Game wiring card draws a fresh seed from the system clock
     /// at each New Game (docs/features/new-game.md). Tests of the generator use their own fixed seeds.
     /// </summary>
-    public const int WorldSeed = 1;
+    public const int WorldSeed = 119;
 
     /// <summary>MOCK numbers of the world: territory threshold, control scale, intel pips, intel level that reveals an owner.</summary>
     public static readonly WorldSettings WorldSettings = new(ControlThreshold, ControlMax, IntelPipCount);

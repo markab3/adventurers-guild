@@ -46,7 +46,7 @@ func _initialize() -> void:
 	var districts: Array = JSON.parse_string(FileAccess.get_file_as_string(DATA))["districts"]
 	var market := {}
 	for d in districts:
-		if d["id"] == "market_square":
+		if d["id"] == "market":
 			market = d
 	var vpc := SubViewport.new()
 	vpc.size = Vector2i(390, 844)
@@ -82,7 +82,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	check("MD-03", dlg.find_child("MissionTitle", true, false).text == "Pickpocket", "title")
-	check("MD-03", dlg.find_child("DistrictLabel", true, false).text.begins_with("Market Square"), "district '%s'" % dlg.find_child("DistrictLabel", true, false).text)
+	check("MD-03", dlg.find_child("DistrictLabel", true, false).text.begins_with("Market"), "district '%s'" % dlg.find_child("DistrictLabel", true, false).text)
 	var team: String = dlg.find_child("TeamLabel", true, false).text
 	check("MD-03", team == "1 to 2 agents. Extra agents may improve success or yield.", "team line (MOCK): '%s'" % team)
 	check("MD-03", dlg.find_child("CharacterScroll", true, false) is ScrollContainer, "character list is scrollable")
@@ -97,7 +97,7 @@ func _initialize() -> void:
 	# MD-05: unavailable rows: Sela is Busy (MOCK starting mission), Jory Wounded (MOCK 24 days). Reason laid over, row disabled.
 	# Brakk has no Thievery but is still selectable (an extra pair of hands; only the checklist cares about skills).
 	var expect := {
-		"sela": "Busy: Burglary in Noble Quarter",
+		"sela": "Busy: Burglary in Pearl",
 		"jory": "Wounded, 24 days left",
 	}
 	for id in expect:
@@ -153,7 +153,7 @@ func _initialize() -> void:
 	dlg = scene.find_child("MissionDialog", true, false)
 	var mr: Button = dlg.find_child("Row_mira", true, false)
 	var reason: String = mr.find_child("ReasonLabel", true, false).text
-	check("MD-09", mr.disabled and reason == "Busy: Pickpocket in Market Square", "reopened: Mira greyed, '%s'" % reason)
+	check("MD-09", mr.disabled and reason == "Busy: Pickpocket in Market", "reopened: Mira greyed, '%s'" % reason)
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 
 	# MD-10: a single-agent mission (Fence Items, MOCK 1 agent, Persuasion 1) allows one pick; a team mission (Bribe Guards, MOCK 2 to 3) needs two.
@@ -166,7 +166,7 @@ func _initialize() -> void:
 	check("MD-10", dlg.find_child("StartButton", true, false).disabled and dlg.find_child("StartLabel", true, false).text == "Missing Gather Information 1", "no character has Gather Information (MOCK): Start says '%s'" % dlg.find_child("StartLabel", true, false).text)
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
 	# Bribe Guards is locked in the market now (Control 10+ and the player has none there), so open it as the list would.
-	scene.get_node("%MapScreen").OpenMissionDialog("Bribe Guards", "market_square")
+	scene.get_node("%MapScreen").OpenMissionDialog("Bribe Guards", "market")
 	await process_frame
 	dlg = scene.find_child("MissionDialog", true, false)
 	check("MD-10", dlg.find_child("TeamLabel", true, false).text == "2 to 3 agents. Extra agents may improve success or yield.", "team line '%s'" % dlg.find_child("TeamLabel", true, false).text)
@@ -181,7 +181,7 @@ func _initialize() -> void:
 	# cover one line each; one character alone covers only his line; the levels are not added up. Heist is not listed in the
 	# market, so the dialog is opened through the same call the district list uses.
 	await tap_node(vpc, dlg.find_child("CancelButton", true, false))
-	scene.get_node("%MapScreen").OpenMissionDialog("Heist", "noble_quarter")
+	scene.get_node("%MapScreen").OpenMissionDialog("Heist", "pearl")
 	await process_frame
 	dlg = scene.find_child("MissionDialog", true, false)
 	check("MD-11", dlg.find_child("Req_0", true, false).find_child("ReqLabel", true, false).text == "Lockpicking 2" and dlg.find_child("Req_1", true, false).find_child("ReqLabel", true, false).text == "Intimidation 1", "two lines, Lockpicking 2 and Intimidation 1")
