@@ -142,7 +142,7 @@ public class RivalPlannerTests
         run.Days(1);
         var control = run.Started.Where(s => s.GuildId == "a" && s.ControlMission).ToList();
         Assert.NotEmpty(control);
-        Assert.All(control, s => Assert.Equal("pearl", s.DistrictId));   // 40 gold / 50 needed is the best of the table
+        Assert.All(control, s => Assert.Contains(s.DistrictId, new[] { "pearl", "commons" }));   // 40 gold / 50 needed is the best: Pearl (table) ties with Commons (the default 40, owner 2026-12-30)
     }
 
     [Fact]
@@ -293,21 +293,22 @@ public class RivalPlannerTests
     // ---- control ----
 
     [Fact]
+    // Commons (Park) is the planner's first pick since the default 40 gold (owner 2026-12-30) ties it with Pearl.
     public void ControlOfATargetedDistrict_RisesAfterSuccesses_AndTheHolderChangesAtTheThreshold()
     {
         var (w, _, a, _) = PlannerFixtures.Hand();
         var run = new PlannerFixtures.Run(w, PlannerFixtures.WithChance(100, "patrol", "gather_intel"), monthEnd: false);
-        Assert.Null(w.HolderOf("pearl"));
+        Assert.Null(w.HolderOf("commons"));
         var history = new List<int>();
         string? holderBefore = null;
-        for (int day = 1; day <= 120 && w.HolderOf("pearl")?.Id != "a"; day++)
+        for (int day = 1; day <= 120 && w.HolderOf("commons")?.Id != "a"; day++)
         {
-            holderBefore = w.HolderOf("pearl")?.Id;
+            holderBefore = w.HolderOf("commons")?.Id;
             run.Days(1);
-            history.Add(w.ControlOf("a", "pearl"));
+            history.Add(w.ControlOf("a", "commons"));
         }
-        Assert.Equal("a", w.HolderOf("pearl")?.Id);
-        Assert.True(w.ControlOf("a", "pearl") >= RivalFixtures.Threshold);
+        Assert.Equal("a", w.HolderOf("commons")?.Id);
+        Assert.True(w.ControlOf("a", "commons") >= RivalFixtures.Threshold);
         Assert.Null(holderBefore);                               // it was nobody's until the threshold was reached
         Assert.Equal(history.OrderBy(x => x), history);           // only successes: control never fell on the way
         Assert.Contains(history, x => x > 0 && x < RivalFixtures.Threshold);

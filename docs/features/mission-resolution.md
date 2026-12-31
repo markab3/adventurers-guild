@@ -30,6 +30,14 @@ Quoted exactly as written, typos included ("impoves", and the double space after
 
 > "Add "Establish Safehouse" mission to all districts except citadel, ironhold and old guard. This costs 50 gold and on success puts a Safehouse holding in the district."
 
+### Owner statements of 2026-12-30 (later): control to establish and the default district reward (verbatim)
+
+> "You must have control over a district to be able to establish Storehouse or Safehouse"
+
+> "Give districts with no control reward a default 40 gold/ month reward."
+
+The first statement changes the Establish missions (section "Establish Storehouse and Establish Safehouse" below, REQ-055). The second is an income rule ([guild-finances.md](guild-finances.md) interpretation 15, [section-types-and-yields.md](section-types-and-yields.md), REQ-056), recorded here because the same card made both.
+
 ## What is owner-stated and what is chosen
 
 | Point | Marking |
@@ -167,7 +175,7 @@ Owner-stated: the districts, the cost of 50 gold, and a holding on success (verb
 
 - **Cost timing.** The 50 gold is charged when the mission is **started**, not when it succeeds, and is **not refunded** on failure. Start is disabled with the text "Not enough gold (need 50)" when the guild's gold is below 50. (Open question: start or success.)
 - **One of each per district.** At most one Storehouse and at most one Safehouse per district. Once one exists, that mission is still listed in the district but greyed with the text "Already established".
-- **Any controller.** Allowed in a district whoever controls it, a rival included.
+- **Control needed (owner statement above, REQ-055; reading chosen, owner may change).** The acting guild must HOLD the district: control at or above the territory threshold and the highest there (a tie holds nobody; `WorldState.HolderOf`). Otherwise (below the threshold, held by another guild, held by nobody) the mission is listed locked with the text "Need control of this district" (the list row shows it before the cost: "Need control of this district · 50 gold") and Start is refused with the same text; nothing is charged. The same rule applies to a rival's runner. This **replaces** the earlier chosen rule "allowed in a district whoever controls it". Holdings already built stay when control is lost later (chosen; whether they should go is an open question); a destroyed holding can be rebuilt only with control. The player's Headquarters district allows a Safehouse only if it is not one of the three excluded districts, and only while the player holds it. The cost, the district lists and the other rules are unchanged. Rivals still never start Establish missions ([rival-ai.md](rival-ai.md)), so the planner needs no change; a test confirms it never starts one.
 - **MOCK requirements.** Establish Storehouse needs Persuasion 1; Establish Safehouse needs Streetwise 1; team 1 (so `teamMax` 4 by the extras rule); duration 20 days. Base chance 50. Band tables above.
 - **Districts (owner).** Establish Storehouse: Warehouse, Docks, Marina, Smugglers' Shore, Off Market (5 districts). Establish Safehouse: every district except Citadel, Ironhold and Old Guard (35 minus 3 = 32 districts). Ids in [section-types-and-yields.md](section-types-and-yields.md).
 - **On success** the holding is added to the player's guild, tied to the district ([guild-assets.md](guild-assets.md)).
@@ -183,7 +191,7 @@ Fields (`baseChance`, `optionalSkills`, `failureBands`, `districtIds`, `excludeD
 - `MissionRunner` rolls in this order from the seeded `Random`: `NextDouble() * 100` against the chance (success when below it); on failure `Next(101)` for the score, then `Next(teamSize)` for the victim of Captured, Wounded or Killed. The result record carries the outcome, score used, whether the Safehouse bonus was added, the chance, the infamy change and the affected character.
 - A killed character is not in the result's participant list (they left the roster); they appear as the result's affected character with the outcome Killed. Everyone else on the mission is freed first, then the character is removed through `GuildState.RemoveCharacter`; if that empties the roster the guild dissolves and the runner drops everything running (choice: the dissolving mission still reports its result).
 - The infamy change is what was actually added, so it is 0 at the cap of 10.
-- Establish: the start order of checks is district, "Already established" (a holding of that kind in the district, or one already being established there), team, coverage, then gold ("Not enough gold (need 50)"). The 50 gold is charged only when everything else passes.
+- Establish: the start order of checks is district, "Already established" (a holding of that kind in the district, or one already being established there), "Need control of this district", team, coverage, then gold ("Not enough gold (need 50)"). The 50 gold is charged only when everything else passes.
 - The Holdings screen lists every holding with its kind and district.
 
 ### As built (UI, 2026-12-30, card "Mission rules in the UI")
@@ -225,7 +233,7 @@ Not decided by the owner; do not invent answers. Full list: [open-questions.md](
 - Who among several participants is hit (random one chosen)
 - The real band numbers per mission (MOCK now)
 - Whether extras raise yield
-- Whether the Establish cost is charged at start or on success; whether rival-controlled districts allow Establish
+- Whether the Establish cost is charged at start or on success; whether losing control of a district should remove a Storehouse or Safehouse there (chosen: no, it stays)
 - Whether one Safehouse per district is the limit; whether a Safehouse has effects besides the failure bonus
 - What a Storehouse holds (items are not designed)
 - Killed-character handling (memorial, replacement)

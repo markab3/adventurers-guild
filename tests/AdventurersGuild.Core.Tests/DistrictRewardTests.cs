@@ -89,7 +89,7 @@ public class DistrictRewardTests
     public void NoControl_NoReward()
     {
         var (w, g) = Make(1000, 100);
-        w.SetControl("player", "commons", 100);   // control of a Park district (no income, no reward) gives nothing; the market now pays income
+        // (the player holds nothing here that pays; the default 40 for a held reward-less district is covered by DefaultRewardTests)
         w.SetControl("a", "slums", 100);         // a rival's control gives the player nothing
         var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         Assert.Empty(r.Rewards);

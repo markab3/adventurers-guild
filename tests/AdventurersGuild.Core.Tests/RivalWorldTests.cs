@@ -390,6 +390,7 @@ public class GuildGenericMissionTests
     {
         var rm = RivalFixtures.Member("r1", ("Streetwise", 1));
         var (w, p, a, _) = RivalFixtures.World(playerGold: 500, rivalGold: 120, aRoster: new[] { rm });
+        w.SetControl("a", "docks", 60);   // Establish needs control of the district (owner 2026-12-30)
         var runner = new MissionRunner(Settings, new ScriptedRandom(new[] { 0.0 }), a.State!, w, "a");
         var m = Catalogue.Get("establish_safehouse");
         Assert.True(runner.Start(m, new[] { rm.Agent }, ResolutionFixtures.District(w, "docks"), GameDate.Start).Started);

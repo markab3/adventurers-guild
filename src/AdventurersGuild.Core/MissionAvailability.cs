@@ -19,12 +19,16 @@ public static class MissionAvailability
     /// <summary>Requirement text of an Establish mission whose holding already exists in the district.</summary>
     public const string AlreadyEstablished = "Already established";
 
+    /// <summary>Requirement text of an Establish mission in a district the guild does not hold (owner 2026-12-30: "You must have control over a district to be able to establish Storehouse or Safehouse").</summary>
+    public const string NeedControlHere = "Need control of this district";
+
     /// <summary>
-    /// The offers for a district. <paramref name="playerHoldings"/> are the player's holdings: a mission that produces a holding
+    /// The offers for a district. <paramref name="holdsDistrict"/>: whether the guild holds the district (control at or above the threshold and the
+    /// highest there); false locks an Establish mission <see cref="NeedControlHere"/>, null does not check (no world known). <paramref name="playerHoldings"/> are the player's holdings: a mission that produces a holding
     /// the district already has is listed locked "Already established". Gold is not checked here (Start refuses with its reason).
     /// </summary>
     public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, District district, int playerControl, int playerIntel,
-        IEnumerable<Holding>? playerHoldings = null, Func<MissionDef, bool>? hasKnownTarget = null)
+        IEnumerable<Holding>? playerHoldings = null, Func<MissionDef, bool>? hasKnownTarget = null, bool? holdsDistrict = null)
     {
         ArgumentNullException.ThrowIfNull(catalogue);
         ArgumentNullException.ThrowIfNull(district);
@@ -36,6 +40,11 @@ public static class MissionAvailability
             if (m.ProducesHolding != null && holdings.Any(h => h.Kind == m.ProducesHolding && h.DistrictId == district.Id))
             {
                 list.Add(new MissionOffer(m, true, AlreadyEstablished));
+                continue;
+            }
+            if (m.ProducesHolding != null && m.LockedReason == null && holdsDistrict == false)
+            {
+                list.Add(new MissionOffer(m, true, NeedControlHere));
                 continue;
             }
             if (m.NeedsTarget != null && m.LockedReason == null)
@@ -58,5 +67,6 @@ public static class MissionAvailability
     /// <summary>The offers for a district of a world, using the player's real control and intel there and the player's holdings.</summary>
     public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, WorldState world, District district) =>
         For(catalogue, district, world.ControlOf(world.Player.Id, district.Id), world.IntelOf(district.Id), world.Player.Holdings,
-            m => MissionTargets.Valid(world, world.Player.Id, m, district.Id).Count > 0);
+            m => MissionTargets.Valid(world, world.Player.Id, m, district.Id).Count > 0,
+            world.HolderOf(district.Id)?.Id == world.Player.Id);
 }
