@@ -33,6 +33,8 @@ godot --headless --path game --script "$PWD/tests/integration/rivals_flow.gd"   
 godot --headless --path game --script "$PWD/tests/integration/rivals_performance.gd"   # measurement, prints timings
 godot --headless --path game --script "$PWD/tests/integration/victory_and_targets.gd"  # VT-01..VT-14: popovers, target picker, cards, a year
 godot --headless --path game --script "$PWD/tests/integration/events_and_intel_ui.gd"  # EI-01..EI-11: pane by intel level, notice toast and Events log, Events tab, locations
+godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_flow.gd"      # MC-01..MC-08: month end, wages by level, income, hire list (about 90 s)
+godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_level_wage.gd"  # MC-03b: a level from a real mission raises the wage
 
 # Godot C# build and headless import
 dotnet build game
