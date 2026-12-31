@@ -41,7 +41,7 @@ Interpretations, all **chosen, owner may change** (docs ahead of code, not built
 - Both become holdings of the guild, each tied to a district, and are shown on the Holdings screen with name, kind and district. The Headquarters stays as it is.
 - At most one Storehouse and one Safehouse per district. Once one exists the mission is listed in that district greyed "Already established".
 - The 50 gold is charged when the Establish mission is started, not refunded on failure; Start is disabled with "Not enough gold (need 50)" when the gold is below 50.
-- An Establish mission is allowed in a district whoever controls it.
+- Owner, 2026-12-30: "You must have control over a district to be able to establish Storehouse or Safehouse". An Establish mission needs the acting guild to hold the district (control at or above the threshold and the highest there); otherwise it is listed locked "Need control of this district". This replaces the earlier chosen "allowed whoever controls it". A holding already built stays when control is lost later (chosen, owner may change); a destroyed holding can be rebuilt only with control. See [mission-resolution.md](mission-resolution.md), REQ-055.
 - The Storehouse inventory is not built (items do not exist yet): its drill-down shows an empty inventory with the line "No inventory system yet".
 - A Safehouse has no other effect than the failure-score bonus (20 points added to the score, capped at 100; see [mission-resolution.md](mission-resolution.md)).
 - Holdings also count toward the future "no holdings" lose condition ([victory-and-rivals.md](victory-and-rivals.md); built as Core logic 2026-12-30, a guild with no holdings is eliminated).

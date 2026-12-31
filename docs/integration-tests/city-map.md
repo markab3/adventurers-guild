@@ -67,6 +67,7 @@ godot --headless --path game --script "$PWD/tests/integration/map_select.gd"
 | MAP-05 | Legend strip directly under the map, full width, entries You / rivals / hatched | Passed |
 | MAP-06 | Market Square pane: name, type tag, control bar value and threshold tick, 2 of 6 intel pips, bonus line, 6 missions, 2 locked (disabled, reason text shown) | Passed (MOCK values) |
 | MAP-06 (2026-12-30) | Market pane lists only the missions its type allows: 10 rows (Pickpocket, Blackmail, Shakedown and the 7 anywhere missions), no Smuggle Contraband, 5 of them locked (Bribe Guards, Blackmail, Shakedown, Root Out Enemy Holding, Tail Agent) | Passed (`map_select.gd`, headless, not on a device) |
+| MAP-06 (2026-12-30, control to establish) | The Market list now has 7 locked rows: Establish Safehouse reads "Need control of this district · 50 gold" because the player does not hold the Market |
 | MAP-07 | Rival district (Docks) shows "last known Month 2" | Passed |
 | MAP-08 | Unknown district shows "No information"; `Select(id)` rejects unknown ids | Passed |
 

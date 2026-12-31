@@ -630,11 +630,58 @@ public class EstablishMissionTests
     {
         var (world, guild) = ResolutionFixtures.World(gold,
             ResolutionFixtures.Member("a", ("Streetwise", 1), ("Persuasion", 1)), ResolutionFixtures.Member("b", ("Streetwise", 1), ("Persuasion", 1)));
+        // Owner 2026-12-30: Establish needs control of the district, so these fixtures hold every district the tests below use.
+        foreach (var id in new[] { "slums", "docks", "citadel", "ironhold", "old_guard" }) world.SetControl(world.Player.Id, id, 60);
         var runner = new MissionRunner(Settings, rng, guild, world);
         return (runner, world, guild, guild.Roster[0].Agent);
     }
 
     static ScriptedRandom Win => new(new[] { 0.0 });
+
+    [Fact]
+    public void WithoutControl_TheEstablishIsRefused_AndListedLocked_AndNothingIsCharged()
+    {
+        void Check(Action<WorldState, int> arrange, bool allowed)
+        {
+            var (runner, world, guild, agent) = Setup(120, Win);
+            int t = world.Settings.ControlThreshold;
+            world.SetControl(world.Player.Id, "docks", 0);
+            arrange(world, t);
+            var start = runner.Start(Safehouse, new[] { agent }, ResolutionFixtures.District(world, "docks"), GameDate.Start);
+            var offer = MissionAvailability.For(MissionCatalogue.Default, world, world.Map.Find("docks")!).Single(o => o.Mission.Id == "establish_safehouse");
+            Assert.Equal(allowed, start.Started);
+            Assert.Equal(!allowed, offer.Locked);
+            if (allowed) { Assert.Equal(70, guild.Gold); return; }
+            Assert.Equal("Need control of this district", start.Reason);
+            Assert.Equal("Need control of this district", offer.Requirement);
+            Assert.Equal(120, guild.Gold);
+            Assert.True(agent.Status.IsAvailable);
+            Assert.Empty(runner.Active);
+        }
+        Check((w, t) => { }, false);                                                                         // held by nobody
+        Check((w, t) => w.SetControl(w.Player.Id, "docks", t - 1), false);                                  // below the threshold
+        Check((w, t) => { w.SetControl("rival", "docks", t + 30); w.SetControl(w.Player.Id, "docks", t + 5); }, false);   // held by another guild
+        Check((w, t) => { w.SetControl("rival", "docks", t + 5); w.SetControl(w.Player.Id, "docks", t + 5); }, false);    // a tie holds nobody
+        Check((w, t) => w.SetControl(w.Player.Id, "docks", t), true);                                       // exactly the threshold
+        Check((w, t) => w.SetControl(w.Player.Id, "docks", t + 20), true);                                  // held
+    }
+
+    [Fact]
+    public void LosingControlLater_KeepsTheHolding_ButARebuildNeedsControlAgain()
+    {
+        var (runner, world, guild, agent) = Setup(300, Win);
+        var docks = ResolutionFixtures.District(world, "docks");
+        Assert.True(runner.Start(Safehouse, new[] { agent }, docks, GameDate.Start).Started);
+        runner.Advance(GameDate.Start.AddDays(Safehouse.DurationDays));
+        world.SetControl(world.Player.Id, "docks", 0);
+        Assert.Contains(world.Player.Holdings, h => h.Kind == Holding.SafehouseKind && h.DistrictId == "docks");   // stays
+        Assert.True(world.DestroyHolding(world.Player.Id, Holding.IdFor(world.Player.Id, Holding.SafehouseKind, "docks")));
+        var again = runner.Start(Safehouse, new[] { agent }, docks, GameDate.Start.AddDays(60));
+        Assert.False(again.Started);
+        Assert.Equal("Need control of this district", again.Reason);
+        world.SetControl(world.Player.Id, "docks", 60);
+        Assert.True(runner.Start(Safehouse, new[] { agent }, docks, GameDate.Start.AddDays(60)).Started);
+    }
     static ScriptedRandom Lose => new(new[] { 0.99 }, new[] { 90 });   // a clean getaway
 
     [Fact]

@@ -180,6 +180,8 @@ So a custom district gets its missions from its type, exactly like a built-in on
 
 The monthly district rewards (owner statements 2026-12-29: the Slums give 2 additional recruits per month, "If you hold the docks you get 30 gold a month.") are **not stored in the city file**. They live in `src/AdventurersGuild.Core/Data/district_rewards.json` and are keyed by **district id**: `slums` and `docks`. A custom city gets the rewards by having districts with those ids (any type, any name); a city without them is valid but has no district rewards (the `NoRewardDistrict` warning). Storing rewards per city is not part of this format (`formatVersion` 1).
 
+**Default reward (owner, 2026-12-30: "Give districts with no control reward a default 40 gold/ month reward.").** Gold income is also by district type in `Data/district_income.json`. A district that has no reward entry (no table amount above 0 for its id or type, and no other reward such as the Slums' recruits) **earns 40 gold a month** for the guild that holds it (`defaultReward` in that file). This applies to every district of a custom city file too: in a custom city, a district of type Park (table amount 0) earns 40 unless its id has a reward. See [section-types-and-yields.md](features/section-types-and-yields.md).
+
 ## Create a new city
 
 1. **Copy the template:** `dotnet run --project tools/CityFile -- new my_city.json` (or copy `game/data/maps/_template.json` by hand). To start from the real city instead: `dotnet run --project tools/CityFile -- export tor_caelis my_city.json`.

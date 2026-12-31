@@ -136,6 +136,7 @@ Raised by the owner statement of 2026-12-28 ([missions.md](../features/missions.
 
 Raised by the owner statement of 2026-12-29 ([guild-finances.md](../features/guild-finances.md), [monthly-cycle.md](../features/monthly-cycle.md)). Recorded as owner-stated: the gold is a real value, hiring decreases it, wages are deducted at month end, random characters are dropped until everyone left can be paid. Built with chosen interpretations (owner may change). Not decided:
 
+- **Default district reward (owner 2026-12-30: "Give districts with no control reward a default 40 gold/ month reward.").** Chosen reading: the default fills only districts that have no reward (no table amount above 0, no other reward such as the Slums' recruits), so only Commons earns 40 now and the MOCK table stays. **Alternative reading:** the default replaces the whole MOCK table, so every district without an owner-stated reward (everything except the Docks 30 and the Slums' recruits) earns 40; a one-line data change. Also open: whether a Museum-type district (none in the shipped map) and custom city files should get the default (chosen: yes).
 - Starting gold (MOCK 1,240) and the real wage and hire fee values (MOCK)
 - Dropped-character rules: which characters (chosen: uniformly random over the whole roster), whether the player may avoid or influence it, whether dropped characters can be rehired (chosen: gone for good), what a dropped character on an active mission does (chosen: leaves the mission; it continues, or ends with no outcome and no reward when nobody remains)
 - Whether the player gets a warning before month end
@@ -229,6 +230,8 @@ Owner statement 2026-12-29 (verbatim in [city-map.md](../features/city-map.md)):
 - **Minimum district count (chosen 8), minimum area (100 square map units) and the district type list** are chosen limits, owner may change.
 
 ## 1n. Mission resolution, failure outcomes, infamy on failure, Establish missions and holdings
+
+**Control to establish (owner 2026-12-30: "You must have control over a district to be able to establish Storehouse or Safehouse").** Chosen: "control" = the guild holds the district (threshold and highest); the mission is locked "Need control of this district"; this replaces the earlier chosen "allowed whoever controls it". **Open:** whether losing control of a district should remove or disable an existing Storehouse or Safehouse there (chosen: it stays, and still counts as a holding); whether a mission already running should be cancelled when control is lost before it finishes (chosen: it finishes and adds the holding); alternative readings of "control": any control above 0, or the threshold without needing to be the highest.
 
 Owner statements of 2026-12-30 (verbatim in [missions.md](../features/missions.md) and [mission-resolution.md](../features/mission-resolution.md)): the 50% and 80% bases, +20% per required-skill level above the minimum, +20% per optional skill, up to 3 extras at +10%, +5%, +5%, six failure outcomes by per-mission bands, a Safehouse adding 20% to the failure score, infamy +1 on every failure other than Clean Getaway, Scry only in the Academy and Temple, Establish Storehouse and Establish Safehouse (50 gold). All is spec ahead of code. Every interpretation is marked "chosen, owner may change" in those files. Still open:
 

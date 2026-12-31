@@ -207,6 +207,8 @@ public sealed class MissionRunner
             && (OwnHas(mission.ProducesHolding, district.Id)
                 || _active.Any(a => a.Mission.ProducesHolding == mission.ProducesHolding && a.District.Id == district.Id)))
             return Refuse(MissionAvailability.AlreadyEstablished);
+        if (mission.ProducesHolding != null && World != null && GuildId != null && World.HolderOf(district.Id)?.Id != GuildId)
+            return Refuse(MissionAvailability.NeedControlHere);   // owner 2026-12-30: control of the district is needed to establish a holding
         if (team.Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != team.Count)
             return Refuse("A character is assigned twice");
         var report = MissionCoverage.Evaluate(mission, team);

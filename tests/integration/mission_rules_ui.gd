@@ -222,6 +222,10 @@ func _initialize() -> void:
 	await new_scene()
 	await settle_start()
 	await set_gold(40)
+	# Owner 2026-12-30: control of the district is needed to establish. Not held yet: both rows are locked with the reason.
+	rows = await select_district("docks")
+	check("MR-08", rows["Establish Storehouse"].get_meta("locked") and rows["Establish Safehouse"].get_meta("locked") and rows["Establish Storehouse"].find_child("MissionReason", true, false).text == "Need control of this district \u00b7 50 gold", "Docks not held: locked '%s'" % rows["Establish Storehouse"].find_child("MissionReason", true, false).text)
+	scene.find_child("RivalDebug", true, false).DebugPlayerTakes("docks")
 	rows = await select_district("docks")
 	check("MR-08", rows.has("Establish Storehouse") and rows.has("Establish Safehouse"), "Docks lists both Establish missions")
 	check("MR-08", rows["Establish Storehouse"].find_child("MissionReason", true, false).text == "50 gold", "the list row shows the cost: '%s'" % rows["Establish Storehouse"].find_child("MissionReason", true, false).text)

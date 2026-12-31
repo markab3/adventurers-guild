@@ -106,7 +106,18 @@ Built 2026-12-29, only the two rewards the owner stated (chosen details, owner m
 
 The rewards are data: a per-district table, `src/AdventurersGuild.Core/Data/district_rewards.json` (embedded; Core `DistrictRewardTable`). It is a Core data file rather than a field in the map file because the map file holds geometry and decoration only, and the numbers are game rules. Each entry: `districtId` (an id of `game/data/maps/tor_caelis.json`), `label` (the name on the month-end card and the source tag of the extra candidates), `gold`, `extraRecruits`. Two entries: `slums` with `extraRecruits` 2 and `docks` with `gold` 30. A unit test checks that every id exists in the shipped map. See also [data-model.md](../design/data-model.md).
 
-## District income (built 2026-12-30, card "Rival world rules"; MOCK except Docks; chosen, owner may change)
+## Owner Statements: default district reward and control to establish (2026-12-30, verbatim)
+
+> "Give districts with no control reward a default 40 gold/ month reward."
+
+> "You must have control over a district to be able to establish Storehouse or Safehouse"
+
+Facts only: a district with no control reward earns 40 gold a month by default; Establish Storehouse and Establish Safehouse need control of the district. Everything else is interpretation, **chosen, owner may change**:
+
+1. **Default reward.** A district that has NO control reward defined gives its holder 40 gold at each month end. "Has a reward" means: the district has an amount above 0 in the income table below, or the owner stated another reward for it (the Slums' 2 extra recruits: they have a reward and do not get the default). The MOCK table values are untouched (placeholders chosen earlier; the Docks 30 is owner-stated). The only district of the shipped map with no reward today is **Commons** (type Park, table 0): it earns 40. The default applies to the player and the rivals alike, to custom city files too ([city-files.md](../city-files.md)), and the month-end card lists it like any district income (`Commons: +40 gold`). Data: `defaultReward` in `Data/district_income.json`, one line (`{ "gold": 40 }`); the loader gives it to every district with no positive table amount and no non-gold reward (`DistrictIncomeTable.For`). **Alternative reading, not built:** the default replaces the whole MOCK table, so every district without an owner-stated reward would earn 40 (only Docks 30 and the Slums' recruits stay). That is a one-line data change (the amounts of the table set to 0 or removed); see [open-questions.md](../notes/open-questions.md) item 1h.
+2. **Control to establish.** Establish Storehouse and Establish Safehouse can be started only by a guild that holds the district: control at or above the territory threshold and the highest there (a tie holds nobody). Otherwise the mission is listed locked "Need control of this district" and Start is refused with that text, for the player and the rivals through the same rule. This replaces the earlier chosen rule "allowed in a district whoever controls it". Holdings already built stay when control is later lost (chosen); a destroyed holding can be rebuilt only with control. The cost, the district lists below and the other rules are unchanged. Details: [mission-resolution.md](mission-resolution.md).
+
+## District income (built 2026-12-30, card "Rival world rules"; MOCK except Docks; chosen, owner may change; default 40 added 2026-12-30)
 
 Owner-stated: "money for the market" (2026-12-25) and "If you hold the docks you get 30 gold a month" (2026-12-29). Every other amount is MOCK, in a per-district monthly gold income table (data file), by district type. The rival income strategy ([rival-ai.md](rival-ai.md)) needs a value per district, so the table gives one:
 
@@ -127,8 +138,11 @@ Owner-stated: "money for the market" (2026-12-25) and "If you hold the docks you
 | Military | 5 | MOCK |
 | Residential | 5 | MOCK |
 | Coast | 5 | MOCK |
-| Park | 0 | MOCK |
-| Slums | 0 | gives recruits instead (owner-stated, 2 per month), not gold |
+| Park | 0 in the table, so **40 by the default** (Commons) | MOCK 0; the default is owner-stated (above) |
+| Slums | 0 | gives recruits instead (owner-stated, 2 per month), not gold: it has a reward, so no default |
+| Museum | 0 in the table, so 40 by the default | no district of the shipped map has this type |
+
+Final monthly gold of every district of the shipped map (the test `EveryDistrictsFinalMonthlyGold_IsListed_AndOnlyCommonsReceivedTheDefault` prints the same table): Commons 40 (default); Slums 0 (recruits); Docks 30; Pearl 40; Market 25; Warehouse 20; Off Market 20; Old Guard and Moonstone 30; Craft districts 15; Traveller's Hearth 15; Gates 15; Citadel 10; every Residential, Coast, Temple, Academy and Military district 5.
 
 - **Who earns it.** Applied at month end to EVERY guild that holds the district (holding: control at or above the threshold and the highest there, [city-map.md](city-map.md)), rivals and the player alike. **So the player also earns these MOCK incomes** (new, flagged for the owner: [open-questions.md](../notes/open-questions.md) item 1p; the owner may change or zero the table).
 - Docks 30 gold and Slums 2 recruits (built 2026-12-29) stay as they are; the table repeats them, and the Docks pay 30 once, not twice (chosen). Built that way: the Docks 30 comes ONLY from `Data/district_income.json` now (the separate Docks entry of `district_rewards.json` is removed, which keeps only the Slums recruits), and the month-end card lists it as before ("Docks: +30 gold"). The data file also carries a Museum entry of 0 (a legal district type with no district in the shipped map and no stated amount) and the `pearl` override of 40.
