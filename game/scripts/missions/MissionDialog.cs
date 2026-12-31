@@ -383,7 +383,7 @@ public partial class MissionDialog : Control
             Name = "Row_" + c.Id,
             ToggleMode = true,
             Disabled = !available,
-            CustomMinimumSize = new Vector2(0, 72),
+            CustomMinimumSize = new Vector2(0, 84),
             ClipContents = true,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
@@ -418,6 +418,8 @@ public partial class MissionDialog : Control
         if (counts.Count > 0)
             detail += " \u00b7 " + string.Join(", ", counts.Select(r => $"{r.Skill} {c.Agent.SkillLevel(r.Skill)}"));
         info.AddChild(new Label { Name = "DetailLabel", Text = detail, ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
+        // Where the character is now (owner 2026-12-30: characters are always in a district).
+        info.AddChild(new Label { Name = "LocationLabel", Text = MissionPlay.LocationOf(c) is { } where ? $"In {where}" : "Location unknown", ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
         content.AddChild(info);
 
         var tick = new TickBox { Name = "Tick", SizeFlagsVertical = SizeFlags.ShrinkCenter, Visible = available };

@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1"]
 [ext_resource type="Script" path="res://scripts/map/MapScreen.cs" id="2"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/map/TimeControls.cs" id="8"]
 [ext_resource type="Script" path="res://scripts/missions/RunningMissionsView.cs" id="9"]
 [ext_resource type="Script" path="res://scripts/missions/ResultToasts.cs" id="10"]
+[ext_resource type="Script" path="res://scripts/lists/EventsScreen.cs" id="11"]
+[ext_resource type="Script" path="res://scripts/missions/EventToasts.cs" id="12"]
 
 [sub_resource type="ButtonGroup" id="TabGroup"]
 
@@ -220,6 +222,24 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("7")
 
+[node name="EventsScreen" type="Control" parent="Safe/VBox/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("11")
+
+[node name="EventToasts" type="Control" parent="Safe/VBox/Content"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("12")
+
 [node name="ResultToasts" type="Control" parent="Safe/VBox/Content"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -278,3 +298,13 @@ theme_type_variation = &"TabButton"
 toggle_mode = true
 button_group = SubResource("TabGroup")
 text = "Holdings"
+
+[node name="EventsTab" type="Button" parent="Safe/VBox/TabBar/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("TabGroup")
+text = "Events"

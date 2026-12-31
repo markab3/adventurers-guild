@@ -130,13 +130,13 @@ public partial class MapScreen : Control
         // Until SessionBegan swaps the map, a New Game on another city leaves the old map here: the world cannot describe its districts.
         if (_view.Map == null || _view.Map.Id != MissionPlay.World.Map.Id) return;
         _view.UpdateDisplay(BuildDisplay(_view.Map));
-        // Rivals change who holds districts: when what the player may see of the open district changed (its holder, control or the
+        // Rivals change who holds districts and move: when what the player may see of the open district changed (its holder, control, intel, rival contents or the
         // "last known" date), its panel is shown again; otherwise it is left alone (no scroll jump, no dialog disturbed).
-        if (_shownId != null && _view.Map.Find(_shownId) is { } open && !Equals(_shownVisibility, MissionPlay.ViewOf(open).Visibility))
+        if (_shownId != null && _view.Map.Find(_shownId) is { } open && _shownSig != ActionPaneView.Signature(MissionPlay.ViewOf(open)))
             OnDistrictSelected(_shownId);
     }
 
-    DistrictVisibility? _shownVisibility;
+    string _shownSig = "";
 
     Control TopControl()
     {
@@ -151,7 +151,7 @@ public partial class MapScreen : Control
         if (d == null) return;
         var view = MissionPlay.ViewOf(d);
         _shownId = id;
-        _shownVisibility = view.Visibility;
+        _shownSig = ActionPaneView.Signature(view);
         _pane.ShowDistrict(d, view);
     }
 
@@ -231,6 +231,18 @@ public partial class MapScreen : Control
         var intel = new Button { Name = "DebugIntelOne", Text = "Set intel to 1 in the selected district", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         intel.Pressed += () => DebugSetIntel(_shownId);
         _debugBody.AddChild(intel);
+        // DEBUG-ONLY (REMOVE): set the player's intel in the selected district to 0 to 5, to see what each level shows (card "Events screen, intel panes by level").
+        _debugBody.AddChild(new Label { Name = "DebugIntelLabel", Text = "DEBUG intel in the selected district:", ThemeTypeVariation = "StatusWarnLabel" });
+        var levels = new HBoxContainer { Name = "DebugIntelRow" };
+        levels.AddThemeConstantOverride("separation", 4);
+        for (int level = 0; level <= MockData.IntelPipCount; level++)
+        {
+            int l = level;
+            var b = new Button { Name = "DebugIntel" + level, Text = level.ToString(), CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            b.Pressed += () => DebugSetIntelLevel(_shownId, l);
+            levels.AddChild(b);
+        }
+        _debugBody.AddChild(levels);
         AddDebugRollControls(_debugBody);
         _debugBody.AddChild(new RivalDebugPanel().WithSelection(() => _shownId));   // DEBUG-ONLY (REMOVE): rivals, fast-forward, rivals on/off
         // Look of the map: the coastal city (default) or the flat placeholder renderer kept for comparison.
@@ -354,7 +366,35 @@ public partial class MapScreen : Control
         _view.UpdateDisplay(BuildDisplay(_view.Map));
         if (_shownId == districtId) OnDistrictSelected(districtId);
     }
+
+    /// <summary>
+    /// DEBUG-ONLY (REMOVE): sets the player's intel in a district to a level 0 to 5 and redraws. Going up goes through RaiseIntel (so the owner snapshot
+    /// is taken, as a Gather Intel would); going down just sets the level (nothing lowers intel in the game yet).
+    /// </summary>
+    public void DebugSetIntelLevel(string? districtId, int level)
+    {
+        if (districtId == null || _view.Map == null) return;
+        var world = MissionPlay.World;
+        level = Mathf.Clamp(level, 0, world.Settings.IntelMax);
+        int now = world.IntelOf(districtId);
+        if (level > now) world.RaiseIntel(districtId, level - now, MissionPlay.Today);
+        else world.SetIntel(districtId, level);
+        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        OnDistrictSelected(districtId);
+    }
     // ---- END DEBUG-ONLY ----
+
+    /// <summary>
+    /// Selects a district and centres the map on it (the Events screen: a tap on an entry), keeping the zoom. The action pane shows the district.
+    /// Does nothing for an unknown id.
+    /// </summary>
+    public void ShowDistrict(string districtId)
+    {
+        var d = _view.Map?.Find(districtId);
+        if (d == null) return;
+        _view.FocusMap(new Vector2((float)d.Label.X, (float)d.Label.Y), _view.ZoomScale);
+        _view.Select(districtId);
+    }
 
     static void BuildLegend(Container row)
     {

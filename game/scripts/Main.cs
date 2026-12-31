@@ -1,4 +1,5 @@
 using AdventurersGuild.Core;
+using AdventurersGuild.Lists;
 using AdventurersGuild.Map;
 using AdventurersGuild.Missions;
 using AdventurersGuild.Mock;
@@ -28,6 +29,7 @@ public partial class Main : Control
             GetNode<Control>("%GuildScreen"),
             GetNode<Control>("%HiresScreen"),
             GetNode<Control>("%HoldingsScreen"),
+            GetNode<Control>("%EventsScreen"),
         };
         var tabs = new[]
         {
@@ -35,6 +37,7 @@ public partial class Main : Control
             GetNode<Button>("%GuildTab"),
             GetNode<Button>("%HiresTab"),
             GetNode<Button>("%HoldingsTab"),
+            GetNode<Button>("%EventsTab"),
         };
         for (int i = 0; i < tabs.Length; i++)
         {
@@ -42,6 +45,13 @@ public partial class Main : Control
             tabs[i].Toggled += on => { if (on) ShowScreen(index); };
         }
         ShowScreen(0);
+
+        // Events: the tab shows a badge with the number of entries not yet seen; a tap on an entry of the Events screen shows the map on that district.
+        _eventsTab = GetNode<Button>("%EventsTab");
+        _eventsTab.AddChild(MakeBadge());
+        MissionPlay.EventAdded += OnEventAdded;
+        MissionPlay.SessionBegan += OnSessionBegan;
+        GetNode<EventsScreen>("%EventsScreen").DistrictChosen += OnEventDistrict;
 
         ShowMockStatus();
 
@@ -75,6 +85,65 @@ public partial class Main : Control
 
         ApplySafeArea();
         GetViewport().SizeChanged += ApplySafeArea;
+    }
+
+    // ---- Events tab badge and map jump ----
+    Button _eventsTab = null!;
+    PanelContainer _badge = null!;
+    Label _badgeText = null!;
+    int _unread;
+
+    /// <summary>Events not yet seen: added while another screen was showing, cleared when the Events screen is shown (shown on the tab as a badge).</summary>
+    public int UnreadEvents() => _unread;
+
+    /// <summary>The text of the badge on the Events tab ("" when it is hidden).</summary>
+    public string EventsBadgeText() => _badge.Visible ? _badgeText.Text : "";
+
+    PanelContainer MakeBadge()
+    {
+        _badge = new PanelContainer { Name = "EventsBadge", Visible = false, MouseFilter = MouseFilterEnum.Ignore };
+        _badge.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color("d9772f"),
+            BorderColor = new Color("0d0b08"),
+            BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1,
+            CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8,
+            ContentMarginLeft = 4, ContentMarginRight = 4, ContentMarginTop = 0, ContentMarginBottom = 0,
+        });
+        _badgeText = new Label { Name = "BadgeText", MouseFilter = MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center };
+        _badgeText.AddThemeFontSizeOverride("font_size", 11);
+        _badgeText.AddThemeColorOverride("font_color", new Color("1b1308"));
+        _badge.AddChild(_badgeText);
+        _badge.SetAnchorsPreset(LayoutPreset.TopRight);
+        _badge.GrowHorizontal = GrowDirection.Begin;
+        _badge.OffsetTop = 2;
+        _badge.OffsetRight = -2;
+        return _badge;
+    }
+
+    void ShowBadge()
+    {
+        _badge.Visible = _unread > 0;
+        _badgeText.Text = _unread > 99 ? "99+" : _unread.ToString();
+    }
+
+    void OnEventAdded(EventEntry _)
+    {
+        if (GetNode<Control>("%EventsScreen").Visible) return;   // already on the screen: read
+        _unread++;
+        ShowBadge();
+    }
+
+    void OnSessionBegan()
+    {
+        _unread = 0;
+        ShowBadge();
+    }
+
+    void OnEventDistrict(string districtId)
+    {
+        GetNode<Button>("%MapTab").ButtonPressed = true;   // shows the map
+        GetNode<MapScreen>("%MapScreen").ShowDistrict(districtId);
     }
 
     GuildState _guild = null!;
@@ -161,6 +230,8 @@ public partial class Main : Control
     {
         GetViewport().SizeChanged -= ApplySafeArea;
         MissionPlay.Changed -= ShowGold;
+        MissionPlay.EventAdded -= OnEventAdded;
+        MissionPlay.SessionBegan -= OnSessionBegan;
         MissionPlay.MonthPaid -= OnMonthPaid;
         _guild.Dissolved -= OnDissolved;
         MissionPlay.GameEnded -= OnGameEnded;
@@ -175,12 +246,19 @@ public partial class Main : Control
         GetNode<Label>("%WagesLabel").Text = $"(-{MockData.Guild.TotalMonthlyWages:N0})";
     }
 
-    /// <summary>Shows exactly one of Map, Guild, Hires, Holdings (0..3).</summary>
+    /// <summary>Shows exactly one of Map, Guild, Hires, Holdings, Events (0..4). Showing Events marks every event as seen.</summary>
     public void ShowScreen(int index)
     {
         for (int i = 0; i < _screens.Length; i++)
             _screens[i].Visible = i == index;
+        if (index == EventsIndex && _unread > 0)
+        {
+            _unread = 0;
+            ShowBadge();
+        }
     }
+
+    const int EventsIndex = 4;
 
     void ShowMockStatus()
     {

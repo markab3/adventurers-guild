@@ -56,7 +56,7 @@ Chosen by the worker when building the mockups; these are not owner statements. 
 
 - Portrait orientation (follows from the owner's "map on top, action pane at the bottom").
 - Status bar at the top showing budget and infamy.
-- Bottom tab bar with four tabs: Map, Guild, Hires, Holdings.
+- Bottom tab bar with four tabs: Map, Guild, Hires, Holdings. (A fifth tab, Events, was added 2026-12-30: see "Events, intel panes and character locations" below.)
 - A legend strip on the map screen.
 - Hatching marks stale rival information on the map.
 - Districts the player has no information about show "no information".
@@ -150,6 +150,16 @@ Mission rules in the UI (2026-12-30, card "Mission rules in the UI: chance break
 - **Month-end card income lines** (card "Rival debug view", chosen, owner may change): the district income lines ("Market: +25 gold", one per district the player holds) sit in a scroll box four lines high under the gold line, so the card stays compact on a 360 px phone however many districts are held. Line height on a device not verified.
 - **DEBUG rival view (debug builds only, marked `DEBUG-ONLY (REMOVE)`).** In the map's DEBUG panel, below the roll controls: each rival with goal, gold, characters, districts held and current missions; a days box and a button that fast-forwards N days at the top clock speed; a Rivals ON/OFF toggle (default ON); and two helper buttons that give the selected district to a rival or to you. The rival goal appears nowhere else. See [rival-ai.md](rival-ai.md).
 - **DEBUG (debug builds only, marked `DEBUG-ONLY`, remove later).** In the map's DEBUG panel: Chance 0, Chance 100 and Chance auto set the success chance of the next mission to resolve; a number box with Force score and Score auto sets the failure score it rolls (before the Safehouse bonus); "Give Storehouse here" and "Give Safehouse here" add a holding to the selected district without the Establish mission (the MOCK roster has nobody with Streetwise, which Establish Safehouse needs). The forced values last for one mission. Backed by `MissionRunner.DebugForcedChance` and `DebugForcedScore` in Core.
+
+Events, intel panes and character locations (2026-12-30, card "Events screen, intel panes by level, character locations in the UI"; rules in [intel-levels.md](intel-levels.md), the five levels and the location rule are the owner's statements verbatim there; every layout detail below is chosen, owner may change; built, headless tested in `tests/integration/events_and_intel_ui.gd`, **not tested on a device**):
+
+- **Tab bar.** Five tabs: Map, Guild, Hires, Holdings, **Events**. No label was changed. At 360 px wide each tab is 59 to 84 px wide (Holdings is the widest label, 68 px of text) and at 390 px 68 to 84 px; every label fits, checked by `main_ui_layout.gd` MUI-18.
+- **Events tab badge.** A small orange rounded badge at the top right of the tab with the number of log entries not yet seen ("99+" above 99); gone when the Events screen is shown.
+- **Events screen.** Heading "Events"; one stone row per log entry, newest first: the game date (small) and the text (loss notices in the warning colour, failure messages gold). Tapping an entry about a district shows the map with that district selected and centred. Empty: "Nothing to report yet. Notices of rival operations and your losses appear here."
+- **Toast.** A small stone panel at the top of the content area, 3 real seconds per entry, queued one after another, for every log entry. Not tappable.
+- **District action pane by intel level.** Level 0 "Unknown: you need intel here to see who controls it"; level 1 the controlling guild and control; levels 2 to 5 add "Operation notices: level N (...)"; level 5 adds the "Rivals here" section (holdings with owner colour, kind and owner; characters with portrait, name, guild and role; running rival missions). Under the five intel pips a small text tells what the next level reveals. Missions locked by intel say "Need intel 5 here".
+- **Guild screen and mission dialog.** "In <district>" (and the mission while on one) on each Guild row; "In <district>" under each character in the mission dialog (rows are 84 px high instead of 72).
+- **DEBUG.** Buttons 0 to 5 in the map's DEBUG panel set the player's intel in the selected district (marked for removal with the panel).
 
 List screens (implemented with MOCK data, card 5 of 5; layout per the mockups, chosen, owner may change; see [frontend.md](../design/frontend.md) "List Screens"):
 

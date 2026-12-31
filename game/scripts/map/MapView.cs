@@ -169,6 +169,10 @@ public partial class MapView : Control
         return new Vector2((float)v.X, (float)v.Y);
     }
 
+    /// <summary>Where the label point of a district is in this control's local coordinates at the current pan and zoom (for tests); (-1, -1) for an unknown id.</summary>
+    public Vector2 DistrictLabelLocal(string id) =>
+        _map?.Find(id) is { } d ? MapToLocal(new Vector2((float)d.Label.X, (float)d.Label.Y)) : new Vector2(-1, -1);
+
     public override void _GuiInput(InputEvent @event)
     {
         switch (@event)

@@ -1,5 +1,5 @@
 # Integration check for docs/integration-tests/main-ui.md (cases MUI-01..MUI-10, MUI-16, MUI-17).
-# Layout: thin status bar on top, content area, four-button tab bar at the bottom (portrait).
+# Layout: thin status bar on top, content area, five-button tab bar at the bottom (portrait).
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
@@ -7,8 +7,8 @@
 extends SceneTree
 
 const MIN_TOUCH := 44.0
-const SCREENS := ["%MapScreen", "%GuildScreen", "%HiresScreen", "%HoldingsScreen"]
-const TABS := ["%MapTab", "%GuildTab", "%HiresTab", "%HoldingsTab"]
+const SCREENS := ["%MapScreen", "%GuildScreen", "%HiresScreen", "%HoldingsScreen", "%EventsScreen"]
+const TABS := ["%MapTab", "%GuildTab", "%HiresTab", "%HoldingsTab", "%EventsTab"]
 
 var failures := 0
 
@@ -67,7 +67,7 @@ func run_at(size: Vector2i, tag: String) -> void:
 			pip_ok = false
 	check("MUI-17 " + tag, fit_ok and pip_ok, "10 pips 4 px wide, gap 0: row needs %s of %s px, last item ends at %s (bar ends %s), all inside the bar" % [row.get_combined_minimum_size().x, size.x, spans[-1], sr.end.x])
 
-	# MUI-06: four tab buttons, each at least 44 px high, side by side.
+	# MUI-06: five tab buttons, each at least 44 px high, side by side.
 	var tab_ok := true
 	var heights := []
 	var last_x := -1.0
@@ -78,7 +78,21 @@ func run_at(size: Vector2i, tag: String) -> void:
 		else:
 			last_x = b.global_position.x
 			heights.append(b.size.y)
-	check("MUI-06 " + tag, tab_ok, "4 tab buttons, left to right, heights %s (>= %s)" % [heights, MIN_TOUCH])
+	check("MUI-06 " + tag, tab_ok, "5 tab buttons, left to right, heights %s (>= %s)" % [heights, MIN_TOUCH])
+
+	# MUI-18: the five tabs fit the screen width with their full labels (nothing clipped, no horizontal overflow): each button is at least as wide as
+	# its own text needs, and the row needs no more than the viewport. Checked at 360, 390 and 1080 px wide.
+	var tab_row: Control = scene.get_node("%TabBar").get_node("Row")
+	var fits := tab_row.get_combined_minimum_size().x <= size.x
+	var widths := []
+	for t in TABS:
+		var b: Button = scene.get_node(t)
+		var font := b.get_theme_font("font")
+		var need := font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+		widths.append("%s %d/%d" % [b.text, b.size.x, ceil(need)])
+		if b.size.x < need or not tabbar.get_global_rect().encloses(b.get_global_rect()):
+			fits = false
+	check("MUI-18 " + tag, fits, "tab widths (button/needed by label): %s; row needs %d of %d px" % [widths, tab_row.get_combined_minimum_size().x, size.x])
 
 	# MUI-07: selecting a tab shows exactly that screen. Setting button_pressed drives the same toggle path as a tap.
 	var switch_ok := true

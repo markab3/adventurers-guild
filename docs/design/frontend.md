@@ -85,6 +85,10 @@ MissionDialog (full-rect Control, added under Main/Safe)
 - Portraits are drawn by `PortraitView` (the owner's art, see List Screens), the tick in `TickBox`.
 - Not verified: look on a device, touch scrolling of the character list (buttons inside a `ScrollContainer`), fit of the dialog on a 360 x 640 phone with a long checklist (headless font metrics are larger than real ones; the character list gets 68 px there headless, more with the real font).
 
+### Events (screen, toast, badge), intel pane and locations
+
+Chosen (owner may change). `EventsScreen` (`game/scripts/lists/`, a `ListScreen`) lists `MissionPlay.World.Events` newest first and raises `DistrictChosen`; `Main` shows the map and calls `MapScreen.ShowDistrict` (select and centre). `EventToasts` (`game/scripts/missions/`) queues the entries of `MissionPlay.EventAdded` (raised for every Events log entry of the running game) and shows one for 3 real seconds in `_Process`; `Advance(seconds)` lets tests skip the wait. `Main` keeps the unread count for the badge on `EventsTab`. `ActionPaneView` reads `DistrictView.Know`, the player's Core `IntelView` of the district (levels and level 5 contents; no rule lives in the view), and `ActionPaneView.Signature` lets the map screen show the pane again only when it changed. `GuildScreen.LocationText` and the dialog rows read `MissionPlay.LocationOf`. The DEBUG intel buttons are `MapScreen.DebugSetIntelLevel`.
+
 ### List Screens (Guild, Hires, Holdings)
 
 Chosen (owner may change; layout per `mockups/roster.png`, `hires.png`, `holdings.png`, `storehouse.png`). Code in `game/scripts/lists/`; the scenes only attach the scripts, the contents are built in code.

@@ -138,6 +138,23 @@ public partial class ActionPaneView : VBoxContainer
         intel.AddChild(pips);
         box.AddChild(intel);
 
+        // What the NEXT intel level reveals, small under the pips (chosen wording, owner may change), so the player learns what intel gives.
+        box.AddChild(new Label
+        {
+            Name = "NextLevelLabel",
+            Text = NextLevelText(view.Intel),
+            ThemeTypeVariation = "HintLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        });
+
+        // Levels 2 to 5: how much a notice of a rival operation here tells (owner levels 2 to 4: "not what or who", "what", "what and who").
+        if (NoticesText(view.Intel) is { } notices)
+        {
+            var nl = new Label { Name = "NoticesLabel", Text = notices, AutowrapMode = TextServer.AutowrapMode.WordSmart };
+            nl.AddThemeFontSizeOverride("font_size", 13);
+            box.AddChild(nl);
+        }
+
         // Rival note: information is the last obtained, not live.
         if (guild is { IsPlayer: false })
         {
@@ -154,6 +171,9 @@ public partial class ActionPaneView : VBoxContainer
             note.AddThemeFontSizeOverride("font_size", 13);
             box.AddChild(note);
         }
+
+        // Intel 5: the rival holdings, characters and missions in the district (owner: "all rival missions plus rival holdings and characters").
+        if (view.Know.SeesContents) box.AddChild(BuildRivalsHere(view.Know, world));
 
         // Bonus for controlling the district.
         box.AddChild(new HSeparator());
@@ -178,6 +198,107 @@ public partial class ActionPaneView : VBoxContainer
             AddChild(row);
         }
     }
+
+    /// <summary>The line under the intel pips: what the next level reveals (chosen wording, owner may change; the levels are the owner's).</summary>
+    public static string NextLevelText(int level) => level switch
+    {
+        <= 0 => "Level 1: shows who controls the district",
+        1 => "Level 2: you get notices that a rival operation took place here",
+        2 => "Level 3: notices tell you what operation",
+        3 => "Level 4: notices tell you who ran it",
+        4 => "Level 5: you see rival holdings, characters and missions here",
+        _ => "Level 5 is the highest: everything here is known",
+    };
+
+    /// <summary>The "Operation notices" line of levels 2 to 5 (level 5 tells what and who, as level 4, and adds the section below); null below 2.</summary>
+    public static string? NoticesText(int level) => level switch
+    {
+        2 => "Operation notices: level 2 (no details)",
+        3 => "Operation notices: level 3 (what)",
+        4 => "Operation notices: level 4 (what and who)",
+        >= 5 => "Operation notices: level 5 (what and who, and all rivals here)",
+        _ => null,
+    };
+
+    /// <summary>
+    /// The "Rivals here" section of intel 5: the rival holdings (kind, owner colour and name), the rival characters present (portrait, name, guild, role)
+    /// and the rival missions running in the district. Layout chosen, owner may change. Shows no goal and no gold: only what the owner's level 5 names.
+    /// </summary>
+    static Control BuildRivalsHere(IntelView know, WorldState world)
+    {
+        var section = new VBoxContainer { Name = "RivalsHere" };
+        section.AddThemeConstantOverride("separation", 3);
+        section.AddChild(new HSeparator());
+        section.AddChild(new Label { Name = "RivalsHeading", Text = "Rivals here", ThemeTypeVariation = "HeadingLabel" });
+
+        section.AddChild(new Label { Name = "RivalHoldingsHeading", Text = "Holdings", ThemeTypeVariation = "HintLabel" });
+        if (know.Holdings.Count == 0) section.AddChild(new Label { Name = "NoRivalHoldings", Text = "No rival holdings here" });
+        foreach (var h in know.Holdings)
+        {
+            var guild = world.FindGuild(h.GuildId);
+            var row = new HBoxContainer { Name = "RivalHolding_" + h.Holding.Id };
+            row.AddThemeConstantOverride("separation", 6);
+            row.AddChild(Swatch(guild?.ColorId));
+            row.AddChild(new Label { Name = "HoldingKind", Text = h.Holding.Kind, CustomMinimumSize = new Vector2(110, 0) });
+            row.AddChild(new Label { Name = "HoldingOwner", Text = guild?.Name ?? h.GuildId, ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill });
+            section.AddChild(row);
+        }
+
+        section.AddChild(new Label { Name = "RivalCharactersHeading", Text = "Characters", ThemeTypeVariation = "HintLabel" });
+        if (know.Characters.Count == 0) section.AddChild(new Label { Name = "NoRivalCharacters", Text = "No rival characters here" });
+        foreach (var c in know.Characters)
+        {
+            var guild = world.FindGuild(c.GuildId);
+            var row = new HBoxContainer { Name = "RivalCharacter_" + c.CharacterId };
+            row.AddThemeConstantOverride("separation", 8);
+            row.AddChild(new PortraitView { Name = "Portrait", PortraitId = c.PortraitId });
+            var col = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            col.AddChild(new Label { Name = "CharacterName", Text = c.Name, ThemeTypeVariation = "HeadingLabel", ClipText = true });
+            var line = new HBoxContainer();
+            line.AddThemeConstantOverride("separation", 4);
+            line.AddChild(Swatch(guild?.ColorId));
+            line.AddChild(new Label { Name = "CharacterGuildRole", Text = $"{guild?.Name ?? c.GuildId} \u00b7 {c.Role}", ThemeTypeVariation = "HintLabel", ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill });
+            col.AddChild(line);
+            row.AddChild(col);
+            section.AddChild(row);
+        }
+
+        section.AddChild(new Label { Name = "RivalMissionsHeading", Text = "Missions running", ThemeTypeVariation = "HintLabel" });
+        if (know.Missions.Count == 0) section.AddChild(new Label { Name = "NoRivalMissions", Text = "No rival missions running here" });
+        foreach (var m in know.Missions)
+        {
+            var guild = world.FindGuild(m.GuildId);
+            var row = new HBoxContainer { Name = "RivalMission_" + m.GuildId + "_" + m.MissionId };
+            row.AddThemeConstantOverride("separation", 6);
+            row.AddChild(Swatch(guild?.ColorId));
+            row.AddChild(new Label
+            {
+                Name = "RivalMissionText",
+                Text = $"{m.MissionName} \u00b7 {guild?.Name ?? m.GuildId} \u00b7 until {m.FinishDate}",
+                AutowrapMode = TextServer.AutowrapMode.WordSmart,
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            });
+            section.AddChild(row);
+        }
+        return section;
+    }
+
+    static Control Swatch(string? colorId) => new ColorRect
+    {
+        Name = "GuildColour",
+        Color = new Color(colorId ?? "888888"),
+        CustomMinimumSize = new Vector2(14, 14),
+        SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
+
+    /// <summary>
+    /// A text that changes when anything the pane shows of a district changes: what the player may see of the owner, the intel level and, at level 5, the
+    /// rival holdings, characters and missions. The map screen shows the pane again only when it changes (no scroll jump otherwise).
+    /// </summary>
+    public static string Signature(MissionPlay.DistrictView v) =>
+        $"{v.Visibility}|{v.Intel}|" + string.Join(",", v.Know.Holdings.Select(h => h.Holding.Id)) + "|"
+        + string.Join(",", v.Know.Characters.Select(c => c.CharacterId)) + "|" + string.Join(",", v.Know.Missions.Select(m => m.GuildId + m.MissionId + m.FinishDate));
 
     void Clear()
     {
