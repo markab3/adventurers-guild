@@ -62,7 +62,37 @@ public sealed class GameClock
         {
             _progress -= 1m;
             Date = Date.AddDays(1);
-            DayAdvanced?.Invoke(Date);
+            RaiseDayAdvanced(Date);
+        }
+    }
+
+    /// <summary>Number of <see cref="DayAdvanced"/> handlers that threw so far (a healthy game keeps 0).</summary>
+    public int HandlerFailures { get; private set; }
+
+    /// <summary>The most recent handler failure (null while none): the exception with its stack and the date it happened on.</summary>
+    public (GameDate Date, Exception Error)? LastHandlerFailure { get; private set; }
+
+    /// <summary>
+    /// Raised when a <see cref="DayAdvanced"/> handler throws. The game logs it loudly (Godot output and the DEBUG panel). The clock itself
+    /// never swallows silently: it counts the failure, keeps it in <see cref="LastHandlerFailure"/> and raises this event, and only then goes on.
+    /// </summary>
+    public event Action<GameDate, Delegate, Exception>? HandlerFailed;
+
+    // One failing handler must not stop the others (the runner, the month end, the rival planner, the screens) on that day.
+    void RaiseDayAdvanced(GameDate date)
+    {
+        var handlers = DayAdvanced;
+        if (handlers == null) return;
+        foreach (var h in handlers.GetInvocationList())
+        {
+            try { ((Action<GameDate>)h)(date); }
+            catch (Exception e)
+            {
+                HandlerFailures++;
+                LastHandlerFailure = (date, e);
+                if (HandlerFailed == null) Console.Error.WriteLine($"GameClock: a DayAdvanced handler failed on {date}: {e}");
+                else HandlerFailed.Invoke(date, h, e);
+            }
         }
     }
 }

@@ -26,6 +26,7 @@ public partial class RivalDebugPanel : VBoxContainer
 
     Func<string?> _selected = () => null;
     Label _status = null!;
+    Label _errors = null!;
     VBoxContainer _list = null!;
     LineEdit _days = null!;
     Button _toggle = null!;
@@ -91,6 +92,9 @@ public partial class RivalDebugPanel : VBoxContainer
 
         _status = new Label { Name = "DebugFastForwardStatus", ThemeTypeVariation = "StatusWarnLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
         AddChild(_status);
+        // Day handler failures (a handler that threw on a game day): count and the last error with its stack. Zero in a healthy game.
+        _errors = new Label { Name = "DebugHandlerErrors", ThemeTypeVariation = "StatusWarnLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        AddChild(_errors);
         _list = new VBoxContainer { Name = "DebugRivalList" };
         _list.AddThemeConstantOverride("separation", 6);
         AddChild(_list);
@@ -350,6 +354,19 @@ public partial class RivalDebugPanel : VBoxContainer
             p.DaysHandled, p.MeanDayMicroseconds, p.MaxDayMicroseconds, p.MaxPumpMicroseconds, MissionPlay.RivalFrameBudgetMicroseconds);
     }
 
+    /// <summary>Counters for the headless soak script (long_soak.gd) as key=value text: the date, the planner's days and started rival missions, the day handler failures, the world state, the player's gold and Headquarters district.</summary>
+    public string SoakStats()
+    {
+        var clock = MissionPlay.Clock;
+        var p = MissionPlay.Planner;
+        var w = MissionPlay.World;
+        int started = p == null ? 0 : w.Rivals.Sum(r => p.StartedBy(r.Id));
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "day={0} planner_days={1} rival_started={2} handler_failures={3} over={4} gold={5} hq={6} standing={7}",
+            clock.Date.DaysSinceStart, p?.DaysHandled ?? 0, started, clock.HandlerFailures, w.IsOver ? 1 : 0, MissionPlay.Gold,
+            w.Player.Headquarters?.DistrictId ?? "", w.StandingGuilds.Count());
+    }
+
     /// <summary>DEBUG-ONLY (REMOVE): the player takes all the control of a district (zero-sum, from every rival), to try the month-end card with many income lines.</summary>
     public void DebugPlayerTakes(string? districtId)
     {
@@ -384,6 +401,10 @@ public partial class RivalDebugPanel : VBoxContainer
     public void Refresh()
     {
         if (_list == null) return;
+        var clock = MissionPlay.Clock;
+        _errors.Text = clock.LastHandlerFailure is { } f
+            ? $"Day handler errors: {clock.HandlerFailures}. Last on {f.Date}: {f.Error}"
+            : "Day handler errors: 0";
         var world = MissionPlay.World;
         var rivals = world.Rivals.ToList();
         // Reuse labels when the rival set is unchanged so a daily refresh allocates little.

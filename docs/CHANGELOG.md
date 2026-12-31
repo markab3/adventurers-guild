@@ -1,5 +1,14 @@
 # Changelog
 
+## Fix F-1: the world stopped after about 13 game months (2026-12-31)
+
+A defect, not a design change. Finding F-1 of [infamy.md](integration-tests/infamy.md): in a long game the date kept advancing while missions, month end and rival missions stopped.
+
+- **Root cause.** The legacy MOCK start (tests and a scene run from the editor) used the six MOCK characters as the played guild but built a world whose own player guild was four other, unseen characters. Rivals attacked those; when the last died the world ended the game (Lost, `WorldState.IsOver`), which stops the runners, the rival planner and the month end, but the played guild never dissolved, so no game over was shown and the clock ran on. Not an exception, not a modified collection (a handler wrapper saw none). The real New Game is not affected (the played guild is the world's player guild there). Evidence in [infamy.md](integration-tests/infamy.md).
+- **Fix.** `NewGameGenerator.Generate(GuildState playerGuild)` builds the world around the live guild; `MissionPlay.Begin` uses it for the legacy start (`MockData.GenerateWorld(seed, guild)`). Rivals, territories and hires of a seed are unchanged. The MOCK characters now start in the Headquarters district.
+- **Loud handler failures.** `GameClock` runs each `DayAdvanced` handler separately, counts failures (`HandlerFailures`, `LastHandlerFailure`) and raises `HandlerFailed`; `Main` logs the exception with its stack to the Godot output and the DEBUG rivals panel shows the count and last error. One failing handler no longer stops the others.
+- **Tests.** Core `WorldStallTests` (7); `year_stall_repro.gd` un-skipped and its IN-06 corrected to read the new scene; new `long_soak.gd`: 5 years at 2x with 3 rivals over 10 seeds in the real main scene, asserting the date, month ends, the player's mission results, the planner and rival missions keep advancing and that the world is never over without the scene knowing, and reporting the day handler exceptions logged (0).
+
 ## Default 40 gold district reward; control needed to establish holdings (2026-12-30)
 
 Owner statements (verbatim in [section-types-and-yields.md](features/section-types-and-yields.md), [guild-finances.md](features/guild-finances.md) and [mission-resolution.md](features/mission-resolution.md)): "Give districts with no control reward a default 40 gold/ month reward." and "You must have control over a district to be able to establish Storehouse or Safehouse". REQ-055 and REQ-056.

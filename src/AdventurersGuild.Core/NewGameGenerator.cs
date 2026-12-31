@@ -33,7 +33,15 @@ public sealed class NewGameGenerator
         _content = content;
     }
 
-    public NewGame Generate()
+    public NewGame Generate() => Generate(null);
+
+    /// <summary>
+    /// Generates the world. With <paramref name="playerGuild"/> the player's record is built around that live guild (its roster and gold)
+    /// instead of the four generated characters, which are still drawn and then dropped so every rival, territory and hire stays the same
+    /// for the seed. The legacy MOCK start uses this: the guild the screens and the mission runner play with must be the guild the world
+    /// judges, or rivals kill characters nobody sees and the world ends (Lost) while the screens keep running (finding F-1).
+    /// </summary>
+    public NewGame Generate(GuildState? playerGuild)
     {
         var map = _content.Maps.Load(_settings.MapId);
         var guilds = _content.Guilds.Take(_settings.EnemyGuildCount + 1).ToList();   // the player, then the first N rivals
@@ -56,7 +64,7 @@ public sealed class NewGameGenerator
             bool isPlayer = g == 0;
             var members = MakeCharacters(rng, def.Id, usedPortraits, usedNames);
             records.Add(isPlayer
-                ? new GuildRecord(def, true, Array.Empty<GuildMember>(), new GuildState(_settings.StartingGold, members))
+                ? new GuildRecord(def, true, Array.Empty<GuildMember>(), playerGuild ?? new GuildState(_settings.StartingGold, members))
                 : new GuildRecord(def, false, members, null, null, _content.Rivals.StartingGold ?? _settings.StartingGold));   // rivals start with the same gold as the player unless the MOCK rival setting says otherwise
         }
 
