@@ -45,6 +45,8 @@ Missions are Pickpocket in the Market (MOCK, 10 days, bands: Wounded to 25, Clos
 - **Regression tests:** Core `WorldStallTests` (7 tests: the cause characterised, the fix, a failing handler reported without stopping the others, a 5 year 5 seed Core soak with zero handler failures); `year_stall_repro.gd` un-skipped (its IN-06 now reads the new scene as `infamy_flow.gd` does); `long_soak.gd`.
 - **Soak (`long_soak.gd`, SOAK-01..SOAK-05):** a real New Game per seed 1..10 with 3 rivals, 5 game years (1826 days) at maximum speed in the main scene; the player runs Gather Intel in the Headquarters district every 10 days and dismisses the cards. Asserted per seed: the date advanced on every tick to the last day or to a real game over, the planner handled every day, month-end cards and gold changes kept coming, the player's missions resolved with cards, the rivals kept starting missions, the world is never over while the scene does not know it, and day handler exceptions logged = 0. Results in [COVERAGE.md](COVERAGE.md).
 
+Debug APK (F-1 fix): `godot --headless --path game --export-debug Android` completed ("Signing debug APK", "Verifying APK", end), `apksigner verify` passes (v1, v2, v3); 109,992,839 bytes, sha256 `eace9ea8ac0e89db1842d4676d1b433616df1abc23db649aca101c87c484ea51`; copied to `~/.hermes/kanban/artifacts/adventurers-guild-debug.apk` and `~/.hermes/kanban/artifacts/ag-share/adventurers-guild-debug.apk` (same sha256). It was never installed or run on a device.
+
 ## Not executed
 
 - IN-10: infamy effects are not defined (REQ-005 TBD), nothing to test.
