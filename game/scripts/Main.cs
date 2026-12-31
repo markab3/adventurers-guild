@@ -64,6 +64,7 @@ public partial class Main : Control
         _toasts = GetNode<ResultToasts>("%ResultToasts");
         _guild = MockData.Guild;
         _guild.Dissolved += OnDissolved;
+        MissionPlay.GameEnded += OnGameEnded;
         _guild.Changed += ShowInfamy;
         ShowInfamy();
         MissionPlay.MonthPaid += OnMonthPaid;
@@ -87,7 +88,25 @@ public partial class Main : Control
     /// <summary>True once the guild has dissolved (game over), whether or not the popover has appeared yet.</summary>
     public bool GameOver => _dissolved;
 
+    string _popoverText = DissolvedPopover.Message;
+
     void OnDissolved()
+    {
+        // The guild was eliminated through the world (Core WorldState.Eliminate): no characters keeps the owner's sentence, no holdings
+        // has its own chosen text.
+        if (MissionPlay.World.Player.Elimination == EliminationCause.NoHoldings) _popoverText = DissolvedPopover.NoHoldingsMessage;
+        EndGame();
+    }
+
+    /// <summary>The player won (every rival guild fell). PLACEHOLDER: shows the chosen victory text in the same popover; the victory popover is the UI card.</summary>
+    void OnGameEnded(GameOutcome outcome)
+    {
+        if (outcome != GameOutcome.Won) return;   // a loss arrives through the guild's Dissolved event
+        _popoverText = DissolvedPopover.VictoryMessage;
+        EndGame();
+    }
+
+    void EndGame()
     {
         _dissolved = true;
         _clock.Time.Lock();   // forced to Paused; the time buttons no longer change anything
@@ -103,7 +122,7 @@ public partial class Main : Control
     void TryShowPopover()
     {
         if (!_dissolved || PopoverShowing || !_toasts.IsClear) return;
-        _popover = new DissolvedPopover();
+        _popover = new DissolvedPopover { Text = _popoverText };
         _popover.Confirmed += () => GetTree().ChangeSceneToFile(TitleScreen.Scene);   // the title; New Game starts fresh
         AddChild(_popover);   // last child: over the content, the tab bar and the grain
     }
@@ -138,6 +157,7 @@ public partial class Main : Control
         MissionPlay.Changed -= ShowGold;
         MissionPlay.MonthPaid -= OnMonthPaid;
         _guild.Dissolved -= OnDissolved;
+        MissionPlay.GameEnded -= OnGameEnded;
         _guild.Changed -= ShowInfamy;
         if (_dissolved) GetTree().QuitOnGoBack = true;
         MissionPlay.End();

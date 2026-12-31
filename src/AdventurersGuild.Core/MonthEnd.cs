@@ -75,7 +75,7 @@ public sealed class MonthEnd
         var results = new List<MonthEndResult>();
         for (int d = _previous.DaysSinceStart + 1; d <= today.DaysSinceStart; d++)
         {
-            if (_guild.IsDissolved) break;   // game over: no further month-end processing
+            if (_guild.IsDissolved || _world?.IsOver == true) break;   // game over: no further month-end processing
             var day = new GameDate(d);
             var before = new GameDate(d - 1);
             if (day.Month == before.Month) continue;

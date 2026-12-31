@@ -199,7 +199,7 @@ func run_pane_checks(districts: Array) -> void:
 	check("MAP-06", rows.size() == 10 and not rows.any(func(r): return r.get_meta("mission") == "Smuggle Contraband"), "%d mission rows (Market: no Smuggle Contraband)" % rows.size())
 	var locked := rows.filter(func(r): return r.get_meta("locked"))
 	var locked_names := locked.map(func(r): return r.get_meta("mission"))
-	check("MAP-06", locked.size() == 5 and locked_names.has("Shakedown") and locked_names.has("Blackmail") and locked_names.has("Bribe Guards") and locked_names.has("Tail Agent"), "locked rows: %s" % [locked_names])
+	check("MAP-06", locked.size() == 6 and locked_names.has("Root Out Enemy Holding") and locked_names.has("Call in Hit") and locked_names.has("Shakedown") and locked_names.has("Blackmail") and locked_names.has("Bribe Guards") and locked_names.has("Tail Agent"), "locked rows: %s" % [locked_names])
 	var gather := rows.filter(func(r): return r.get_meta("mission") == "Gather Intel")
 	check("MAP-06", gather.size() == 1 and not gather[0].get_meta("locked") and not gather[0].disabled, "Gather Intel is open in a district with no intel")
 	var all_disabled := locked.all(func(r): return r.disabled)
@@ -208,7 +208,7 @@ func run_pane_checks(districts: Array) -> void:
 	var reasons := {}
 	for r in locked:
 		reasons[r.get_meta("mission")] = r.find_child("MissionReason", true, false).text
-	check("MAP-06", reasons["Shakedown"] == "Needs high Control (TBD)" and reasons["Bribe Guards"] == "Needs Control 10+" and reasons["Tail Agent"] == "Needs Intel 2+", "locked rows show their reasons %s" % [reasons])
+	check("MAP-06", reasons["Shakedown"] == "Needs high Control (TBD)" and reasons["Bribe Guards"] == "Needs Control 10+" and reasons["Tail Agent"] == "Needs Intel 2+" and reasons["Call in Hit"] == "Need intel here" and reasons["Root Out Enemy Holding"] == "Need intel here", "locked rows show their reasons %s" % [reasons])
 
 	# MAP-07: a rival-held district is NOT revealed without intel: no rival note, nothing says who holds it.
 	# (MOCK seed 1: Crimson Hand starts in the Smithy Close.) Revealing it needs a successful Gather Intel (case MAP-16).

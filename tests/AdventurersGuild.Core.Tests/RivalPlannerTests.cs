@@ -334,6 +334,7 @@ public class RivalPlannerTests
         for (int seed = 1; seed <= 10; seed++)
         {
             var g = PlannerFixtures.NewGame(seed);
+            g.World.Player.State!.AddGold(100_000);   // the unattended player must stay standing: an eliminated guild loses its holdings and control
             var run = new PlannerFixtures.Run(g.World);
             run.Days(200);
             string hq = g.World.Player.Headquarters!.DistrictId;
@@ -427,17 +428,19 @@ public class RivalPlannerTests
     }
 
     [Fact]
-    public void AnEliminatedRival_StartsNothing_AndItsControlStaysAsItWas()
+    public void AnEliminatedRival_StartsNothing_AndItsControlIsGone()
     {
+        // Superseded rule: an eliminated guild's territory used to stay as it was; since the owner's win condition (2026-12-30,
+        // docs/features/victory-and-rivals.md) its control is zeroed in every district at once.
         var (w, _, a, _) = PlannerFixtures.Hand();
         foreach (var c in a.Characters.ToList()) a.State!.RemoveCharacter(c.Id);
         Assert.True(a.IsEliminated);
-        w.SetControl("a", "docks", 33);
+        Assert.Equal(0, w.ControlOf("a", "ironhold"));   // zeroed by the elimination
+        w.SetControl("a", "docks", 33);                  // set afterwards by hand: nothing changes it
         var run = new PlannerFixtures.Run(w);
         run.Days(100);
         Assert.Equal(0, run.Planner.StartedBy("a"));
         Assert.Equal(33, w.ControlOf("a", "docks"));
-        Assert.Equal(60, w.ControlOf("a", "ironhold"));
     }
 
     [Fact]
