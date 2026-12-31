@@ -342,10 +342,13 @@ public class RivalPlannerTests
             // A rival knows where another guild's headquarters is only once it has intel 5 there (owner 2026-12-30: rivals should not know the whole map;
             // without intel it can contest the district unknowingly). With intel 5 everywhere, as the rivals used to know the map, it never does.
             foreach (var r in g.World.Rivals) foreach (var d in g.World.Districts) g.World.SetIntel(r.Id, d.Id, 5);
-            var run = new PlannerFixtures.Run(g.World);
-            run.Days(200);
             string hq = g.World.Player.Headquarters!.DistrictId;
-            Assert.DoesNotContain(run.Started, s => s.DistrictId == hq && s.ControlMission);
+            var run = new PlannerFixtures.Run(g.World);
+            int onHq = 0;
+            // While the headquarters stands (a Domination rival may destroy it, which makes the player's district neutral).
+            run.Planner.MissionStarted += s => { if (g.World.Player.Headquarters != null && s.DistrictId == hq && s.ControlMission) onHq++; };
+            run.Days(200);
+            Assert.Equal(0, onHq);
         }
     }
 
