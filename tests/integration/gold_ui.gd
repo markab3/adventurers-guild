@@ -79,6 +79,9 @@ func set_gold(vpc: SubViewport, hires: Node, value: int) -> void:
 	hires.find_child("DebugGoldSet", true, false).emit_signal("pressed")
 	await process_frame
 
+# Owner 2026-12-30: "HQ grants 80 gold/month." Credited at month end before the wages, with a "Headquarters: +80 gold" line on the card.
+const HQ_INCOME := 80
+
 func _initialize() -> void:
 	var vpc := SubViewport.new()
 	vpc.size = Vector2i(390, 844)
@@ -102,6 +105,10 @@ func _initialize() -> void:
 	var cand_rows := rows(hires, "Hire_")
 	var all_enabled := cand_rows.all(func(r): return not r.find_child("HireButton", true, false).disabled)
 	check("GU-02", hires_gold(hires) == 1240 and all_enabled and cand_rows.size() == 4, "Hires header '%s', %d rows, all Hire buttons enabled: %s" % [hires.find_child("Aside", true, false).text, cand_rows.size(), all_enabled])
+
+	# GU-02b: every hire candidate is level 1 and shows the formula wage: 20 gold a month (owner 2026-12-30: 20 plus 5 per level past 1).
+	var wages_ok := cand_rows.all(func(r): return r.find_child("CostLabel", true, false).text.ends_with("\u00b7 20g/month"))
+	check("GU-02", wages_ok, "every candidate costs 20g/month: %s" % [cand_rows.map(func(r): return r.find_child("CostLabel", true, false).text)])
 
 	# GU-03: a real tap on Hire: the candidate leaves the list, joins the roster, gold drops by the fee, the status bar,
 	# both headers and the Guild list agree.
@@ -177,7 +184,8 @@ func _initialize() -> void:
 	check("GU-08", title == "Wages paid for January 1312: %d" % due and card.find_children("Dropped_*", "HBoxContainer", true, false).is_empty(),
 		"title '%s' (wages due %d), no one dropped" % [title, due])
 	var gl := gline.replace("Gold before: ", "").split(", after: ")
-	check("GU-08", num(gl[1]) == after and num(gl[0]) - due == after, "card says '%s'; status bar gold %d (before - wages = %d)" % [gline, after, num(gl[0]) - due])
+	check("GU-08", num(gl[1]) == after and num(gl[0]) + HQ_INCOME - due == after, "card says '%s'; status bar gold %d (before + HQ %d - wages = %d)" % [gline, after, HQ_INCOME, num(gl[0]) + HQ_INCOME - due])
+	check("GU-08", card.find_children("*", "Label", true, false).any(func(l): return l.text == "Headquarters: +80 gold"), "the card has a 'Headquarters: +80 gold' line")
 	check("GU-08", scene.get_node("%WagesLabel").text == "(-%d)" % due and guild_header(guild)[1] == due, "wages unchanged after paying: status %s, Guild header %s" % [scene.get_node("%WagesLabel").text, guild_header(guild)])
 	check("GU-08", card.find_child("DismissButton", true, false) != null, "the card has a Dismiss button; the game still runs (clock speed was set by the test)")
 	await tap_node(vpc, card.find_child("DismissButton", true, false))
@@ -189,7 +197,7 @@ func _initialize() -> void:
 	before_names = rows(guild, "Row_").map(func(r): return r.find_child("NameLabel", true, false).text)
 	var roster_n := before_names.size()
 	await tap_node(vpc, scene.get_node("%HiresTab"))
-	await set_gold(vpc, hires, 150)
+	await set_gold(vpc, hires, 50)   # 50 + 80 (Headquarters) = 130, below the 160 of wages due
 	run_days(scene, 28)   # 1 February -> 1 March
 	await process_frame
 	check("GU-10", scene.DateText == "1 March 1312", "date %s" % scene.DateText)
@@ -221,8 +229,8 @@ func _initialize() -> void:
 	var gline2: String = card.find_child("GoldLine", true, false).text
 	var paid := num(title.split(": ")[1])
 	var gl2 := gline2.replace("Gold before: ", "").split(", after: ")
-	check("GU-10", num(gl2[0]) == 150 and num(gl2[1]) == gold_status(scene) and num(gl2[0]) - paid == num(gl2[1]) and paid <= 150,
-		"card '%s' / '%s'; status gold %d; paid %d <= 150" % [title, gline2, gold_status(scene), paid])
+	check("GU-10", num(gl2[0]) == 50 and num(gl2[1]) == gold_status(scene) and num(gl2[0]) + HQ_INCOME - paid == num(gl2[1]) and paid <= 50 + HQ_INCOME,
+		"card '%s' / '%s'; status gold %d; paid %d <= 130" % [title, gline2, gold_status(scene), paid])
 	check("GU-10", h2[0] == after_names.size() and h2[1] == paid and wages_status(scene) == paid,
 		"Guild header %s, status wages %d, wages paid %d: consistent" % [h2, wages_status(scene), paid])
 	# Dropping continued only while gold < total: the remaining wages are affordable, and putting the last dropped one back would not be.
@@ -231,6 +239,7 @@ func _initialize() -> void:
 	# GU-11: nothing at all: gold 0 drops everyone; the card says so plainly; zero everywhere; the game does not crash.
 	await tap_node(vpc, scene.get_node("%HiresTab"))
 	await set_gold(vpc, hires, 0)
+	scene.get_node("%MapScreen").DebugLoseHeadquarters()   # with the Headquarters income (80) the lowest wage (20) is always affordable
 	run_days(scene, 31)   # 1 March -> 1 April
 	await process_frame
 	for c in mission_cards_now(scene):

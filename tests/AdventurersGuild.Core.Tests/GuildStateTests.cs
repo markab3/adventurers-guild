@@ -9,12 +9,22 @@ public class GuildStateTests
 {
     static readonly AbilityScores Scores = new(10, 10, 10, 10, 10, 10);
 
-    internal static GuildMember Member(string id, int wage, string skill = "Thievery") =>
-        new(id, id.ToUpperInvariant(), "Pickpocket", 7, Scores, wage,
-            CharacterProgression.NewHire(new Dictionary<string, int> { [skill] = 1 }));
+    /// <summary>
+    /// A member whose monthly wage is <paramref name="wage"/>. Wages are computed from the level (WagePolicy: 20 + 5 per level past 1), so the
+    /// level is derived from the wage; a wage the formula cannot produce (below 20, or not a multiple of 5 above it) is a test mistake and throws.
+    /// </summary>
+    internal static GuildMember Member(string id, int wage, string skill = "Thievery")
+    {
+        var policy = WagePolicy.Default;
+        if (wage < policy.BaseWage || (wage - policy.BaseWage) % policy.PerLevel != 0)
+            throw new ArgumentOutOfRangeException(nameof(wage), $"{wage} is not a wage the formula gives (20, 25, 30, ...).");
+        int level = (wage - policy.BaseWage) / policy.PerLevel + 1;
+        return new(id, id.ToUpperInvariant(), "Pickpocket", 7, Scores,
+            new CharacterProgression(level, 0, 0, 0, 0, new Dictionary<string, int> { [skill] = 1 }));
+    }
 
-    static HireCandidate Candidate(int fee, int wage = 50) =>
-        new("Ada Vane", "Burglar", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, wage, fee, "City", 12);
+    static HireCandidate Candidate(int fee) =>
+        new("Ada Vane", "Burglar", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, fee, "City", 12);
 
     [Fact]
     public void Starting_gold_cannot_be_negative()
@@ -26,16 +36,16 @@ public class GuildStateTests
     public void Hire_deducts_the_fee_exactly_once_and_keeps_name_and_portrait()
     {
         var g = new GuildState(500);
-        var res = g.TryHire(Candidate(120, 55), "h1");
+        var res = g.TryHire(Candidate(120), "h1");
         Assert.True(res.Hired);
         Assert.Equal(0, res.Shortfall);
         Assert.Equal(380, g.Gold);
         var m = Assert.Single(g.Roster);
         Assert.Equal("Ada Vane", m.Name);
         Assert.Equal(12, m.PortraitId);
-        Assert.Equal(55, m.MonthlyWage);
+        Assert.Equal(20, m.MonthlyWage);   // a new recruit is level 1
         Assert.Equal(1, m.Agent.SkillLevel("Lockpicking"));
-        Assert.Equal(55, g.TotalMonthlyWages);
+        Assert.Equal(20, g.TotalMonthlyWages);
     }
 
     [Fact]
@@ -62,7 +72,7 @@ public class GuildStateTests
     [Fact]
     public void Hire_with_a_duplicate_id_throws_and_costs_nothing()
     {
-        var g = new GuildState(500, new[] { Member("a", 10) });
+        var g = new GuildState(500, new[] { Member("a", 20) });
         Assert.Throws<ArgumentException>(() => g.TryHire(Candidate(50), "a"));
         Assert.Equal(500, g.Gold);
     }
@@ -90,17 +100,17 @@ public class GuildStateTests
     [Fact]
     public void RemoveCharacter_removes_by_id_and_reports_unknown_ids()
     {
-        var g = new GuildState(0, new[] { Member("a", 10), Member("b", 20) });
+        var g = new GuildState(0, new[] { Member("a", 20), Member("b", 25) });
         Assert.True(g.RemoveCharacter("a"));
         Assert.False(g.RemoveCharacter("a"));
         Assert.Equal(new[] { "b" }, g.Roster.Select(m => m.Id));
-        Assert.Equal(20, g.TotalMonthlyWages);
+        Assert.Equal(25, g.TotalMonthlyWages);
     }
 
     [Fact]
     public void Mission_rewards_are_credited_to_the_guild_state()
     {
-        var g = new GuildState(100, new[] { Member("a", 10) });
+        var g = new GuildState(100, new[] { Member("a", 20) });
         var runner = new MissionRunner(MissionCatalogue.Default.Settings, new ScriptedRoll(0.0), g);
         var mission = MissionCatalogue.Default.Get("pickpocket");   // MOCK: 10 days, 40 gold
         Assert.True(runner.Start(mission, new[] { g.Roster[0].Agent }, new MissionDistrict("market_square", "Market"), new GameDate(0)).Started);

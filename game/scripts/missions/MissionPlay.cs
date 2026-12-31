@@ -113,7 +113,7 @@ public static class MissionPlay
         // The rivals pay wages and hire at month end, right after the player (owner 2026-12-30: "Rivals get wages and infamy"); their own random stream.
         var rivalMonth = new RivalMonthEnd(_world, MockData.NewGameContent.Rivals, MockData.HirePool, DistrictRewardTable.Default,
             new Random(_world.Seed ^ RivalMonthSeedMask), _rivalPlanner);
-        _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner, _world, DistrictRewardTable.Default, DistrictIncomeTable.Default, rivalMonth);
+        _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner, _world, DistrictRewardTable.Default, DistrictIncomeTable.Default, rivalMonth, HoldingIncomeTable.Default);
         _monthEnd.MonthPaid += r =>
         {
             MockData.RegenerateHires(r);   // the hire list changes every month: 3 base candidates plus the Slums' extras

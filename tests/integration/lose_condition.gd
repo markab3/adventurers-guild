@@ -111,6 +111,8 @@ func _initialize() -> void:
 	await frames()
 	hires.find_child("DebugGoldInput", true, false).text = "0"
 	await press(hires.find_child("DebugGoldSet", true, false))
+	# The Headquarters grants 80 gold a month (owner 2026-12-30), enough to pay a lone character, so the pay drop needs the Headquarters gone.
+	scene.get_node("%MapScreen").DebugLoseHeadquarters()
 	run_days(scene, 31)   # 1 January -> 1 February
 	await frames()
 	check("LC-03", scene.DateText == "1 February 1312" and scene.GameOver and gold_status(scene) == income_on_card(scene), "date '%s', game over, gold %d" % [scene.DateText, gold_status(scene)])

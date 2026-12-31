@@ -47,7 +47,7 @@ var content = new NewGameContent(
         Roles: new[] { "Pickpocket", "Burglar", "Strong-arm", "Lookout", "Fence" },
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17, SkillCountMin: 1, SkillCountMax: 3, SkillLevelMin: 1, SkillLevelMax: 3,
-        WageMin: 35, WageMax: 80, FeeMin: 60, FeeMax: 130, PortraitCount: 54) { Catalogue = SkillCatalogue.Default },
+        FeeMin: 60, FeeMax: 130, PortraitCount: 54) { Catalogue = SkillCatalogue.Default },
     StartingControl: 60, ExtraHireCount: 0, ExtraHireSource: "Slums", BaseHireSource: "City")
 {
     Rivals = (rivalJson != null ? RivalSettings.FromJson(rivalJson) : RivalSettings.Default) with { Assignment = randomGoals ? RivalGoalAssignment.Random : (rivalJson != null ? RivalSettings.FromJson(rivalJson).Assignment : RivalSettings.Default.Assignment) },

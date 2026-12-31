@@ -1,0 +1,5 @@
+{
+  "note": "Monthly wage of a character: baseWage + perLevel x (level - 1), computed from the character's current level, no cap (owner 2026-12-30: \"Characters cost 20 gold/month plus 5 / month per level past 1.\"). docs/features/guild-finances.md.",
+  "baseWage": 20,
+  "perLevel": 5
+}

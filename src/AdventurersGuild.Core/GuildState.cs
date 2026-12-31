@@ -5,21 +5,19 @@ using System.Linq;
 namespace AdventurersGuild.Core;
 
 /// <summary>
-/// A character on the guild's roster: identity, ability scores, monthly wage and the <see cref="MissionAgent"/>
-/// that carries status and progression. Wage and ability scores come from the hire (MOCK values for now).
+/// A character on the guild's roster: identity, ability scores and the <see cref="MissionAgent"/> that carries status and
+/// progression. The monthly wage is not stored: it is computed from the current level (<see cref="WagePolicy"/>).
 /// </summary>
 public sealed class GuildMember
 {
-    public GuildMember(string id, string name, string role, int portraitId, AbilityScores scores, int monthlyWage, CharacterProgression progress,
+    public GuildMember(string id, string name, string role, int portraitId, AbilityScores scores, CharacterProgression progress,
         string? locationDistrictId = null)
     {
-        if (monthlyWage < 0) throw new ArgumentOutOfRangeException(nameof(monthlyWage));
         Id = id ?? throw new ArgumentNullException(nameof(id));
         Name = name ?? throw new ArgumentNullException(nameof(name));
         Role = role ?? throw new ArgumentNullException(nameof(role));
         PortraitId = portraitId;
         Scores = scores ?? throw new ArgumentNullException(nameof(scores));
-        MonthlyWage = monthlyWage;
         Agent = new MissionAgent(id, name, progress) { LocationDistrictId = locationDistrictId };
     }
 
@@ -36,8 +34,11 @@ public sealed class GuildMember
     /// <summary>Portrait id, kept from the hire candidate.</summary>
     public int PortraitId { get; }
     public AbilityScores Scores { get; }
-    /// <summary>What the character demands at each month end.</summary>
-    public int MonthlyWage { get; }
+    /// <summary>
+    /// What the character demands at each month end: <see cref="WagePolicy.Default"/> at the character's CURRENT level (owner 2026-12-30:
+    /// 20 gold plus 5 per level past 1). Computed on every read, so a level-up raises it from the next month end.
+    /// </summary>
+    public int MonthlyWage => WagePolicy.Default.For(Agent.Progress.Level);
     /// <summary>Status and progression as the mission logic sees them.</summary>
     public MissionAgent Agent { get; }
     public CharacterStatus Status => Agent.Status;
@@ -168,7 +169,7 @@ public sealed class GuildState
 
         Gold -= candidate.Fee;
         var member = new GuildMember(id, candidate.Name, candidate.Role, candidate.PortraitId, candidate.Scores,
-            candidate.Wage, CharacterProgression.NewHire(candidate.Skills), HomeDistrictId);   // hires start in the Headquarters district
+            CharacterProgression.NewHire(candidate.Skills), HomeDistrictId);   // hires start in the Headquarters district
         _roster.Add(member);
         Changed?.Invoke();
         return new HireResult(HireOutcome.Hired, 0, member);

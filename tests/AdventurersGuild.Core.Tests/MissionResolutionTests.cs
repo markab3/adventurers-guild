@@ -15,7 +15,7 @@ static class ResolutionFixtures
         new(id, id.ToUpperInvariant(), CharacterProgression.NewHire(skills.Select(s => new KeyValuePair<string, int>(s.skill, s.level))));
 
     public static GuildMember Member(string id, params (string skill, int level)[] skills) =>
-        new(id, id.ToUpperInvariant(), "Thief", 7, Scores, 10,
+        new(id, id.ToUpperInvariant(), "Thief", 7, Scores,
             CharacterProgression.NewHire(skills.Select(s => new KeyValuePair<string, int>(s.skill, s.level))));
 
     public static readonly MissionDistrict Any = new("d", "T");

@@ -320,6 +320,23 @@ public partial class MapScreen : Control
         if (_shownId == districtId) OnDistrictSelected(districtId);
     }
 
+    /// <summary>
+    /// DEBUG-ONLY (REMOVE): the player loses the Headquarters but stays standing (a Safehouse is added in its district first), so the
+    /// Headquarters income (80 gold a month, docs/features/guild-assets.md) stops and a month end can drop the whole roster for pay.
+    /// Does nothing without a Headquarters.
+    /// </summary>
+    public void DebugLoseHeadquarters()
+    {
+        var world = MissionPlay.World;
+        var hq = world.Player.Headquarters;
+        if (hq == null) return;
+        if (!world.Player.HasHolding(Holding.SafehouseKind, hq.DistrictId))
+            world.AddHolding(world.Player.Id, new Holding(Holding.IdFor(world.Player.Id, Holding.SafehouseKind, hq.DistrictId), Holding.SafehouseKind, Holding.SafehouseKind, hq.DistrictId));
+        world.DestroyHolding(world.Player.Id, hq.Id);
+        if (_view.Map != null) _view.UpdateDisplay(BuildDisplay(_view.Map));
+        MissionPlay.NotifyChanged();
+    }
+
     /// <summary>DEBUG-ONLY (REMOVE): sets the success chance (0 or 100, or any 0 to 100) of the next mission to resolve; a negative value clears it.</summary>
     public void DebugForceChance(int chance)
     {

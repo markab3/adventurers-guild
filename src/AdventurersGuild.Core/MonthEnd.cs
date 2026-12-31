@@ -28,7 +28,7 @@ public sealed record MonthEndResult(
 /// Month end (owner statement 2026-12-29, docs/features/guild-finances.md). A month ends when the game date moves from the
 /// last day of a calendar month to the first day of the next (chosen, owner may change). <see cref="OnDayAdvanced"/> detects
 /// that, once per month and in order even if several days arrive at once, and runs <see cref="PayMonth"/>.
-/// <para>PayMonth: first the district rewards (Slums recruits) and the district income (<see cref="DistrictIncomeTable"/>: Docks 30, Market 25 ...) are credited to the player, and the income to every rival, then
+/// <para>PayMonth: first the district rewards (Slums recruits), the district income (<see cref="DistrictIncomeTable"/>: Docks 30, Market 25 ...) and the holding income (<see cref="HoldingIncomeTable"/>: Headquarters 80) are credited to the player, and the income to every rival, then
 /// total = sum of wages. While gold &lt; total and the roster is not empty, one character is picked uniformly
 /// at random with the injected <see cref="Random"/> (<c>Next(rosterCount)</c> over the roster order), removed (also from an
 /// active mission through the runner), and the total is recomputed. Then the remaining total is deducted.
@@ -42,15 +42,19 @@ public sealed class MonthEnd
     readonly WorldState? _world;
     readonly DistrictRewardTable? _rewards;
     readonly DistrictIncomeTable? _income;
+    readonly HoldingIncomeTable? _holdingIncome;
     readonly RivalMonthEnd? _rivals;
     GameDate _previous;
 
     /// <param name="world">With <paramref name="rewards"/>, the world whose player control decides the district rewards. Both null: no rewards (wages only).</param>
     /// <param name="rivals">The rivals' wages and hiring (<see cref="RivalMonthEnd"/>), run right after the player's pay of each month. Null: rivals pay nothing (tests of the player's month end).</param>
+    /// <param name="holdingIncome">With <paramref name="world"/>, the holding income table (owner 2026-12-30: the Headquarters grants 80 gold a month): every guild that owns a paying holding is credited with it, in addition to its district income; the player's lines join the month-end card ("Headquarters: +80 gold"). Null: no holding income.</param>
     /// <param name="income">With <paramref name="world"/>, the district income table: every guild's held districts pay gold at month end (the player's appear on the month-end card, the rivals' are never reported). Null: no income.</param>
     public MonthEnd(GuildState guild, Random rng, GameDate start, MissionRunner? runner = null,
-        WorldState? world = null, DistrictRewardTable? rewards = null, DistrictIncomeTable? income = null, RivalMonthEnd? rivals = null)
+        WorldState? world = null, DistrictRewardTable? rewards = null, DistrictIncomeTable? income = null, RivalMonthEnd? rivals = null,
+        HoldingIncomeTable? holdingIncome = null)
     {
+        _holdingIncome = holdingIncome;
         _rivals = rivals;
         _income = income;
         _guild = guild ?? throw new ArgumentNullException(nameof(guild));
@@ -103,6 +107,16 @@ public sealed class MonthEnd
             foreach (var rival in _world.Rivals)
             {
                 int gold = _income.EarnedBy(_world, rival.Id).Sum(i => i.Gold);
+                if (gold > 0 && rival.State != null) rival.State.AddGold(gold);
+            }
+        }
+        if (_world != null && _holdingIncome != null)
+        {
+            // Holding income (Headquarters 80): paid with the district income, before wages, to every guild that owns the holding. A destroyed holding is gone from its guild.
+            earned.AddRange(_holdingIncome.EarnedBy(_world.Player).Select(i => new DistrictReward(i.HoldingId, i.Label, i.Gold, 0)));
+            foreach (var rival in _world.Rivals)
+            {
+                int gold = _holdingIncome.EarnedBy(rival).Sum(i => i.Gold);
                 if (gold > 0 && rival.State != null) rival.State.AddGold(gold);
             }
         }

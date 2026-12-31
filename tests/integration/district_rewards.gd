@@ -8,6 +8,9 @@
 # Time is advanced with Main.AdvanceClock (1 January 1312 to 1 February 1312 is 31 game days). Wages and gold are MOCK.
 extends SceneTree
 
+# Owner 2026-12-30: "HQ grants 80 gold/month." Credited at month end with the district income, before the wages.
+const HQ_INCOME := 80
+
 var failures := 0
 
 func check(id: String, ok: bool, detail: String) -> void:
@@ -65,7 +68,7 @@ func _initialize() -> void:
 	check("DR-02", cards.size() == 1, "one month-end card on 1 February")
 	var texts: Array = card_texts(cards[0]) if cards.size() == 1 else []
 	check("DR-03", texts.has("Slums: 2 extra recruits available") and not texts.any(func(t): return t.begins_with("Docks")), "Slums seed card lines: %s" % [texts])
-	check("DR-04", num(scene.get_node("%GoldLabel").text.trim_prefix("GOLD ")) == gold0 - wages, "gold %d after wages %d (no Docks gold in the Slums)" % [gold0, wages])
+	check("DR-04", num(scene.get_node("%GoldLabel").text.trim_prefix("GOLD ")) == gold0 + HQ_INCOME - wages, "gold %d + HQ %d - wages %d = %s (no Docks gold in the Slums)" % [gold0, HQ_INCOME, wages, scene.get_node("%GoldLabel").text])
 	var rows: Array = await hire_rows(scene)
 	var t := tags(rows)
 	check("DR-05", rows.size() == 5 and t.count("SLUMS") == 2 and t.count("CITY") == 3, "Hires after the month end: %d rows, tags %s" % [rows.size(), t])
@@ -79,7 +82,7 @@ func _initialize() -> void:
 	cards = month_cards(scene)
 	texts = card_texts(cards[0]) if cards.size() == 1 else []
 	check("DR-06", texts.has("Docks: +30 gold") and not texts.any(func(t): return t.begins_with("Slums")), "Docks seed card lines: %s" % [texts])
-	check("DR-06", num(scene.get_node("%GoldLabel").text.trim_prefix("GOLD ")) == gold0 + 30 - wages, "gold %d + 30 - wages %d = %s" % [gold0, wages, scene.get_node("%GoldLabel").text])
+	check("DR-06", num(scene.get_node("%GoldLabel").text.trim_prefix("GOLD ")) == gold0 + 30 + HQ_INCOME - wages, "gold %d + 30 + HQ %d - wages %d = %s" % [gold0, HQ_INCOME, wages, scene.get_node("%GoldLabel").text])
 	var rows2: Array = await hire_rows(scene)
 	check("DR-06", rows2.size() == 3, "Hires after the month end: %d rows (no Slums)" % rows2.size())
 

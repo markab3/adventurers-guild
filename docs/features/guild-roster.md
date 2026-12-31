@@ -57,4 +57,4 @@ Not decided by the owner; do not invent answers:
 - Number of characters (cap, starting roster)
 - How characters are recruited (recruitment opportunities come from slum sections; mechanism TBD)
 - Character removal, death or other departure (dropping at month end for lack of pay is owner-stated; anything else is TBD)
-- Real hire fee and wage values, starting gold (MOCK), see [guild-finances.md](guild-finances.md)
+- Real hire fee values and starting gold (MOCK); wages are the owner formula since 2026-12-30 (20 + 5 per level past 1), see [guild-finances.md](guild-finances.md)

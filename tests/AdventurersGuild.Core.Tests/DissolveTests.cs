@@ -10,8 +10,8 @@ public class DissolveTests
 {
     static readonly AbilityScores Scores = new(10, 10, 10, 10, 10, 10);
 
-    static HireCandidate Candidate(int fee = 10, int wage = 50) =>
-        new("Ada Vane", "Burglar", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, wage, fee, "City", 12);
+    static HireCandidate Candidate(int fee = 10) =>
+        new("Ada Vane", "Burglar", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, fee, "City", 12);
 
     [Fact]
     public void Dissolved_after_the_last_character_is_dropped_at_month_end()
@@ -37,8 +37,8 @@ public class DissolveTests
     [Fact]
     public void Wounded_and_imprisoned_characters_still_count()
     {
-        var a = GuildStateTests.Member("a", 5);
-        var b = GuildStateTests.Member("b", 5);
+        var a = GuildStateTests.Member("a", 20);
+        var b = GuildStateTests.Member("b", 20);
         a.Agent.Status = CharacterStatus.Wounded(new GameDate(10));
         b.Agent.Status = CharacterStatus.Imprisoned(new GameDate(10));
         var g = new GuildState(100, new[] { a, b });

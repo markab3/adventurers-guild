@@ -15,7 +15,6 @@ public class GeneratedSkillsTests
         StatMin: statMin, StatMax: statMax,
         SkillCountMin: 1, SkillCountMax: 3,
         SkillLevelMin: 1, SkillLevelMax: 3,
-        WageMin: 10, WageMax: 20,
         FeeMin: 30, FeeMax: 40,
         PortraitCount: 54) { Catalogue = SkillCatalogue.Default };
 

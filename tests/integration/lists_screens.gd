@@ -81,7 +81,7 @@ func _initialize() -> void:
 	var uniq := {}
 	for p in roster_ids: uniq[p] = true
 	check("LS-09", uniq.size() == roster_ids.size(), "%d roster portraits all different" % roster_ids.size())
-	check("LS-02", mira.find_child("WageLabel", true, false).text == "60g/mo", "wage '%s' (MOCK)" % mira.find_child("WageLabel", true, false).text)
+	check("LS-02", mira.find_child("WageLabel", true, false).text == "30g/mo", "wage '%s' (MOCK)" % mira.find_child("WageLabel", true, false).text)
 	var rs: String = mira.find_child("RoleStatusLabel", true, false).text
 	check("LS-02", rs.begins_with("Pickpocket") and rs.ends_with("Idle"), "role and status '%s'" % rs)
 	var order := []

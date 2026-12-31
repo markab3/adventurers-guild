@@ -101,7 +101,7 @@ public sealed class NewGameGenerator
             var c = batch[i];
             usedPortraits.Add(c.PortraitId);
             usedNames.Add(c.Name);
-            members.Add(new GuildMember($"{guildId}_{i + 1}", c.Name, c.Role, c.PortraitId, c.Scores, c.Wage,
+            members.Add(new GuildMember($"{guildId}_{i + 1}", c.Name, c.Role, c.PortraitId, c.Scores,
                 CharacterProgression.NewHire(c.Skills)));
         }
         return members;
