@@ -67,6 +67,20 @@ public partial class RivalDebugPanel : VBoxContainer
         ff.AddChild(go);
         AddChild(ff);
 
+        // Win and lose conditions (card "Victory and holdings-loss popovers, target picker, rival debug"): eliminate a chosen rival, force a win
+        // (every rival falls at once), force the player's no-holdings loss. DEBUG-ONLY (REMOVE).
+        _picker = new OptionButton { Name = "DebugRivalPicker", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        AddChild(_picker);
+        var elim = new Button { Name = "DebugEliminateRival", Text = "Eliminate the chosen rival", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        elim.Pressed += () => DebugEliminate(SelectedRivalId());
+        AddChild(elim);
+        var win = new Button { Name = "DebugForceWin", Text = "Force a win (every rival falls)", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        win.Pressed += DebugForceWin;
+        AddChild(win);
+        var lose = new Button { Name = "DebugForceNoHoldings", Text = "Force the no-holdings loss", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        lose.Pressed += DebugForceNoHoldings;
+        AddChild(lose);
+
         var take = new Button { Name = "DebugRivalTakes", Text = "A rival takes the selected district", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
         take.Pressed += () => DebugRivalTakes(_selected());
         AddChild(take);
@@ -181,6 +195,116 @@ public partial class RivalDebugPanel : VBoxContainer
         Refresh();
     }
 
+    // ---- win and lose conditions ----
+
+    OptionButton _picker = null!;
+
+    string? SelectedRivalId() =>
+        _picker.Selected >= 0 && _picker.Selected < _picker.ItemCount ? _picker.GetItemMetadata(_picker.Selected).AsString() : null;
+
+    /// <summary>Selects a rival in the picker by guild id (for tests).</summary>
+    public void SelectRival(string guildId)
+    {
+        for (int i = 0; i < _picker.ItemCount; i++)
+            if (_picker.GetItemMetadata(i).AsString() == guildId) { _picker.Select(i); return; }
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): eliminates a rival at once (its characters disbanded, holdings removed, control zeroed); when it was the last one standing the game is won.</summary>
+    public void DebugEliminate(string? guildId)
+    {
+        var world = MissionPlay.World;
+        var guild = world.FindGuild(guildId);
+        if (guild == null || guild.IsPlayer || !guild.IsStanding) return;
+        world.Eliminate(guild, EliminationCause.NoHoldings);
+        MissionPlay.NotifyChanged();
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): every rival still standing falls in the same instant, so the player wins (the victory popover).</summary>
+    public void DebugForceWin()
+    {
+        var world = MissionPlay.World;
+        using (world.BeginSettle())
+            foreach (var r in world.Rivals.Where(r => r.IsStanding).ToList())
+                world.Eliminate(r, EliminationCause.NoHoldings);
+        MissionPlay.NotifyChanged();
+    }
+
+    /// <summary>DEBUG-ONLY (REMOVE): the player's guild loses its holdings and is eliminated (the no-holdings popover).</summary>
+    public void DebugForceNoHoldings()
+    {
+        var world = MissionPlay.World;
+        if (!world.Player.IsStanding) return;
+        world.Eliminate(world.Player, EliminationCause.NoHoldings);
+        MissionPlay.NotifyChanged();
+    }
+
+    // ---- DEBUG hooks the headless integration scripts drive (tests/integration/victory_and_targets.gd); no button, same removal as the panel ----
+
+    /// <summary>The guild ids of the rivals, in guild list order.</summary>
+    public string[] DebugRivalIds() => MissionPlay.World.Rivals.Select(r => r.Id).ToArray();
+
+    /// <summary>The district of a guild's Headquarters ("" when it has none).</summary>
+    public string DebugHeadquartersOf(string guildId) => MissionPlay.World.FindGuild(guildId)?.Headquarters?.DistrictId ?? "";
+
+    /// <summary>Sets the player's intel in a district to a level 0 to 5 (the map and action pane follow).</summary>
+    public void DebugSetPlayerIntel(string districtId, int level)
+    {
+        var world = MissionPlay.World;
+        if (world.Map.Find(districtId) == null) return;
+        world.SetIntel(world.Player.Id, districtId, Math.Clamp(level, 0, world.Settings.IntelMax));
+        MissionPlay.NotifyChanged();
+    }
+
+    /// <summary>Gives every character of a guild a skill at level 1 or better (a random New Game roster may lack the skill a mission needs).</summary>
+    public void DebugGrantSkill(string guildId, string skill, int level = 2)
+    {
+        var guild = MissionPlay.World.FindGuild(guildId);
+        if (guild == null) return;
+        foreach (var c in guild.Characters)
+        {
+            var p = c.Agent.Progress;
+            var skills = p.SkillLevels.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+            if (!skills.TryGetValue(skill, out int have) || have < level) skills[skill] = level;
+            c.Agent.Progress = new CharacterProgression(p.Level, p.MissionsAttempted, p.MissionsSucceeded, p.SuccessesSinceLevelUp, p.PendingLevelUps, skills);
+        }
+        MissionPlay.NotifyChanged();
+    }
+
+    /// <summary>Adds a holding of a kind to a rival in a district (so a district has two targets).</summary>
+    public void DebugAddRivalHolding(string guildId, string kind, string districtId)
+    {
+        var world = MissionPlay.World;
+        var guild = world.FindGuild(guildId);
+        if (guild == null || world.Map.Find(districtId) == null || guild.HasHolding(kind, districtId)) return;
+        world.AddHolding(guildId, new Holding(Holding.IdFor(guildId, kind, districtId), kind, kind, districtId));
+        MissionPlay.NotifyChanged();
+    }
+
+    /// <summary>
+    /// Makes a rival run a target mission now (it gets intel 5 in the district and the skill the mission needs, an idle team, and a forced 100 chance): Root Out
+    /// Enemy Holding against a holding of <paramref name="victimId"/> (the first of kind <paramref name="holdingKind"/> in the district, or any when ""), or Call in Hit
+    /// against its first character located there. Returns whether the mission started. Turn the rivals off first so they do not use the characters.
+    /// </summary>
+    public bool DebugRivalAttacks(string attackerId, string missionId, string victimId, string districtId, string holdingKind = "")
+    {
+        var world = MissionPlay.World;
+        var runner = MissionPlay.Planner?.RunnerOf(attackerId);
+        var attacker = world.FindGuild(attackerId);
+        var def = MissionPlay.Catalogue.Find(missionId);
+        var district = world.Map.Find(districtId);
+        if (runner == null || attacker == null || def == null || district == null) return false;
+        world.SetIntel(attackerId, districtId, world.Settings.IntelMax);
+        foreach (var req in def.Requirements) DebugGrantSkill(attackerId, req.Skill, req.MinLevel);
+        var target = MissionTargets.Valid(world, attackerId, def, districtId).FirstOrDefault(t => t.GuildId == victimId
+            && (holdingKind == "" || def.NeedsTarget != MissionDef.TargetHolding || world.FindGuild(victimId)!.Holdings.Any(h => h.Id == t.HoldingId && h.Kind == holdingKind)));
+        if (target == null) return false;
+        var team = attacker.Characters.Where(c => c.Agent.Status.IsAvailable).Take(Math.Max(def.TeamMin, 1)).Select(c => c.Agent).ToList();
+        runner.DebugForcedChance = 100;
+        var result = runner.Start(def, team, new MissionDistrict(districtId, district.DistrictType), MissionPlay.Today, target);
+        MissionPlay.NotifyChanged();
+        return result.Started;
+    }
+
     // ---- a rival takes a district ----
 
     /// <summary>
@@ -217,7 +341,7 @@ public partial class RivalDebugPanel : VBoxContainer
 
     // ---- the list ----
 
-    /// <summary>The text of one rival's block: goal, gold, characters, districts held, current missions. DEBUG-ONLY: shows the hidden goal.</summary>
+    /// <summary>The text of one rival's block: goal, gold, infamy (rivals have it like the player, owner 2026-12-30; no other effect yet), characters, districts held, current missions. DEBUG-ONLY: shows the hidden goal.</summary>
     public static string DescribeRival(WorldState world, GuildRecord rival)
     {
         var held = world.Districts.Where(d => world.HolderOf(d.Id)?.Id == rival.Id).Select(d => d.Name).ToList();
@@ -225,9 +349,13 @@ public partial class RivalDebugPanel : VBoxContainer
         var missions = MissionPlay.Planner?.RunnerOf(rival.Id)?.Active
             .Select(m => $"{m.Mission.Name} in {world.Map.Find(m.District.Id)?.Name ?? m.District.Id}, {m.Team.Count} char, until {m.FinishDate}").ToList()
             ?? new List<string>();
-        string eliminated = rival.IsEliminated ? "  ELIMINATED" : "";
-        return $"{rival.Name}: goal {rival.Goal}, gold {rival.Gold:N0}{eliminated}\n"
+        string eliminated = rival.Elimination is { } why ? $"  ELIMINATED ({why})" : rival.IsEliminated ? "  ELIMINATED" : "";
+        var holdings = rival.Holdings.Select(h => $"{h.Kind} in {world.Map.Find(h.DistrictId)?.Name ?? h.DistrictId}").ToList();
+        int intel = world.Districts.Count(d => world.IntelOf(rival.Id, d.Id) > 0);
+        return $"{rival.Name}: goal {rival.Goal}, gold {rival.Gold:N0}, infamy {rival.Infamy}{eliminated}\n"
             + $"  characters ({chars.Count}): {(chars.Count == 0 ? "none" : string.Join(", ", chars))}\n"
+            + $"  holdings ({holdings.Count}): {(holdings.Count == 0 ? "none" : string.Join(", ", holdings))}\n"
+            + $"  intel in {intel} districts\n"
             + $"  districts held ({held.Count}): {(held.Count == 0 ? "none" : string.Join(", ", held))}\n"
             + $"  missions ({missions.Count}): {(missions.Count == 0 ? "none" : string.Join("; ", missions))}";
     }
@@ -251,6 +379,17 @@ public partial class RivalDebugPanel : VBoxContainer
             }).ToList();
         }
         for (int i = 0; i < rivals.Count; i++) existing[i].Text = DescribeRival(world, rivals[i]);
+        // The picker of the elimination button follows the rival set (the choice is kept by guild id).
+        string? keep = SelectedRivalId();
+        bool same = _picker.ItemCount == rivals.Count;
+        for (int i = 0; same && i < rivals.Count; i++) same = _picker.GetItemMetadata(i).AsString() == rivals[i].Id;
+        if (!same)
+        {
+            _picker.Clear();
+            foreach (var r in rivals) { _picker.AddItem(r.Name); _picker.SetItemMetadata(_picker.ItemCount - 1, r.Id); }
+            if (keep != null) SelectRival(keep);
+            else if (_picker.ItemCount > 0) _picker.Select(0);
+        }
     }
 }
 // ---- END DEBUG-ONLY ----

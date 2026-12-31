@@ -42,13 +42,16 @@ public sealed class MonthEnd
     readonly WorldState? _world;
     readonly DistrictRewardTable? _rewards;
     readonly DistrictIncomeTable? _income;
+    readonly RivalMonthEnd? _rivals;
     GameDate _previous;
 
     /// <param name="world">With <paramref name="rewards"/>, the world whose player control decides the district rewards. Both null: no rewards (wages only).</param>
+    /// <param name="rivals">The rivals' wages and hiring (<see cref="RivalMonthEnd"/>), run right after the player's pay of each month. Null: rivals pay nothing (tests of the player's month end).</param>
     /// <param name="income">With <paramref name="world"/>, the district income table: every guild's held districts pay gold at month end (the player's appear on the month-end card, the rivals' are never reported). Null: no income.</param>
     public MonthEnd(GuildState guild, Random rng, GameDate start, MissionRunner? runner = null,
-        WorldState? world = null, DistrictRewardTable? rewards = null, DistrictIncomeTable? income = null)
+        WorldState? world = null, DistrictRewardTable? rewards = null, DistrictIncomeTable? income = null, RivalMonthEnd? rivals = null)
     {
+        _rivals = rivals;
         _income = income;
         _guild = guild ?? throw new ArgumentNullException(nameof(guild));
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
@@ -116,10 +119,13 @@ public sealed class MonthEnd
         }
         int paid = _guild.TotalMonthlyWages;
         _guild.Pay(paid);
-        return new MonthEndResult(month, year, due, dropped, paid, goldBefore, _guild.Gold)
+        var result = new MonthEndResult(month, year, due, dropped, paid, goldBefore, _guild.Gold)
         {
             RosterEmpty = _guild.Roster.Count == 0,
             Rewards = earned,
         };
+        // The rivals pay their wages and hire after the player (owner 2026-12-30), from their own random stream.
+        if (_world?.IsOver != true) _rivals?.Pay(month, year);
+        return result;
     }
 }

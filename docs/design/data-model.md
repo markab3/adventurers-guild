@@ -297,6 +297,21 @@ Owner statements (verbatim in [intel-levels.md](../features/intel-levels.md)): t
 | `MissionDef` targets | **As built:** `needsTarget` `"Holding"` or `"Character"`; `MissionTarget(GuildId, HoldingId?, CharacterId?)`. Root Out Enemy Holding names one holding; Call in Hit names one character located in the district; both need the acting guild's intel 5 in the district ([missions.md](../features/missions.md)). Supersedes the earlier "names one guild" and "intel 1" lines above |
 | Planner knowledge | `RivalPlanner` reads holdings and characters of other guilds only in districts where that guild's intel is 5 |
 
+#### Built 2026-12-30 (card 3 of 4): rival wages, infamy, hiring, knowledge, goals and the Domination strategy (Core; chosen, owner may change)
+
+Owner statements (verbatim in [rival-ai.md](../features/rival-ai.md), [victory-and-rivals.md](../features/victory-and-rivals.md), [guild-finances.md](../features/guild-finances.md) and [infamy.md](../features/infamy.md)): "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out". The field names below replace the planned ones above where they differ.
+
+| Entity / field | Meaning |
+|---|---|
+| `RivalSettings` (`Data/rival_settings.json`, embedded; `NewGameContent.Rivals`) | `Assignment` (`rivalGoalAssignment`: `AllDomination` default or `Random`), `RivalsHire` (`rivalsHire`, default true), `MaxHiresPerMonth` 2, `MaxRoster` 8, `HireReserveMonths` 3, `StartingGold` (`rivalStartingGold`, MOCK 10000; null = the player's starting gold). The planned "setting `rivalGoalAssignment`" and "setting `rivalsHire`" rows above are these |
+| `GuildRecord.Goal` | As built: every rival gets `Domination` at New Game under `AllDomination`; `Random` draws uniformly as before (drawn last, so characters, territories and hires of a seed do not depend on the setting). Still never shown to the player |
+| `GuildRecord.Infamy` (reads `GuildState.Infamy`) | Every guild's infamy, 0 to 10; `MissionRunner` adds 1 to the guild it runs for on a failure that is not Clean Getaway. No other effect; the DEBUG panel shows a rival's. The planned `GuildRecord.Infamy` field is this accessor; the value is stored in the guild's `GuildState` |
+| Rival intel and snapshots | As built by the intel levels card: `WorldState.IntelOf/RaiseIntel/SetIntel/SnapshotOf(guildId, districtId)`, `VisibleDistrictInfo(world, guildId, district)` (the player's call is the same function with the player's id), refreshed daily by `RefreshSnapshots`. The planned `GuildRecord.Intel` and `GuildRecord.Snapshots` fields are these world-held maps |
+| `RivalMonthEnd(world, settings, pool, rewards, rng, planner?)` | `Pay(month, year)`: for each standing rival in guild order, wages by the player's rule from its own `Random`, then hiring; `Hire(guild, month, year)` (public so the simulation can hire for a bot-played player); `CandidatesFor(guild, month, year)` (3 base, +2 when the rival holds the Slums); `PlanSkills` (the four skills the Domination plan uses); event `Paid(RivalMonthResult)`; it drains the planner's queued plans first and does nothing while `RivalPlanner.Enabled` is false. `MonthEnd` takes it as an optional last constructor argument and runs it after the player's pay |
+| `RivalPlanner` | `RivalStrategy` is `Income` or `Domination`; `StrategyFor(goal)` is Domination only for goal Domination. `RivalMissionStarted.Target` (a `MissionTarget`) for Root Out and Call in Hit. Reads only the acting guild's own intel, view and notices. Constants `HoldMargin` 20 and `PoorMonths` 2 (MOCK). Constructor flag `controlPlayer` and `PlayerStrategy` are SIMULATION ONLY (the game never sets them) |
+| `RivalSimulation.Run(content, options, catalogue?, setup?)` | A whole headless game: `RivalSimOptions(Seed, Enemies, Days, PlayerGold 10000, PlayerBot, StartingRecruits, MapId)`; returns `RivalSimResult` (outcome, end day, winner, `GuildSimStats` per guild: days alive, holdings destroyed, characters killed, missions by kind, intel reached, hires, wage drops, 90-day samples; `WorldHash`, refused starts) |
+| `mock_missions.json` | `gather_intel` `durationDays` 15 to 10 (MOCK, tuned 2026-12-30) |
+
 ## Persistence and Save Format
 
 TBD

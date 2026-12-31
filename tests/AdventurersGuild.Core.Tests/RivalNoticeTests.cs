@@ -355,6 +355,8 @@ public class LossNoticeTests
         var lost = Assert.Single(w.Events.Entries, e => e.Kind == EventKind.HoldingLost);
         Assert.Equal($"The Alpha destroyed your Storehouse in {w.Map.Find(Arena.PlayerDistrict)!.Name}.", lost.Text);
         Assert.Equal(Arena.PlayerDistrict, lost.DistrictId);
+        // The stone loss card's sentence (card "Victory and holdings-loss popovers"; chosen, owner may change).
+        Assert.Equal($"Your Storehouse in {w.Map.Find(Arena.PlayerDistrict)!.Name} was destroyed", lost.CardText);
         Assert.Equal(new[] { "player_hq" }, p.Holdings.Select(h => h.Id));
     }
 
@@ -366,6 +368,7 @@ public class LossNoticeTests
         Arena.Finish(Arena.RunnerFor(w, a, Arena.Wins()), Arena.CallInHit, Arena.Team(a, 1), Arena.In(w, Arena.PlayerDistrict), new MissionTarget("player", null, "p2"));
         var lost = Assert.Single(w.Events.Entries, e => e.Kind == EventKind.CharacterLost);
         Assert.Equal($"The Alpha killed P2 in {w.Map.Find(Arena.PlayerDistrict)!.Name}.", lost.Text);
+        Assert.Equal("P2 was killed by Alpha", lost.CardText);
         Assert.Equal(new[] { "p1", "p3" }, p.Characters.Select(c => c.Id));
     }
 

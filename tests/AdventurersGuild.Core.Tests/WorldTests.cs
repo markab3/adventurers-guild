@@ -63,7 +63,11 @@ static class WorldFixtures
             new GuildDefinition("d", "Delta", "e0a030"),
             new GuildDefinition("e", "Epsilon", "2aa3a3"),
         },
-        Pool, StartingControl: 60, ExtraHireCount: 1, ExtraHireSource: "Slums", BaseHireSource: "City");
+        Pool, StartingControl: 60, ExtraHireCount: 1, ExtraHireSource: "Slums", BaseHireSource: "City")
+    {
+        // The fixture is independent of the shipped MOCK rival gold (10,000): rivals start with the player's gold unless a test says otherwise.
+        Rivals = RivalSettings.Default with { StartingGold = null },
+    };
 
     /// <summary>Defaults (3 enemies, 1,240 gold, 4 recruits) on the "test" map with the given seed.</summary>
     public static NewGameSettings Settings(int seed = 1) => new(3, "test", 1240, 4, seed);

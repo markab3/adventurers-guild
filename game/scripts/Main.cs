@@ -89,20 +89,26 @@ public partial class Main : Control
     public bool GameOver => _dissolved;
 
     string _popoverText = DissolvedPopover.Message;
+    string _popoverName = DissolvedPopover.DissolvedName;
 
     void OnDissolved()
     {
         // The guild was eliminated through the world (Core WorldState.Eliminate): no characters keeps the owner's sentence, no holdings
-        // has its own chosen text.
-        if (MissionPlay.World.Player.Elimination == EliminationCause.NoHoldings) _popoverText = DissolvedPopover.NoHoldingsMessage;
+        // has its own chosen text and popover.
+        if (MissionPlay.World.Player.Elimination == EliminationCause.NoHoldings)
+        {
+            _popoverText = DissolvedPopover.NoHoldingsMessage;
+            _popoverName = DissolvedPopover.NoHoldingsName;
+        }
         EndGame();
     }
 
-    /// <summary>The player won (every rival guild fell). PLACEHOLDER: shows the chosen victory text in the same popover; the victory popover is the UI card.</summary>
+    /// <summary>The player won (every rival guild fell): the victory popover, same stone panel, chosen text, one OK back to the title.</summary>
     void OnGameEnded(GameOutcome outcome)
     {
         if (outcome != GameOutcome.Won) return;   // a loss arrives through the guild's Dissolved event
         _popoverText = DissolvedPopover.VictoryMessage;
+        _popoverName = DissolvedPopover.VictoryName;
         EndGame();
     }
 
@@ -122,7 +128,7 @@ public partial class Main : Control
     void TryShowPopover()
     {
         if (!_dissolved || PopoverShowing || !_toasts.IsClear) return;
-        _popover = new DissolvedPopover { Text = _popoverText };
+        _popover = new DissolvedPopover { Text = _popoverText, PopoverName = _popoverName };
         _popover.Confirmed += () => GetTree().ChangeSceneToFile(TitleScreen.Scene);   // the title; New Game starts fresh
         AddChild(_popover);   // last child: over the content, the tab bar and the grain
     }

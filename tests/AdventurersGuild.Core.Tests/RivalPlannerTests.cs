@@ -23,7 +23,7 @@ static class PlannerFixtures
 
     /// <summary>A world with the player and rivals "a" and "b" on the shipped map; a's roster has four characters unless given.</summary>
     public static (WorldState w, GuildRecord player, GuildRecord a, GuildRecord b) Hand(GuildMember[]? aRoster = null, GuildMember[]? playerRoster = null,
-        int aGold = 0, RivalGoal aGoal = RivalGoal.Income)
+        int aGold = 0, RivalGoal aGoal = RivalGoal.Income, bool knowsMap = true)
     {
         var player = new GuildRecord(new GuildDefinition("player", "You", "8e44c9"), true, Array.Empty<GuildMember>(),
             new GuildState(500, playerRoster ?? new[] { RivalFixtures.Member("p1", ("Gather Information", 1)), RivalFixtures.Member("p2", ("Persuasion", 1)) }));
@@ -38,6 +38,10 @@ static class PlannerFixtures
         w.AddHolding("a", new Holding("a_hq", Holding.HeadquartersKind, Holding.HeadquartersName, "ironhold"));
         w.GrantTerritory("b", "south_gate", 60);
         w.AddHolding("b", new Holding("b_hq", Holding.HeadquartersKind, Holding.HeadquartersName, "south_gate"));
+        // The tests written before 2026-12-30 assume a rival that knows the whole map. Rivals no longer do (owner: "should not know the whole
+        // map"), so by default the two rivals are given intel 5 everywhere, which is what they knew then; the knowledge tests pass knowsMap: false.
+        if (knowsMap)
+            foreach (var d in w.Districts) { w.SetIntel("a", d.Id, 5); w.SetIntel("b", d.Id, 5); }
         return (w, player, a, b);
     }
 
@@ -335,11 +339,16 @@ public class RivalPlannerTests
         {
             var g = PlannerFixtures.NewGame(seed);
             g.World.Player.State!.AddGold(100_000);   // the unattended player must stay standing: an eliminated guild loses its holdings and control
-            var run = new PlannerFixtures.Run(g.World);
-            run.Days(200);
+            // A rival knows where another guild's headquarters is only once it has intel 5 there (owner 2026-12-30: rivals should not know the whole map;
+            // without intel it can contest the district unknowingly). With intel 5 everywhere, as the rivals used to know the map, it never does.
+            foreach (var r in g.World.Rivals) foreach (var d in g.World.Districts) g.World.SetIntel(r.Id, d.Id, 5);
             string hq = g.World.Player.Headquarters!.DistrictId;
-            Assert.DoesNotContain(run.Started, s => s.DistrictId == hq && s.ControlMission);
-            Assert.Equal(g.World.Settings.ControlThreshold + 10, g.World.ControlOf(g.World.Player.Id, hq));   // starting control 60 untouched
+            var run = new PlannerFixtures.Run(g.World);
+            int onHq = 0;
+            // While the headquarters stands (a Domination rival may destroy it, which makes the player's district neutral).
+            run.Planner.MissionStarted += s => { if (g.World.Player.Headquarters != null && s.DistrictId == hq && s.ControlMission) onHq++; };
+            run.Days(200);
+            Assert.Equal(0, onHq);
         }
     }
 
@@ -473,16 +482,17 @@ public class RivalPlannerTests
     // ---- goals ----
 
     [Fact]
-    public void EveryGoal_PlaysTheIncomeStrategy_ForNow()
+    public void OnlyDomination_PlaysTheDominationStrategy_EveryOtherGoalPlaysIncome()
     {
-        foreach (var goal in Enum.GetValues<RivalGoal>())
-            Assert.Equal(RivalStrategy.Income, RivalPlanner.StrategyFor(goal));
+        Assert.Equal(RivalStrategy.Domination, RivalPlanner.StrategyFor(RivalGoal.Domination));
+        foreach (var goal in new[] { RivalGoal.Income, RivalGoal.Territory, RivalGoal.Influence })
+            Assert.Equal(RivalStrategy.Income, RivalPlanner.StrategyFor(goal));   // Territory and Influence: placeholder
         Assert.Equal(RivalStrategy.Income, RivalPlanner.StrategyFor(null));
-        Assert.Single(Enum.GetValues<RivalStrategy>());
+        Assert.Equal(2, Enum.GetValues<RivalStrategy>().Length);
     }
 
     [Fact]
-    public void TheGoal_DoesNotChangeWhatARivalDoes_YetAndIsNotTouchedByThePlanner()
+    public void TerritoryAndInfluence_PlayExactlyLikeIncome_ButDominationPlaysDifferently()
     {
         string Play(RivalGoal goal)
         {
@@ -492,15 +502,17 @@ public class RivalPlannerTests
             return PlannerFixtures.Hash(w, run.Planner);
         }
         var income = Play(RivalGoal.Income);
-        foreach (var goal in Enum.GetValues<RivalGoal>()) Assert.Equal(income, Play(goal));
+        Assert.Equal(income, Play(RivalGoal.Territory));
+        Assert.Equal(income, Play(RivalGoal.Influence));
+        Assert.NotEqual(income, Play(RivalGoal.Domination));
     }
 
     [Fact]
-    public void ThePlannerSource_ReadsNoGoal_ExceptThroughTheStrategyPlaceholder()
+    public void ThePlannerSource_ReadsTheGoalOnlyThroughStrategyFor()
     {
         string text = File.ReadAllText(CityMapDataTests.FindUp("src/AdventurersGuild.Core/RivalPlanner.cs"));
-        Assert.DoesNotContain(".Goal", text);
-        Assert.Contains("StrategyFor(RivalGoal? goal) => RivalStrategy.Income", text);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(text, @"Guild\.Goal").Count);
+        Assert.Contains("StrategyFor(r.Guild.Goal)", text);
     }
 
     // ---- hooks and cost ----

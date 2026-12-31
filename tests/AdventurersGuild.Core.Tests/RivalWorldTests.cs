@@ -320,8 +320,9 @@ public class GuildGenericMissionTests
     }
 
     [Fact]
-    public void ARivalsFailure_AddsNoInfamy_ButThePlayersStillDoes()
+    public void ARivalsFailure_AddsInfamyLikeThePlayers_ExceptCleanGetaway_AndTheyAreIndependent()
     {
+        // Superseded rule (owner 2026-12-30: "Rivals get wages and infamy"): rivals used to have no infamy.
         var rm = RivalFixtures.Member("r1");
         var pm = RivalFixtures.Member("p1");
         var (w, p, a, _) = RivalFixtures.World(0, 0, new[] { pm }, new[] { rm });
@@ -329,15 +330,21 @@ public class GuildGenericMissionTests
         var ar = new MissionRunner(Settings, new ScriptedRandom(new[] { 0.99 }, new[] { 40 }), a.State!, w, "a");   // close call
         var rr = Run(ar, patrol, new[] { rm.Agent }, "docks", w);
         Assert.False(rr.Success);
-        Assert.Equal(0, rr.InfamyChange);
-        Assert.Equal(0, a.State!.Infamy);
-        Assert.Equal(0, p.State!.Infamy);
+        Assert.Equal(1, rr.InfamyChange);
+        Assert.Equal(1, a.State!.Infamy);
+        Assert.Equal(0, p.State!.Infamy);   // the rival's infamy is its own
 
         var pr = new MissionRunner(Settings, new ScriptedRandom(new[] { 0.99 }, new[] { 40 }), p.State!, w);
         var res = Run(pr, patrol, new[] { pm.Agent }, "docks", w);
         Assert.Equal(1, res.InfamyChange);   // unchanged player behaviour
         Assert.Equal(1, p.State!.Infamy);
-        Assert.Equal(0, a.State!.Infamy);
+        Assert.Equal(1, a.State!.Infamy);
+
+        // Clean Getaway adds nothing, for a rival too.
+        var clean = Run(new MissionRunner(Settings, new ScriptedRandom(new[] { 0.99 }, new[] { 90 }), a.State!, w, "a"), patrol, new[] { rm.Agent }, "docks", w);
+        Assert.Equal(FailureOutcome.CleanGetaway, clean.Outcome);
+        Assert.Equal(0, clean.InfamyChange);
+        Assert.Equal(1, a.State!.Infamy);
     }
 
     [Fact]
@@ -488,6 +495,42 @@ public class RivalGoalTests
         for (int seed = 0; seed < 20; seed++) Assert.Equal(Goals(Generate(seed)), Goals(Generate(seed)));
     }
 
+    static WorldState GenerateRandomGoals(int seed) =>
+        WorldFixtures.Generate(WorldFixtures.Settings(seed), WorldFixtures.Content() with { Rivals = RivalSettings.Default with { Assignment = RivalGoalAssignment.Random } }).World;
+
+    // Owner 2026-12-30: "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out".
+    [Fact]
+    public void EveryRival_DefaultsToDomination_WhateverTheSeed()
+    {
+        for (int seed = 0; seed < 100; seed++)
+        {
+            var w = Generate(seed);
+            Assert.Null(w.Player.Goal);
+            Assert.All(w.Rivals, r => Assert.Equal(RivalGoal.Domination, r.Goal));
+        }
+        Assert.Equal(RivalGoalAssignment.AllDomination, RivalSettings.Default.Assignment);
+    }
+
+    [Fact]
+    public void TheAssignmentSetting_Random_KeepsTheEarlierRandomDrawAvailable()
+    {
+        var goals = Enumerable.Range(0, 50).SelectMany(s => GenerateRandomGoals(s).Rivals.Select(r => r.Goal!.Value)).Distinct().ToList();
+        Assert.True(goals.Count > 1);
+    }
+
+    [Fact]
+    public void TheGoalSetting_ChangesOnlyTheGoals_NotTheCharactersTerritoriesOrHires()
+    {
+        for (int seed = 0; seed < 10; seed++)
+        {
+            var a = WorldFixtures.Generate(seed);
+            var b = WorldFixtures.Generate(WorldFixtures.Settings(seed), WorldFixtures.Content() with { Rivals = RivalSettings.Default with { Assignment = RivalGoalAssignment.Random } });
+            Assert.Equal(string.Join("|", a.World.Guilds.Select(g => g.Territories[0] + string.Join(",", g.Characters.Select(c => c.Name)))),
+                         string.Join("|", b.World.Guilds.Select(g => g.Territories[0] + string.Join(",", g.Characters.Select(c => c.Name)))));
+            Assert.Equal(a.Hires.Select(h => h.Name), b.Hires.Select(h => h.Name));
+        }
+    }
+
     [Fact]
     public void AllFourGoals_AppearAcrossManySeeds_AndRepeatsAreAllowed()
     {
@@ -495,7 +538,7 @@ public class RivalGoalTests
         bool repeat = false;
         for (int seed = 0; seed < 300; seed++)
         {
-            var w = Generate(seed);
+            var w = GenerateRandomGoals(seed);
             foreach (var r in w.Rivals) seen.Add(r.Goal!.Value);
             if (w.Rivals.Select(r => r.Goal).Distinct().Count() < w.Rivals.Count()) repeat = true;
         }
@@ -508,7 +551,7 @@ public class RivalGoalTests
     {
         var counts = new Dictionary<RivalGoal, int>();
         for (int seed = 0; seed < 1000; seed++)
-            foreach (var r in Generate(seed).Rivals) counts[r.Goal!.Value] = counts.GetValueOrDefault(r.Goal!.Value) + 1;
+            foreach (var r in GenerateRandomGoals(seed).Rivals) counts[r.Goal!.Value] = counts.GetValueOrDefault(r.Goal!.Value) + 1;
         Assert.All(counts.Values, c => Assert.InRange(c, 600, 900));   // 3000 draws, about 750 each
     }
 
@@ -520,6 +563,19 @@ public class RivalGoalTests
         var b = WorldFixtures.Generate(7).World;
         Assert.Equal(string.Join("|", a.Guilds.Select(g => g.Territories[0] + g.Characters.Count)),
                      string.Join("|", b.Guilds.Select(g => g.Territories[0] + g.Characters.Count)));
+    }
+
+    [Fact]
+    public void TheShippedMockRivalGold_OnlyChangesTheRivals_AndNullMeansTheSameAsThePlayer()
+    {
+        // Tuned MOCK value (docs/features/rival-ai.md, simulation report): rivals start with RivalSettings.StartingGold; the player's gold is the New Game choice.
+        var shipped = RivalSettings.Default;
+        Assert.NotNull(shipped.StartingGold);
+        var g = new NewGameGenerator(WorldFixtures.Settings(3) with { StartingGold = 777 }, WorldFixtures.Content() with { Rivals = shipped }).Generate();
+        Assert.Equal(777, g.World.Player.Gold);
+        Assert.All(g.World.Rivals, r => Assert.Equal(shipped.StartingGold, r.Gold));
+        var same = new NewGameGenerator(WorldFixtures.Settings(3) with { StartingGold = 777 }, WorldFixtures.Content()).Generate();
+        Assert.All(same.World.Rivals, r => Assert.Equal(777, r.Gold));
     }
 
     [Fact]

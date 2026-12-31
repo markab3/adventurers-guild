@@ -87,7 +87,7 @@ MOCK durations (chosen, owner may change):
 |---|---|---|---|
 | Pickpocket | 10 | 10 | Short mission (owner example) |
 | Scry | 10 | 10 | Short mission (owner example) |
-| Gather Intel | 15 | 15 | Short mission (owner example) |
+| Gather Intel | 10 (was 15; MOCK, shortened 2026-12-30 so rivals reach intel 5 in a playable time, see [rival-ai.md](rival-ai.md) "MOCK data tuned") | 10 | Short mission (owner example) |
 | Bribe Guards | 20 | 20 | Most missions |
 | Burglary | 20 | 20 | Most missions |
 | Blackmail | 20 | 20 | Most missions |
@@ -211,6 +211,14 @@ Owner statements (above, verbatim): Root Out Enemy Holding, "Attempt to remove a
 - ~~**Intel needed.** A guild can target a holding or a guild only where its own intel in the district is 1 or more (it then knows the holdings there). Without intel the mission is listed locked "Need intel here" (the same lock style as other locked missions). Rivals follow the same rule with their own intel ([rival-ai.md](rival-ai.md) interpretation 32).~~ **Superseded 2026-12-30 (docs only): Root Out Enemy Holding and Call in Hit need intel 5 in the district to list their targets (holdings; characters located there), otherwise they are locked "Need intel 5 here"; intel 1 no longer reveals holdings. Rivals follow the same rule with their own intel.**
 - **Rivals use them.** The Domination strategy ([rival-ai.md](rival-ai.md) interpretation 34) sends rivals on both missions against any other guild, the player included.
 - Open: which holding or guild the player picks (a choice in the assignment dialog is chosen but not designed), whether the target is warned, whether holdings are visible to enemies, balance: [open-questions.md](../notes/open-questions.md) item 1p.
+
+### The target picker and result cards (card 4 of 4, 2026-12-30; BUILT in the UI, headless tested, **not tested on a device**; all chosen, owner may change)
+
+Owner statements that apply (verbatim): Root Out Enemy Holding "Attempt to remove an enemy's holding from a district"; Call in Hit "Eliminate an enemy agent"; and the three of 2026-12-30: "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out".
+
+- **Picker (mission dialog).** Root Out Enemy Holding lists the enemy holdings in the district, one row each (guild colour swatch, guild name, holding kind); Call in Hit lists the enemy characters located in the district (portrait, name, role, guild and colour). Only what the intel-5 view shows is listed (`MissionTargets.Valid`). One target: preselected. Several: none preselected and Start says "Choose a target". None: the mission is listed locked in the action pane, "Need intel 5 here" below intel 5 or "No target here". The chance line and the requirement and optional checklists are unchanged. (The first card text said "choose a guild" for Call in Hit and "Need intel here"; the intel levels statement superseded both, [intel-levels.md](intel-levels.md).)
+- **Result card.** On success the card adds the effect: "Safehouse of the Crimson Hand destroyed", "A Silver Serpents agent was eliminated", "The Iron Syndicate has fallen" when it ended a guild ("The target was already gone" when it was gone by then). Only the player's own missions have a result card, so nothing a rival does to another rival is ever reported.
+- **Loss card.** When a rival's mission destroys one of the player's holdings or kills one of the player's characters a stone card says "Your Safehouse in Docks was destroyed" or "Mara was killed by Crimson Hand". The owner has not asked for notifications; chosen, owner may change. See [victory-and-rivals.md](victory-and-rivals.md).
 
 ## Owner Statement: intel levels, character location and notices (2026-12-30, verbatim)
 

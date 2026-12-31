@@ -1,0 +1,47 @@
+using System;
+using System.Text.Json;
+
+namespace AdventurersGuild.Core;
+
+/// <summary>How New Game assigns rival goals: every rival Domination (the default, owner 2026-12-30), or the earlier uniform random draw.</summary>
+public enum RivalGoalAssignment { AllDomination, Random }
+
+/// <summary>
+/// Data settings of the rivals (docs/features/rival-ai.md): <c>rivalGoalAssignment</c> (owner: "Actually default rival guilds to Domination"),
+/// <c>rivalsHire</c> (chosen, owner may change or switch off: the flag turns rival hiring off), and the MOCK hiring limits
+/// <c>rivalStartingGold</c> (MOCK; absent = the New Game starting gold, the same as the player), <c>maxHiresPerMonth</c>, <c>maxRoster</c> and <c>hireReserveMonths</c> (months of wages a rival must still have in gold after a hire; at least 1, the owner-agnostic floor "wages for next month"). <c>Data/rival_settings.json</c> (embedded). No setting changes the player.
+/// </summary>
+public sealed record RivalSettings(RivalGoalAssignment Assignment, bool RivalsHire, int MaxHiresPerMonth, int MaxRoster, int HireReserveMonths = 1, int? StartingGold = null)
+{
+    public const string ResourceName = "AdventurersGuild.Core.rival_settings.json";
+
+    static readonly Lazy<RivalSettings> _default = new(() =>
+    {
+        using var stream = typeof(RivalSettings).Assembly.GetManifestResourceStream(ResourceName)
+            ?? throw new InvalidOperationException($"Embedded resource {ResourceName} is missing.");
+        using var reader = new System.IO.StreamReader(stream);
+        return FromJson(reader.ReadToEnd());
+    });
+
+    /// <summary>The shipped settings (AllDomination, rivals hire).</summary>
+    public static RivalSettings Default => _default.Value;
+
+    public static RivalSettings FromJson(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var e = doc.RootElement;
+        var assignment = RivalGoalAssignment.AllDomination;
+        if (e.TryGetProperty("rivalGoalAssignment", out var a) && !Enum.TryParse(a.GetString(), out assignment))
+            throw new FormatException($"Unknown rivalGoalAssignment '{a.GetString()}'.");
+        bool hire = !e.TryGetProperty("rivalsHire", out var h) || h.GetBoolean();
+        int perMonth = e.TryGetProperty("maxHiresPerMonth", out var p) ? p.GetInt32() : 2;
+        int roster = e.TryGetProperty("maxRoster", out var r) ? r.GetInt32() : 8;
+        if (perMonth < 1) throw new FormatException("maxHiresPerMonth must be at least 1.");
+        if (roster < 1) throw new FormatException("maxRoster must be at least 1.");
+        int reserve = e.TryGetProperty("hireReserveMonths", out var rv) ? rv.GetInt32() : 1;
+        if (reserve < 1) throw new FormatException("hireReserveMonths must be at least 1.");
+        int? startGold = e.TryGetProperty("rivalStartingGold", out var sg) ? sg.GetInt32() : null;
+        if (startGold < 0) throw new FormatException("rivalStartingGold must not be negative.");
+        return new RivalSettings(assignment, hire, perMonth, roster, reserve, startGold);
+    }
+}

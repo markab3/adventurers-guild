@@ -33,12 +33,49 @@ public partial class ResultToasts : Control
         AddChild(_stack);
         MissionPlay.Finished += OnFinished;
         MissionPlay.MonthPaid += OnMonthPaid;
+        MissionPlay.LossNotice += OnLoss;
     }
 
     public override void _ExitTree()
     {
         MissionPlay.Finished -= OnFinished;
         MissionPlay.MonthPaid -= OnMonthPaid;
+        MissionPlay.LossNotice -= OnLoss;
+    }
+
+    // ---- Loss card (chosen, owner may change; the owner has not asked for notifications): a stone card when a rival's mission destroys one of
+    // the player's holdings ("Your Safehouse in Docks was destroyed") or kills one of the player's characters ("<name> was killed by <guild>").
+    // Same look and Dismiss button as a result card; never about rival-against-rival events. It stays until dismissed and the game-over popover waits for it.
+    public const string LossCardGroup = "loss_toast";
+
+    /// <summary>The loss cards currently shown, oldest first.</summary>
+    public IReadOnlyList<Control> LossCards => _stack.GetChildren().OfType<Control>().Where(c => c.IsInGroup(LossCardGroup)).ToList();
+
+    void OnLoss(EventEntry e)
+    {
+        var card = new PanelContainer { Name = $"LossToast_{_count++}", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        card.AddToGroup(LossCardGroup);
+        card.SetMeta("kind", e.Kind.ToString());
+        var box = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        box.AddThemeConstantOverride("separation", 3);
+        var pad = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+        foreach (var side in new[] { "left", "top", "right", "bottom" })
+            pad.AddThemeConstantOverride("margin_" + side, 8);
+        pad.AddChild(box);
+        card.AddChild(pad);
+        var title = new Label { Name = "LossTitle", Text = e.CardText ?? e.Text, ThemeTypeVariation = "HeadingLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
+        title.AddThemeColorOverride("font_color", StoneTheme.Warn);
+        box.AddChild(title);
+        box.AddChild(new Label { Name = "LossDate", Text = e.Date.ToString(), ThemeTypeVariation = "HintLabel" });
+        var ok = new Button { Name = "DismissButton", Text = "Dismiss", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight) };
+        ok.Pressed += () =>
+        {
+            _stack.RemoveChild(card);
+            card.QueueFree();
+            NotifyIfClear();
+        };
+        box.AddChild(ok);
+        _stack.AddChild(card);
     }
 
     // ---- Month-end card (chosen, owner may change): same stone card style and Dismiss button as a mission result.
@@ -59,7 +96,7 @@ public partial class ResultToasts : Control
     public int QueuedMonthCards => _monthQueue.Count;
 
     /// <summary>True when no result card is showing and none is queued.</summary>
-    public bool IsClear => Cards.Count == 0 && MonthCards.Count == 0 && _monthQueue.Count == 0;
+    public bool IsClear => Cards.Count == 0 && MonthCards.Count == 0 && _monthQueue.Count == 0 && LossCards.Count == 0;
 
     /// <summary>Raised when a dismissal leaves no card showing and none queued (the game-over popover waits for this).</summary>
     public event System.Action? Cleared;
@@ -210,6 +247,7 @@ public partial class ResultToasts : Control
             if (outcome != FailureOutcome.CleanGetaway)
                 lines.Add(r.InfamyChange > 0 ? $"Infamy +{r.InfamyChange}" : "Infamy stays at the maximum");
         }
+        foreach (var effect in TargetEffectLines(r)) lines.Add(effect);
         if (r.HoldingAdded != null)
             lines.Add($"{r.HoldingAdded} established in {where}");
         if (r.ControlLost > 0)
@@ -218,6 +256,25 @@ public partial class ResultToasts : Control
             lines.Add(hit);
         foreach (var p in r.Participants.Where(p => p.GainedLevelUp))
             lines.Add($"{p.Name} can level up (Guild screen)");
+        return lines;
+    }
+
+    /// <summary>
+    /// What the player's own Root Out Enemy Holding or Call in Hit did (chosen wording, owner may change): "Safehouse of the Crimson Hand destroyed",
+    /// "A Silver Serpents agent was eliminated", and "The Iron Syndicate has fallen" when the mission ended a guild. Only the player's own missions
+    /// reach this card (rival missions have no result card), so a rival-against-rival event is never reported. Empty for any other mission or a failure.
+    /// </summary>
+    public static List<string> TargetEffectLines(MissionResult r)
+    {
+        var lines = new List<string>();
+        if (!r.Success || r.TargetGuildId == null) return lines;
+        var world = MissionPlay.World;
+        string guild = world.FindGuild(r.TargetGuildId)?.Name ?? r.TargetGuildId;
+        if (r.DestroyedHolding != null) lines.Add($"{r.DestroyedHolding} of the {guild} destroyed");
+        else if (r.KilledCharacter != null) lines.Add($"A {guild} agent was eliminated");
+        else lines.Add("The target was already gone");
+        foreach (var id in r.EliminatedGuildIds ?? System.Array.Empty<string>())
+            if (world.FindGuild(id) is { IsPlayer: false } fallen) lines.Add($"The {fallen.Name} has fallen");
         return lines;
     }
 

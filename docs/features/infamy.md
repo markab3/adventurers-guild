@@ -36,11 +36,11 @@ Owner statement (2026-12-30): the constabulary works like a rival guild but with
 
 > "Rivals get wages and infamy and should not know the whole map."
 
-Reading, **chosen, owner may change** (DOCS ONLY, not built; supersedes the earlier chosen "rivals have no infamy" of [rival-ai.md](rival-ai.md)): rivals have infamy exactly like the player: it starts at 0, adds 1 for every failed mission outcome except Clean Getaway, once per failed mission, cap 10 (REQ-039, REQ-040). It has no other effect yet: it is stored per rival guild and shown in the DEBUG panel only; it changes no chance and is never shown to the player. The future constabulary may use it ([constabulary.md](constabulary.md)). The owner's "makes missions harder and directs authorities to you more often" stays undefined for every guild.
+Reading, **chosen, owner may change** (BUILT in Core 2026-12-30, card 3 of 4: `MissionRunner` adds the infamy to the guild it runs missions for, so every rival has its own `GuildState.Infamy`, `GuildRecord.Infamy`; shown in the DEBUG panel; a test plays whole games and compares each rival's infamy to its failures; supersedes the earlier chosen "rivals have no infamy" of [rival-ai.md](rival-ai.md)): rivals have infamy exactly like the player: it starts at 0, adds 1 for every failed mission outcome except Clean Getaway, once per failed mission, cap 10 (REQ-039, REQ-040). It has no other effect yet: it is stored per rival guild and shown in the DEBUG panel only; it changes no chance and is never shown to the player. The future constabulary may use it ([constabulary.md](constabulary.md)). The owner's "makes missions harder and directs authorities to you more often" stays undefined for every guild.
 
 ## Requirements Satisfied
 
-REQ-005, REQ-039, REQ-040, REQ-045 (rival infamy; docs only, not built)
+REQ-005, REQ-039, REQ-040, REQ-045 (rival infamy; built in Core 2026-12-30, owner statement verbatim above: "Rivals get wages and infamy and should not know the whole map.")
 
 ## Behaviour
 

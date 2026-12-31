@@ -16,18 +16,28 @@ public partial class DissolvedPopover : Control
     /// <summary>Chosen text (owner may change) for the second loss cause, no holdings (docs/features/victory-and-rivals.md); parallel to the owner's wording.</summary>
     public const string NoHoldingsMessage = "You no longer have any holdings and your guild is dissolved.";
 
-    /// <summary>Chosen text (the owner gave none) when every rival guild has fallen. PLACEHOLDER use of this popover: the proper victory popover is the UI card.</summary>
+    /// <summary>Chosen text (the owner gave none) when every rival guild has fallen; shown by the victory popover (same panel, node name <see cref="VictoryName"/>).</summary>
     public const string VictoryMessage = "Every rival guild has fallen. Tor-Caelis is yours.";
+
+    /// <summary>Node name of the no-characters popover (the default).</summary>
+    public const string DissolvedName = "DissolvedPopover";
+    /// <summary>Node name of the no-holdings popover (chosen).</summary>
+    public const string NoHoldingsName = "NoHoldingsPopover";
+    /// <summary>Node name of the victory popover (chosen).</summary>
+    public const string VictoryName = "VictoryPopover";
 
     /// <summary>The text shown; set before the popover enters the tree. Defaults to the owner's no-characters sentence.</summary>
     public string Text { get; set; } = Message;
+
+    /// <summary>The node name, which tells the three game-over popovers apart (same stone panel, scrim and one OK button); set before it enters the tree.</summary>
+    public string PopoverName { get; set; } = DissolvedName;
 
     /// <summary>Raised when OK is pressed.</summary>
     public event System.Action? Confirmed;
 
     public override void _Ready()
     {
-        Name = "DissolvedPopover";
+        Name = PopoverName;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
 

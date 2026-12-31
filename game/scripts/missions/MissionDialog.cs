@@ -114,6 +114,8 @@ public partial class MissionDialog : Control
         var scrollBody = new VBoxContainer { Name = "ScrollBody", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         scrollBody.AddThemeConstantOverride("separation", 6);
         scroll.AddChild(scrollBody);
+        // Root Out Enemy Holding and Call in Hit choose a target first: the one known through intel (preselected when only one).
+        if (_mission.NeedsTarget != null) scrollBody.AddChild(BuildTargetPicker());
         if (_mission.OptionalSkills.Count > 0) scrollBody.AddChild(BuildOptionalChecklist());
         var list = new VBoxContainer { Name = "CharacterList", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 6);
@@ -222,6 +224,90 @@ public partial class MissionDialog : Control
             ThemeTypeVariation = "HintLabel",
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
+        return panel;
+    }
+
+    public const string TargetGroup = "target_row";
+    IReadOnlyList<MissionTarget> _targets = Array.Empty<MissionTarget>();
+    readonly List<Button> _targetRows = new();
+    MissionTarget? _target;
+
+    /// <summary>The target chosen in the picker, or null (also null for a mission with no target).</summary>
+    public MissionTarget? SelectedTarget => _target;
+
+    /// <summary>The guild id of the chosen target, or "" (callable from the GDScript tests, which cannot read the record).</summary>
+    public string SelectedTargetGuild() => _target?.GuildId ?? "";
+
+    /// <summary>Chooses the target at this index of the list (for tests; the same as tapping its row).</summary>
+    public void SelectTarget(int index)
+    {
+        if (index >= 0 && index < _targetRows.Count) _targetRows[index].ButtonPressed = true;
+    }
+
+    /// <summary>
+    /// The target picker (cards "Mission dialog target picker"; layout chosen, owner may change). Lists ONLY what the player's intel in this
+    /// district shows (Core <see cref="MissionTargets.Valid"/>): for Root Out Enemy Holding one row per enemy holding (guild colour and name, holding kind),
+    /// for Call in Hit one row per enemy character located here (portrait, name, role, guild colour and name). One row is preselected when it is the only one.
+    /// </summary>
+    Control BuildTargetPicker()
+    {
+        var world = MissionPlay.World;
+        _targets = MissionTargets.Valid(world, world.Player.Id, _mission, _districtId);
+        var panel = new PanelContainer { Name = "TargetPicker" };
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 4);
+        panel.AddChild(box);
+        bool holding = _mission.NeedsTarget == MissionDef.TargetHolding;
+        box.AddChild(new Label { Name = "TargetHeading", Text = holding ? "Target holding" : "Target agent", ThemeTypeVariation = "HintLabel" });
+        if (_targets.Count == 0)
+            box.AddChild(new Label { Name = "NoTarget", Text = MissionTargets.NoTargetReason(world, world.Player.Id, _districtId), ThemeTypeVariation = "HintLabel" });
+        var group = new ButtonGroup();
+        for (int i = 0; i < _targets.Count; i++)
+        {
+            var t = _targets[i];
+            var guild = world.FindGuild(t.GuildId);
+            var row = new Button
+            {
+                Name = $"Target_{i}", ToggleMode = true, ButtonGroup = group, CustomMinimumSize = new Vector2(0, 56),
+                SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipContents = true,
+            };
+            row.AddToGroup(TargetGroup);
+            row.SetMeta("guild", t.GuildId);
+            row.SetMeta("holding", t.HoldingId ?? "");
+            row.SetMeta("character", t.CharacterId ?? "");
+            StyleRow(row);
+            var content = new HBoxContainer { Name = "Content", MouseFilter = MouseFilterEnum.Ignore };
+            content.SetAnchorsPreset(LayoutPreset.FullRect);
+            content.OffsetLeft = 8; content.OffsetRight = -8; content.OffsetTop = 5; content.OffsetBottom = -5;
+            content.AddThemeConstantOverride("separation", 8);
+            string line1, line2;
+            if (holding)
+            {
+                var h = guild?.Holdings.FirstOrDefault(x => x.Id == t.HoldingId);
+                line1 = guild?.Name ?? t.GuildId;
+                line2 = h?.Kind ?? "Holding";
+            }
+            else
+            {
+                var c = guild?.Characters.FirstOrDefault(x => x.Id == t.CharacterId);
+                content.AddChild(new PortraitView { Name = "Portrait", PortraitId = c?.PortraitId ?? 1 });
+                line1 = c?.Name ?? "Agent";
+                line2 = $"{c?.Role ?? ""} \u00b7 {guild?.Name ?? t.GuildId}";
+            }
+            var swatch = new ColorRect { Name = "GuildColour", Color = new Color(guild?.ColorId ?? "888888"), CustomMinimumSize = new Vector2(14, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
+            content.AddChild(swatch);
+            var info = new VBoxContainer { Name = "Info", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            info.AddChild(new Label { Name = "TargetName", Text = line1, ThemeTypeVariation = "HeadingLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
+            info.AddChild(new Label { Name = "TargetDetail", Text = line2, ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
+            content.AddChild(info);
+            row.AddChild(content);
+            int index = i;
+            row.Toggled += on => { if (on) { _target = _targets[index]; UpdateSelection(); } };
+            box.AddChild(row);
+            _targetRows.Add(row);
+        }
+        if (_targets.Count == 1) _targetRows[0].SetPressedNoSignal(true);   // the only target is preselected
+        if (_targets.Count == 1) _target = _targets[0];
         return panel;
     }
 
@@ -425,6 +511,7 @@ public partial class MissionDialog : Control
                 ? (_mission.TeamMin == 1 ? "Needs at least 1 agent" : $"Needs at least {_mission.TeamMin} agents")
                 : $"Takes at most {_mission.TeamMax} agents");
         if (_mission.Cost > MissionPlay.Gold) missing.Add($"Not enough gold (need {_mission.Cost})");
+        if (_mission.NeedsTarget != null && _target == null) missing.Add("Choose a target");
         var uncovered = report.Requirements.Where(r => !r.IsCovered).Select(r => Skill(r.Requirement)).ToList();
         if (uncovered.Count > 0) missing.Add("Missing " + string.Join(", ", uncovered));
 
@@ -438,7 +525,7 @@ public partial class MissionDialog : Control
     void OnStart()
     {
         var team = Selected;
-        var result = MissionPlay.Start(_mission, team, _districtId, _district, _districtType);
+        var result = MissionPlay.Start(_mission, team, _districtId, _district, _districtType, _target);
         if (!result.Started)
         {
             // The runner refused (it re-checks everything); keep the dialog open and say why.

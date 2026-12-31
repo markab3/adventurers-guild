@@ -30,6 +30,9 @@ public class RivalVisibilityTests
         g.World.Player.State!.AddGold(100_000);   // An unattended player never hires, so the wages would eliminate them (no characters: control zeroed, holdings gone, game over); gold keeps them standing, as this test needs.
         var w = g.World;
         foreach (var d in w.Districts) w.RaiseIntel(d.Id, 1, GameDate.Start);
+        // Rivals no longer know the whole map (owner 2026-12-30), and a Domination rival spends a year exploring; so that rivals take districts
+        // within the year, as this test needs, they are given the map's intel here (the divergence rule itself is what is tested).
+        foreach (var r in w.Rivals) foreach (var d in w.Districts) w.SetIntel(r.Id, d.Id, 5);
         var run = new PlannerFixtures.Run(w, seed: seed);
         run.Days(365);
         var diverged = new List<string>();
