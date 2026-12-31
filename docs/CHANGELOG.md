@@ -1,5 +1,18 @@
 # Changelog
 
+## Events screen, intel panes by level, character locations in the UI (2026-12-30)
+
+UI card on top of the Core logic of the two cards before it; no Core change, MOCK stays MOCK. Owner statements (verbatim in [intel-levels.md](features/intel-levels.md)): the five intel levels, "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission." and "I would rather the notice come at completion. You always get a message if it fails too (who and what)".
+
+- **Events.** Fifth tab "Events" (labels unchanged; the five fit at 360 and 390 px, test MUI-18) with an unread badge; the Events screen lists the log newest first (game date, text) and a tap shows the map with that district selected and centred; a 3 second stone toast, queued, for every log entry (rival operation notice, failure message, loss notice).
+- **Action pane by intel level.** 0 "Unknown: you need intel here" as built; 1 controlling guild and control; 2 to 4 add "Operation notices: level 2 (no details)", "level 3 (what)", "level 4 (what and who)"; 5 adds the "Rivals here" section (rival holdings with owner colour and name, rival characters with portrait, name, guild and role, running rival missions). A small text under the intel pips says what the next level reveals.
+- **Locations.** Guild rows show "In <district>" and the mission while on one; the mission dialog shows each character's district.
+- **Pickers.** Root Out Enemy Holding and Call in Hit already use the intel 5 targets ("Need intel 5 here"); the Call in Hit picker lists the enemy characters in the district (tested at intel 4 and 5).
+- **DEBUG (marked for removal).** Buttons 0 to 5 set the player's intel in the selected district; a hook lets a rival run a plain mission (success or failure) for the tests.
+- **Chosen, owner may change** (listed in [intel-levels.md](features/intel-levels.md) "Built: the UI"): the wording of the pane lines and the next-level hint, the level 5 notices line ("what and who, and all rivals here"), toast length and placement, badge look and count, newest first order, a tap target (the district), "Location unknown" for a character with no location.
+- **Tests.** New `tests/integration/events_and_intel_ui.gd` (EI-01..EI-11, 53 checks); `main_ui_layout.gd` changed for five tabs (+ MUI-18). 979 xUnit and all 27 headless scripts pass. Debug APK exported (apksigner verifies), **not tested on a device**.
+- **Not built:** the win by control of all districts, a character marker on the map (not requested), any device test.
+
 
 ## Victory and holdings-loss popovers, target picker, rival debug (2026-12-30)
 

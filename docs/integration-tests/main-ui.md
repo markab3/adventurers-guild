@@ -2,7 +2,7 @@
 
 Feature spec: [`docs/features/main-ui.md`](../features/main-ui.md) (Draft). Requirements: none defined (`docs/spec/requirements.md` has no UI REQ entries), so expected results come from the owner statements of 2026-12-26 and the mockup choices marked "chosen, owner may change".
 
-**Spec basis:** map on top, action pane at the bottom, thin status bar at the top (owner, 2026-12-26); four tabs Map / Guild / Hires / Holdings, portrait (mockup choices, owner approved the mockups). The old statement "map on the left, panel on the right" is **superseded**: the owner changed the layout, so the old left/right test (MUI-02..04 of the 2026-12-25 pass) is obsolete and was replaced, not adapted. All values shown (gold, wages, infamy, month) are MOCK placeholders.
+**Spec basis:** map on top, action pane at the bottom, thin status bar at the top (owner, 2026-12-26); four tabs Map / Guild / Hires / Holdings (a fifth, Events, since 2026-12-30), portrait (mockup choices, owner approved the mockups). The old statement "map on the left, panel on the right" is **superseded**: the owner changed the layout, so the old left/right test (MUI-02..04 of the 2026-12-25 pass) is obsolete and was replaced, not adapted. All values shown (gold, wages, infamy, month) are MOCK placeholders.
 
 **Tested:** the UI shell card branch `aguishell` (based on `hermes` 9af8543), 2026-12-27, host Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8. Run by the implementer.
 **Result: passed (automated headless layout checks), nothing failed.**
@@ -26,8 +26,9 @@ godot --headless --path game --script "$PWD/tests/integration/main_ui_layout.gd"
 | MUI-03 | No overlap | Compare edges | Each ends at or before the next starts | Equal edges at all sizes | Passed |
 | MUI-04 | Everything inside the viewport | Check rects | Inside viewport | Inside at all three sizes | Passed |
 | MUI-05 | Status bar is thin and full width | Height <= 50 (headless metrics, see above), width = viewport | Thin, full width | 43 px high, full width | Passed |
-| MUI-06 | Four tab buttons, each at least 44 px high, side by side | Check button sizes and x order | 4 buttons, height >= 44 | 4 buttons, 64 px high (headless metrics) | Passed |
-| MUI-07 | Selecting a tab shows exactly that screen | Set each tab pressed, read screen visibility | One screen visible, the selected one | Map, Guild, Hires, Holdings each show alone | Passed |
+| MUI-06 | Five tab buttons (Events added 2026-12-30; four before), each at least 44 px high, side by side | Check button sizes and x order | 5 buttons, height >= 44 | 5 buttons, 64 px high (headless metrics) | Passed |
+| MUI-07 | Selecting a tab shows exactly that screen | Set each tab pressed, read screen visibility | One screen visible, the selected one | Map, Guild, Hires, Holdings, Events each show alone | Passed |
+| MUI-18 | The five tab labels fit at 360, 390 and 1080 px wide (2026-12-30) | `main_ui_layout.gd`: each button at least as wide as its label's text, inside the tab bar, row minimum width within the viewport | No label clipped, no overflow | 360 px: buttons 59, 59, 59, 84, 67 px for texts of 34, 41, 41, 68, 51 px; the row needs 331 px | Passed |
 | MUI-08 | Game starts on the main UI | Read `application/run/main_scene` | `res://scenes/main.tscn` | as expected | Passed |
 | MUI-09 | Project display settings | Read project settings | Portrait, 390x844, `canvas_items`, `expand`, `gl_compatibility` | as expected | Passed |
 | MUI-10 | Status bar shows the MOCK values and the date | Read the labels (updated 2026-12-28 by the game clock card) | Gold and wages from the Core guild state (`MockData.Guild`, 1,240 gold, 380 wages at the start; since 2026-12-29), infamy cap 10 from the guild state (10 pips); the date `1 January 1312` replaces the old MONTH item (no `%MonthLabel`) | `GOLD 1,240`, `(-380)`, `1 January 1312`, 10 pips | Passed |

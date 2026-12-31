@@ -89,6 +89,8 @@ public partial class GuildScreen : ListScreen
         col.AddChild(top);
 
         col.AddChild(new Label { Name = "RoleStatusLabel", Text = $"{c.Role} \u00b7 {StatusOf(c)}", ThemeTypeVariation = "HintLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore });
+        // Where the character is (owner 2026-12-30: "Characters have to be in a district"), and the mission while on one.
+        col.AddChild(new Label { Name = "LocationLabel", Text = LocationText(c), ThemeTypeVariation = "StatusLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore });
         var p = c.Progress;
         col.AddChild(new Label
         {
@@ -101,6 +103,13 @@ public partial class GuildScreen : ListScreen
         col.AddChild(ListWidgets.StatGrid(c.Scores));
         col.AddChild(ListWidgets.SkillChips(c.Skills));
         return (card, col, hbox);
+    }
+
+    /// <summary>"In Noble Quarter", plus " · Burglary" while the character is on a mission (chosen layout, owner may change).</summary>
+    public static string LocationText(MockData.Character c)
+    {
+        string where = MissionPlay.LocationOf(c) is { } d ? $"In {d}" : "Location unknown";
+        return MissionPlay.ActiveFor(c) is { } active ? $"{where} \u00b7 {active.Mission.Name}" : where;
     }
 
     Control MakeRow(MockData.Character c)

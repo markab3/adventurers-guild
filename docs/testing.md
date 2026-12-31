@@ -32,6 +32,7 @@ dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemies 3
 godot --headless --path game --script "$PWD/tests/integration/rivals_flow.gd"          # RV-01..RV-14
 godot --headless --path game --script "$PWD/tests/integration/rivals_performance.gd"   # measurement, prints timings
 godot --headless --path game --script "$PWD/tests/integration/victory_and_targets.gd"  # VT-01..VT-14: popovers, target picker, cards, a year
+godot --headless --path game --script "$PWD/tests/integration/events_and_intel_ui.gd"  # EI-01..EI-11: pane by intel level, notice toast and Events log, Events tab, locations
 
 # Godot C# build and headless import
 dotnet build game

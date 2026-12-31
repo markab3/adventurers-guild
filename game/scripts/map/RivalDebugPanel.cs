@@ -305,6 +305,26 @@ public partial class RivalDebugPanel : VBoxContainer
         return result.Started;
     }
 
+    /// <summary>
+    /// DEBUG hook for the Events tests: a rival starts a mission that needs no target (its skills are granted, an idle team of the mission's minimum size,
+    /// a forced success chance of 100 or 0) in a district; it completes after the mission's days like any other. Returns whether it started. Turn the rivals off first.
+    /// </summary>
+    public bool DebugRivalRuns(string attackerId, string missionId, string districtId, bool succeeds)
+    {
+        var world = MissionPlay.World;
+        var runner = MissionPlay.Planner?.RunnerOf(attackerId);
+        var attacker = world.FindGuild(attackerId);
+        var def = MissionPlay.Catalogue.Find(missionId);
+        var district = world.Map.Find(districtId);
+        if (runner == null || attacker == null || def == null || district == null) return false;
+        foreach (var req in def.Requirements) DebugGrantSkill(attackerId, req.Skill, req.MinLevel);
+        var team = attacker.Characters.Where(c => c.Agent.Status.IsAvailable).Take(Math.Max(def.TeamMin, 1)).Select(c => c.Agent).ToList();
+        runner.DebugForcedChance = succeeds ? 100 : 0;
+        var result = runner.Start(def, team, new MissionDistrict(districtId, district.DistrictType), MissionPlay.Today);
+        MissionPlay.NotifyChanged();
+        return result.Started;
+    }
+
     // ---- a rival takes a district ----
 
     /// <summary>

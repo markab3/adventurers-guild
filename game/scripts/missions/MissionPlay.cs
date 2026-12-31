@@ -44,6 +44,9 @@ public static class MissionPlay
     /// <summary>Raised when a rival's mission destroyed one of the player's holdings or killed one of the player's characters (the stone loss card).</summary>
     public static event Action<EventEntry>? LossNotice;
 
+    /// <summary>Raised for every entry the Events log takes (a rival operation notice, a rival failure message or a loss notice): the toast and the Events tab badge listen.</summary>
+    public static event Action<EventEntry>? EventAdded;
+
     static MonthEnd? _monthEnd;
     static RivalPlanner? _rivalPlanner;
     const int RivalSeedMask = 0x52495641;   // keeps the rivals' random stream apart from the world's own seed
@@ -94,6 +97,7 @@ public static class MissionPlay
         // this (chosen, owner may change). Nothing a rival does to another rival ever reaches the player's log, so nothing of it is reported.
         _world.Events.Added += e =>
         {
+            EventAdded?.Invoke(e);
             if (e.Kind is EventKind.HoldingLost or EventKind.CharacterLost && e.CardText != null) LossNotice?.Invoke(e);
         };
         _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild, _world);
@@ -187,7 +191,11 @@ public static class MissionPlay
 
     /// <summary>Display name of a district the session has seen (falls back to the id).</summary>
     public static string DistrictName(string districtId) =>
-        _districtNames.TryGetValue(districtId, out var n) ? n : districtId;
+        _districtNames.TryGetValue(districtId, out var n) ? n : _world?.Map.Find(districtId)?.Name ?? districtId;
+
+    /// <summary>The name of the district a character is in, or null when the character has no location. Shown on the Guild screen ("In Docks") and in the mission dialog.</summary>
+    public static string? LocationOf(MockData.Character c) =>
+        c.Agent.LocationDistrictId is { } id ? DistrictName(id) : null;
 
     /// <summary>
     /// Starts a mission from the dialog: <paramref name="team"/> are the MOCK characters in the order picked.
@@ -258,7 +266,7 @@ public static class MissionPlay
     /// </summary>
     public sealed record DistrictView(
         District District, DistrictVisibility Visibility, int PlayerControl, int Intel, bool IsHeadquarters,
-        string Bonus, IReadOnlyList<MissionOffer> Missions, IReadOnlyList<Holding> Holdings);
+        string Bonus, IReadOnlyList<MissionOffer> Missions, IReadOnlyList<Holding> Holdings, IntelView Know);
 
     public static DistrictView ViewOf(District district)
     {
@@ -269,7 +277,7 @@ public static class MissionPlay
         return new DistrictView(district, WorldState.VisibleDistrictInfo(w, district),
             w.ControlOf(w.Player.Id, district.Id), w.IntelOf(district.Id), hq,
             MockData.BonusFor(district), offers,
-            w.Player.Holdings.Where(h => h.DistrictId == district.Id).ToList());
+            w.Player.Holdings.Where(h => h.DistrictId == district.Id).ToList(), w.IntelViewOf(w.Player.Id, district.Id));
     }
 
     static WorldState? _world;
