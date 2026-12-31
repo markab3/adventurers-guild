@@ -1,5 +1,16 @@
 # Changelog
 
+
+## Aggressive rivals: wages, infamy, limited knowledge, Domination strategy (2026-12-30)
+
+Card 3 of 4. Core logic with xUnit tests. Owner statements (verbatim): "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out". Details, interpretations (all chosen, owner may change), MOCK tuning and the 20-seed report: [`features/rival-ai.md`](features/rival-ai.md) "Built: aggressive rivals".
+
+- **Wages, infamy, hiring.** `RivalMonthEnd` (run by `MonthEnd` after the player's pay; own seeded `Random`): wages by the player's drop rule, hiring behind `rivalsHire`, elimination of a rival that drops everyone. Infamy: every guild's failures other than Clean Getaway add 1, cap 10 (`IsPlayerGuild` gate removed from `MissionRunner`); shown in the DEBUG panel.
+- **Knowledge.** The planner reads only the acting guild's intel, view and notices: it starts nothing but Gather Intel on a district it does not know and targets a holding or character only at intel 5.
+- **Goals and strategy.** Every rival defaults to Domination (`rivalGoalAssignment` `AllDomination`, `Random` available; `Data/rival_settings.json`). `RivalStrategy.Domination`: Root Out Enemy Holding on the weakest known guild, Call in Hit, exploring, control, earning when poor. Income stays for goal Income.
+- **Simulation.** `RivalSimulation` (Core) and `tools/RivalSim` report goal, days alive, holdings destroyed, characters killed, missions by kind, intel reached, hires and wage drops per guild.
+- **MOCK tuned:** rival starting gold 10,000 (`rivalStartingGold`), Gather Intel 15 to 10 days, hiring limits (2 a month, roster 8, reserve 3 months). Nothing else.
+- **Tests:** new `RivalAggressionTests.cs`; changed because the spec changed: rival infamy, goal distribution (Random setting), planner fixtures with a rival that knows the map, strategy tests; `mission_play.gd` switches the rivals off. Not tested on a device.
 ## Intel levels, character locations and rival operation notices as logic (2026-12-30)
 
 Card "Intel levels, character locations, rival operation notices as logic". Core logic with xUnit tests; MOCK stays MOCK. Owner statements of 2026-12-30 (verbatim in `features/intel-levels.md`): the five intel levels, "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission.", and "I would rather the notice come at completion. You always get a message if it fails too (who and what)". Everything else is chosen, owner may change (listed in `features/intel-levels.md` "Built: Core logic").

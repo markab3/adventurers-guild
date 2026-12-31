@@ -1,6 +1,6 @@
 # Victory and Rivals
 
-**Status:** Draft. Update 2026-12-30 (later, card "Record Domination default, rival wages, infamy, knowledge and the win condition"): the win condition (one guild standing), the no-holdings loss and the elimination of rivals are specified; DOCS ONLY, none of it is built.
+**Status:** Draft. Update 2026-12-30 (card 3 of 4, "Aggressive rivals: wages, infamy, limited knowledge, Domination strategy"; BUILT in Core): rivals now act on the win condition. The owner statements "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out" are recorded verbatim again in [rival-ai.md](rival-ai.md) "Built: aggressive rivals": every rival defaults to Domination and plays the Domination strategy (Root Out Enemy Holding on a holding of the weakest guild it knows, Call in Hit on its characters, exploring to find them), so rivals now destroy holdings, kill characters and eliminate one another and the player in a long game; the simulation report there says how long that takes and whether the game can be won (chosen readings, owner may change). Earlier text: Update 2026-12-30 (later, card "Record Domination default, rival wages, infamy, knowledge and the win condition"): the win condition (one guild standing), the no-holdings loss and the elimination of rivals are specified; DOCS ONLY, none of it is built.
 
 ## Summary
 

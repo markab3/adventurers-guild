@@ -87,7 +87,7 @@ MOCK durations (chosen, owner may change):
 |---|---|---|---|
 | Pickpocket | 10 | 10 | Short mission (owner example) |
 | Scry | 10 | 10 | Short mission (owner example) |
-| Gather Intel | 15 | 15 | Short mission (owner example) |
+| Gather Intel | 10 (was 15; MOCK, shortened 2026-12-30 so rivals reach intel 5 in a playable time, see [rival-ai.md](rival-ai.md) "MOCK data tuned") | 10 | Short mission (owner example) |
 | Bribe Guards | 20 | 20 | Most missions |
 | Burglary | 20 | 20 | Most missions |
 | Blackmail | 20 | 20 | Most missions |
