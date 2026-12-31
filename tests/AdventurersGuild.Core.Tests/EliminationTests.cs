@@ -61,7 +61,7 @@ public class MissionTargetListTests
     public void TheMissionsCarryTheirTargetKindAndNeedIntel_AndKeepTheirMockRequirementsAndTeams()
     {
         Assert.Equal(MissionDef.TargetHolding, Arena.RootOut.NeedsTarget);
-        Assert.Equal(MissionDef.TargetGuild, Arena.CallInHit.NeedsTarget);
+        Assert.Equal(MissionDef.TargetCharacter, Arena.CallInHit.NeedsTarget);
         Assert.True(Arena.RootOut.NeedsIntel);
         Assert.True(Arena.CallInHit.NeedsIntel);
         Assert.Equal(3, Arena.RootOut.TeamMin);     // "a team of 3 to 5" (MOCK, unchanged)
@@ -77,7 +77,7 @@ public class MissionTargetListTests
     {
         var (w, p, a, b) = Arena.World();
         Assert.Empty(MissionTargets.Valid(w, "player", Arena.RootOut, Arena.ADistrict));
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         var t = Assert.Single(MissionTargets.Valid(w, "player", Arena.RootOut, Arena.ADistrict));
         Assert.Equal(new MissionTarget("a", "a_hq"), t);
         w.AddHolding("a", new Holding("a_storehouse", Holding.StorehouseKind, "Storehouse", Arena.ADistrict));
@@ -91,24 +91,25 @@ public class MissionTargetListTests
     public void ARootOutNeverTargetsTheActingGuildsOwnHoldings()
     {
         var (w, _, _, _) = Arena.World();
-        w.SetIntel(Arena.PlayerDistrict, 3);
+        w.SetIntel(Arena.PlayerDistrict, 5);
         w.AddHolding("player", new Holding("player_storehouse", Holding.StorehouseKind, "Storehouse", Arena.PlayerDistrict));
         Assert.Empty(MissionTargets.Valid(w, "player", Arena.RootOut, Arena.PlayerDistrict));
         Assert.Empty(MissionTargets.Valid(w, "player", Arena.CallInHit, Arena.PlayerDistrict));
     }
 
     [Fact]
-    public void ACallInHit_ListsGuildsWithAPresence_ByHoldingOrByControl()
+    public void ACallInHit_ListsTheEnemyCharactersLocatedInTheDistrict_AtIntel5Only()
     {
         var (w, _, _, _) = Arena.World();
-        w.SetIntel("market", 1);
-        Assert.Empty(MissionTargets.Valid(w, "player", Arena.CallInHit, "market"));          // nobody there
-        w.SetControl("b", "market", 49);
-        Assert.Empty(MissionTargets.Valid(w, "player", Arena.CallInHit, "market"));          // below the territory threshold (50)
-        w.SetControl("b", "market", 50);
-        Assert.Equal(new[] { new MissionTarget("b") }, MissionTargets.Valid(w, "player", Arena.CallInHit, "market"));
-        w.AddHolding("a", new Holding("a_storehouse", Holding.StorehouseKind, "Storehouse", "market"));
-        Assert.Equal(new[] { "a", "b" }, MissionTargets.Valid(w, "player", Arena.CallInHit, "market").Select(t => t.GuildId));
+        w.SetIntel(Arena.ADistrict, 4);
+        Assert.Empty(MissionTargets.Valid(w, "player", Arena.CallInHit, Arena.ADistrict));    // intel 4 shows no characters
+        w.SetIntel(Arena.ADistrict, 5);
+        Assert.Equal(new[] { new MissionTarget("a", null, "a1"), new MissionTarget("a", null, "a2"), new MissionTarget("a", null, "a3") },
+            MissionTargets.Valid(w, "player", Arena.CallInHit, Arena.ADistrict));
+        w.SetIntel("market", 5);
+        Assert.Empty(MissionTargets.Valid(w, "player", Arena.CallInHit, "market"));            // nobody is there, control or not
+        w.SetControl("b", "market", 60);
+        Assert.Empty(MissionTargets.Valid(w, "player", Arena.CallInHit, "market"));            // a character must be LOCATED in the district
     }
 
     [Fact]
@@ -118,9 +119,9 @@ public class MissionTargetListTests
         w.SetIntel(Arena.PlayerDistrict, 5);   // the PLAYER's intel only
         Assert.Empty(MissionTargets.Valid(w, "a", Arena.RootOut, Arena.PlayerDistrict));
         Assert.Equal(0, w.IntelOf("a", Arena.PlayerDistrict));
-        w.SetIntel("a", Arena.PlayerDistrict, 1);
+        w.SetIntel("a", Arena.PlayerDistrict, 5);
         Assert.Equal(new MissionTarget("player", "player_hq"), Assert.Single(MissionTargets.Valid(w, "a", Arena.RootOut, Arena.PlayerDistrict)));
-        Assert.Equal(new MissionTarget("player"), Assert.Single(MissionTargets.Valid(w, "a", Arena.CallInHit, Arena.PlayerDistrict)));
+        Assert.Equal(new[] { "p1", "p2", "p3" }, MissionTargets.Valid(w, "a", Arena.CallInHit, Arena.PlayerDistrict).Select(t => t.CharacterId));
         Assert.Equal(5, w.IntelOf(Arena.PlayerDistrict));        // untouched
         Assert.Equal(5, w.IntelOf("player", Arena.PlayerDistrict));
     }
@@ -129,16 +130,16 @@ public class MissionTargetListTests
     public void AnEliminatedGuild_IsNeverATarget_AndAnEliminatedActorHasNoTargets()
     {
         var (w, _, a, _) = Arena.World();
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         w.Eliminate(a, EliminationCause.NoCharacters);
         Assert.Empty(MissionTargets.Valid(w, "player", Arena.RootOut, Arena.ADistrict));
         Assert.Empty(MissionTargets.Valid(w, "player", Arena.CallInHit, Arena.ADistrict));
-        w.SetIntel("a", Arena.PlayerDistrict, 1);
+        w.SetIntel("a", Arena.PlayerDistrict, 5);
         Assert.Empty(MissionTargets.Valid(w, "a", Arena.CallInHit, Arena.PlayerDistrict));
     }
 
     [Fact]
-    public void TheOffersAreListedEverywhereTheTypeAllows_LockedNeedIntelHereUntilATargetIsKnown()
+    public void TheOffersAreListedEverywhereTheTypeAllows_LockedNeedIntel5HereBelow5_AndNoTargetHereWhenNoneIsSeen()
     {
         var (w, _, _, _) = Arena.World();
         var district = w.Map.Find(Arena.ADistrict)!;
@@ -147,15 +148,17 @@ public class MissionTargetListTests
         {
             var o = offers.Single(x => x.Mission.Id == id);
             Assert.True(o.Locked);
-            Assert.Equal("Need intel here", o.Requirement);
+            Assert.Equal("Need intel 5 here", o.Requirement);
         }
-        w.SetIntel(Arena.ADistrict, 1);
-        offers = MissionAvailability.For(Arena.Catalogue, w, district);
-        Assert.All(offers.Where(x => x.Mission.NeedsTarget != null), o => Assert.False(o.Locked));
-        // Intel 1 in a district with nobody else there: still no known target, still locked.
-        w.SetIntel("market", 1);
+        w.SetIntel(Arena.ADistrict, 4);
+        Assert.All(MissionAvailability.For(Arena.Catalogue, w, district).Where(x => x.Mission.NeedsTarget != null),
+            o => { Assert.True(o.Locked); Assert.Equal("Need intel 5 here", o.Requirement); });
+        w.SetIntel(Arena.ADistrict, 5);
+        Assert.All(MissionAvailability.For(Arena.Catalogue, w, district).Where(x => x.Mission.NeedsTarget != null), o => Assert.False(o.Locked));
+        // Intel 5 in a district with nobody else there: no target to list, locked.
+        w.SetIntel("market", 5);
         var market = MissionAvailability.For(Arena.Catalogue, w, w.Map.Find("market")!);
-        Assert.All(market.Where(x => x.Mission.NeedsTarget != null), o => { Assert.True(o.Locked); Assert.Equal("Need intel here", o.Requirement); });
+        Assert.All(market.Where(x => x.Mission.NeedsTarget != null), o => { Assert.True(o.Locked); Assert.Equal("No target here", o.Requirement); });
     }
 
     [Fact]
@@ -185,9 +188,9 @@ public class TargetStartValidationTests
 
         var noIntel = runner.Start(Arena.RootOut, team, d, GameDate.Start, new MissionTarget("a", "a_hq"));
         Assert.False(noIntel.Started);
-        Assert.Equal("Need intel here", noIntel.Reason);
+        Assert.Equal("Need intel 5 here", noIntel.Reason);
 
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         var none = runner.Start(Arena.RootOut, team, d, GameDate.Start);
         Assert.False(none.Started);
         Assert.Contains("needs a target", none.Reason);
@@ -207,15 +210,18 @@ public class TargetStartValidationTests
     }
 
     [Fact]
-    public void ACallInHitTargetsAGuild_AHoldingTargetIsRefused()
+    public void ACallInHitTargetsACharacter_AHoldingOrGuildTargetIsRefused()
     {
         var (w, p, _, _) = Arena.World();
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         var runner = Arena.RunnerFor(w, p, Arena.Wins());
         var team = Arena.Team(p, 1);
         var d = Arena.In(w, Arena.ADistrict);
         Assert.False(runner.Start(Arena.CallInHit, team, d, GameDate.Start, new MissionTarget("a", "a_hq")).Started);
-        Assert.True(runner.Start(Arena.CallInHit, team, d, GameDate.Start, new MissionTarget("a")).Started);
+        Assert.False(runner.Start(Arena.CallInHit, team, d, GameDate.Start, new MissionTarget("a")).Started);
+        Assert.False(runner.Start(Arena.CallInHit, team, d, GameDate.Start, new MissionTarget("a", null, "nobody")).Started);
+        Assert.False(runner.Start(Arena.CallInHit, team, d, GameDate.Start, new MissionTarget("b", null, "b1")).Started);   // b1 is in b's own district
+        Assert.True(runner.Start(Arena.CallInHit, team, d, GameDate.Start, new MissionTarget("a", null, "a1")).Started);
     }
 
     [Fact]
@@ -234,9 +240,9 @@ public class TargetStartValidationTests
         var (w, _, a, _) = Arena.World();
         var runner = Arena.RunnerFor(w, a, Arena.Wins());
         var d = Arena.In(w, Arena.PlayerDistrict);
-        Assert.Equal("Need intel here", runner.Start(Arena.CallInHit, Arena.Team(a, 1), d, GameDate.Start, new MissionTarget("player")).Reason);
-        w.SetIntel("a", Arena.PlayerDistrict, 1);
-        Assert.True(runner.Start(Arena.CallInHit, Arena.Team(a, 1), d, GameDate.Start, new MissionTarget("player")).Started);
+        Assert.Equal("Need intel 5 here", runner.Start(Arena.CallInHit, Arena.Team(a, 1), d, GameDate.Start, new MissionTarget("player", null, "p1")).Reason);
+        w.SetIntel("a", Arena.PlayerDistrict, 5);
+        Assert.True(runner.Start(Arena.CallInHit, Arena.Team(a, 1), d, GameDate.Start, new MissionTarget("player", null, "p1")).Started);
     }
 }
 
@@ -247,7 +253,7 @@ public class RootOutAndCallInHitEffectTests
     {
         var (w, p, a, _) = Arena.World();
         w.AddHolding("a", new Holding("a_storehouse", Holding.StorehouseKind, "Storehouse", Arena.ADistrict));
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         var runner = Arena.RunnerFor(w, p, Arena.Wins());
         var res = Arena.Finish(runner, Arena.RootOut, Arena.Team(p, 3), Arena.In(w, Arena.ADistrict), new MissionTarget("a", "a_storehouse"));
         Assert.True(res.Success);
@@ -267,7 +273,7 @@ public class RootOutAndCallInHitEffectTests
         w.SetControl("a", "market", 40);
         var events = new List<(string id, EliminationCause cause)>();
         w.GuildEliminated += (g, c) => events.Add((g.Id, c));
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         var res = Arena.Finish(Arena.RunnerFor(w, p, Arena.Wins()), Arena.RootOut, Arena.Team(p, 3), Arena.In(w, Arena.ADistrict), new MissionTarget("a", "a_hq"));
         Assert.Equal("Headquarters", res.DestroyedHolding);
         Assert.Equal(new[] { "a" }, res.EliminatedGuildIds);
@@ -292,7 +298,7 @@ public class RootOutAndCallInHitEffectTests
     public void AFailedRootOut_LeavesTheHoldingAlone_AndAppliesTheUsualOutcome()
     {
         var (w, p, a, _) = Arena.World();
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         // Fail with score 100: Clean Getaway on the Root Out table.
         var res = Arena.Finish(Arena.RunnerFor(w, p, Arena.Loses(100)), Arena.RootOut, Arena.Team(p, 3), Arena.In(w, Arena.ADistrict), new MissionTarget("a", "a_hq"));
         Assert.False(res.Success);
@@ -308,7 +314,7 @@ public class RootOutAndCallInHitEffectTests
     public void AFailedRootOut_KillsOneOfTheActingGuildsOwnCharacters_NotTheTargets()
     {
         var (w, p, a, _) = Arena.World();
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         // score 0 is Character Killed; Next(teamSize) = 1 picks the second member.
         var res = Arena.Finish(Arena.RunnerFor(w, p, Arena.Loses(0, 1)), Arena.RootOut, Arena.Team(p, 3), Arena.In(w, Arena.ADistrict), new MissionTarget("a", "a_hq"));
         Assert.Equal(CharacterOutcome.Killed, res.Affected!.Outcome);
@@ -318,11 +324,11 @@ public class RootOutAndCallInHitEffectTests
     }
 
     [Fact]
-    public void ACallInHitSuccess_KillsOneRandomCharacterOfTheTargetGuild()
+    public void ACallInHitSuccess_KillsExactlyTheChosenCharacter()
     {
         var (w, p, a, _) = Arena.World();
-        w.SetIntel(Arena.ADistrict, 1);
-        var res = Arena.Finish(Arena.RunnerFor(w, p, Arena.Wins(1)), Arena.CallInHit, Arena.Team(p, 1), Arena.In(w, Arena.ADistrict), new MissionTarget("a"));
+        w.SetIntel(Arena.ADistrict, 5);
+        var res = Arena.Finish(Arena.RunnerFor(w, p, Arena.Wins()), Arena.CallInHit, Arena.Team(p, 1), Arena.In(w, Arena.ADistrict), new MissionTarget("a", null, "a2"));
         Assert.True(res.Success);
         Assert.Equal("A2", res.KilledCharacter);
         Assert.Equal(new[] { "a1", "a3" }, a.Characters.Select(c => c.Id));
@@ -335,13 +341,13 @@ public class RootOutAndCallInHitEffectTests
     public void AKilledCharacter_LeavesTheMissionTheyWereOn_TheMissionContinuesWithTheRest()
     {
         var (w, p, a, _) = Arena.World();
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         var rivalRunner = Arena.RunnerFor(w, a, Arena.Wins());
         var patrol = Arena.Catalogue.Get("patrol");
         var started = rivalRunner.Start(patrol, new List<MissionAgent> { a.Characters[0].Agent, a.Characters[1].Agent }, Arena.In(w, Arena.ADistrict), GameDate.Start);
         Assert.True(started.Started, started.Reason);
         // The player's hit kills a1 (index 0) while a1 is out on the Patrol.
-        Arena.Finish(Arena.RunnerFor(w, p, Arena.Wins(0)), Arena.CallInHit, Arena.Team(p, 1), Arena.In(w, Arena.ADistrict), new MissionTarget("a"));
+        Arena.Finish(Arena.RunnerFor(w, p, Arena.Wins()), Arena.CallInHit, Arena.Team(p, 1), Arena.In(w, Arena.ADistrict), new MissionTarget("a", null, "a1"));
         var active = Assert.Single(rivalRunner.Active);
         Assert.Equal(new[] { "a2" }, active.Team.Select(t => t.Id));
         // Killing the last one on it ends the mission with no outcome (as already built for a dropped character).
@@ -356,10 +362,10 @@ public class RootOutAndCallInHitEffectTests
     public void AKilledLastCharacter_EliminatesTheGuild_ItsHoldingsAreRemoved_ItsRunningMissionsAreDropped()
     {
         var (w, p, _, b) = Arena.World(bCount: 1);
-        w.SetIntel(Arena.BDistrict, 1);
+        w.SetIntel(Arena.BDistrict, 5);
         var bRunner = Arena.RunnerFor(w, b, Arena.Wins());
         Assert.True(bRunner.Start(Arena.Catalogue.Get("patrol"), Arena.Team(b, 1), Arena.In(w, Arena.BDistrict), GameDate.Start).Started);
-        var res = Arena.Finish(Arena.RunnerFor(w, p, Arena.Wins(0)), Arena.CallInHit, Arena.Team(p, 1), Arena.In(w, Arena.BDistrict), new MissionTarget("b"));
+        var res = Arena.Finish(Arena.RunnerFor(w, p, Arena.Wins()), Arena.CallInHit, Arena.Team(p, 1), Arena.In(w, Arena.BDistrict), new MissionTarget("b", null, "b1"));
         Assert.Equal(new[] { "b" }, res.EliminatedGuildIds);
         Assert.Equal(EliminationCause.NoCharacters, b.Elimination);
         Assert.Empty(b.Holdings);
@@ -373,7 +379,7 @@ public class RootOutAndCallInHitEffectTests
     {
         var (w, p, a, _) = Arena.World();
         w.AddHolding("a", new Holding("a_storehouse", Holding.StorehouseKind, "Storehouse", Arena.ADistrict));
-        w.SetIntel(Arena.ADistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
         var runner = Arena.RunnerFor(w, p, Arena.Wins());
         var d = Arena.In(w, Arena.ADistrict);
         Assert.True(runner.Start(Arena.RootOut, Arena.Team(p, 3), d, GameDate.Start, new MissionTarget("a", "a_storehouse")).Started);
@@ -394,7 +400,7 @@ public class RootOutAndCallInHitEffectTests
         game.Ended += ended.Add;
         bool dissolved = false;
         p.State!.Dissolved += () => dissolved = true;
-        w.SetIntel("a", Arena.PlayerDistrict, 1);
+        w.SetIntel("a", Arena.PlayerDistrict, 5);
         var res = Arena.Finish(Arena.RunnerFor(w, a, Arena.Wins()), Arena.RootOut, Arena.Team(a, 3), Arena.In(w, Arena.PlayerDistrict), new MissionTarget("player", "player_hq"));
         Assert.Equal(new[] { "player" }, res.EliminatedGuildIds);
         Assert.True(dissolved);
@@ -412,8 +418,8 @@ public class RootOutAndCallInHitEffectTests
     {
         var (w, p, a, _) = Arena.World(players: 1);
         var game = new GameState(w);
-        w.SetIntel("a", Arena.PlayerDistrict, 1);
-        var res = Arena.Finish(Arena.RunnerFor(w, a, Arena.Wins(0)), Arena.CallInHit, Arena.Team(a, 1), Arena.In(w, Arena.PlayerDistrict), new MissionTarget("player"));
+        w.SetIntel("a", Arena.PlayerDistrict, 5);
+        var res = Arena.Finish(Arena.RunnerFor(w, a, Arena.Wins()), Arena.CallInHit, Arena.Team(a, 1), Arena.In(w, Arena.PlayerDistrict), new MissionTarget("player", null, "p1"));
         Assert.Equal(new[] { "player" }, res.EliminatedGuildIds);
         Assert.Equal(EliminationCause.NoCharacters, p.Elimination);
         Assert.Equal(GameOutcome.Lost, game.Outcome);
@@ -679,8 +685,8 @@ public class WinAndLoseTests
         var (w, p, a, b) = Arena.World(players: 3, aCount: 2, bCount: 2);
         var game = new GameState(w);
         var runner = Arena.RunnerFor(w, p, new ScriptedRandom(new[] { 0.0, 0.0 }));
-        w.SetIntel(Arena.ADistrict, 1);
-        w.SetIntel(Arena.BDistrict, 1);
+        w.SetIntel(Arena.ADistrict, 5);
+        w.SetIntel(Arena.BDistrict, 5);
         var first = Arena.Finish(runner, Arena.RootOut, Arena.Team(p, 3), Arena.In(w, Arena.ADistrict), new MissionTarget("a", "a_hq"));
         Assert.Equal(new[] { "a" }, first.EliminatedGuildIds);
         Assert.Equal(GameOutcome.InProgress, game.Outcome);
@@ -721,7 +727,7 @@ public class GeneratedWorldEliminationTests
         {
             Assert.Equal(GameOutcome.InProgress, game.Outcome);
             var hq = rival.Headquarters!;
-            w.SetIntel(hq.DistrictId, 1);
+            w.SetIntel(hq.DistrictId, 5);
             var s = runner.Start(root, team, ResolutionFixtures.District(w, hq.DistrictId), today, new MissionTarget(rival.Id, hq.Id));
             Assert.True(s.Started, s.Reason);
             today = today.AddDays(root.DurationDays);

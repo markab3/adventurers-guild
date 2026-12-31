@@ -27,7 +27,7 @@ for (int i = 0; i < args.Length; i++)
 string root = FindRoot();
 var content = new NewGameContent(
     MapCatalogue.FromDirectory(Path.Combine(root, "game", "data", "maps")),
-    new WorldSettings(ControlThreshold: 50, ControlMax: 100, IntelMax: 6),
+    new WorldSettings(ControlThreshold: 50, ControlMax: 100, IntelMax: 5),
     new GuildDefinition[]
     {
         new("player", "Your guild", "8e44c9"), new("crimson", "Crimson Hand", "c0392b"), new("serpent", "Silver Serpents", "3f9a52"),

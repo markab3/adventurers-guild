@@ -12,7 +12,7 @@ namespace AdventurersGuild.Core.Tests;
 static class RivalFixtures
 {
     public const int Threshold = 50;
-    public static readonly WorldSettings Settings = new(Threshold, 100, 6);
+    public static readonly WorldSettings Settings = new(Threshold, 100, 5);
 
     public static (WorldState world, GuildRecord player, GuildRecord a, GuildRecord b) World(
         int playerGold = 0, int rivalGold = 0, GuildMember[]? playerRoster = null, GuildMember[]? aRoster = null, GuildMember[]? bRoster = null)

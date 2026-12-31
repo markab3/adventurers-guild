@@ -94,7 +94,8 @@ public sealed class RivalPlanner
         foreach (var m in catalogue.Missions)
         {
             // Establish missions are not started by rivals in this version (docs/features/rival-ai.md); locked missions never.
-            // Missions that need a target (Root Out Enemy Holding, Call in Hit) are not planned yet: the Domination strategy is a later card.
+            // Missions that need a target (Root Out Enemy Holding, Call in Hit) are not planned yet: the Domination strategy is a later card
+            // (they need intel 5 in the district and a target in the guild's IntelView, see IntelFor).
             if (m.ProducesHolding != null || m.LockedReason != null || m.NeedsTarget != null) continue;
             var districts = world.Districts.Where(d => m.AllowsDistrict(d.Id, d.DistrictType)).ToList();
             if (districts.Count == 0) continue;
@@ -109,6 +110,20 @@ public sealed class RivalPlanner
 
     /// <summary>The strategy a goal plays. EVERY goal plays Income for now (placeholder, owner: "Just implement income for now").</summary>
     public static RivalStrategy StrategyFor(RivalGoal? goal) => RivalStrategy.Income;
+
+    /// <summary>
+    /// Hook for the planner: what the guild knows of the district at ITS OWN intel level there (<see cref="WorldState.IntelViewOf"/>): the controlling guild
+    /// from level 1, notices from level 2 and, at level 5 only, the other guilds' holdings, characters and running missions. A rival sees the player's
+    /// holdings and characters only where its own intel is 5. The current plan does not read it yet (Root Out and Call in Hit are not planned, the Domination
+    /// strategy is a later card); the later planner card builds on it.
+    /// </summary>
+    public IntelView IntelFor(string guildId, string districtId) => _world.IntelViewOf(guildId, districtId);
+
+    /// <summary>
+    /// Hook for the planner: the rival operation notices and failure messages the rival has received, oldest first, at most
+    /// <see cref="RivalOperationNotifier.FeedCapacity"/> (an information feed, never shown to the player).
+    /// </summary>
+    public IReadOnlyList<RivalOperationEvent> NoticesFor(string guildId) => _world.Notifier.FeedOf(guildId);
 
     /// <summary>The runner of a rival (null for the player or an unknown id).</summary>
     public MissionRunner? RunnerOf(string guildId) => _rivals.FirstOrDefault(r => r.Guild.Id == guildId)?.Runner;

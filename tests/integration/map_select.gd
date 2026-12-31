@@ -189,7 +189,7 @@ func run_pane_checks(districts: Array) -> void:
 	check("MAP-06", bar != null and bar.Value == 0 and bar.Threshold == 50 and bar.Max == 100, "control bar value %s, threshold tick %s, max %s (MOCK)" % [bar.Value, bar.Threshold, bar.Max])
 	var pips := panel.find_child("IntelPips", true, false)
 	var on := pips.get_children().filter(func(p): return p.get_meta("on")).size()
-	check("MAP-06", pips.get_child_count() == 6 and on == 0, "intel pips: %d of %d lit (starting intel is 0)" % [on, pips.get_child_count()])
+	check("MAP-06", pips.get_child_count() == 5 and on == 0, "intel pips: %d of %d lit (starting intel is 0)" % [on, pips.get_child_count()])
 	var ctl: String = panel.find_child("ControlLabel", true, false).text
 	check("MAP-06", ctl == "Unknown: need intel", "control text '%s'" % ctl)
 	var bonus: String = panel.find_child("BonusLabel", true, false).text
@@ -208,7 +208,7 @@ func run_pane_checks(districts: Array) -> void:
 	var reasons := {}
 	for r in locked:
 		reasons[r.get_meta("mission")] = r.find_child("MissionReason", true, false).text
-	check("MAP-06", reasons["Shakedown"] == "Needs high Control (TBD)" and reasons["Bribe Guards"] == "Needs Control 10+" and reasons["Tail Agent"] == "Needs Intel 2+" and reasons["Call in Hit"] == "Need intel here" and reasons["Root Out Enemy Holding"] == "Need intel here", "locked rows show their reasons %s" % [reasons])
+	check("MAP-06", reasons["Shakedown"] == "Needs high Control (TBD)" and reasons["Bribe Guards"] == "Needs Control 10+" and reasons["Tail Agent"] == "Needs Intel 2+" and reasons["Call in Hit"] == "Need intel 5 here" and reasons["Root Out Enemy Holding"] == "Need intel 5 here", "locked rows show their reasons %s" % [reasons])
 
 	# MAP-07: a rival-held district is NOT revealed without intel: no rival note, nothing says who holds it.
 	# (MOCK seed 1: Crimson Hand starts in the Smithy Close.) Revealing it needs a successful Gather Intel (case MAP-16).

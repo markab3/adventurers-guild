@@ -10,7 +10,8 @@ namespace AdventurersGuild.Core;
 /// </summary>
 public sealed class GuildMember
 {
-    public GuildMember(string id, string name, string role, int portraitId, AbilityScores scores, int monthlyWage, CharacterProgression progress)
+    public GuildMember(string id, string name, string role, int portraitId, AbilityScores scores, int monthlyWage, CharacterProgression progress,
+        string? locationDistrictId = null)
     {
         if (monthlyWage < 0) throw new ArgumentOutOfRangeException(nameof(monthlyWage));
         Id = id ?? throw new ArgumentNullException(nameof(id));
@@ -19,8 +20,15 @@ public sealed class GuildMember
         PortraitId = portraitId;
         Scores = scores ?? throw new ArgumentNullException(nameof(scores));
         MonthlyWage = monthlyWage;
-        Agent = new MissionAgent(id, name, progress);
+        Agent = new MissionAgent(id, name, progress) { LocationDistrictId = locationDistrictId };
     }
+
+    /// <summary>
+    /// The district the character is in (owner 2026-12-30: "Characters have to be in a district. They start in your HQ district. They move to a
+    /// district when sent on a mission there and stay until the next mission."). Null only before the guild has a Headquarters and after the
+    /// character left the guild. Read from <see cref="Agent"/>, which the mission runner moves.
+    /// </summary>
+    public string? LocationDistrictId => Agent.LocationDistrictId;
 
     public string Id { get; }
     public string Name { get; }
@@ -87,6 +95,20 @@ public sealed class GuildState
         return Infamy;
     }
 
+    /// <summary>
+    /// The district of the guild's Headquarters, where every new character starts (owner 2026-12-30). Set by <see cref="WorldState.AddHolding"/> when
+    /// the Headquarters is added; null until then. Kept when the Headquarters is later destroyed.
+    /// </summary>
+    public string? HomeDistrictId { get; private set; }
+
+    /// <summary>Sets the home district and places every character who has no location yet there.</summary>
+    internal void SetHome(string districtId)
+    {
+        HomeDistrictId = districtId;
+        foreach (var m in _roster)
+            if (m.Agent.LocationDistrictId == null) m.Agent.LocationDistrictId = districtId;
+    }
+
     /// <summary>Everyone on the roster, in the order they joined.</summary>
     public IReadOnlyList<GuildMember> Roster => _roster;
 
@@ -122,6 +144,7 @@ public sealed class GuildState
     internal void Disband()
     {
         if (IsDissolved) return;
+        foreach (var m in _roster) m.Agent.LocationDistrictId = null;   // disbanded characters leave the district
         _roster.Clear();
         IsDissolved = true;
         Changed?.Invoke();
@@ -145,7 +168,7 @@ public sealed class GuildState
 
         Gold -= candidate.Fee;
         var member = new GuildMember(id, candidate.Name, candidate.Role, candidate.PortraitId, candidate.Scores,
-            candidate.Wage, CharacterProgression.NewHire(candidate.Skills));
+            candidate.Wage, CharacterProgression.NewHire(candidate.Skills), HomeDistrictId);   // hires start in the Headquarters district
         _roster.Add(member);
         Changed?.Invoke();
         return new HireResult(HireOutcome.Hired, 0, member);
@@ -177,6 +200,7 @@ public sealed class GuildState
         if (i < 0) return false;
         var removed = _roster[i];
         _roster.RemoveAt(i);
+        removed.Agent.LocationDistrictId = null;   // a character who left the guild is in no district
         bool dissolve = _roster.Count == 0 && !IsDissolved;
         if (dissolve) IsDissolved = true;
         CharacterRemoved?.Invoke(removed);
@@ -189,6 +213,7 @@ public sealed class GuildState
     {
         ArgumentNullException.ThrowIfNull(m);
         if (Find(m.Id) != null) throw new ArgumentException($"Id '{m.Id}' is already on the roster.");
+        if (m.Agent.LocationDistrictId == null) m.Agent.LocationDistrictId = HomeDistrictId;
         _roster.Add(m);
     }
 }

@@ -59,7 +59,7 @@ public sealed class MissionRunner
     readonly Dictionary<string, int> _controlLost = new(StringComparer.Ordinal);
     readonly string? _guildId;
 
-    /// <summary>Id of the Gather Intel mission in the catalogue: a success raises the player's intel in its district.</summary>
+    /// <summary>Id of the Gather Intel mission in the catalogue: a success raises the acting guild's intel in its district (up to the cap, 5).</summary>
     public const string GatherIntelMissionId = "gather_intel";
 
     /// <summary>Intel a successful Gather Intel mission adds (chosen, owner may change; owner: "increase your Intel level").</summary>
@@ -70,7 +70,12 @@ public sealed class MissionRunner
     /// intel in the district by <see cref="GatherIntelAmount"/>; a failed mission's control loss lowers the player's control there.
     /// No other mission changes intel.
     /// </summary>
-    public WorldState? World { get; set; }
+    public WorldState? World
+    {
+        get => _world;
+        set { _world = value; value?.RegisterRunner(this); }
+    }
+    WorldState? _world;
 
     /// <param name="guildId">
     /// The guild this runner runs missions for: the player (the default) or a rival, by guild id. Its gold, roster, holdings and
@@ -79,8 +84,8 @@ public sealed class MissionRunner
     /// </param>
     public MissionRunner(MissionSettings settings, Random rng, GuildState guild, WorldState? world = null, string? guildId = null)
     {
-        World = world;
         _guildId = guildId;
+        World = world;
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
         Guild = guild ?? throw new ArgumentNullException(nameof(guild));
@@ -177,7 +182,7 @@ public sealed class MissionRunner
     /// <summary>
     /// Validates and starts a mission on date <paramref name="today"/>. Checks district type, team size, that everyone
     /// is Available and that every requirement is covered (see <see cref="MissionCoverage"/>). On success the
-    /// characters become Busy with the mission id.
+    /// characters become Busy with the mission id and are in the mission's district from that moment (<see cref="MissionAgent.LocationDistrictId"/>).
     /// </summary>
     public StartResult Start(MissionDef mission, IReadOnlyList<MissionAgent> team, MissionDistrict district, GameDate today,
         MissionTarget? target = null)
@@ -191,13 +196,13 @@ public sealed class MissionRunner
             return Refuse($"{mission.Name} cannot be run in a {district.Type} district");
         if (mission.NeedsTarget != null)
         {
-            // The target must be one this guild may choose here: it needs the guild's intel in the district (MissionTargets), and it is
+            // The target must be one this guild may choose here: it needs the guild's intel in the district to be 5 (MissionTargets), and it is
             // never the guild's own holding or character. No target, an unknown one or an invalid one is refused with a reason.
             if (World == null || GuildId == null) return Refuse($"{mission.Name} needs a target and a world");
             var valid = MissionTargets.Valid(World, GuildId, mission, district.Id);
-            if (valid.Count == 0) return Refuse(MissionTargets.NeedIntelHere);
+            if (valid.Count == 0) return Refuse(MissionTargets.NoTargetReason(World, GuildId, district.Id));
             if (target == null) return Refuse($"{mission.Name} needs a target");
-            if (!valid.Any(t => t.GuildId == target.GuildId && t.HoldingId == target.HoldingId))
+            if (!valid.Any(t => t == target))
                 return Refuse($"That is not a valid target for {mission.Name} here");
         }
         else if (target != null) return Refuse($"{mission.Name} takes no target");
@@ -213,7 +218,11 @@ public sealed class MissionRunner
 
         Guild.Pay(mission.Cost);   // charged at the start, not refunded on failure (chosen, owner may change)
         var active = new ActiveMission(mission, district, team.ToList(), today, today.AddDays(mission.DurationDays), target);
-        foreach (var a in team) a.Status = CharacterStatus.Busy(mission.Id);
+        foreach (var a in team)
+        {
+            a.Status = CharacterStatus.Busy(mission.Id);
+            a.LocationDistrictId = district.Id;   // owner 2026-12-30: they move to a district when sent on a mission there (at once, no travel time; chosen)
+        }
         _active.Add(active);
         return new StartResult(true, null, active);
 
@@ -270,20 +279,24 @@ public sealed class MissionRunner
         MissionResult res;
         using (World.BeginSettle()) res = ResolveCore(m, today);
         var fell = World.Guilds.Where(g => !g.IsStanding && !fallenBefore.Contains(g.Id)).ToList();
-        if (fell.Count == 0) return res;
-        return res with
-        {
-            EliminatedGuildIds = fell.Select(g => g.Id).ToList(),
-            Summary = res.Summary + string.Concat(fell.Select(g => $" The {g.Name} guild is eliminated.")),
-        };
+        if (fell.Count > 0)
+            res = res with
+            {
+                EliminatedGuildIds = fell.Select(g => g.Id).ToList(),
+                Summary = res.Summary + string.Concat(fell.Select(g => $" The {g.Name} guild is eliminated.")),
+            };
+        // The mission completed: every other guild with intel 2 or more in the district at this moment is told (and everyone is told of a failure).
+        if (GuildId is { } actor) World.Notifier.MissionCompleted(actor, res);
+        return res;
     }
 
     /// <summary>
     /// The success effect of a mission with a target (docs/features/mission-resolution.md). Root Out Enemy Holding destroys the holding
-    /// (a Headquarters too); Call in Hit kills one random character of the guild (one <c>Next(count)</c> roll). A target that is already
-    /// gone (the holding destroyed by someone else, the guild eliminated) leaves the mission with no effect.
+    /// (a Headquarters too); Call in Hit kills exactly the chosen character (no roll), wherever they are by then. A target that is already
+    /// gone (the holding destroyed by someone else, the character killed or dropped, the guild eliminated) leaves the mission with no effect.
+    /// When the target guild is the player's, a loss notice goes to the Events log (<see cref="WorldState.Events"/>).
     /// </summary>
-    string? ApplyTargetEffect(ActiveMission m, out string? destroyed, out string? killed)
+    string? ApplyTargetEffect(ActiveMission m, GameDate today, out string? destroyed, out string? killed)
     {
         destroyed = killed = null;
         if (World == null || m.Mission.NeedsTarget == null || m.Target is not { } t) return null;
@@ -295,13 +308,16 @@ public sealed class MissionRunner
             if (h == null) return "The target was already gone.";
             World.DestroyHolding(target.Id, h.Id);
             destroyed = h.Kind;
+            if (target.IsPlayer && OwnRecord is { } thief)
+                World.Events.Add(new EventEntry(today, $"The {thief.Name} destroyed your {h.Kind} in {DistrictName(m.District.Id)}.", m.District.Id, EventKind.HoldingLost));
             return $"The {target.Name} guild's {h.Kind} is destroyed.";
         }
-        var roster = target.Characters;
-        if (roster.Count == 0) return "The target was already gone.";
-        var victim = roster[_rng.Next(roster.Count)];
+        var victim = target.State?.Find(t.CharacterId ?? "");
+        if (victim == null) return "The target was already gone.";
         target.State!.RemoveCharacter(victim.Id);
         killed = victim.Name;
+        if (target.IsPlayer && OwnRecord is { } killer)
+            World.Events.Add(new EventEntry(today, $"The {killer.Name} killed {victim.Name} in {DistrictName(m.District.Id)}.", m.District.Id, EventKind.CharacterLost));
         return $"{victim.Name} of the {target.Name} guild is killed.";
     }
 
@@ -334,7 +350,7 @@ public sealed class MissionRunner
             }
             if (mission.ControlGain > 0 && World != null && GuildId is { } gid && World.Map.Find(m.District.Id) != null)
                 controlGained = World.ChangeControl(gid, m.District.Id, mission.ControlGain);
-            targetEffect = ApplyTargetEffect(m, out destroyedHolding, out killedCharacter);
+            targetEffect = ApplyTargetEffect(m, today, out destroyedHolding, out killedCharacter);
         }
         else
         {
@@ -412,6 +428,8 @@ public sealed class MissionRunner
         }
         return res;
     }
+
+    string DistrictName(string districtId) => World?.Map.Find(districtId)?.Name ?? districtId;
 
     static string Describe(MissionDef mission, bool success, int gold, FailureOutcome? outcome, int controlLost, ParticipantResult? who, string? holding, int controlGained = 0)
     {

@@ -26,7 +26,7 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 > "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission."
 
-Readings (chosen, owner may change; [intel-levels.md](intel-levels.md) interpretations 12 and 13): every roster character has a location (a district id); starting characters and hires start in the Headquarters district; the location changes to the mission's district when a mission STARTS and stays after it ends until the next mission; wounded and imprisoned characters keep theirs. The Guild screen shows "In <district>" on each character row (the roster rows; chosen: one text under the status line). Docs only, not built.
+Readings (chosen, owner may change; [intel-levels.md](intel-levels.md) interpretations 12 and 13): every roster character has a location (a district id); starting characters and hires start in the Headquarters district; the location changes to the mission's district when a mission STARTS and stays after it ends until the next mission; wounded and imprisoned characters keep theirs. **Location built as Core logic 2026-12-30; the Guild screen text below is NOT built.** The Guild screen shows "In <district>" on each character row (the roster rows; chosen: one text under the status line). Docs only, not built.
 
 ## Requirements Satisfied
 

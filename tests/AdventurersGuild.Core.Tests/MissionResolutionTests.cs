@@ -36,7 +36,7 @@ static class ResolutionFixtures
         var guild = new GuildState(gold, roster);
         var player = new GuildRecord(new GuildDefinition("player", "You", "8e44c9"), true, Array.Empty<GuildMember>(), guild);
         var rival = new GuildRecord(new GuildDefinition("rival", "Rival", "c0392b"), false, Array.Empty<GuildMember>());
-        var w = new WorldState(CityMapDataTests.Map.Value, new WorldSettings(50, 100, 6), new[] { player, rival }, 1, GameDate.Start);
+        var w = new WorldState(CityMapDataTests.Map.Value, new WorldSettings(50, 100, 5), new[] { player, rival }, 1, GameDate.Start);
         w.AddHolding("player", new Holding("player_hq", Holding.HeadquartersKind, Holding.HeadquartersName, "slums"));
         return (w, guild);
     }
