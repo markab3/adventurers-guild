@@ -59,6 +59,12 @@ public partial class Main : Control
         // (title screen), so the clock starts ticking only after New Game. It ticks on every tab.
         _clock = new GameClock(GetNode<TimeControls>("%TimeControls").State);
         _dateLabel = GetNode<Label>("%DateLabel");
+        // A failing day handler must be loud: the Godot output (error with stack) and the DEBUG panel (count and last error); the other handlers still run.
+        _clock.HandlerFailed += (date, handler, e) =>
+        {
+            GD.PrintErr($"ERROR: a day handler ({handler.Method.DeclaringType?.Name}.{handler.Method.Name}) failed on {date}: {e}");
+            GD.PushError($"Day handler failed on {date}: {e.GetType().Name}: {e.Message}\n{e.StackTrace}");
+        };
         _clock.DayAdvanced += _ => ShowDate();
         ShowDate();
 

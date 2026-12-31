@@ -444,4 +444,7 @@ public static class MockData
 
     /// <summary>Generates a world for these New Game settings.</summary>
     public static NewGame GenerateWorld(NewGameSettings settings) => new NewGameGenerator(settings, NewGameContent).Generate();
+
+    /// <summary>Generates the world for a seed around a live player guild (the legacy MOCK start: its six MOCK characters are the player's guild in the world).</summary>
+    public static NewGame GenerateWorld(int seed, GuildState playerGuild) => new NewGameGenerator(DefaultSettings(seed), NewGameContent).Generate(playerGuild);
 }

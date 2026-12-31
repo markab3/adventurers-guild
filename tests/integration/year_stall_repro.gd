@@ -1,11 +1,9 @@
-# KNOWN FAILURE, finding F-1 of docs/integration-tests/infamy.md. Reproduction of the stalled world after about 13 game months.
+# Regression test for finding F-1 of docs/integration-tests/infamy.md (the world stopped after about 13 game months; CLOSED).
 # Plays Heist in Pearl with Doran and Brakk twelve times in a row (forced Close Call, 30 days each, loss and month-end cards dismissed)
-# on the legacy MOCK start. The first nine missions resolve. During the tenth (started 15 February 1313) the date keeps advancing but the
-# player's mission never resolves, no month end is paid (gold constant), and no rival mission resolves (rival missions listed "until 17 February 1313"
-# are still listed in May). No error is printed. The checks IN-05 (failures 10 to 12) and IN-06 below fail because of it.
-# Skipped unless AG_RUN_KNOWN_FAILURES=1, so the integration run stays green with the finding open:
-#   AG_RUN_KNOWN_FAILURES=1 godot --headless --path game --script "$PWD/tests/integration/year_stall_repro.gd"
-# The infamy cases themselves are in infamy_flow.gd (they use 10 day Pickpocket missions and finish before the stall).
+# on the legacy MOCK start: the run that used to stall at the tenth Heist (started 15 February 1313). The cause: the world judged a different
+# player guild than the one played, so rivals' kills ended the world (Lost) while the screens ran on. All twelve Heists must resolve with a card.
+#   godot --headless --path game --script "$PWD/tests/integration/year_stall_repro.gd"
+# The infamy cases themselves are in infamy_flow.gd (they use 10 day Pickpocket missions).
 extends SceneTree
 
 var failures := 0
@@ -152,10 +150,6 @@ func chance_line() -> String:
 	return line
 
 func _initialize() -> void:
-	if OS.get_environment("AG_RUN_KNOWN_FAILURES") != "1":
-		print("SKIPPED year_stall_repro.gd: known failure F-1 (docs/integration-tests/infamy.md); set AG_RUN_KNOWN_FAILURES=1 to run it")
-		quit(0)
-		return
 	vpc = SubViewport.new()
 	vpc.size = Vector2i(390, 844)
 	root.add_child(vpc)
@@ -209,7 +203,10 @@ func _initialize() -> void:
 	mapscreen().DebugNewGame(7)
 	await process_frame
 	await process_frame
-	check("IN-06", pip_count() == 0, "New Game after reaching 10: %d pips lit" % pip_count())
+	# DebugNewGame reloads the main scene through the tree (the same path as New Game), so read the new current scene, not the one held in the test viewport.
+	var fresh := current_scene
+	var fresh_lit: int = fresh.get_node("%Pips").get_children().filter(func(p): return p.get_meta("on", false)).size()
+	check("IN-06", fresh != scene and fresh_lit == 0 and fresh.get_node("%Pips").get_child_count() == 10, "New Game after reaching 10: a new scene, %d of 10 pips lit" % fresh_lit)
 
 	# ---- IN-07: one failure with three characters (a Wounded) adds 1, not 3 (REQ-039).
 	await new_scene()

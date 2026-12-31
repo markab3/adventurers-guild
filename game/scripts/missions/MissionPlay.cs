@@ -87,7 +87,8 @@ public static class MissionPlay
         else
         {
             MockData.ResetCharacters();
-            _world = MockData.GenerateWorld(MockData.WorldSeed).World;
+            // The world's player guild IS the live MOCK guild: otherwise rivals kill characters nobody sees and the world ends (Lost) while the screens run on (F-1).
+            _world = MockData.GenerateWorld(MockData.WorldSeed, MockData.Guild).World;
         }
         _world.Attach(clock);   // refreshes the intel snapshots on each day
         // The win and lose conditions (Core GameState): one guild standing wins, the player's elimination loses. The UI listens to GameEnded.
