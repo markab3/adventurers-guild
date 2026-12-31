@@ -71,6 +71,8 @@ public sealed class GuildRecord
     public GuildState? State { get; }
     /// <summary>The guild's gold (0 without a state).</summary>
     public int Gold => State?.Gold ?? 0;
+    /// <summary>The guild's infamy, 0 to 10 (0 without a state). Rivals have it like the player (owner 2026-12-30); it has no other effect yet and is shown in the DEBUG panel only.</summary>
+    public int Infamy => State?.Infamy ?? 0;
     /// <summary>
     /// A rival's goal; null for the player. HIDDEN from the player: no view model, card or message may show it (owner 2026-12-30:
     /// "Goal is not revealed to the player"); only the DEBUG panel and tests read it.

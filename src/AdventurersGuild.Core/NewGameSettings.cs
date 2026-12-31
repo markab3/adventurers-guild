@@ -21,7 +21,11 @@ public sealed record NewGameContent(
     int StartingControl,
     int ExtraHireCount,
     string ExtraHireSource,
-    string BaseHireSource);
+    string BaseHireSource)
+{
+    /// <summary>How rival goals are assigned (owner 2026-12-30: default Domination) and the rival hiring settings; the shipped data by default.</summary>
+    public RivalSettings Rivals { get; init; } = RivalSettings.Default;
+}
 
 /// <summary>
 /// The New Game choices (owner statement 2026-12-29, docs/features/new-game.md): number of enemy guilds, map, starting

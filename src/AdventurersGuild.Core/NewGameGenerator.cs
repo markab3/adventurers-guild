@@ -72,11 +72,12 @@ public sealed class NewGameGenerator
         var hires = HireGenerator.Generate(rng.Next(), _content.Pool, _content.ExtraHireCount, _content.ExtraHireSource,
             _content.BaseHireSource, usedPortraits, usedNames);
 
-        // Rival goals (owner 2026-12-30), drawn LAST so the characters, territories and hires of a seed are unchanged by them:
-        // uniform over the four goals, one draw per rival in guild order, repeats allowed. Never shown to the player.
+        // Rival goals. Owner 2026-12-30: "Actually default rival guilds to Domination": every rival is Domination unless the data setting
+        // rivalGoalAssignment says Random (the earlier draw: uniform over the four goals, one draw per rival in guild order, repeats allowed).
+        // Drawn LAST, and no draw at all for AllDomination, so the characters, territories and hires of a seed never depend on it. Never shown to the player.
         var goals = Enum.GetValues<RivalGoal>();
         foreach (var rival in records.Where(r => !r.IsPlayer))
-            rival.Goal = goals[rng.Next(goals.Length)];
+            rival.Goal = _content.Rivals.Assignment == RivalGoalAssignment.Random ? goals[rng.Next(goals.Length)] : RivalGoal.Domination;
         return new NewGame(world, hires);
     }
 

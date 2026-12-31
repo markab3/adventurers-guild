@@ -155,9 +155,6 @@ public sealed class MissionRunner
     /// <summary>This runner's guild record in <see cref="World"/>, or null when there is no world.</summary>
     GuildRecord? OwnRecord => World?.FindGuild(GuildId);
 
-    /// <summary>True unless this runner plays for a known rival: infamy is the player's (owner: "your organization").</summary>
-    bool IsPlayerGuild => OwnRecord is not { IsPlayer: false };
-
     /// <summary>True when THIS guild has the holding in the district (a rival's holdings never count for anyone else).</summary>
     bool OwnHas(string kind, string districtId) => OwnRecord?.HasHolding(kind, districtId) == true;
 
@@ -370,7 +367,7 @@ public sealed class MissionRunner
             {
                 victim = m.Team[_rng.Next(m.Team.Count)];
             }
-            if (outcome != FailureOutcome.CleanGetaway && IsPlayerGuild)   // rivals have no infamy
+            if (outcome != FailureOutcome.CleanGetaway)   // every guild has infamy (owner 2026-12-30: "Rivals get wages and infamy"): +1 per failure but Clean Getaway, cap 10
             {
                 int before = Guild.Infamy;
                 infamy = Guild.ChangeInfamy(InfamyPerFailure) - before;
