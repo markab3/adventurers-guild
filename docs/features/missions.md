@@ -202,7 +202,7 @@ The owner said Bribe Guards, Patrol, Blackmail and Assassinate Official increase
 
 The gain is taken from the other guilds' control in that district (highest first, floor 0), so the total never exceeds 100 ([city-map.md](city-map.md)). A failed mission gains nothing. Fight Broke Out still lowers the mission guild's control. The same rules apply to the player and to rival guilds. Whether Assassinate Official really raises control stays an open question (the owner's question mark).
 
-## Root Out Enemy Holding and Call in Hit: effects (2026-12-30, later; chosen, owner may change; DOCS ONLY, not built)
+## Root Out Enemy Holding and Call in Hit: effects (2026-12-30, later; chosen, owner may change; BUILT as Core logic 2026-12-30, card 2 of 4, see [mission-resolution.md](mission-resolution.md) "Targets and elimination effects"; the rival planner does not start them yet)
 
 Owner statements (above, verbatim): Root Out Enemy Holding, "Attempt to remove an enemy's holding from a district." Call in Hit, "Eliminate an enemy agent." The owner also said (2026-12-30, later, [victory-and-rivals.md](victory-and-rivals.md)): "Add the win condition for only 1 guild standing." The effects below are interpretations, **chosen, owner may change; none is an owner statement**. They hold for the player and for rivals alike; teams, skills, durations, chances and other numbers stay MOCK.
 

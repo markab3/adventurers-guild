@@ -107,6 +107,27 @@ public sealed class GuildState
     /// <summary>Raised once, right after the removal that emptied the roster (after <see cref="Changed"/>).</summary>
     public event Action? Dissolved;
 
+    /// <summary>
+    /// Raised after a character left the roster for good (dropped at month end, killed, removed by the DEBUG panel), before
+    /// <see cref="Changed"/>. The mission runner takes the character off any running mission, and the world checks whether the
+    /// guild still stands. Not raised when the whole roster is disbanded by an elimination (<see cref="Disband"/>).
+    /// </summary>
+    public event Action<GuildMember>? CharacterRemoved;
+
+    /// <summary>
+    /// Elimination (docs/features/victory-and-rivals.md): disbands every character at once and marks the guild dissolved (no
+    /// hiring, no month end, missions dropped by the runner). Does nothing when it is already dissolved. Raises
+    /// <see cref="Changed"/> and then <see cref="Dissolved"/>, once.
+    /// </summary>
+    internal void Disband()
+    {
+        if (IsDissolved) return;
+        _roster.Clear();
+        IsDissolved = true;
+        Changed?.Invoke();
+        Dissolved?.Invoke();
+    }
+
     public GuildMember? Find(string id) => _roster.FirstOrDefault(m => m.Id == id);
 
     /// <summary>
@@ -154,9 +175,11 @@ public sealed class GuildState
     {
         int i = _roster.FindIndex(m => m.Id == id);
         if (i < 0) return false;
+        var removed = _roster[i];
         _roster.RemoveAt(i);
         bool dissolve = _roster.Count == 0 && !IsDissolved;
         if (dissolve) IsDissolved = true;
+        CharacterRemoved?.Invoke(removed);
         Changed?.Invoke();
         if (dissolve) Dissolved?.Invoke();
         return true;

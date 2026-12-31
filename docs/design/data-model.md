@@ -249,7 +249,23 @@ Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md)): rivals hav
 | `RivalPlanner(world, catalogue, incomeTable, random)` | The computer player (built, card "Computer player"). `Attach(clock)` or `OnDayAdvanced(date)`: one `MissionRunner` per rival (the rival's `GuildState`, the world, its guild id; all share the injected seeded `Random`); each day every runner advances, then each non-eliminated rival, in guild order, plans (algorithm in [rival-ai.md](../features/rival-ai.md)). `StrategyFor(goal)` is `RivalStrategy.Income` for every goal (placeholder). `RunnerOf(guildId)`, `StartedBy(guildId)`, `RefusedTotal`, `Enabled` (default true; false = no new missions, DEBUG toggle), `SpreadPlanning` with `Pump(budgetMicroseconds)`, `Drain()` and `PendingPlans` (the game queues each rival's plan and works it within a per-frame budget; same results, tested), cost counters `DaysHandled`, `MeanDayMicroseconds`, `MaxDayMicroseconds`, `MaxPumpMicroseconds`, events `MissionStarted` (`RivalMissionStarted`) and `MissionFinished` for tests and tools only. No state of its own is saved: it reads the world, the rosters and the runners. Rivals' running missions live in their runners, not in the world snapshot |
 | `MissionRunner(settings, rng, guild, world, guildId)` | `guildId` optional (default: the player); the runner's `GuildState` is that guild's. Own holdings only for the Safehouse bonus and Establish, own control for gains and losses, infamy and Gather Intel only for the player. `MissionResult.ControlGained` |
 
-#### Standing, rival knowledge and the win condition (specified 2026-12-30, later; DOCS ONLY, not built; chosen, owner may change)
+#### Built 2026-12-30 (card 2 of 4): standing, elimination, targets and the win condition (Core; chosen, owner may change)
+
+| Entity / field | Meaning |
+|---|---|
+| `GuildRecord.Elimination` | `EliminationCause?` (`NoCharacters`, `NoHoldings`); null while standing; set once by `WorldState.Eliminate`, never reverts. Any guild, the player included. `IsStanding` is `Elimination == null`. `IsEliminated` is unchanged and rival-only |
+| `WorldState.Eliminate(guild, cause)`, `CheckStanding`, `DestroyHolding(guildId, holdingId)`, `BeginSettle()` | Idempotent elimination: characters disbanded (`GuildState.Disband`), holdings removed, territory list emptied, control zeroed everywhere. Events `GuildEliminated(guild, cause)` and `StandingSettled`. A settle scope processes eliminations together, the player's first |
+| `WorldState.StandingGuilds`, `IsOver` | Guilds not eliminated; `IsOver` is set by `GameState` and stops runners, month end and rival planning |
+| `GameState(world)` | `Outcome` (`InProgress`, `Won`, `Lost`), `IsOver`, `LossCause`, `Standing`, event `Ended`. Won when exactly one guild stands and it is the player's; Lost when the player is eliminated; the player is judged first (tie rule) |
+| `GuildState.CharacterRemoved(member)`, `Disband()` | The event is raised after any removal from the roster (the runner and the world listen); `Disband` is the elimination's roster wipe |
+| `WorldState.IntelOf(guildId, districtId)`, `SetIntel(guildId, ...)`, `RaiseIntel(guildId, ...)` | Per-guild intel; the player's is the existing one; a rival's starts at 0 and a successful Gather Intel adds 1 |
+| `MissionDef.NeedsTarget` (`needsTarget`: `"Holding"` or `"Guild"`), `NeedsIntel` (`needsIntel`: true) | Root Out Enemy Holding names a guild and one of its holdings; Call in Hit names a guild; both need the acting guild's intel 1 or more in the district. `minIntel` 3 of Root Out is replaced |
+| `MissionTarget(GuildId, HoldingId?)`, `MissionTargets.Valid` / `IsValid` | The start request's target and the list of valid targets for a guild in a district |
+| `ActiveMission.Target`; `MissionResult.TargetGuildId`, `DestroyedHolding`, `KilledCharacter`, `EliminatedGuildIds` | What was targeted and what the result did |
+
+Rules: [mission-resolution.md](../features/mission-resolution.md) "Targets and elimination effects", [victory-and-rivals.md](../features/victory-and-rivals.md). Not built from the block below: rival infamy, rival snapshots, rival wages and hiring, the settings.
+
+#### Standing, rival knowledge and the win condition (specified 2026-12-30, later; chosen, owner may change; the standing and elimination rows are built, see the block above, the rest is DOCS ONLY)
 
 Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md) and [victory-and-rivals.md](../features/victory-and-rivals.md)): "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out". Field names and shapes below are chosen.
 

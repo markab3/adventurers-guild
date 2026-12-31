@@ -13,6 +13,15 @@ public partial class DissolvedPopover : Control
     /// <summary>The owner's sentence, exactly.</summary>
     public const string Message = "You no longer have any more characters and your guild is dissolved.";
 
+    /// <summary>Chosen text (owner may change) for the second loss cause, no holdings (docs/features/victory-and-rivals.md); parallel to the owner's wording.</summary>
+    public const string NoHoldingsMessage = "You no longer have any holdings and your guild is dissolved.";
+
+    /// <summary>Chosen text (the owner gave none) when every rival guild has fallen. PLACEHOLDER use of this popover: the proper victory popover is the UI card.</summary>
+    public const string VictoryMessage = "Every rival guild has fallen. Tor-Caelis is yours.";
+
+    /// <summary>The text shown; set before the popover enters the tree. Defaults to the owner's no-characters sentence.</summary>
+    public string Text { get; set; } = Message;
+
     /// <summary>Raised when OK is pressed.</summary>
     public event System.Action? Confirmed;
 
@@ -43,7 +52,7 @@ public partial class DissolvedPopover : Control
         var label = new Label
         {
             Name = "MessageLabel",
-            Text = Message,
+            Text = Text,
             HorizontalAlignment = HorizontalAlignment.Center,
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(250, 0),
