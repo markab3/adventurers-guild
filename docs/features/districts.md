@@ -24,6 +24,17 @@ The first sentence confirms the district list below is complete (concierge readi
 
 Earlier statements about gates, Market, Off Market, Commons, Traveller's Hearth and the river: [city-map.md](city-map.md) (statements 1 to 7).
 
+Recorded exactly as written (2026-12-31; the owner wrote these as flavor text, so no designer asides are removed):
+
+> "Flavor text:
+> Docks: The docks are a hub of shipping activity where ships from all over stop to offload goods and passengers. Amongst so much activity, it is often easy to overlook a few missing items - or people.
+>
+> Artisans District: Nestled close to both the docks and the market, artisans congregated where raw materials and customers were plentiful. Today it hosts a great number of skilled workers making all sorts of goods.
+>
+> Smiths: Every city needs blacksmiths, and here they have been gathered near to the military and administrative institutions. There the output of weapons and armor can be secured and preserved for security purposes."
+
+These are the owner's description and the flavor text of Docks (11), Artisans District (12) and Smiths (13). They also state layout (Artisans District close to both Docks and Market; Smiths near the military and administrative institutions): checked in [city-map.md](city-map.md) "Layout vs flavor text".
+
 ## Flavor text: definition (chosen, owner may change)
 
 The owner's statement ("Each district should get this flavor text shown when you select it") does not say which words are the flavor text. **Chosen, owner may change:** a district's flavor text is the owner's description of it, in the owner's words, **with designer asides removed**. Everything else stays exactly as written. Each district section below shows the untouched owner description and, under it, the flavor text. For a district without an owner description the flavor text is "No owner description yet"; nothing is invented. Not decided: where and how the flavor text is shown ([main-ui.md](main-ui.md)).
@@ -66,9 +77,9 @@ Nothing else in any owner text was changed to make a flavor text. Three places w
 | 8 | [South Shore](#8-south-shore) | Yes |
 | 9 | [Warehouse](#9-warehouse) | Yes |
 | 10 | [Potters' Rise](#10-potters-rise) | No owner description yet (placement remark only) |
-| 11 | [Docks](#11-docks) | No owner description yet |
-| 12 | [Artisans District](#12-artisans-district) | No owner description yet |
-| 13 | [Smiths](#13-smiths) | No owner description yet |
+| 11 | [Docks](#11-docks) | Yes |
+| 12 | [Artisans District](#12-artisans-district) | Yes |
+| 13 | [Smiths](#13-smiths) | Yes |
 | 14 | [Big Hill](#14-big-hill) | Yes |
 | 15 | [The Heights](#15-the-heights) | Yes |
 | 16 | [Main Gate](#16-main-gate) | No owner description yet |
@@ -92,7 +103,7 @@ Nothing else in any owner text was changed to make a flavor text. Three places w
 | 34 | [Smugglers' Shore](#34-smugglers-shore) | Yes |
 | 35 | [The Brambles](#35-the-brambles) | Yes |
 
-Names are as the owner used them (the concierge's reading of the sketch labels where the owner gave none). 28 districts have an owner description (2 to 9, 14, 15, 17 to 32, 34, 35); 7 do not (1 North Gate, 10 Potters' Rise, 11 Docks, 12 Artisans District, 13 Smiths, 16 Main Gate, 33 South Gate). 28 + 7 = 35.
+Names are as the owner used them (the concierge's reading of the sketch labels where the owner gave none). 31 districts have an owner description (2 to 9, 11 to 15, 17 to 32, 34, 35); 4 do not (1 North Gate, 10 Potters' Rise, 16 Main Gate, 33 South Gate). 31 + 4 = 35. (Docks, Artisans District and Smiths were described on 2026-12-31; before that 28 and 7.)
 
 Each section: the owner description verbatim; other owner statements that name the district; the owner-stated placement; the flavor text.
 
@@ -200,29 +211,39 @@ Each section: the owner description verbatim; other owner statements that name t
 
 ## 11. Docks
 
-**Owner description (verbatim):** No owner description yet.
+**Owner description and flavor text (verbatim, 2026-12-31; the owner wrote it as flavor text):**
+
+> The docks are a hub of shipping activity where ships from all over stop to offload goods and passengers. Amongst so much activity, it is often easy to overlook a few missing items - or people.
 
 **Other owner statements:** "Docks and Artisans District are distinct." The docks reward and missions the owner stated (30 gold a month; Contact Supplier and Smuggle) are in [section-types-and-yields.md](section-types-and-yields.md). Market "sits between the docks and industry and the main gate."
 
 **Owner-stated placement:** on the harbour; borders Warehouse a little; Potters' Rise lies between it and Warehouse.
 
-**Flavor text:** No owner description yet.
+**Flavor text:** The docks are a hub of shipping activity where ships from all over stop to offload goods and passengers. Amongst so much activity, it is often easy to overlook a few missing items - or people.
 
 ## 12. Artisans District
 
-**Owner description (verbatim):** No owner description yet.
+**Owner description and flavor text (verbatim, 2026-12-31; the owner wrote it as flavor text):**
+
+> Nestled close to both the docks and the market, artisans congregated where raw materials and customers were plentiful. Today it hosts a great number of skilled workers making all sorts of goods.
 
 **Other owner statements:** "Docks and Artisans District are distinct." Warehouse is "near ... the artisan districts". The sketch label is "Artisan".
 
-**Flavor text:** No owner description yet.
+**Owner-stated placement (from the description):** close to both the Docks and the Market. Checked against the current map: [city-map.md](city-map.md) "Layout vs flavor text".
+
+**Flavor text:** Nestled close to both the docks and the market, artisans congregated where raw materials and customers were plentiful. Today it hosts a great number of skilled workers making all sorts of goods.
 
 ## 13. Smiths
 
-**Owner description (verbatim):** No owner description yet.
+**Owner description and flavor text (verbatim, 2026-12-31; the owner wrote it as flavor text):**
+
+> Every city needs blacksmiths, and here they have been gathered near to the military and administrative institutions. There the output of weapons and armor can be secured and preserved for security purposes.
 
 **Other owner statements:** "I included a Smith district as well." Basin is "downhill from the smithy district".
 
-**Flavor text:** No owner description yet.
+**Owner-stated placement (from the description):** near the military and administrative institutions (read as Ironhold, the district with the barracks, and the Citadel, the administrative center; concierge reading). Checked against the current map: [city-map.md](city-map.md) "Layout vs flavor text".
+
+**Flavor text:** Every city needs blacksmiths, and here they have been gathered near to the military and administrative institutions. There the output of weapons and armor can be secured and preserved for security purposes.
 
 ## 14. Big Hill
 
@@ -458,7 +479,7 @@ TBD. Chosen, owner may change: the flavor text is the owner's description minus 
 
 ## Data
 
-Built 2026-12-29: the 35 districts are the entries of `game/data/maps/tor_caelis.json`; each carries `id`, `name`, `shortName`, `type`, `label`, `polygon`, `flavor` (the text of the "Flavor text" lines in this file, empty where it says "No owner description yet") and an optional `elevation` hint. Format and generator: [data-model.md](../design/data-model.md), `docs/mockups/gen_city_map.py`. The flavor text is not shown in the UI yet (next card).
+Built 2026-12-29: the 35 districts are the entries of `game/data/maps/tor_caelis.json`; each carries `id`, `name`, `shortName`, `type`, `label`, `polygon`, `flavor` (the text of the "Flavor text" lines in this file, empty where it says "No owner description yet": North Gate, Potters' Rise, Main Gate, South Gate) and an optional `elevation` hint. Format and generator: [data-model.md](../design/data-model.md), `docs/mockups/gen_city_map.py`. The flavor text is not shown in the UI yet (next card).
 
 ## Edge Cases
 
@@ -468,6 +489,6 @@ TBD
 
 Not decided by the owner; do not invent answers. See [open-questions.md](../notes/open-questions.md) item 1l:
 
-- Districts with no owner description: North Gate, Main Gate, South Gate, Docks, Artisans District, Smiths, Potters' Rise (placement remark only)
+- Districts with no owner description: North Gate, Main Gate, South Gate, Potters' Rise (placement remark only)
 - Where the flavor text is shown, and whether the designer asides (Ironhold, Oerwall) stay removed
 - Name spellings (Traveller's or Traveler's Hearth, Potters' or Potter's Rise)

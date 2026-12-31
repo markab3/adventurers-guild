@@ -92,7 +92,7 @@ So every district has flavor text that is shown when the district is selected. *
 **Built (card "Coastal city map rendering and district flavor text", 2026-12-29). Chosen, owner may change:**
 
 - The action pane shows the flavor text **under the district name and type tag** (before the headquarters line, control bar and missions), as a wrapped label in an italic stone-themed style (`FlavorLabel` theme variation in `StoneTheme`: a slanted copy of the default font, muted parchment colour, 13 pt). The pane is a `ScrollContainer`, so a long text scrolls with the pane.
-- A district with **empty flavor** (the seven the owner has not described) shows **nothing extra**: no label and no "No owner description yet" line.
+- A district with **empty flavor** (the four the owner has not described: North Gate, Main Gate, South Gate, Potters' Rise) shows **nothing extra**: no label and no "No owner description yet" line.
 - **Flavor is shown whatever the intel level.** An Unknown district (no intel) shows its flavor text; the pane still says "Unknown: need intel" for the owner and control. Reason: the text is lore, not hidden information. The owner has not said; chosen, owner may change.
 - Tested by `tests/integration/coastal_map.gd` (CST-06, CST-07).
 

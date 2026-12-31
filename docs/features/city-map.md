@@ -160,6 +160,19 @@ Everything below is stated by the owner (verbatim in [districts.md](districts.md
 - The sketch labels are "Artisan" (the district is Artisans District), "Wash" (Washer District), "Barracks" crossed out beside "Ironhold", and small writing "Main Gate" at the east edge.
 - Pearl and Academy are drawn on the west coast beside each other, with Marina south of them; the owner's text puts Pearl on the protected harbour and Marina serves Moonstone and Pearl. Consistent, but the exact shoreline is not shown.
 
+## Layout vs flavor text (checked 2026-12-31)
+
+The owner's flavor texts of 2026-12-31 ([districts.md](districts.md)) state layout: Artisans District is "close to both the docks and the market"; Smiths are "near to the military and administrative institutions" (read as Ironhold, the barracks, and the Citadel, the administrative center; concierge reading). Checked against `game/data/maps/tor_caelis.json` (map 1490 x 1180 units). **"Near" = shares a border, or the polygons are at most 50 units apart (chosen, owner may change).** The tests are in `CityMapLayoutTests` (`ArtisansDistrict_IsNearBothDocksAndMarket`, `Smiths_AreNearTheCitadelOrIronhold`).
+
+| Statement | Actual map | Result |
+|---|---|---|
+| Artisans District close to the Docks | borders Docks | holds |
+| Artisans District close to the Market | borders Market | holds |
+| Smiths near the Citadel | does not border it; closest points 33.5 units apart | holds (within 50) |
+| Smiths near Ironhold | does not border it; closest points 125.4 units apart | not within 50, but the statement needs only one of the two institutions |
+
+Other borders: Artisans District borders Warehouse, Docks, Smiths, Big Hill, Market and Basin. Smiths border Artisans District, Market, Off Market, Basin, Old Guard (home of "administrative elites and military leaders") and Oerwall. Nothing was moved. If the owner reads "near the military and administrative institutions" as both Ironhold and the Citadel, or "near" as less than 50 units, Smiths would fail against Ironhold; that is listed in [open-questions.md](../notes/open-questions.md) item 1l ("Layout vs flavor text").
+
 ## How the map is drawn (built 2026-12-29; chosen, owner may change)
 
 Owner: "I like water and walls." and the river "makes the map more immersive" (both verbatim above). The coastal look is a second renderer, `CoastalMapRenderer`, behind `IMapRenderer` and the default; `FlatMapRenderer` is kept and switched on by the DEBUG panel toggle "Flat map renderer" (debug builds only). All art is procedural (polygons, lines, a seeded pseudo-random building texture): no external art, no copyrighted assets. Every colour and size is a look choice.

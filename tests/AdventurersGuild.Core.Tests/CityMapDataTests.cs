@@ -216,7 +216,7 @@ public class CityMapDataTests
     }
 
     [Fact]
-    public void Flavor_IsTheOwnersText_FromDistrictsMd_AndEmptyForTheSevenWithoutOwnerText()
+    public void Flavor_IsTheOwnersText_FromDistrictsMd_AndEmptyForTheFourWithoutOwnerText()
     {
         string doc = File.ReadAllText(FindUp("docs/features/districts.md"));
         int described = 0;
@@ -231,8 +231,8 @@ public class CityMapDataTests
             Assert.Equal(want, d.Flavor);
             if (want != "") described++;
         }
-        Assert.Equal(28, described);
-        Assert.Equal(new[] { "artisans_district", "docks", "main_gate", "north_gate", "potters_rise", "smiths", "south_gate" },
+        Assert.Equal(31, described);   // 28 until the owner described Docks, Artisans District and Smiths (2026-12-31)
+        Assert.Equal(new[] { "main_gate", "north_gate", "potters_rise", "south_gate" },
             Map.Value.Districts.Where(d => d.Flavor == "").Select(d => d.Id).OrderBy(i => i, StringComparer.Ordinal));
     }
 
