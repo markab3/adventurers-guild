@@ -32,6 +32,9 @@ public sealed record Holding(string Id, string Kind, string Name, string Distric
     public static string IdFor(string guildId, string kind, string districtId) => $"{guildId}_{kind.ToLowerInvariant()}_{districtId}";
 }
 
+/// <summary>Why a guild stopped standing: it had no characters left, or no holdings left (owner: "Lose when you have no characters OR no holdings").</summary>
+public enum EliminationCause { NoCharacters, NoHoldings }
+
 /// <summary>
 /// What a rival guild is trying to achieve (owner statement 2026-12-30, docs/features/rival-ai.md). Assigned at New Game from
 /// the seeded stream, uniform, repeats allowed. NEVER shown to the player. Only the Income strategy exists; Territory,
@@ -77,7 +80,14 @@ public sealed class GuildRecord
     /// True for a rival with no characters left: it stops acting (chosen, owner may change); its territory stays as it is.
     /// Always false for the player, whose empty roster is the GameOver state (<see cref="GuildState.IsDissolved"/>).
     /// </summary>
-    public bool IsEliminated => !IsPlayer && Characters.Count == 0;
+    public bool IsEliminated => !IsPlayer && (Elimination != null || Characters.Count == 0);
+    /// <summary>
+    /// Why the guild was eliminated (<see cref="WorldState.Eliminate"/>), or null while it still stands. Set for ANY guild, the
+    /// player included (unlike <see cref="IsEliminated"/>, which stays rival-only). Never reverts.
+    /// </summary>
+    public EliminationCause? Elimination { get; internal set; }
+    /// <summary>True until the guild is eliminated: it has at least one character and one holding (docs/features/victory-and-rivals.md).</summary>
+    public bool IsStanding => Elimination == null;
     /// <summary>The guild's characters (the live roster).</summary>
     public IReadOnlyList<GuildMember> Characters => State?.Roster ?? Array.Empty<GuildMember>();
     /// <summary>District ids this guild holds as territory.</summary>
@@ -90,6 +100,9 @@ public sealed class GuildRecord
 
     internal void AddTerritory(string districtId) { if (!_territories.Contains(districtId)) _territories.Add(districtId); }
     internal void AddHolding(Holding h) => _holdings.Add(h);
+    internal bool RemoveHolding(string holdingId) => _holdings.RemoveAll(h => h.Id == holdingId) > 0;
+    internal void ClearHoldings() => _holdings.Clear();
+    internal void ClearTerritories() => _territories.Clear();
 }
 
 /// <summary>What the player's intel lets them see of a district: one of <see cref="Known"/> or <see cref="Unknown"/>.</summary>
@@ -136,6 +149,130 @@ public sealed class WorldState
             if (!_guildsById.TryAdd(g.Id, g)) throw new ArgumentException($"Duplicate guild id '{g.Id}'.");
         if (Guilds.Count(g => g.IsPlayer) != 1) throw new ArgumentException("Exactly one guild must be the player's.");
         Player = Guilds.First(g => g.IsPlayer);
+        // Standing is checked right after every roster change of every guild (a mission result, a month-end drop, a killed character).
+        foreach (var g in Guilds)
+        {
+            var guild = g;
+            if (g.State != null) g.State.CharacterRemoved += _ => Check(guild, EliminationCause.NoCharacters);
+        }
+    }
+
+    // ---- Standing, elimination, game over (docs/features/victory-and-rivals.md) ----
+
+    readonly List<GuildRecord> _pending = new();
+    int _settleDepth;
+
+    /// <summary>True once <see cref="GameState"/> has ended the game (a win or the player's loss): nothing more is processed.</summary>
+    public bool IsOver { get; internal set; }
+
+    /// <summary>The guilds that still stand, in guild list order.</summary>
+    public IEnumerable<GuildRecord> StandingGuilds => Guilds.Where(g => g.IsStanding);
+
+    /// <summary>Raised once for each guild eliminated, after its characters, holdings and control are gone.</summary>
+    public event Action<GuildRecord, EliminationCause>? GuildEliminated;
+
+    /// <summary>Raised after a run of eliminations has been fully processed (once for a simultaneous batch). <see cref="GameState"/> decides the outcome here.</summary>
+    public event Action? StandingSettled;
+
+    /// <summary>
+    /// Opens a scope in which standing checks are collected and processed together when the scope is disposed: guilds that fall in
+    /// the same mission result fall at the same instant, the player's first (the tie rule: the player's elimination is processed
+    /// first). Scopes nest; the outermost one settles.
+    /// </summary>
+    public IDisposable BeginSettle()
+    {
+        _settleDepth++;
+        return new SettleScope(this);
+    }
+
+    sealed class SettleScope : IDisposable
+    {
+        WorldState? _world;
+        public SettleScope(WorldState w) => _world = w;
+        public void Dispose()
+        {
+            var w = _world;
+            if (w == null) return;
+            _world = null;
+            if (--w._settleDepth == 0) w.Settle();
+        }
+    }
+
+    /// <summary>
+    /// Looks at one guild: when it has no characters or no holdings it is eliminated (at once, or at the end of the open
+    /// <see cref="BeginSettle"/> scope). Idempotent; does nothing for a guild already eliminated. The automatic checks look only at what
+    /// just changed (a removed character: the roster; a destroyed holding: the holdings), so a guild built without holdings is not
+    /// eliminated by losing a character (chosen; the same as a guild built with an empty roster, which is not dissolved at the start).
+    /// </summary>
+    public void CheckStanding(GuildRecord guild)
+    {
+        Check(guild, EliminationCause.NoCharacters);
+        Check(guild, EliminationCause.NoHoldings);
+    }
+
+    void Check(GuildRecord guild, EliminationCause cause)
+    {
+        ArgumentNullException.ThrowIfNull(guild);
+        if (guild.Elimination != null || guild.State == null) return;
+        bool empty = cause == EliminationCause.NoCharacters ? guild.Characters.Count == 0 : guild.Holdings.Count == 0;
+        if (!empty) return;
+        _forced.TryAdd(guild, cause);
+        if (!_pending.Contains(guild)) _pending.Add(guild);
+        if (_settleDepth == 0) Settle();
+    }
+
+    void Settle()
+    {
+        bool any = false;
+        // Guild list order, the player first (tie rule); eliminations never create new ones, but a handler might: loop until empty.
+        while (_pending.Count > 0)
+        {
+            var next = Guilds.FirstOrDefault(g => g.IsPlayer && _pending.Contains(g)) ?? Guilds.First(g => _pending.Contains(g));
+            _pending.Remove(next);
+            if (next.Elimination != null) continue;
+            var cause = _forced.TryGetValue(next, out var c) ? c : EliminationCause.NoCharacters;
+            _forced.Remove(next);
+            Apply(next, cause);
+            any = true;
+        }
+        if (any) StandingSettled?.Invoke();
+    }
+
+    readonly Dictionary<GuildRecord, EliminationCause> _forced = new();
+
+    /// <summary>
+    /// Eliminates a guild now, or at the end of the open <see cref="BeginSettle"/> scope (idempotent): it stops acting, its remaining
+    /// characters are disbanded, its holdings removed and its control in every district zeroed (the districts become neutral and its
+    /// territory list is emptied). It never returns. Raises <see cref="GuildEliminated"/>. Normally reached through
+    /// <see cref="CheckStanding"/>; public for tests and the DEBUG panel.
+    /// </summary>
+    public void Eliminate(GuildRecord guild, EliminationCause cause)
+    {
+        ArgumentNullException.ThrowIfNull(guild);
+        if (guild.Elimination != null) return;
+        _forced.TryAdd(guild, cause);
+        if (!_pending.Contains(guild)) _pending.Add(guild);
+        if (_settleDepth == 0) Settle();
+    }
+
+    void Apply(GuildRecord guild, EliminationCause cause)
+    {
+        guild.Elimination = cause;
+        foreach (var d in _control.Values)
+            if (d.TryGetValue(guild.Id, out var v) && v != 0) d[guild.Id] = 0;
+        guild.ClearTerritories();
+        guild.ClearHoldings();
+        guild.State?.Disband();
+        GuildEliminated?.Invoke(guild, cause);
+    }
+
+    /// <summary>Destroys one holding of a guild (a successful Root Out Enemy Holding): it is removed from its guild, which is eliminated at once when it was the last. False when the guild or holding does not exist.</summary>
+    public bool DestroyHolding(string guildId, string holdingId)
+    {
+        var guild = FindGuild(guildId);
+        if (guild == null || !guild.RemoveHolding(holdingId)) return false;
+        Check(guild, EliminationCause.NoHoldings);
+        return true;
     }
 
     public CityMap Map { get; }
@@ -264,7 +401,39 @@ public sealed class WorldState
     /// <summary>The player's intel level in a district, 0..<see cref="WorldSettings.IntelMax"/>.</summary>
     public int IntelOf(string districtId) => _intel.TryGetValue(districtId, out var v) ? v : 0;
 
-    /// <summary>Sets intel directly (tests, future features). No snapshot is taken; see <see cref="RaiseIntel"/>.</summary>
+    readonly Dictionary<string, Dictionary<string, int>> _rivalIntel = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A guild's intel in a district: the player's is <see cref="IntelOf(string)"/>; a rival's starts at 0 everywhere and a
+    /// successful Gather Intel by that rival raises it by 1 (owner 2026-12-30: rivals "should not know the whole map"). Targeting
+    /// (<see cref="MissionTargets"/>) reads it; the rest of the rival knowledge rules (snapshots, planner) are a later card.
+    /// </summary>
+    public int IntelOf(string guildId, string districtId)
+    {
+        if (guildId == Player.Id) return IntelOf(districtId);
+        return _rivalIntel.TryGetValue(guildId, out var m) && m.TryGetValue(districtId, out var v) ? v : 0;
+    }
+
+    /// <summary>Sets a guild's intel in a district directly (clamped 0..<see cref="WorldSettings.IntelMax"/>); no snapshot is taken.</summary>
+    public void SetIntel(string guildId, string districtId, int intel)
+    {
+        Require(districtId);
+        if (!_guildsById.ContainsKey(guildId)) throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId));
+        if (guildId == Player.Id) { SetIntel(districtId, intel); return; }
+        if (!_rivalIntel.TryGetValue(guildId, out var m)) _rivalIntel[guildId] = m = new Dictionary<string, int>(StringComparer.Ordinal);
+        m[districtId] = Math.Clamp(intel, 0, Settings.IntelMax);
+    }
+
+    /// <summary>Raises a guild's intel in a district by <paramref name="amount"/> (capped). The player's goes through <see cref="RaiseIntel(string,int,GameDate)"/> (snapshot included). Returns the new level.</summary>
+    public int RaiseIntel(string guildId, string districtId, int amount, GameDate today)
+    {
+        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+        if (guildId == Player.Id) return RaiseIntel(districtId, amount, today);
+        SetIntel(guildId, districtId, IntelOf(guildId, districtId) + amount);
+        return IntelOf(guildId, districtId);
+    }
+
+    /// <summary>Sets intel directly (tests, future features). No snapshot is taken; see <see cref="RaiseIntel(string,int,GameDate)"/>.</summary>
     public void SetIntel(string districtId, int intel)
     {
         Require(districtId);

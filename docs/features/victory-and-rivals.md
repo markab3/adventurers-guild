@@ -68,9 +68,9 @@ Any one of:
 
 What "control over" a district means numerically (the territory threshold is TBD, see [city-map.md](city-map.md)): TBD.
 
-### Win: only one guild standing (owner statement 2026-12-30, interpretations chosen, owner may change; DOCS ONLY, not built)
+### Win: only one guild standing (owner statement 2026-12-30, interpretations chosen, owner may change; BUILT as Core logic 2026-12-30, card 2 of 4, see "Built: standing, elimination and the end of the game" below)
 
-The owner: "Add the win condition for only 1 guild standing." The control-over-all-districts condition is NOT built here (still open). Interpretations:
+The owner (2026-12-30, verbatim): "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out". The control-over-all-districts condition is NOT built here (still open). Interpretations:
 
 1. **Standing.** A guild is STANDING while it has at least one character AND at least one holding (the Headquarters, Storehouses and Safehouses all count). It is ELIMINATED at once when it stops being standing: it stops acting; its remaining characters are disbanded and its remaining holdings removed; its control in all districts is zeroed (the districts become neutral); it never returns. The constabulary is not a guild and does not count. This is the owner's lose rule applied to every guild ([rival-ai.md](rival-ai.md) interpretation 29). "Destroy a guild" is read as eliminate it.
 2. **WIN.** The instant exactly one guild is standing. If it is the player: a victory popover with the chosen text "Every rival guild has fallen. Tor-Caelis is yours." (the owner gave no text) and one OK button; OK returns to the title screen; the game over state is as for the dissolved popover (clock paused, everything behind the popover inert).
@@ -85,7 +85,7 @@ The owner: "Add the win condition for only 1 guild standing." The control-over-a
 
 Either one alone loses. Any grace period or warning: TBD. What counts as a holding: chosen (2026-12-30), the Headquarters, Storehouses and Safehouses ([guild-assets.md](guild-assets.md)).
 
-### No holdings (owner statement above; text and timing chosen, owner may change; DOCS ONLY, not built)
+### No holdings (owner statement above; text and timing chosen, owner may change; BUILT as Core logic 2026-12-30; the popover is a placeholder, the proper one is the UI card)
 
 The owner stated the rule, not the text. Chosen: when the player's last holding is destroyed (Root Out Enemy Holding, [missions.md](missions.md)) the player is eliminated at once and a popover shows "You no longer have any holdings and your guild is dissolved." (parallel to the owner's no-characters wording) with one OK button; OK returns to the title screen. The game over state is the one of the no-characters popover above. If both conditions happen together the no-characters popover and text stand in for both (chosen: one popover only).
 
@@ -99,8 +99,22 @@ Built exactly as the owner statement above, with these choices (chosen, owner ma
 - **OK** goes to the main menu: the only menu is the Underhanded Empire title screen (New Game and Continue Game as before). Continue Game stays a no-op. **New Game then starts a fresh game**: gold, roster, the clock back to 1 January 1312, running missions, the hire list and results all reset.
 - **Android back button** does nothing while the popover shows (`SceneTree.QuitOnGoBack` is switched off and restored when the scene leaves). Not tested on a device.
 - **DEBUG (debug builds only, marked for removal):** two buttons at the end of the Hires list, `Keep one` and `Empty roster`, remove characters through the guild's own `RemoveCharacter` so the path can be tried on a phone; the DEBUG set-gold control reaches the same state through a month end (gold 0).
-- **Not built:** the no-holdings half. Holdings are not modelled (the Holdings tab is MOCK), so that condition stays TBD. Update 2026-12-30 (chosen, owner may change): a Storehouse and a Safehouse, once the Establish missions create them, are holdings of the guild ([guild-assets.md](guild-assets.md)) and count for this condition; the condition itself stays unbuilt. A Killed character is removed from the roster permanently ([mission-resolution.md](mission-resolution.md)), so it can empty the roster and trigger the no-characters loss above.
+- **No-holdings half:** not built in this first card; built 2026-12-30 (see "Built: standing, elimination and the end of the game" below). Update 2026-12-30 (chosen, owner may change): a Storehouse and a Safehouse, once the Establish missions create them, are holdings of the guild ([guild-assets.md](guild-assets.md)) and count for this condition. A Killed character is removed from the roster permanently ([mission-resolution.md](mission-resolution.md)), so it can empty the roster and trigger the no-characters loss above.
 - Code: `GuildState.cs`, `MissionRunner.cs`, `MonthEnd.cs`, `TimeState.cs` (Core, xUnit `DissolveTests.cs`); `Main.cs`, `DissolvedPopover.cs`, `ResultToasts.cs` (game). Test record: [victory-and-rivals.md](../integration-tests/victory-and-rivals.md).
+
+### Built: standing, elimination and the end of the game (card 2 of 4, 2026-12-30; Core logic with xUnit; headless tested; **not tested on a device**)
+
+The owner statements of 2026-12-30 are verbatim above and in [rival-ai.md](rival-ai.md); earlier statements that apply: Domination "eliminate other guilds", "Lose when you have no characters OR no holdings (buildings)", the no-characters popover text, win conditions "Destroy all other guilds, have control over all districts", Call in Hit "Eliminate an enemy agent", Root Out Enemy Holding "Attempt to remove an enemy's holding from a district". Everything below is an **interpretation, chosen, owner may change** unless it repeats those words:
+
+- **Standing.** `GuildRecord.IsStanding` is true until the guild is eliminated; the world eliminates a guild at once when a CHARACTER REMOVAL leaves it with no characters, or a HOLDING DESTROYED leaves it with no holdings (`WorldState.CheckStanding` after `GuildState.CharacterRemoved` and `WorldState.DestroyHolding`). The check looks only at what just changed, so a guild that was built with no holdings (a test world) is not eliminated by losing a character, as a guild built with an empty roster is not dissolved at the start.
+- **Elimination** (`WorldState.Eliminate`, idempotent, one `GuildEliminated` event, `GuildRecord.Elimination` holds the cause `NoCharacters` or `NoHoldings`): the guild's characters are disbanded (`GuildState.Disband`: roster emptied, `IsDissolved`, so no hiring, no month end, its runner drops its missions with no result and no reward, `Dissolved` raised once), its holdings are removed, its territory list is emptied and its control is zeroed in every district (the districts become neutral; control never goes negative). It never returns. `GuildRecord.IsEliminated` stays rival-only (existing tests); `Elimination` and `IsStanding` hold for every guild, the player included.
+- **The player's no-characters dissolution goes through the same path**: the roster's last removal sets `IsDissolved` and raises `Dissolved` exactly as before (popover and tests unchanged), then the world eliminates the guild with cause `NoCharacters` (holdings removed, control zeroed). The new no-holdings loss reaches the same `Dissolved` event through `Disband`, with cause `NoHoldings`; the UI reads `Player.Elimination` to choose the text.
+- **Simultaneous eliminations.** `WorldState.BeginSettle()` opens a scope; eliminations requested inside it are processed together when the outermost scope ends, **the player's first**, then in guild order, and `StandingSettled` is raised once. A mission's result is one scope (`MissionRunner.Resolve`), so a result that removes several guilds (or the actor and the target) is judged at one instant; the result lists `EliminatedGuildIds` and its summary adds "The X guild is eliminated."
+- **`GameState`** (Core, one per game, `MissionPlay.Begin` creates it) judges after each settled run: the player eliminated is `Lost` (cause in `LossCause`, whatever else stands); exactly one guild standing and it is the player is `Won`. So **tie rule**: if the last two guilds fall in the same instant with the player among them, the player is processed first and the game is lost; with the player standing while every other guild falls at once it is a win; a rival left alone can only follow the player's loss. The outcome is judged only after an elimination (a world that starts with one guild is not won at the start). `Ended` is raised once; the constabulary is not modelled and does not count; the control-all-districts win is NOT built.
+- **Game over** (`WorldState.IsOver`, set by `GameState`): no mission resolves or starts (`MissionRunner`), the month end does nothing (`MonthEnd`), the rivals plan nothing (`RivalPlanner`); in the UI the clock is paused and locked and a popover shows. A New Game builds a fresh world and a fresh `GameState`.
+- **UI (placeholder, the popovers are the UI card).** `Main` reuses the existing popover: the owner's no-characters sentence for that cause, "You no longer have any holdings and your guild is dissolved." for no holdings (chosen), and, when the player wins, "Every rival guild has fallen. Tor-Caelis is yours." (chosen) with the one OK button back to the title. Not tested on a device; the no-holdings and victory texts are not covered by a headless UI script (nothing in the UI can destroy a holding yet), only by the Core tests.
+- **Root Out Enemy Holding and Call in Hit** are the ways to destroy a holding and kill an enemy character: [missions.md](missions.md), [mission-resolution.md](mission-resolution.md) "Targets and elimination effects". Month-end drops and failed missions kill characters as before.
+- Code: `GameState.cs`, `WorldState.cs`, `GuildState.cs`, `MissionRunner.cs`, `MissionTargets.cs`, `MissionAvailability.cs` (Core); `Main.cs`, `MissionPlay.cs`, `DissolvedPopover.cs` (game). Tests: `EliminationTests.cs` (target lists, intel gate, destroyed Headquarters, killed last character, simultaneous eliminations, a rival eliminating the player, every ordering of win and loss, idempotence, no negative control, a year of generated play), `DissolveTests.cs` unchanged.
 
 ## Deferred
 
@@ -120,7 +134,7 @@ It is DEFERRED and is not an active win condition. Nothing about government cont
 
 ## Requirements Satisfied
 
-REQ-004, REQ-006, REQ-019 (no-characters lose condition), REQ-047, REQ-048, REQ-049 (win condition, Domination default, a guild out; docs only, not built), REQ-020, REQ-022 (start and intel, via [new-game.md](new-game.md)), REQ-041 to REQ-044 (rival goals and the computer player, [rival-ai.md](rival-ai.md))
+REQ-004, REQ-006, REQ-019 (no-characters lose condition), REQ-047, REQ-048, REQ-049 (win condition, Domination default, a guild out; the win condition and elimination are built as Core logic, the Domination default and strategy are not), REQ-020, REQ-022 (start and intel, via [new-game.md](new-game.md)), REQ-041 to REQ-044 (rival goals and the computer player, [rival-ai.md](rival-ai.md))
 
 ## Data
 
@@ -138,7 +152,7 @@ Not decided by the owner; do not invent answers (see also [open-questions.md](..
 - How the computer plays them: only the Income strategy is specified ([rival-ai.md](rival-ai.md)); the Territory, Domination and Influence strategies are TBD
 - What it means to "destroy" a guild (chosen 2026-12-30: eliminated, no characters or no holdings, see above)
 - Grace period or warning before a lose condition triggers
-- The no-holdings lose condition (holdings are not modelled yet); text and timing chosen 2026-12-30, not built
+- The no-holdings lose condition text and timing: chosen 2026-12-30, built as Core logic with a placeholder popover (the proper victory and no-holdings popovers are the UI card)
 - The victory popover text (owner gave none), ties, what happens to an eliminated guild's territory, how the player is told that a rival fell, whether enemies can see holdings, balance: [open-questions.md](../notes/open-questions.md) items 1b and 1p
 - Whether a loss shows a score or summary screen (today: only the popover, then the title)
 - Whether save data is kept or wiped when the guild is dissolved (there is no save yet; Continue Game is a no-op)

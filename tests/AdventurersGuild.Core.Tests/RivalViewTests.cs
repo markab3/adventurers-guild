@@ -27,6 +27,7 @@ public class RivalVisibilityTests
         // Intel 1 everywhere on day 0 takes a snapshot of every district. The world is NOT refreshed afterwards (this run attaches no
         // snapshot refresh), so the snapshots stay what they were while 3 rivals play a year.
         var g = PlannerFixtures.NewGame(seed, 3);
+        g.World.Player.State!.AddGold(100_000);   // An unattended player never hires, so the wages would eliminate them (no characters: control zeroed, holdings gone, game over); gold keeps them standing, as this test needs.
         var w = g.World;
         foreach (var d in w.Districts) w.RaiseIntel(d.Id, 1, GameDate.Start);
         var run = new PlannerFixtures.Run(w, seed: seed);
@@ -158,6 +159,7 @@ public class RivalSwitchAndSpreadTests
     static string Play(int seed, int rivals, bool spread, int days, out int maxPlansPerFrame)
     {
         var g = PlannerFixtures.NewGame(seed, rivals);
+        g.World.Player.State!.AddGold(100_000);   // see SnapshotsTakenOnDayZero: the unattended player must stay standing
         var run = new PlannerFixtures.Run(g.World, seed: seed);
         run.Planner.SpreadPlanning = spread;
         run.Clock.Time.Set(TimeSpeed.Double);
@@ -199,12 +201,14 @@ public class RivalSwitchAndSpreadTests
     public void ASecondDayArrivingBeforeThePumpFinished_DrainsTheFirstDayInOrder()
     {
         var g = PlannerFixtures.NewGame(6, 4);
+        g.World.Player.State!.AddGold(100_000);   // the unattended player must stay standing (see SnapshotsTakenOnDayZero)
         var a = new PlannerFixtures.Run(g.World, seed: 6);
         a.Planner.SpreadPlanning = true;
         a.Clock.Time.Set(TimeSpeed.Double);
         for (int i = 0; i < 100; i++) a.Clock.Tick(1.0);   // two days per tick and nobody pumps
         a.Planner.Drain();
         var g2 = PlannerFixtures.NewGame(6, 4);
+        g2.World.Player.State!.AddGold(100_000);
         var b = new PlannerFixtures.Run(g2.World, seed: 6);
         b.Clock.Time.Set(TimeSpeed.Double);
         for (int i = 0; i < 100; i++) b.Clock.Tick(1.0);

@@ -94,7 +94,8 @@ public sealed class RivalPlanner
         foreach (var m in catalogue.Missions)
         {
             // Establish missions are not started by rivals in this version (docs/features/rival-ai.md); locked missions never.
-            if (m.ProducesHolding != null || m.LockedReason != null) continue;
+            // Missions that need a target (Root Out Enemy Holding, Call in Hit) are not planned yet: the Domination strategy is a later card.
+            if (m.ProducesHolding != null || m.LockedReason != null || m.NeedsTarget != null) continue;
             var districts = world.Districts.Where(d => m.AllowsDistrict(d.Id, d.DistrictType)).ToList();
             if (districts.Count == 0) continue;
             _allowed[m.Id] = districts;
@@ -149,6 +150,7 @@ public sealed class RivalPlanner
     public void OnDayAdvanced(GameDate today)
     {
         long start = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (_world.IsOver) { _queue.Clear(); return; }   // the game ended: the rivals do nothing more
         if (_queue.Count > 0) RunQueued(long.MaxValue);   // a second day arrived before the pump finished the first: finish it now, in order
         foreach (var r in _rivals) r.Runner.Advance(today);
         if (Enabled)
@@ -212,6 +214,7 @@ public sealed class RivalPlanner
         int ran = 0;
         while (_queue.Count > 0)
         {
+            if (_world.IsOver) { _queue.Clear(); break; }
             var (rival, day) = _queue.Dequeue();
             ran++;
             if (!rival.Guild.IsEliminated && !rival.Guild.State!.IsDissolved) PlanDay(rival, day);

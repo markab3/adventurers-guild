@@ -9,7 +9,8 @@ public sealed record MissionDistrict(string Id, string Type);
 
 /// <summary>A mission in progress. <see cref="FinishDate"/> is start plus the duration in game days.</summary>
 public sealed record ActiveMission(
-    MissionDef Mission, MissionDistrict District, IReadOnlyList<MissionAgent> Team, GameDate StartDate, GameDate FinishDate);
+    MissionDef Mission, MissionDistrict District, IReadOnlyList<MissionAgent> Team, GameDate StartDate, GameDate FinishDate,
+    MissionTarget? Target = null);
 
 /// <summary>Result of <see cref="MissionRunner.Start"/>. <see cref="Reason"/> is set exactly when not started.</summary>
 public sealed record StartResult(bool Started, string? Reason, ActiveMission? Active);
@@ -34,7 +35,8 @@ public sealed record MissionResult(
     bool Success, int Chance, double Roll,
     int GoldGained, FailureOutcome? Outcome, int Score, bool SafehouseApplied, int ControlLost, int InfamyChange,
     ParticipantResult? Affected, IReadOnlyList<ParticipantResult> Participants, string Summary,
-    string? HoldingAdded = null, int ControlGained = 0);
+    string? HoldingAdded = null, int ControlGained = 0,
+    string? TargetGuildId = null, string? DestroyedHolding = null, string? KilledCharacter = null, IReadOnlyList<string>? EliminatedGuildIds = null);
 
 /// <summary>
 /// Runs missions on the game clock. Driven by <see cref="Advance"/> (called on each <see cref="GameClock.DayAdvanced"/>,
@@ -83,6 +85,8 @@ public sealed class MissionRunner
         _rng = rng ?? throw new ArgumentNullException(nameof(rng));
         Guild = guild ?? throw new ArgumentNullException(nameof(guild));
         Guild.Dissolved += Discard;
+        // A character who leaves the guild for good (killed by an enemy, dropped, removed) leaves any mission they were on.
+        Guild.CharacterRemoved += m => RemoveParticipant(m.Agent);
     }
 
     /// <summary>
@@ -175,14 +179,28 @@ public sealed class MissionRunner
     /// is Available and that every requirement is covered (see <see cref="MissionCoverage"/>). On success the
     /// characters become Busy with the mission id.
     /// </summary>
-    public StartResult Start(MissionDef mission, IReadOnlyList<MissionAgent> team, MissionDistrict district, GameDate today)
+    public StartResult Start(MissionDef mission, IReadOnlyList<MissionAgent> team, MissionDistrict district, GameDate today,
+        MissionTarget? target = null)
     {
         ArgumentNullException.ThrowIfNull(mission);
         ArgumentNullException.ThrowIfNull(team);
         ArgumentNullException.ThrowIfNull(district);
         if (Guild.IsDissolved) return Refuse("The guild is dissolved");
+        if (World?.IsOver == true) return Refuse("The game is over");
         if (!mission.AllowsDistrict(district.Id, district.Type))
             return Refuse($"{mission.Name} cannot be run in a {district.Type} district");
+        if (mission.NeedsTarget != null)
+        {
+            // The target must be one this guild may choose here: it needs the guild's intel in the district (MissionTargets), and it is
+            // never the guild's own holding or character. No target, an unknown one or an invalid one is refused with a reason.
+            if (World == null || GuildId == null) return Refuse($"{mission.Name} needs a target and a world");
+            var valid = MissionTargets.Valid(World, GuildId, mission, district.Id);
+            if (valid.Count == 0) return Refuse(MissionTargets.NeedIntelHere);
+            if (target == null) return Refuse($"{mission.Name} needs a target");
+            if (!valid.Any(t => t.GuildId == target.GuildId && t.HoldingId == target.HoldingId))
+                return Refuse($"That is not a valid target for {mission.Name} here");
+        }
+        else if (target != null) return Refuse($"{mission.Name} takes no target");
         if (mission.ProducesHolding != null
             && (OwnHas(mission.ProducesHolding, district.Id)
                 || _active.Any(a => a.Mission.ProducesHolding == mission.ProducesHolding && a.District.Id == district.Id)))
@@ -194,7 +212,7 @@ public sealed class MissionRunner
         if (mission.Cost > Guild.Gold) return Refuse($"Not enough gold (need {mission.Cost})");
 
         Guild.Pay(mission.Cost);   // charged at the start, not refunded on failure (chosen, owner may change)
-        var active = new ActiveMission(mission, district, team.ToList(), today, today.AddDays(mission.DurationDays));
+        var active = new ActiveMission(mission, district, team.ToList(), today, today.AddDays(mission.DurationDays), target);
         foreach (var a in team) a.Status = CharacterStatus.Busy(mission.Id);
         _active.Add(active);
         return new StartResult(true, null, active);
@@ -208,7 +226,7 @@ public sealed class MissionRunner
     /// </summary>
     public IReadOnlyList<MissionResult> Advance(GameDate today)
     {
-        if (Guild.IsDissolved) return Array.Empty<MissionResult>();
+        if (Guild.IsDissolved || World?.IsOver == true) return Array.Empty<MissionResult>();
         for (int i = _recovering.Count - 1; i >= 0; i--)
         {
             var a = _recovering[i];
@@ -223,7 +241,7 @@ public sealed class MissionRunner
         var due = _active.Where(m => m.FinishDate.DaysSinceStart <= today.DaysSinceStart).ToList();
         foreach (var m in due)
         {
-            if (Guild.IsDissolved) break;   // a death emptied the roster: nothing else resolves
+            if (Guild.IsDissolved || World?.IsOver == true) break;   // a death emptied the roster, or the game ended: nothing else resolves
             _active.Remove(m);
             var result = Resolve(m, today);
             results.Add(result);
@@ -240,7 +258,54 @@ public sealed class MissionRunner
     public int? DebugForcedScore { get; set; }
     // ---- END DEBUG-ONLY ----
 
+    /// <summary>
+    /// Resolves one finished mission. With a world, everything it does (a destroyed holding, a killed character, the actor's own death)
+    /// is settled together at the end, so guilds that fall in the same result fall at the same instant (the player's first), and the
+    /// result lists the guilds eliminated.
+    /// </summary>
     MissionResult Resolve(ActiveMission m, GameDate today)
+    {
+        if (World == null) return ResolveCore(m, today);
+        var fallenBefore = World.Guilds.Where(g => !g.IsStanding).Select(g => g.Id).ToHashSet(StringComparer.Ordinal);
+        MissionResult res;
+        using (World.BeginSettle()) res = ResolveCore(m, today);
+        var fell = World.Guilds.Where(g => !g.IsStanding && !fallenBefore.Contains(g.Id)).ToList();
+        if (fell.Count == 0) return res;
+        return res with
+        {
+            EliminatedGuildIds = fell.Select(g => g.Id).ToList(),
+            Summary = res.Summary + string.Concat(fell.Select(g => $" The {g.Name} guild is eliminated.")),
+        };
+    }
+
+    /// <summary>
+    /// The success effect of a mission with a target (docs/features/mission-resolution.md). Root Out Enemy Holding destroys the holding
+    /// (a Headquarters too); Call in Hit kills one random character of the guild (one <c>Next(count)</c> roll). A target that is already
+    /// gone (the holding destroyed by someone else, the guild eliminated) leaves the mission with no effect.
+    /// </summary>
+    string? ApplyTargetEffect(ActiveMission m, out string? destroyed, out string? killed)
+    {
+        destroyed = killed = null;
+        if (World == null || m.Mission.NeedsTarget == null || m.Target is not { } t) return null;
+        var target = World.FindGuild(t.GuildId);
+        if (target == null || !target.IsStanding) return "The target was already gone.";
+        if (m.Mission.NeedsTarget == MissionDef.TargetHolding)
+        {
+            var h = target.Holdings.FirstOrDefault(x => x.Id == t.HoldingId);
+            if (h == null) return "The target was already gone.";
+            World.DestroyHolding(target.Id, h.Id);
+            destroyed = h.Kind;
+            return $"The {target.Name} guild's {h.Kind} is destroyed.";
+        }
+        var roster = target.Characters;
+        if (roster.Count == 0) return "The target was already gone.";
+        var victim = roster[_rng.Next(roster.Count)];
+        target.State!.RemoveCharacter(victim.Id);
+        killed = victim.Name;
+        return $"{victim.Name} of the {target.Name} guild is killed.";
+    }
+
+    MissionResult ResolveCore(ActiveMission m, GameDate today)
     {
         var mission = m.Mission;
         var breakdown = MissionChance.SuccessChance(mission, m.Team, m.District);
@@ -252,14 +317,15 @@ public sealed class MissionRunner
         bool safehouse = false;
         FailureOutcome? outcome = null;
         MissionAgent? victim = null;
-        string? holdingAdded = null;
+        string? holdingAdded = null, targetEffect = null, destroyedHolding = null, killedCharacter = null;
         if (success)
         {
             gold = mission.RewardGold;
             Guild.AddGold(gold);
-            // Intel is the player's; a rival knows the whole map (chosen), so its Gather Intel changes nothing.
-            if (mission.Id == GatherIntelMissionId && IsPlayerGuild && World?.Map.Find(m.District.Id) != null)
-                World.RaiseIntel(m.District.Id, GatherIntelAmount, today);
+            // A successful Gather Intel raises the acting guild's own intel in the district (the player's, or a rival's: rivals no
+            // longer know the whole map, owner 2026-12-30).
+            if (mission.Id == GatherIntelMissionId && GuildId is { } intelGuild && World?.Map.Find(m.District.Id) != null)
+                World.RaiseIntel(intelGuild, m.District.Id, GatherIntelAmount, today);
             if (mission.ProducesHolding is { } kind && World != null && GuildId is { } me && World.Map.Find(m.District.Id) != null
                 && !OwnHas(kind, m.District.Id))
             {
@@ -268,6 +334,7 @@ public sealed class MissionRunner
             }
             if (mission.ControlGain > 0 && World != null && GuildId is { } gid && World.Map.Find(m.District.Id) != null)
                 controlGained = World.ChangeControl(gid, m.District.Id, mission.ControlGain);
+            targetEffect = ApplyTargetEffect(m, out destroyedHolding, out killedCharacter);
         }
         else
         {
@@ -332,8 +399,10 @@ public sealed class MissionRunner
         }
 
         var summary = Describe(mission, success, gold, outcome, controlLost, affected, holdingAdded, controlGained);
+        if (targetEffect != null) summary += " " + targetEffect;
         var res = new MissionResult(mission.Id, mission.Name, m.District.Id, today, success, chance, roll,
-            gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded, controlGained);
+            gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded, controlGained,
+            m.Target?.GuildId, destroyedHolding, killedCharacter);
         // The death is applied last, after every other participant is freed: it may dissolve the guild (no characters left),
         // which drops every running mission and recovery (see Discard).
         if (victim != null && outcome == FailureOutcome.CharacterKilled)

@@ -24,7 +24,7 @@ public static class MissionAvailability
     /// the district already has is listed locked "Already established". Gold is not checked here (Start refuses with its reason).
     /// </summary>
     public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, District district, int playerControl, int playerIntel,
-        IEnumerable<Holding>? playerHoldings = null)
+        IEnumerable<Holding>? playerHoldings = null, Func<MissionDef, bool>? hasKnownTarget = null)
     {
         ArgumentNullException.ThrowIfNull(catalogue);
         ArgumentNullException.ThrowIfNull(district);
@@ -38,6 +38,13 @@ public static class MissionAvailability
                 list.Add(new MissionOffer(m, true, AlreadyEstablished));
                 continue;
             }
+            if (m.NeedsTarget != null && m.LockedReason == null)
+            {
+                // Listed everywhere its type allows, locked "Need intel here" while the guild knows no valid target in the district.
+                // Without the world's target lookup the intel level alone decides (a target needs intel 1+ to be known).
+                bool known = hasKnownTarget != null ? hasKnownTarget(m) : playerIntel >= MissionTargets.MinIntel;
+                if (!known) { list.Add(new MissionOffer(m, true, MissionTargets.NeedIntelHere)); continue; }
+            }
             var needs = new List<string>();
             if (m.MinControl > 0) needs.Add($"Control {m.MinControl}+");
             if (m.MinIntel > 0) needs.Add($"Intel {m.MinIntel}+");
@@ -50,5 +57,6 @@ public static class MissionAvailability
 
     /// <summary>The offers for a district of a world, using the player's real control and intel there and the player's holdings.</summary>
     public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, WorldState world, District district) =>
-        For(catalogue, district, world.ControlOf(world.Player.Id, district.Id), world.IntelOf(district.Id), world.Player.Holdings);
+        For(catalogue, district, world.ControlOf(world.Player.Id, district.Id), world.IntelOf(district.Id), world.Player.Holdings,
+            m => MissionTargets.Valid(world, world.Player.Id, m, district.Id).Count > 0);
 }
