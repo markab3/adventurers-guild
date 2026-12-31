@@ -277,7 +277,24 @@ func _initialize() -> void:
 			if fl != null:
 				bad += 1
 				print("  unexpected flavor in %s" % d["id"])
-	check("CST-06", bad == 0 and with_text == 28 and without == 7 and scroll_ok, "%d districts with flavor text shown, %d without show none, %d problems, pane inside a ScrollContainer: %s" % [with_text, without, bad, scroll_ok])
+	check("CST-06", bad == 0 and with_text == 31 and without == 4 and scroll_ok, "%d districts with flavor text shown, %d without show none, %d problems, pane inside a ScrollContainer: %s" % [with_text, without, bad, scroll_ok])
+
+	# CST-06b: the owner's three flavor texts of 2026-12-31, literal here (not read from the data file), shown on selection.
+	var owner_flavor := {
+		"docks": "The docks are a hub of shipping activity where ships from all over stop to offload goods and passengers. Amongst so much activity, it is often easy to overlook a few missing items - or people.",
+		"artisans_district": "Nestled close to both the docks and the market, artisans congregated where raw materials and customers were plentiful. Today it hosts a great number of skilled workers making all sorts of goods.",
+		"smiths": "Every city needs blacksmiths, and here they have been gathered near to the military and administrative institutions. There the output of weapons and armor can be secured and preserved for security purposes.",
+	}
+	var owner_ok := 0
+	for oid in owner_flavor:
+		map2.Select(oid)
+		await process_frame
+		var ofl := pane_flavor(pane2)
+		if ofl != null and ofl.text == owner_flavor[oid]:
+			owner_ok += 1
+		else:
+			print("  owner flavor mismatch in %s" % oid)
+	check("CST-06b", owner_ok == 3, "%d of 3 owner flavor texts (Docks, Artisans District, Smiths) shown exactly on selection" % owner_ok)
 
 	# CST-07: flavor does not depend on intel (chosen): an Unknown district still shows its text while the pane says Unknown.
 	var unknown_id := ""

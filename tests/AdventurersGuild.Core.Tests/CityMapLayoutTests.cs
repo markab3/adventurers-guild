@@ -80,6 +80,40 @@ public class CityMapLayoutTests
         Assert.True(Borders(b, a));
     }
 
+    /// <summary>Smallest gap between two district polygons (0 when they share a border or touch).</summary>
+    static double Gap(string a, string b)
+    {
+        double best = double.MaxValue;
+        foreach (var (from, to) in new[] { (a, b), (b, a) })
+        {
+            var q = D(to).Polygon;
+            foreach (var p in D(from).Polygon)
+                for (int i = 0; i < q.Count; i++)
+                    best = Math.Min(best, CityMapDataTests.SegDist(q[i], q[(i + 1) % q.Count], p.X, p.Y));
+        }
+        return best;
+    }
+
+    /// <summary>"Near" for the flavor-text layout checks: borders, or the polygons are at most this many map units apart (chosen, owner may change; the map is 1490 x 1180).</summary>
+    const double NearUnits = 50;
+
+    [Theory]
+    [InlineData("artisans_district", "docks")]    // Artisans District text 2026-12-31: "Nestled close to both the docks and the market"
+    [InlineData("artisans_district", "market")]
+    public void ArtisansDistrict_IsNearBothDocksAndMarket(string a, string b)
+    {
+        Assert.True(Borders(a, b) || Gap(a, b) <= NearUnits, $"{a} should be near {b}; gap {Gap(a, b):F1}");
+    }
+
+    [Fact]
+    public void Smiths_AreNearTheCitadelOrIronhold()
+    {
+        // Smiths text 2026-12-31: "near to the military and administrative institutions" (Ironhold barracks, Citadel). Either is enough.
+        double ironhold = Borders("smiths", "ironhold") ? 0 : Gap("smiths", "ironhold");
+        double citadel = Borders("smiths", "citadel") ? 0 : Gap("smiths", "citadel");
+        Assert.True(Math.Min(ironhold, citadel) <= NearUnits, $"gap to Ironhold {ironhold:F1}, to Citadel {citadel:F1}");
+    }
+
     [Fact]
     public void OffMarket_IsSouthOfMarket_MainGateIsEastOfMarket_MistViewIsWestOfBridge()
     {

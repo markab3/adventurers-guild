@@ -57,9 +57,9 @@ public class CityFileTests
         Assert.NotNull(r.Map);
         Assert.Equal(35, r.Map!.Districts.Count);
         Assert.Equal("tor_caelis", r.Map.Id);
-        // The seven districts without owner text are the only warnings: no gaps, no unknown fields, Slums and Docks exist.
+        // The four districts without owner text are the only warnings: no gaps, no unknown fields, Slums and Docks exist.
         Assert.All(r.Warnings, w => Assert.Equal(CityFile.NoFlavorText, w.Code));
-        Assert.Equal(7, r.Warnings.Count);
+        Assert.Equal(4, r.Warnings.Count);
     }
 
     [Fact]

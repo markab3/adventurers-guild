@@ -1,5 +1,13 @@
 # Changelog
 
+## Flavor text for Docks, Artisans District and Smiths (2026-12-31)
+
+Owner statement of 2026-12-31 (verbatim in [features/districts.md](features/districts.md)): flavor text for the Docks, the Artisans District and the Smiths. Data and docs only.
+
+- **Data.** The `flavor` of `docks`, `artisans_district` and `smiths` in `game/data/maps/tor_caelis.json` is the owner's text, character for character (including "items - or people"). No other field or district changed. 31 of 35 districts now show flavor text; North Gate, Main Gate, South Gate and Potters' Rise still have none (the city file validator now reports 4 warnings, not 7).
+- **Layout check.** Artisans District borders both Docks and Market. Smiths do not border Ironhold or the Citadel: 33.5 units from the Citadel, 125.4 from Ironhold (map 1490 x 1180). Chosen, owner may change: near = border or at most 50 units. Nothing was moved; the open point is in [notes/open-questions.md](notes/open-questions.md) item 1l and [features/city-map.md](features/city-map.md) "Layout vs flavor text".
+- **Tests.** New `DistrictFlavorTests` (exact texts, validator, four warnings), layout tests in `CityMapLayoutTests`, CST-06b in `coastal_map.gd` (selecting each of the three shows its text). Existing counts changed on purpose: 28 to 31 districts with text, 7 to 4 without (`CityMapDataTests`, `CityFileTests`, CST-06). Not tested on a device.
+
 ## Fix F-1: the world stopped after about 13 game months (2026-12-31)
 
 A defect, not a design change. Finding F-1 of [infamy.md](integration-tests/infamy.md): in a long game the date kept advancing while missions, month end and rival missions stopped.
