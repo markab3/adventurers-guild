@@ -22,9 +22,15 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 
 (Note: the owner's last sentence reads "For every guild every other guild should start the same way"; recorded as written. Meaning taken, chosen, owner may change: every guild, the player's and every rival, starts the same way.) How this is built and every interpretation: [new-game.md](new-game.md).
 
+## Owner Statement: character location (2026-12-30, verbatim)
+
+> "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission."
+
+Readings (chosen, owner may change; [intel-levels.md](intel-levels.md) interpretations 12 and 13): every roster character has a location (a district id); starting characters and hires start in the Headquarters district; the location changes to the mission's district when a mission STARTS and stays after it ends until the next mission; wounded and imprisoned characters keep theirs. The Guild screen shows "In <district>" on each character row (the roster rows; chosen: one text under the status line). Docs only, not built.
+
 ## Requirements Satisfied
 
-REQ-020 (via [new-game.md](new-game.md)); REQ-009 to REQ-011 (via [character-progression.md](character-progression.md)); REQ-015 to REQ-018 (via [guild-finances.md](guild-finances.md))
+REQ-020 (via [new-game.md](new-game.md)); REQ-009 to REQ-011 (via [character-progression.md](character-progression.md)); REQ-015 to REQ-018 (via [guild-finances.md](guild-finances.md)) REQ-051, REQ-052 (location, via [intel-levels.md](intel-levels.md)).
 
 ## Behaviour
 

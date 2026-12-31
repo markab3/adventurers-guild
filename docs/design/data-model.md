@@ -213,7 +213,7 @@ Owner-stated (verbatim in [new-game.md](../features/new-game.md)): a New Game st
 
 | Entity / field | Meaning |
 |---|---|
-| `WorldSettings` | `ControlThreshold` (MOCK 50), `ControlMax` (MOCK 100), `IntelMax` (the pip count, MOCK 6), `IntelToKnowOwner` (chosen 1). Supplied by the caller; Core holds no defaults (MOCK values in `MockData`) |
+| `WorldSettings` | `ControlThreshold` (MOCK 50), `ControlMax` (MOCK 100), `IntelMax` (the pip count, MOCK 6; **chosen 5 since 2026-12-30, docs only: the owner's five levels, [intel-levels](../features/intel-levels.md)**), `IntelToKnowOwner` (chosen 1). Supplied by the caller; Core holds no defaults (MOCK values in `MockData`) |
 | `WorldState` | The `CityMap` (district list: id, name, type; from `tor_caelis.json`), `Seed`, `Today`, `Guilds` and the `Player` among them |
 | `GuildRecord` | `Id`, `Name`, `ColorId` (hex colour), `IsPlayer`, `Characters` (`GuildMember`s; the live roster for the player), `Territories` (district ids), `Holdings`. Every guild record carries a `GuildState` (gold and roster; a rival's starts at the New Game starting gold), plus `Goal` (rivals only), `Gold` and `IsEliminated` |
 | `Holding` | `Id`, `Kind` (`Headquarters` as built; `Storehouse` and `Safehouse` are specified 2026-12-30 and not built), `Name` (`Headquarters` as built), `DistrictId` |
@@ -264,7 +264,22 @@ Owner statement (verbatim in [rival-ai.md](../features/rival-ai.md) and [victory
 | `GuildRecord.Characters`, `Gold` | Rivals pay wages at month end through the same drop rule as the player (shared `MonthEnd` logic) |
 | Setting `rivalGoalAssignment` | `AllDomination` (default) or `Random` (the earlier assignment) |
 | Setting `rivalsHire` | Boolean, default on (chosen); rivals hire at month end from a candidate list generated like the player's |
-| `MissionDef` targets | Root Out Enemy Holding names one holding; Call in Hit names one guild; both need the acting guild's intel 1 or more in the district ([missions.md](../features/missions.md)) |
+| `MissionDef` targets | ~~Root Out Enemy Holding names one holding; Call in Hit names one guild; both need the acting guild's intel 1 or more in the district~~ **Superseded 2026-12-30 (docs only): see "Intel levels, character location and the events log" below** ([missions.md](../features/missions.md)) |
+
+#### Intel levels, character location and the events log (specified 2026-12-30; DOCS ONLY, not built; chosen, owner may change)
+
+Owner statements (verbatim in [intel-levels.md](../features/intel-levels.md)): the five intel levels, "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission." and "I would rather the notice come at completion. You always get a message if it fails too (who and what)". Field names and shapes below are chosen.
+
+| Entity / field | Meaning |
+|---|---|
+| Intel scale | 0 to `IntelMax` = 5 (supersedes the MOCK 6). The player's `IntelOf(districtId)` and a rival's `GuildRecord.Intel` use the same scale; both start at 0; +1 per successful Gather Intel; `LowerIntel` floor 0 (unchanged, nothing calls it) |
+| `IntelLevel` thresholds | 1 `ShowsController`, 2 `NoticeWhere`, 3 `NoticeWhat`, 4 `NoticeWho`, 5 `ShowsContents` (holdings, characters, running missions). The revealing level `IntelToKnowOwner` stays 1 |
+| `GuildMember.LocationDistrictId` | District id (string). Set to the guild's Headquarters district when the character is created (starting roster, hires, rivals' characters); set to the mission's district when a mission is STARTED; unchanged when it ends and while Wounded or Imprisoned. A killed or disbanded character is removed with the record |
+| `WorldState.CharactersIn(districtId, guildId?)` | The characters located in a district, optionally of one guild. The player's view filters rivals' characters by intel 5 |
+| `GameEvent` | `Id`, `Date` (game date), `ForGuildId` (receiver), `Kind` (`RivalOperation`, `RivalFailure`, `HoldingLost`, `CharacterLost`), `DistrictId`, `MissionId` (null at level 2), `GuildId` (the acting guild; null below level 4 unless a failure), `Text` (built at raise time) |
+| `EventLog` | Per guild, append-only list of `GameEvent` with a read marker; the player's is shown (toast and a log); a rival's is read by its planner. Raised by the mission runner at COMPLETION: for each other guild with `IntelOf(district) >= 2` one `RivalOperation`; for a failed mission (any failure outcome, Clean Getaway included) one `RivalFailure` for EVERY other guild whatever its intel (replaces the `RivalOperation` of the same completion). The acting guild gets no entry (it has a result card). Nothing is raised at the start |
+| `MissionDef` targets | Root Out Enemy Holding names one holding; Call in Hit names one character located in the district; both need the acting guild's intel 5 in the district ([missions.md](../features/missions.md)). Supersedes the earlier "names one guild" and "intel 1" lines above |
+| Planner knowledge | `RivalPlanner` reads holdings and characters of other guilds only in districts where that guild's intel is 5 |
 
 ## Persistence and Save Format
 

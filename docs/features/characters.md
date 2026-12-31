@@ -25,9 +25,15 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Recruit starts (owner, 2026-12-28), verbatim: "Every recruit generally starts at level 1 with a random skill that their stats allow. Districts that provide extra recruits may provide recruits at level 2 with an additional skill or something, but we will get to that."
 - Mission assignment (owner, 2026-12-28): skill levels are not cumulative across characters, and assigned characters are busy; verbatim in [missions.md](missions.md).
 
+## Owner Statement: character location (2026-12-30, verbatim)
+
+> "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission."
+
+Readings (chosen, owner may change; full list in [intel-levels.md](intel-levels.md) interpretations 12 and 13): every character, the player's and the rivals', has a location (a district id); new characters, hires included, start in their guild's Headquarters district; a character moves to the mission's district when the mission STARTS (immediate, no travel time) and stays after it ends until its next mission; wounded and imprisoned characters keep their location; killed characters are removed. The player's Guild screen shows "In <district>" per character; a rival's characters are visible only at intel 5 in that district. Docs only, not built. Open: [open-questions.md](../notes/open-questions.md) item 1q.
+
 ## Requirements Satisfied
 
-REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md))
+REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md)) REQ-051, REQ-052 (location, [intel-levels.md](intel-levels.md))
 
 ## Behaviour
 
