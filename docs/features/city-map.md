@@ -44,6 +44,16 @@ Rival guilds are described in [victory-and-rivals.md](victory-and-rivals.md). Th
 
 **Consequences for the map and intel.** The intel interpretations in "Behaviour" below are APPROVED by the owner (level 1 reveals the owner, +1 from a successful Gather Intel, your own territory is always known, starting intel 0). Intel represents the contacts and network the guild has grown in a district, not just a level of information; it does not need to decay. Enemy guilds can lower your intel in a district by performing "those particular missions": which missions, by how much and when the rivals act are NOT defined and not built (rivals still do not act); Core has `WorldState.LowerIntel(district, amount)` (floor 0, unit tested) for them, and nothing calls it yet. Maps are static (owner: "maps, I expect, will be static") and chosen on the New Game settings screen; each map is a data file in `game/data/maps/`, the only one now being `tor_caelis.json` ("Tor-Caelis"); see [new-game.md](new-game.md) "New Game settings".
 
+## Owner Statement: intel levels 1 to 5 (2026-12-30, verbatim)
+
+> "Intel level 1: Who has control of a district
+> 2: get notifications when a rival operation happens there but not what or who
+> 3: notifications when a rival operation happens and what it is but not who
+> 4: notifications of rival missions what and who
+> 5: all rival missions plus rival holdings and characters in the district"
+
+Readings (chosen, owner may change; all in [intel-levels.md](intel-levels.md)): the scale is 0 to 5 (the earlier MOCK cap of 6 pips becomes 5) and the player starts at 0; level 1 shows the controlling guild (the rule in "Behaviour" below, unchanged); higher levels include the lower ones; levels 2 to 4 are notices of rival operations, raised at their completion (owner, later: "I would rather the notice come at completion. You always get a message if it fails too (who and what)"); level 5 shows rival holdings, characters and running missions in the district. Rival holdings and characters are visible ONLY at intel 5: this supersedes the earlier chosen rule that intel 1 reveals holdings ([missions.md](missions.md)). Docs only, not built.
+
 ## Owner Statement: no water to the south-east, the wall, a land margin (2026-12-30, verbatim)
 
 > "There is not water to the southeast on the map. Slums, Stretch, and Commons have wall bordering them on that side and there is land on the other side. Also the wall should not extend to the edge of the map. Include some land between the edge and the wall"
@@ -168,7 +178,7 @@ Owner: "I like water and walls." and the river "makes the map more immersive" (b
 
 ## Requirements Satisfied
 
-REQ-002, REQ-003, REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md))
+REQ-002, REQ-003, REQ-020, REQ-021, REQ-022, REQ-023, REQ-050 (see [requirements.md](../spec/requirements.md))
 
 ## Behaviour
 
@@ -177,7 +187,7 @@ REQ-002, REQ-003, REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../s
 - A district you HOLD (control at or above the threshold and the highest, `WorldState.HolderOf`) is always known: its control is shown, live. If a district stops being yours (a rival took it, or your control fell), you know: with no intel there it shows as UNKNOWN at once; with intel 1 or more it shows the current holder (or nobody) and control at once, not the old "yours" snapshot (chosen, owner may change; card "Rival debug view").
 - For any other district the owner (a rival, or nobody), the control and the rival's name are shown only when your intel in that district is 1 or more (chosen level). With less intel the district is UNKNOWN: dark hatched with "no information" on the map, and "Unknown: need intel" for the control and owner in the action pane. Neutral districts are hidden the same way (you cannot tell neutral from rival without intel).
 - The game keeps a **snapshot** per district: owner, control and the game date taken ("only show the last obtained information"). It is taken when intel first reaches 1 (a successful Gather Intel) and refreshed on every game day while intel in that district is 1 or more. A snapshot is not shown before it exists. A snapshot older than the current day is shown with "last known: <date>". The snapshot records the TRUE holder and control (`HolderOf`), so it diverges from reality when a rival changes the district after the snapshot was taken: in the running game the daily refresh makes a district with intel at most one day old, and a snapshot that nobody refreshes (tested) shows the old holder while a rival holds the district now. The map and action pane never show a rival's goal or missions.
-- Intel rises by 1 (cap: the MOCK pip count, 6) when a Gather Intel mission succeeds in the district; no other mission changes intel yet. Starting intel is 0 everywhere. Intel does not decay (owner: "It doesn't necessarily need to decay though"). Intel can be LOWERED by enemy guilds' missions (owner, 2026-12-29, later; `WorldState.LowerIntel`, floor 0): the missions, the amount and the timing are TBD and not built, so nothing lowers intel yet. With intel below 1 a district you do not own is Unknown again; the snapshot is kept but not shown.
+- Intel rises by 1 (cap: the MOCK pip count, 6) when a Gather Intel mission succeeds in the district; no other mission changes intel yet. Starting intel is 0 everywhere. Intel does not decay (owner: "It doesn't necessarily need to decay though"). Intel can be LOWERED by enemy guilds' missions (owner, 2026-12-29, later; `WorldState.LowerIntel`, floor 0): the missions, the amount and the timing are TBD and not built, so nothing lowers intel yet. With intel below 1 a district you do not own is Unknown again; the snapshot is kept but not shown. **Cap superseded 2026-12-30 (docs only): the scale is 0 to 5, see [intel-levels.md](intel-levels.md); the +1 per success, no decay and no lowering missions stand.**
 - Each guild starts in one random district, never shared; every other district starts at control 0 for every guild. The map shape (the district list) is fixed, only the starting positions are random.
 - The headquarters is marked with the star on the map in the player's starting district.
 
@@ -208,8 +218,8 @@ Not decided by the owner; do not invent answers:
 - The threshold value
 - Which missions enemy guilds perform to lower the player's intel and by how much (owner: "those particular missions"; undefined)
 - How many maps there will be and the map selection data format (chosen: one file per map in `game/data/maps/`, id = file name; see [new-game.md](new-game.md))
-- How intel rises (other than Gather Intel, +1) and decays, its scale, and whether intel is per district only
-- Which intel level reveals a district's owner (chosen: 1), and whether neighbouring districts of a known district are visible
+- How intel rises (other than Gather Intel, +1) and decays, its scale, and whether intel is per district only (Update 2026-12-30: the scale is 0 to 5, owner levels in [intel-levels.md](intel-levels.md); the rest stays open.)
+- Which intel level reveals a district's owner (chosen: 1), and whether neighbouring districts of a known district are visible (Update 2026-12-30: the owner defined level 1 as "Who has control of a district", so 1 is now the owner-stated level.)
 - Whether the map shape is randomised or fixed (chosen: fixed, only the starting positions are random)
 - Rival guilds' number, names and behaviour: see [victory-and-rivals.md](victory-and-rivals.md). City watch: TBD (the owner said only "local constabulary" and "authorities")
 - Whether "district" and "section" are the same thing

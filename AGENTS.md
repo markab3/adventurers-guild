@@ -70,6 +70,7 @@ docs/
 │   ├── characters.md
 │   ├── character-progression.md        # Levels, skill levels, level-up screen
 │   ├── city-map.md
+│   ├── intel-levels.md                 # Intel levels 1 to 5, notices of rival operations, character location (docs only)
 │   ├── districts.md                    # The 35 districts: owner descriptions, flavor text
 │   ├── section-types-and-yields.md
 │   ├── missions.md                     # Requirements, assignment, timer, outcomes
@@ -121,4 +122,5 @@ docs/
 | How a New Game starts and what the player may see of a district | `docs/features/new-game.md`, `docs/features/city-map.md` |
 | The owner's map statements, layout, map sketch and the 35 districts with their descriptions | `docs/features/city-map.md`, `docs/features/districts.md`, `docs/mockups/city-map-sketch.jpg` (old list, superseded: `docs/notes/map-districts-provisional.md`) |
 | Exporting, editing, validating, previewing and importing a city | `docs/city-files.md`, `docs/city-file.schema.json`, `game/data/maps/_template.json`, `tools/CityFile`, `docs/mockups/city_preview.py` |
+| How intel levels 1 to 5, rival operation notices and character locations work (owner statements, docs only) | `docs/features/intel-levels.md`, `docs/features/city-map.md`, `docs/features/missions.md` |
 | What the UI should look like | `docs/mockups/README.md`, `docs/features/main-ui.md` |

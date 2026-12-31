@@ -81,7 +81,7 @@ TBD
 Not decided by the owner; do not invent answers:
 
 - Whether rival guilds have holdings other than a headquarters (chosen: not at the start; they do not build any in this card)
-- Whether holdings are visible to enemies (chosen 2026-12-30: with intel 1 or more in the district)
+- Whether holdings are visible to enemies (chosen 2026-12-30: with intel 1 or more in the district) **Superseded 2026-12-30 (docs only): holdings are visible only at intel 5, see [intel-levels.md](intel-levels.md).**
 - Other building types
 - Storehouse capacity, and what a Storehouse holds (the 50 gold cost is owner-stated, 2026-12-30)
 - Whether more than one Storehouse or Safehouse per district may exist (chosen: one of each); whether a Safehouse has effects besides the failure bonus (chosen: none)

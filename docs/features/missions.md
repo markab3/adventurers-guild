@@ -206,15 +206,31 @@ The gain is taken from the other guilds' control in that district (highest first
 
 Owner statements (above, verbatim): Root Out Enemy Holding, "Attempt to remove an enemy's holding from a district." Call in Hit, "Eliminate an enemy agent." The owner also said (2026-12-30, later, [victory-and-rivals.md](victory-and-rivals.md)): "Add the win condition for only 1 guild standing." The effects below are interpretations, **chosen, owner may change; none is an owner statement**. They hold for the player and for rivals alike; teams, skills, durations, chances and other numbers stay MOCK.
 
-- **Root Out Enemy Holding.** The mission targets ONE holding of another guild in the mission's district. On SUCCESS that holding is destroyed: removed from its guild (a Headquarters can be destroyed too; the Holdings screen of its guild loses it). On failure the usual outcomes apply. A guild left with no holdings is eliminated ([victory-and-rivals.md](victory-and-rivals.md)).
-- **Call in Hit.** The mission targets ONE other guild that has a presence in the mission's district (it holds control there or has a holding there) and, on SUCCESS, kills one random character of that guild: the character is removed for good (the "Character Killed" effect, [mission-resolution.md](mission-resolution.md)). A guild left with no characters is eliminated.
-- **Intel needed.** A guild can target a holding or a guild only where its own intel in the district is 1 or more (it then knows the holdings there). Without intel the mission is listed locked "Need intel here" (the same lock style as other locked missions). Rivals follow the same rule with their own intel ([rival-ai.md](rival-ai.md) interpretation 32).
+- **Root Out Enemy Holding.** The mission targets ONE holding of another guild in the mission's district. On SUCCESS that holding is destroyed: removed from its guild (a Headquarters can be destroyed too; the Holdings screen of its guild loses it). On failure the usual outcomes apply. A guild left with no holdings is eliminated ([victory-and-rivals.md](victory-and-rivals.md)). (Update 2026-12-30: valid targets are listed only at intel 5 in the district, see the next two bullets and [intel-levels.md](intel-levels.md).)
+- ~~**Call in Hit.** The mission targets ONE other guild that has a presence in the mission's district (it holds control there or has a holding there) and, on SUCCESS, kills one random character of that guild: the character is removed for good (the "Character Killed" effect, [mission-resolution.md](mission-resolution.md)). A guild left with no characters is eliminated.~~ **Superseded 2026-12-30 (docs only): Call in Hit targets ONE enemy CHARACTER located in the mission's district, listed only at intel 5 there (locked "Need intel 5 here"); on SUCCESS the character is removed for good (leaves their guild; a guild left with no characters is eliminated). See [intel-levels.md](intel-levels.md) interpretation 9 and "Owner Statement: intel levels, character location and notices" above.**
+- ~~**Intel needed.** A guild can target a holding or a guild only where its own intel in the district is 1 or more (it then knows the holdings there). Without intel the mission is listed locked "Need intel here" (the same lock style as other locked missions). Rivals follow the same rule with their own intel ([rival-ai.md](rival-ai.md) interpretation 32).~~ **Superseded 2026-12-30 (docs only): Root Out Enemy Holding and Call in Hit need intel 5 in the district to list their targets (holdings; characters located there), otherwise they are locked "Need intel 5 here"; intel 1 no longer reveals holdings. Rivals follow the same rule with their own intel.**
 - **Rivals use them.** The Domination strategy ([rival-ai.md](rival-ai.md) interpretation 34) sends rivals on both missions against any other guild, the player included.
 - Open: which holding or guild the player picks (a choice in the assignment dialog is chosen but not designed), whether the target is warned, whether holdings are visible to enemies, balance: [open-questions.md](../notes/open-questions.md) item 1p.
 
+## Owner Statement: intel levels, character location and notices (2026-12-30, verbatim)
+
+> "Intel level 1: Who has control of a district
+> 2: get notifications when a rival operation happens there but not what or who
+> 3: notifications when a rival operation happens and what it is but not who
+> 4: notifications of rival missions what and who
+> 5: all rival missions plus rival holdings and characters in the district"
+
+> "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission."
+
+Later the same day:
+
+> "I would rather the notice come at completion. You always get a message if it fails too (who and what)"
+
+All readings are chosen, owner may change, and are in [intel-levels.md](intel-levels.md): a rival operation notice is raised when the mission COMPLETES, for each other guild with intel 2 or more in the district at that moment (level 2 the district only, 3 adds the mission, 4 adds the guild, 5 adds the pane with holdings, characters and running missions); a FAILED rival mission notifies every other guild with who, what and where whatever its intel (even 0), without naming the outcome; nothing is raised at the start; a character moves to the mission's district when the mission starts (no travel time) and stays after it ends. Docs only, not built. Open: [open-questions.md](../notes/open-questions.md) item 1q.
+
 ## Requirements Satisfied
 
-REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel), REQ-027 to REQ-039 (success chance, infamy on failure, failure outcomes, Scry and Establish districts; [mission-resolution.md](mission-resolution.md))
+REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel), REQ-050 to REQ-052 (intel levels, character location; [intel-levels.md](intel-levels.md)), REQ-027 to REQ-039 (success chance, infamy on failure, failure outcomes, Scry and Establish districts; [mission-resolution.md](mission-resolution.md))
 
 ## Behaviour
 
@@ -227,7 +243,7 @@ Only what the owner stated:
 
 Built 2026-12-29 (chosen, owner may change; see [new-game.md](new-game.md)):
 
-- A successful **Gather Intel** mission raises the player's intel in that district by 1, capped at the MOCK pip count (6); no other mission changes intel yet (owner: "Case the district and increase your Intel level"). A failed Gather Intel changes no intel.
+- A successful **Gather Intel** mission raises the player's intel in that district by 1, capped at the MOCK pip count (6); no other mission changes intel yet (owner: "Case the district and increase your Intel level"). A failed Gather Intel changes no intel. **Cap superseded 2026-12-30 (docs only): the cap is 5, not the MOCK pip count 6 ([intel-levels.md](intel-levels.md)).**
 - The missions a district lists are derived from the mission catalogue for any district, not hand-written per district: every mission whose district types allow the district's type, locked until the player's control and intel there meet the MOCK minimums in `mock_missions.json` (`minControl`, `minIntel`) or always locked with a MOCK reason (`lockedReason`). Every district lists Gather Intel with no minimum. Since 2026-12-30 most missions carry a district type list and are no longer listed everywhere (see "Which missions run in which district type" above).
 
 ### Mission table

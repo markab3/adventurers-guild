@@ -149,8 +149,8 @@ Raised by the owner statement of 2026-12-29 ([guild-finances.md](../features/gui
 
 Owner statement of 2026-12-29 (verbatim in [new-game.md](../features/new-game.md)). Built with these choices, none decided by the owner:
 
-- Which intel level reveals who controls a district (chosen: 1 or more; the owner said only "a level of intel")
-- How intel rises elsewhere (Tail Agent, Scry, Patrol, other missions?) and by how much (built: only a successful Gather Intel, +1, capped at the 6 pips)
+- ~~Which intel level reveals who controls a district (chosen: 1 or more; the owner said only "a level of intel")~~ **Answered 2026-12-30: the owner's level 1 is "Who has control of a district" ([intel-levels.md](../features/intel-levels.md)).**
+- How intel rises elsewhere (Tail Agent, Scry, Patrol, other missions?) and by how much (built: only a successful Gather Intel, +1, capped at the 6 pips) **Cap: Superseded 2026-12-30 (docs only): the scale is 0 to 5, see item 1q.**
 - Whether intel decays (chosen: no), and so whether snapshots go stale
 - Whether the neighbours of a known district are visible
 - How the computer plays the rivals (today rivals do not act and never change)
@@ -274,7 +274,7 @@ Owner statement (2026-12-30, verbatim in [rival-ai.md](../features/rival-ai.md))
 - Rival wages and hiring (superseded 2026-12-30, docs only: wages are owner-stated, hiring is chosen; see below)
 - Rival infamy (superseded 2026-12-30, docs only: owner said rivals get infamy)
 - Rival intel (superseded 2026-12-30, docs only: owner said rivals should not know the whole map)
-- Notifications to the player about rival actions (chosen: none; Tail Agent and Patrol detection not built)
+- ~~Notifications to the player about rival actions (chosen: none; Tail Agent and Patrol detection not built)~~ **Superseded 2026-12-30 (docs only): the owner defined notices by intel level 2 to 5 and a message on every rival failure, see item 1q and [intel-levels.md](../features/intel-levels.md).**
 - How many missions a rival can run at once (chosen: as many as it has available characters)
 - Whether rivals can run Establish missions (chosen: not in this version)
 - Rival elimination effects (chosen: zero characters means it stops acting, its control stays)
@@ -291,8 +291,8 @@ Update 2026-12-30, later (card "Record Domination default, rival wages, infamy, 
 - **An eliminated guild's territory.** Chosen: its control is zeroed and its districts become neutral; its characters are disbanded and its holdings removed. (Replaces the earlier chosen "zero characters: it stops acting, its control stays".)
 - **The other strategies.** Territory and Influence still use the Income strategy as a placeholder; the Domination strategy is chosen (rival-ai.md interpretation 34); whether `rivalGoalAssignment` `Random` should return later.
 - **Rival hiring.** Chosen (owner did not mention it): rivals hire at month end from a candidate list like the player's, behind the data flag `rivalsHire`; the owner may change or switch it off.
-- **Call in Hit and Root Out Enemy Holding targeting.** Chosen: Call in Hit targets one other guild with a presence in the district (control or a holding) and kills one random character; Root Out Enemy Holding targets one holding in the district; both need the acting guild's intel 1 or more there; what the player picks and how is not designed.
-- **Whether holdings are visible to enemies.** Chosen: a guild knows the holdings in a district only while its own intel there is 1 or more.
+- ~~**Call in Hit and Root Out Enemy Holding targeting.** Chosen: Call in Hit targets one other guild with a presence in the district (control or a holding) and kills one random character; Root Out Enemy Holding targets one holding in the district; both need the acting guild's intel 1 or more there; what the player picks and how is not designed.~~ **Superseded 2026-12-30 (docs only): both need intel 5; Call in Hit targets one enemy character located in the district, see item 1q.**
+- ~~**Whether holdings are visible to enemies.** Chosen: a guild knows the holdings in a district only while its own intel there is 1 or more.~~ **Superseded 2026-12-30 (docs only): holdings (and characters) are visible only at intel 5, see item 1q.**
 - **How the player is told that a rival fell.** Not decided; chosen for now: not told (no notification, in line with rival actions never being reported).
 - **Balance.** Aggressive Domination rivals against four-character guilds, MOCK success chances and wages may eliminate the player or each other very quickly or never; every number is MOCK and the owner's to tune.
 
@@ -311,6 +311,24 @@ Built 2026-12-30 (card "Rival debug view, month-end income card and simulation c
 - Rival goals are visible only in the DEBUG panel (debug builds, to be removed). Rivals ON/OFF there means no new missions; fast-forward runs the clock at its top speed.
 - Rival planning is spread over frames within 2 ms per frame (headless measurements, not device numbers); the owner has no stated performance target.
 - MOCK control growth is slow (about one extra district per rival per year); see the 5 seed table in rival-ai.md.
+
+## 1q. Intel levels, notices and character location
+
+Owner statements (2026-12-30, verbatim in [intel-levels.md](../features/intel-levels.md)): the five intel levels, "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission.", and "I would rather the notice come at completion. You always get a message if it fails too (who and what)". Docs only, nothing built. Readings chosen, owner may change (each is in [intel-levels.md](../features/intel-levels.md)): scale 0 to 5 starting at 0; levels include the lower ones; a rival operation is another guild's mission; notices at completion for guilds with intel 2 or more, a failure message for every other guild whatever its intel without the outcome; holdings and characters visible only at 5; Root Out Enemy Holding and Call in Hit need 5; Call in Hit targets one character located in the district; characters start in the HQ district, move when a mission starts and keep their location after it and while wounded or imprisoned. Superseded earlier chosen rules (marked in place): intel 1 reveals holdings, Call in Hit kills a random character of a present guild, no notifications to the player, the MOCK cap of 6, the earlier reading that notices come when a mission starts. Not decided:
+
+- **Notification timing.** The owner chose completion over start. Should a notice ALSO come at the start for a higher level? Chosen: no.
+- **Toast and log behaviour.** How long a toast shows, whether it is tappable, whether it stacks, and whether and where the Events log screen is shown (chosen: a short toast and a queued log; where it is read is not designed).
+- **Travel time.** Chosen: none, the character is in the mission district the moment it starts. The owner may want travel between districts (a mission far away taking longer; characters in transit).
+- **Wounded or imprisoned characters.** Chosen: they keep their location (a captured character stays in the district). The owner may want them moved (a prison district, back to the HQ).
+- **What rival notices mean for the planner.** Chosen: they only mark a guild as active in a district. Should rivals react (defend, retaliate, avoid)?
+- **The cap of 5 and the MOCK pips.** The cap was 6 (MOCK pip count); chosen 5. The pip drawing and the saved values change with it.
+- **The constabulary's operations.** Whether a constabulary operation counts as a rival operation and notifies (chosen: it would, same levels; not built, [constabulary.md](../features/constabulary.md)).
+- **How intel lowering works.** The owner said enemy guilds can lower intel with certain missions; which, by how much, and whether the player is told (chosen: not defined, not built).
+- **How the level 5 pane is shown.** Layout of rival holdings, characters and running missions in the district pane (chosen: lists with name, guild, portrait and role); whether characters in transit or hidden ones exist.
+- **Notification spam.** With several rivals and many districts at intel 2 or more, completions can be frequent. Chosen: one entry per completion, nothing merged; whether to merge, mute, or only toast the first is not decided.
+- **Own mission completion.** Chosen: the player's own results are not in the Events log (result cards stay).
+- **The failure message at intel 0.** The owner said "You always get a message if it fails too (who and what)". Chosen: it applies to every other guild, anywhere, and hides the outcome and characters.
+- **Whether a rival that cannot reach a district is told.** Not decided.
 
 ## Deferred
 
