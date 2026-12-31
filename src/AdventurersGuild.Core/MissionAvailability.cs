@@ -40,10 +40,10 @@ public static class MissionAvailability
             }
             if (m.NeedsTarget != null && m.LockedReason == null)
             {
-                // Listed everywhere its type allows, locked "Need intel here" while the guild knows no valid target in the district.
-                // Without the world's target lookup the intel level alone decides (a target needs intel 1+ to be known).
-                bool known = hasKnownTarget != null ? hasKnownTarget(m) : playerIntel >= MissionTargets.MinIntel;
-                if (!known) { list.Add(new MissionOffer(m, true, MissionTargets.NeedIntelHere)); continue; }
+                // Listed everywhere its type allows, locked "Need intel 5 here" below intel 5 (only level 5 shows holdings and characters), and
+                // locked "No target here" at intel 5 when the guild sees no valid target. Without the world's target lookup the intel level alone decides.
+                if (playerIntel < MissionTargets.MinIntel) { list.Add(new MissionOffer(m, true, MissionTargets.NeedIntelHere)); continue; }
+                if (hasKnownTarget != null && !hasKnownTarget(m)) { list.Add(new MissionOffer(m, true, MissionTargets.NoTargetHere)); continue; }
             }
             var needs = new List<string>();
             if (m.MinControl > 0) needs.Add($"Control {m.MinControl}+");

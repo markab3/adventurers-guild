@@ -10,8 +10,8 @@ namespace AdventurersGuild.Core;
 /// </summary>
 /// <param name="ControlThreshold">Control at or above which a district counts as territory (MOCK).</param>
 /// <param name="ControlMax">Top of the control scale (MOCK).</param>
-/// <param name="IntelMax">Highest intel level, the number of intel pips (MOCK).</param>
-/// <param name="IntelToKnowOwner">Intel level in a district needed to see who controls it (chosen: 1; owner stated only that "a level of intel" is needed).</param>
+/// <param name="IntelMax">Highest intel level, the number of intel pips: 5, the owner's five levels (owner 2026-12-30; the earlier MOCK 6 is replaced, docs/features/intel-levels.md).</param>
+/// <param name="IntelToKnowOwner">Intel level in a district needed to see who controls it (owner 2026-12-30: "Intel level 1: Who has control of a district").</param>
 public sealed record WorldSettings(int ControlThreshold, int ControlMax, int IntelMax, int IntelToKnowOwner = 1);
 
 /// <summary>Display identity of a guild: id, name and colour id (a hex colour string). Names and colours are MOCK.</summary>
@@ -136,7 +136,8 @@ public sealed class WorldState
     // district id -> guild id -> control. Absent means 0.
     readonly Dictionary<string, Dictionary<string, int>> _control = new(StringComparer.Ordinal);
     readonly Dictionary<string, int> _intel = new(StringComparer.Ordinal);
-    readonly Dictionary<string, DistrictSnapshot> _snapshots = new(StringComparer.Ordinal);
+    // guild id -> district id -> the last information that guild obtained about the district.
+    readonly Dictionary<string, Dictionary<string, DistrictSnapshot>> _snapshots = new(StringComparer.Ordinal);
 
     public WorldState(CityMap map, WorldSettings settings, IEnumerable<GuildRecord> guilds, int seed, GameDate today)
     {
@@ -149,6 +150,13 @@ public sealed class WorldState
             if (!_guildsById.TryAdd(g.Id, g)) throw new ArgumentException($"Duplicate guild id '{g.Id}'.");
         if (Guilds.Count(g => g.IsPlayer) != 1) throw new ArgumentException("Exactly one guild must be the player's.");
         Player = Guilds.First(g => g.IsPlayer);
+        Events = new EventLog();
+        Notifier = new RivalOperationNotifier(this);
+        // The player's notices go to the Events log (rivals' stay in the notifier's feed, information for the planner).
+        Notifier.Raised += e =>
+        {
+            if (e.RecipientGuildId == Player.Id) Events.Add(new EventEntry(e.On, e.Text, e.DistrictId, e.Kind));
+        };
         // Standing is checked right after every roster change of every guild (a mission result, a month-end drop, a killed character).
         foreach (var g in Guilds)
         {
@@ -275,6 +283,23 @@ public sealed class WorldState
         return true;
     }
 
+    /// <summary>The Events log: the player's rival operation notices and loss notices, the last 100 (docs/features/intel-levels.md).</summary>
+    public EventLog Events { get; }
+
+    /// <summary>Raises the rival operation notices when a mission completes (<see cref="MissionRunner"/> calls it); rivals' notices are kept in its feeds.</summary>
+    public RivalOperationNotifier Notifier { get; }
+
+    readonly Dictionary<string, MissionRunner> _runners = new(StringComparer.Ordinal);
+
+    /// <summary>Called by a <see cref="MissionRunner"/> that runs missions for a guild of this world: its running missions become visible at intel 5. The latest runner of a guild replaces the earlier one.</summary>
+    internal void RegisterRunner(MissionRunner runner)
+    {
+        if (runner.GuildId is { } id && FindGuild(id) != null) _runners[id] = runner;
+    }
+
+    /// <summary>The runner of a guild's missions, or null when none is attached.</summary>
+    public MissionRunner? RunnerOf(string guildId) => _runners.TryGetValue(guildId, out var r) ? r : null;
+
     public CityMap Map { get; }
     public WorldSettings Settings { get; }
     /// <summary>The seed this world was generated from (shown in the DEBUG panel by the UI card).</summary>
@@ -382,7 +407,10 @@ public sealed class WorldState
     public void AddHolding(string guildId, Holding holding)
     {
         Require(holding.DistrictId);
-        (FindGuild(guildId) ?? throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId))).AddHolding(holding);
+        var guild = FindGuild(guildId) ?? throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId));
+        guild.AddHolding(holding);
+        // The Headquarters district is where the guild's characters start (owner 2026-12-30), and where later hires join.
+        if (holding.Kind == Holding.HeadquartersKind && guild.State is { } state && state.HomeDistrictId == null) state.SetHome(holding.DistrictId);
     }
 
     /// <summary>The guild holding the district as territory, or null. At most one guild ever does.</summary>
@@ -405,8 +433,8 @@ public sealed class WorldState
 
     /// <summary>
     /// A guild's intel in a district: the player's is <see cref="IntelOf(string)"/>; a rival's starts at 0 everywhere and a
-    /// successful Gather Intel by that rival raises it by 1 (owner 2026-12-30: rivals "should not know the whole map"). Targeting
-    /// (<see cref="MissionTargets"/>) reads it; the rest of the rival knowledge rules (snapshots, planner) are a later card.
+    /// successful Gather Intel by that rival raises it by 1 (owner 2026-12-30: rivals "should not know the whole map"). What a guild
+    /// knows at its level is <see cref="IntelViewOf"/>; targeting (<see cref="MissionTargets"/>) and the notifier read it.
     /// </summary>
     public int IntelOf(string guildId, string districtId)
     {
@@ -430,6 +458,8 @@ public sealed class WorldState
         if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
         if (guildId == Player.Id) return RaiseIntel(districtId, amount, today);
         SetIntel(guildId, districtId, IntelOf(guildId, districtId) + amount);
+        if (today.DaysSinceStart > Today.DaysSinceStart) Today = today;
+        if (IntelOf(guildId, districtId) >= Settings.IntelToKnowOwner) TakeSnapshot(guildId, districtId, today);
         return IntelOf(guildId, districtId);
     }
 
@@ -469,22 +499,34 @@ public sealed class WorldState
         return IntelOf(districtId);
     }
 
-    /// <summary>The stored snapshot for a district, or null when none has been taken.</summary>
-    public DistrictSnapshot? SnapshotOf(string districtId) => _snapshots.TryGetValue(districtId, out var s) ? s : null;
+    /// <summary>The stored snapshot of the player for a district, or null when none has been taken.</summary>
+    public DistrictSnapshot? SnapshotOf(string districtId) => SnapshotOf(Player.Id, districtId);
 
-    void TakeSnapshot(string districtId, GameDate on) =>
-        _snapshots[districtId] = new DistrictSnapshot(HolderOf(districtId)?.Id, ShownControl(districtId), on);
+    /// <summary>The stored snapshot of a guild (the player or a rival) for a district, or null when it has taken none.</summary>
+    public DistrictSnapshot? SnapshotOf(string guildId, string districtId) =>
+        _snapshots.TryGetValue(guildId, out var m) && m.TryGetValue(districtId, out var s) ? s : null;
+
+    void TakeSnapshot(string districtId, GameDate on) => TakeSnapshot(Player.Id, districtId, on);
+
+    void TakeSnapshot(string guildId, string districtId, GameDate on)
+    {
+        if (!_snapshots.TryGetValue(guildId, out var m)) _snapshots[guildId] = m = new Dictionary<string, DistrictSnapshot>(StringComparer.Ordinal);
+        m[districtId] = new DistrictSnapshot(HolderOf(districtId)?.Id, ShownControl(districtId), on);
+    }
 
     /// <summary>
     /// Called on each game day (hook up with <see cref="Attach"/>): records the date and refreshes the snapshot of every
-    /// district where the player's intel is at the revealing level or more. Districts with less intel keep what they had
-    /// (nothing, since intel does not decay in this version).
+    /// district where a guild's intel is at the revealing level or more (the player's and each rival's own). Districts with less intel keep
+    /// what they had (nothing, since intel does not decay in this version).
     /// </summary>
     public void RefreshSnapshots(GameDate today)
     {
         Today = today;
         foreach (var d in Map.Districts)
             if (IntelOf(d.Id) >= Settings.IntelToKnowOwner) TakeSnapshot(d.Id, today);
+        foreach (var m in _rivalIntel)
+            foreach (var kv in m.Value)
+                if (kv.Value >= Settings.IntelToKnowOwner) TakeSnapshot(m.Key, kv.Key, today);
     }
 
     /// <summary>Subscribes <see cref="RefreshSnapshots"/> to the clock's DayAdvanced notification.</summary>
@@ -506,16 +548,59 @@ public sealed class WorldState
     public static DistrictVisibility VisibleDistrictInfo(WorldState world, District district)
     {
         ArgumentNullException.ThrowIfNull(world);
+        return VisibleDistrictInfo(world, world.Player.Id, district);
+    }
+
+    /// <summary>
+    /// The same rule for any guild (the player or a rival): a district the guild holds is always known and current; otherwise it is known when the
+    /// guild's own intel there is at the revealing level and the guild has a snapshot of it, with the snapshot's age; else Unknown.
+    /// </summary>
+    public static DistrictVisibility VisibleDistrictInfo(WorldState world, string guildId, District district)
+    {
+        ArgumentNullException.ThrowIfNull(world);
+        ArgumentNullException.ThrowIfNull(guildId);
         ArgumentNullException.ThrowIfNull(district);
         var holder = world.HolderOf(district.Id);
-        if (holder != null && holder.IsPlayer)
+        if (holder != null && holder.Id == guildId)
             return new DistrictVisibility.Known(holder.Id, world.ControlOf(holder.Id, district.Id), 0);
-        if (world.IntelOf(district.Id) >= world.Settings.IntelToKnowOwner && world.SnapshotOf(district.Id) is { } s)
+        if (world.IntelOf(guildId, district.Id) >= world.Settings.IntelToKnowOwner && world.SnapshotOf(guildId, district.Id) is { } s)
         {
-            if (s.OwnerGuildId == world.Player.Id)
+            if (s.OwnerGuildId == guildId)
                 return new DistrictVisibility.Known(holder?.Id, world.ShownControl(district.Id), 0);
             return new DistrictVisibility.Known(s.OwnerGuildId, s.Control, Math.Max(0, world.Today.DaysSinceStart - s.TakenOn.DaysSinceStart));
         }
         return new DistrictVisibility.Unknown();
+    }
+
+    /// <summary>
+    /// What a guild knows of a district at its intel level there (owner 2026-12-30, <see cref="IntelLevel"/>): level 1 the controlling guild (the
+    /// owner and last-known snapshot rule, <see cref="VisibleDistrictInfo(WorldState, string, District)"/>), levels 2 to 4 how much a notice reveals
+    /// (<see cref="NoticeDetail"/>), and at level 5 the other standing guilds' holdings, the characters of other guilds located in the district and the missions
+    /// of other guilds running there. Each level includes the lower. Works for any guild. Pure: reads the world, changes nothing. Throws for an unknown guild or district.
+    /// </summary>
+    public IntelView IntelViewOf(string guildId, string districtId)
+    {
+        var me = FindGuild(guildId) ?? throw new ArgumentException($"Unknown guild '{guildId}'.", nameof(guildId));
+        var district = Require(districtId);
+        int level = IntelOf(guildId, districtId);
+        var owner = VisibleDistrictInfo(this, guildId, district);
+        var holdings = new List<VisibleHolding>();
+        var characters = new List<VisibleCharacter>();
+        var missions = new List<VisibleMission>();
+        if (level >= IntelLevel.Everything)
+        {
+            foreach (var g in Guilds)
+            {
+                if (g.Id == me.Id || !g.IsStanding) continue;
+                foreach (var h in g.Holdings)
+                    if (h.DistrictId == districtId) holdings.Add(new VisibleHolding(g.Id, h));
+                foreach (var c in g.Characters)
+                    if (c.LocationDistrictId == districtId) characters.Add(new VisibleCharacter(g.Id, c.Id, c.Name, c.Role, c.PortraitId));
+                if (_runners.TryGetValue(g.Id, out var runner))
+                    foreach (var a in runner.Active)
+                        if (a.District.Id == districtId) missions.Add(new VisibleMission(g.Id, a.Mission.Id, a.Mission.Name, a.StartDate, a.FinishDate));
+            }
+        }
+        return new IntelView(guildId, districtId, level, owner, IntelView.DetailFor(level), holdings, characters, missions);
     }
 }

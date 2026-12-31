@@ -181,7 +181,7 @@ func _initialize() -> void:
 		if b.is_in_group("mission_row") and b.get_meta("mission") == "Gather Intel":
 			gather_open = not b.disabled
 	check("NGU-07", note != null and note.text == "Unknown: you need intel here to see who controls it" and ctl == "Unknown: need intel" and pane.find_child("RivalNote", true, false) == null and not bar.visible, "note '%s', control '%s', control bar visible %s, rival note present %s" % [note.text if note else null, ctl, bar.visible, pane.find_child("RivalNote", true, false) != null])
-	check("NGU-07", pips != null and pips.get_child_count() == 6 and gather_open, "%d intel pips, Gather Intel open: %s" % [pips.get_child_count(), gather_open])
+	check("NGU-07", pips != null and pips.get_child_count() == 5 and gather_open, "%d intel pips, Gather Intel open: %s" % [pips.get_child_count(), gather_open])
 
 	# NGU-08: the own district shows the Headquarters marker and control without intel.
 	await select_district_direct(vp_scene, "docks")

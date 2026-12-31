@@ -72,13 +72,13 @@ public sealed record MissionDef(
     /// <summary>MOCK gating: the player's intel in the district needed to start this mission (0 = none stated).</summary>
     public int MinIntel { get; init; }
 
-    /// <summary>The target kind a start request must carry: <see cref="TargetHolding"/> (a guild and one of its holdings), <see cref="TargetGuild"/> (a guild), or null for none (Root Out Enemy Holding, Call in Hit).</summary>
+    /// <summary>The target kind a start request must carry: <see cref="TargetHolding"/> (one holding of another guild, Root Out Enemy Holding), <see cref="TargetCharacter"/> (one enemy character, Call in Hit), or null for none.</summary>
     public string? NeedsTarget { get; init; }
 
     public const string TargetHolding = "Holding";
-    public const string TargetGuild = "Guild";
+    public const string TargetCharacter = "Character";
 
-    /// <summary>True when the guild needs intel in the district to know a target there (<see cref="MissionTargets.MinIntel"/>); the mission is listed locked "Need intel here" otherwise.</summary>
+    /// <summary>Data flag kept from the first target card: a target mission needs the guild's intel in the district to be <see cref="MissionTargets.MinIntel"/> (5) to list targets there; the mission is listed locked "Need intel 5 here" otherwise.</summary>
     public bool NeedsIntel { get; init; }
 
     /// <summary>MOCK: when set, the mission is listed but always locked with this reason (its real requirement is undecided).</summary>
@@ -144,7 +144,7 @@ public sealed class MissionCatalogue
         if (m.ControlGain < 0) throw new FormatException($"Mission '{m.Id}' control gain must not be negative.");
         if (m.ProducesHolding is not (null or Holding.StorehouseKind or Holding.SafehouseKind))
             throw new FormatException($"Mission '{m.Id}' produces unknown holding '{m.ProducesHolding}'.");
-        if (m.NeedsTarget is not (null or MissionDef.TargetHolding or MissionDef.TargetGuild))
+        if (m.NeedsTarget is not (null or MissionDef.TargetHolding or MissionDef.TargetCharacter))
             throw new FormatException($"Mission '{m.Id}' needs unknown target kind '{m.NeedsTarget}'.");
         foreach (var r in m.Requirements)
             if (r.MinLevel < 1 || r.MinLevel > SkillRules.MaxSkillLevel)
@@ -282,5 +282,11 @@ public sealed class MissionAgent
     public string Name { get; }
     public CharacterProgression Progress { get; set; }
     public CharacterStatus Status { get; set; } = CharacterStatus.Available;
+    /// <summary>
+    /// The district the character is in (owner 2026-12-30: "Characters have to be in a district"). Starts in the guild's Headquarters district,
+    /// moves to the mission's district when a mission starts (<see cref="MissionRunner.Start"/>) and stays there after it, wounded or imprisoned
+    /// too. Null only before the guild has a Headquarters, or once the character has left the guild.
+    /// </summary>
+    public string? LocationDistrictId { get; set; }
     public int SkillLevel(string skill) => Progress.SkillLevel(skill);
 }

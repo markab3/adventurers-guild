@@ -39,7 +39,7 @@ public static class MockData
     public const int ControlMax = 100;
 
     /// <summary>MOCK: number of intel pips drawn.</summary>
-    public const int IntelPipCount = 6;
+    public const int IntelPipCount = 5;
 
     /// <summary>
     /// MOCK guilds: the player first, then the three rival guilds (owner 2026-12-29: "The number of enemy guilds is fine").

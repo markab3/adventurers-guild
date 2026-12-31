@@ -193,7 +193,7 @@ public static class MissionPlay
         {
             var valid = MissionTargets.Valid(World, World.Player.Id, mission, districtId);
             if (valid.Count != 1)
-                return new StartResult(false, valid.Count == 0 ? MissionTargets.NeedIntelHere : SeveralTargets, null);
+                return new StartResult(false, valid.Count == 0 ? MissionTargets.NoTargetReason(World, World.Player.Id, districtId) : SeveralTargets, null);
             target = valid[0];
         }
         var result = _runner.Start(mission, team.Select(c => c.Agent).ToList(), district, _clock.Date, target);

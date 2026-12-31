@@ -9,7 +9,7 @@ namespace AdventurersGuild.Core.Tests;
 /// <summary>Shared test-only fixtures for the world tests. Values are arbitrary and not game data.</summary>
 static class WorldFixtures
 {
-    public static readonly WorldSettings World = new(ControlThreshold: 50, ControlMax: 100, IntelMax: 6);
+    public static readonly WorldSettings World = new(ControlThreshold: 50, ControlMax: 100, IntelMax: 5);
 
     static readonly string[] Types = { "Slums", "Market", "Noble", "Docks", "Temple", "Museum" };
 
@@ -398,7 +398,7 @@ public class DistrictVisibilityTests
     {
         var (w, rival, _) = Setup();
         for (int i = 0; i < 10; i++) w.RaiseIntel(rival, 1, GameDate.Start);
-        Assert.Equal(6, w.IntelOf(rival));
+        Assert.Equal(5, w.IntelOf(rival));
     }
 
     [Fact]
