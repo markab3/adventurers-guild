@@ -130,6 +130,20 @@ public class RivalWagesAndHiringTests
     }
 
     [Fact]
+    public void WithTheRivalsSwitchedOff_NoRivalPaysWagesOrHires_ButTheyResumeWhenSwitchedOn()
+    {
+        var (w, _, a, _) = PlannerFixtures.Hand(aRoster: AggressionFixtures.Roster("a", 3), aGold: 5, knowsMap: false);
+        var planner = new RivalPlanner(w, MissionCatalogue.Default, DistrictIncomeTable.Default, new Random(1));
+        var me = AggressionFixtures.MonthEnd(w, planner: planner);
+        planner.Enabled = false;
+        Assert.Empty(me.Pay(1, 1312));
+        Assert.Equal(3, a.Characters.Count);
+        planner.Enabled = true;
+        Assert.NotEmpty(me.Pay(2, 1312));
+        Assert.True(a.Characters.Count < 3);   // gold 5 for 30 of wages
+    }
+
+    [Fact]
     public void ARivalWithNoGold_HiresNobody_AndAPlayerOnlyHiresThroughItsOwnScreen()
     {
         var (w, player, a, _) = PlannerFixtures.Hand(aRoster: AggressionFixtures.Roster("a", 2), aGold: 20, knowsMap: false);

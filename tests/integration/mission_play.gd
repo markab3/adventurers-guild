@@ -127,6 +127,11 @@ func _initialize() -> void:
 	vpc.add_child(scene)
 	await process_frame
 	await process_frame
+	# The rivals are switched off with the DEBUG toggle (changed 2026-12-30, card "Aggressive rivals"): this script checks the player's own mission cards over
+	# some 400 game days, and the Domination rivals would otherwise destroy the player's headquarters or characters within that time and end the game.
+	var rivals_toggle: Button = scene.find_child("DebugRivalsToggle", true, false)
+	if rivals_toggle != null:
+		rivals_toggle.button_pressed = false
 
 	# MP-01: the game starts with Sela on a mission (MOCK start), Jory wounded (MOCK 24 days), the rest idle; one running mission.
 	var g: Dictionary = await read_guild(scene)

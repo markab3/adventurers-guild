@@ -51,6 +51,9 @@ public sealed class RivalMonthEnd
     public IReadOnlyList<RivalMonthResult> Pay(int month, int year)
     {
         var results = new List<RivalMonthResult>();
+        // The DEBUG toggle that switches the rivals off (RivalPlanner.Enabled) freezes them: no new missions, and no wages or hiring either, so a switched-off
+        // rival is not starved out of the game while it does nothing (their district income is still paid by MonthEnd).
+        if (_planner is { Enabled: false }) return results;
         // Plans queued by the frame budget belong to the days before this month end: finish them first, so the result matches an unspread run.
         _planner?.Drain();
         foreach (var rival in _world.Rivals.ToList())
