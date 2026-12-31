@@ -29,8 +29,8 @@ public class IntelViewTests
     {
         var (w, p, a, _) = Arena.World();
         var gather = Arena.Catalogue.Get("gather_intel");
-        a.State!.TryHire(new HireCandidate("Scout", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 10, 0, "City", 7), "scout");
-        p.State!.TryHire(new HireCandidate("Scout", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 10, 0, "City", 8), "pscout");
+        a.State!.TryHire(new HireCandidate("Scout", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 7), "scout");
+        p.State!.TryHire(new HireCandidate("Scout", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 8), "pscout");
         var pr = Arena.RunnerFor(w, p, ConstRandom.Win);
         var ar = Arena.RunnerFor(w, a, ConstRandom.Win);
         for (int i = 1; i <= 6; i++)
@@ -232,7 +232,7 @@ public class IntelViewTests
 public class CharacterLocationTests
 {
     static readonly HireCandidate Candidate =
-        new("Hire", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Stealth"] = 1 }, 10, 0, "City", 9);
+        new("Hire", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Stealth"] = 1 }, 0, "City", 9);
 
     [Fact]
     public void ANewGame_PutsEveryCharacterOfEveryGuild_InThatGuildsHeadquartersDistrict()

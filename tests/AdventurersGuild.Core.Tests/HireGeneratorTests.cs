@@ -15,7 +15,6 @@ public class HireGeneratorTests
         StatMin: 5, StatMax: 9,
         SkillCountMin: 1, SkillCountMax: 3,
         SkillLevelMin: 1, SkillLevelMax: 3,
-        WageMin: 10, WageMax: 20,
         FeeMin: 30, FeeMax: 40,
         PortraitCount: 6);
 
@@ -83,7 +82,7 @@ public class HireGeneratorTests
             foreach (var c in HireGenerator.Generate(seed, Pool, 3))
             {
                 Assert.All(c.Scores.All, s => Assert.InRange(s.Value, 5, 9));
-                Assert.InRange(c.Wage, 10, 20);
+                Assert.Equal(20, c.Wage);   // a new recruit is level 1: 20 gold a month (WagePolicy)
                 Assert.InRange(c.Fee, 30, 40);
                 Assert.InRange(c.Skills.Count, 1, 3);
                 Assert.All(c.Skills.Values, v => Assert.InRange(v, 1, 3));

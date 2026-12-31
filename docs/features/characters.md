@@ -25,6 +25,12 @@ Skeleton. Contains only owner-stated facts (2026-12-25); everything else is TBD.
 - Recruit starts (owner, 2026-12-28), verbatim: "Every recruit generally starts at level 1 with a random skill that their stats allow. Districts that provide extra recruits may provide recruits at level 2 with an additional skill or something, but we will get to that."
 - Mission assignment (owner, 2026-12-28): skill levels are not cumulative across characters, and assigned characters are busy; verbatim in [missions.md](missions.md).
 
+## Owner Statement: character wages (2026-12-30, verbatim)
+
+> "New rule - HQ grants 80 gold/month. Characters cost 20 gold/month plus 5 / month per level past 1."
+
+Facts (a summary of the quote): a character costs 20 gold a month, plus 5 gold a month for each level past level 1. Built in Core 2026-12-30; readings **chosen, owner may change** in [guild-finances.md](guild-finances.md) interpretation 14.
+
 ## Owner Statement: character location (2026-12-30, verbatim)
 
 > "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission."
@@ -33,7 +39,7 @@ Readings (chosen, owner may change; full list in [intel-levels.md](intel-levels.
 
 ## Requirements Satisfied
 
-REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md)) REQ-051, REQ-052 (location, [intel-levels.md](intel-levels.md))
+REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md)) REQ-051, REQ-052 (location, [intel-levels.md](intel-levels.md)), REQ-054 (wage by level)
 
 ## Behaviour
 
@@ -46,6 +52,10 @@ Implemented with MOCK data (2026-12-28); everything marked chosen may be changed
 - **Portrait choice (chosen).** Random from the 54, with no repeats among the characters currently in the roster or the hire list while unused portraits remain. Once all 54 are in use, repeats are allowed. Names are also kept different where possible.
 - **Where it is used.** The starting MOCK roster and the monthly hire candidates. Hiring keeps the candidate's name and portrait. The starting roster's names changed from the mockup names to random ones; roles, stats and skills are unchanged.
 - **Identity is data (chosen).** A character carries `Name` and `PortraitId` (1 to 54), so a later save can store them. Nothing is saved yet.
+
+### Wage (2026-12-30; REQ-054; BUILT in Core)
+
+A character's monthly wage is **20 + 5 x (level - 1)**: 20 at level 1, 25 at level 2, 35 at level 4, 40 at level 5, 75 at level 12, no cap (level has no maximum, [character-progression.md](character-progression.md)). It is computed from the character's current level whenever it is read and is never stored, so a level-up raises it from the next month end. The numbers are data (`Data/wages.json`: `baseWage` 20, `perLevel` 5; Core `WagePolicy`). It replaces the MOCK wages of the mock characters, generated recruits (all level 1, so 20) and hire candidates (they show 20; a district recruit that later starts at level 2 will cost 25). It applies to every guild's characters, the rivals' too (chosen). Hire fees stay MOCK. Month-end payment and the drop rule: [guild-finances.md](guild-finances.md).
 
 ### Levels and mission counts
 

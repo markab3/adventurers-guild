@@ -198,7 +198,7 @@ public static class MockData
     public static CityMap City => Maps.Load(Maps.DefaultMapId);
 
     // ---- Characters (MOCK) ----
-    // Names, roles, skill levels and wages below are placeholders from the mockups. A character's mission status is
+    // Names, roles and skill levels below are placeholders from the mockups. A character's mission status is
     // held by Character.Agent (Core MissionAgent) and changed by the mission runner.
 
     /// <summary>
@@ -228,7 +228,7 @@ public static class MockData
         /// <summary>Skill name to level (1..3); skills at level 0 are not listed. Read from <see cref="Progress"/>.</summary>
         public IReadOnlyDictionary<string, int> Skills => Progress.SkillLevels;
         public AbilityScores Scores => Member.Scores;
-        /// <summary>Monthly wage (MOCK value for the starting roster; the hire's wage for a hired character).</summary>
+        /// <summary>Monthly wage: 20 + 5 per level past 1, computed from the current level (Core WagePolicy).</summary>
         public int MonthlyWage => Member.MonthlyWage;
     }
 
@@ -253,26 +253,26 @@ public static class MockData
         var rng = new Random(RosterSeed);
         var takenPortraits = new List<int>();
         var takenNames = new List<string>();
-        GuildMember Mk(string id, string role, AbilityScores scores, int wage, CharacterProgression progress)
+        GuildMember Mk(string id, string role, AbilityScores scores, CharacterProgression progress)
         {
             var who = CharacterGenerator.Create(rng, NamePool, PortraitCount, takenPortraits, takenNames);
             takenPortraits.Add(who.PortraitId);
             takenNames.Add(who.Name);
-            return new GuildMember(id, who.Name, role, who.PortraitId, scores, wage, progress);
+            return new GuildMember(id, who.Name, role, who.PortraitId, scores, progress);
         }
         var roster = new List<GuildMember>
         {
-            Mk("mira", "Pickpocket", new(8, 17, 10, 11, 13, 14), 60,
+            Mk("mira", "Pickpocket", new(8, 17, 10, 11, 13, 14),
                 new(3, 6, 4, 1, 1, new Dictionary<string, int> { ["Thievery"] = 3, ["Stealth"] = 2 })),
-            Mk("doran", "Burglar", new(11, 16, 11, 12, 11, 9), 75,
+            Mk("doran", "Burglar", new(11, 16, 11, 12, 11, 9),
                 new(2, 2, 1, 0, 0, new Dictionary<string, int> { ["Thievery"] = 1, ["Lockpicking"] = 3, ["Stealth"] = 2 })),
-            Mk("brakk", "Strong-arm", new(17, 10, 16, 10, 9, 7), 70,
+            Mk("brakk", "Strong-arm", new(17, 10, 16, 10, 9, 7),
                 new(1, 0, 0, 0, 0, new Dictionary<string, int> { ["Intimidation"] = 3, ["Combat: Melee Weapons"] = 2 })),
-            Mk("sela", "Burglar", new(9, 15, 10, 12, 11, 11), 80,
+            Mk("sela", "Burglar", new(9, 15, 10, 12, 11, 11),
                 new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 })),
-            Mk("pim", "Fence", new(7, 10, 12, 15, 13, 16), 55,
+            Mk("pim", "Fence", new(7, 10, 12, 15, 13, 16),
                 new(2, 3, 2, 1, 1, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 })),
-            Mk("jory", "Pickpocket", new(9, 15, 8, 10, 12, 11), 40,
+            Mk("jory", "Pickpocket", new(9, 15, 8, 10, 12, 11),
                 new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 })),
         };
         return new GuildState(Gold, roster);
@@ -380,7 +380,6 @@ public static class MockData
         StatMin: 7, StatMax: 17,
         SkillCountMin: 1, SkillCountMax: 3,
         SkillLevelMin: 1, SkillLevelMax: 3,
-        WageMin: 35, WageMax: 80,
         FeeMin: 60, FeeMax: 130,
         PortraitCount: PortraitCount) { Catalogue = SkillCatalogue.Default };
 

@@ -82,7 +82,7 @@ public static class RivalSimulation
         var planner = new RivalPlanner(w, catalogue, income, new Random(o.Seed ^ 0xA11), o.PlayerBot);
         planner.Attach(clock);
         var rivalMonth = new RivalMonthEnd(w, content.Rivals, content.Pool, rewards, new Random(o.Seed ^ 0xCAFE), planner);
-        var monthEnd = new MonthEnd(w.Player.State!, new Random(o.Seed ^ 0xBEE), clock.Date, o.PlayerBot ? planner.RunnerOf(w.Player.Id) : null, w, rewards, income, rivalMonth);
+        var monthEnd = new MonthEnd(w.Player.State!, new Random(o.Seed ^ 0xBEE), clock.Date, o.PlayerBot ? planner.RunnerOf(w.Player.Id) : null, w, rewards, income, rivalMonth, HoldingIncomeTable.Default);
         monthEnd.Attach(clock);
         if (o.PlayerBot)
             monthEnd.MonthPaid += r => { if (!w.IsOver) rivalMonth.Hire(w.Player, r.Month, r.Year); };

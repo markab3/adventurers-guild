@@ -1,0 +1,6 @@
+{
+  "note": "Monthly gold a holding earns its guild at month end, by holding kind (owner 2026-12-30: \"HQ grants 80 gold/month.\"). Only the Headquarters has income; a kind not listed earns 0 (whether Storehouses or Safehouses earn or cost anything is not decided, docs/notes/open-questions.md). A destroyed holding stops earning. Added to the district income, never replacing it. docs/features/guild-assets.md.",
+  "byKind": {
+    "Headquarters": 80
+  }
+}

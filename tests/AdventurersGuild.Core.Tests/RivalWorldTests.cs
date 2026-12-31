@@ -714,15 +714,15 @@ public class DistrictIncomeTests
         w.SetControl("player", "market", 60); w.SetControl("player", "docks", 60);
         w.SetControl("a", "warehouse", 60);   // keeps the rival out of the player's districts
         w.SetControl("b", "market", 0);
-        // The player pays wages 10 (the fixture member's wage); the rival's wages are not modelled.
+        // The player pays wages 20 (a level 1 character); the rival's wages are not modelled.
         Me(p.State!, w).PayMonth(1, 1312);
-        Assert.Equal(1000 + 25 + 30 - 10, p.State!.Gold);
+        Assert.Equal(1000 + 25 + 30 - 20, p.State!.Gold);
 
         var (w2, p2, a2) = World();
         w2.SetControl("a", "market", 60); w2.SetControl("a", "docks", 60);
         Me(p2.State!, w2).PayMonth(1, 1312);
         Assert.Equal(1000 + 25 + 30, a2.State!.Gold);
-        Assert.Equal(1000 - 10, p2.State!.Gold);   // the player holds nothing: wages only
+        Assert.Equal(1000 - 20, p2.State!.Gold);   // the player holds nothing: wages only
     }
 
     [Fact]
@@ -745,7 +745,7 @@ public class DistrictIncomeTests
         w.SetControl("a", "docks", 50); w.SetControl("player", "docks", 50);   // a tie holds nobody
         Me(p.State!, w).PayMonth(1, 1312);
         Assert.Equal(1000, a.State!.Gold);
-        Assert.Equal(1000 - 10, p.State!.Gold);
+        Assert.Equal(1000 - 20, p.State!.Gold);
     }
 
     const int Threshold = RivalFixtures.Threshold;
@@ -773,7 +773,7 @@ public class DistrictIncomeTests
         Assert.Equal(new[] { "docks", "market", "pearl" }, r.Rewards.Select(x => x.DistrictId).OrderBy(x => x).ToArray());
         Assert.Equal(30 + 25 + 40, r.RewardGold);
         Assert.DoesNotContain(r.Rewards, x => x.DistrictId == "warehouse");   // the rival's 20 never reaches the card
-        Assert.Equal(1000 + 95 - 10, p.State!.Gold);
+        Assert.Equal(1000 + 95 - 20, p.State!.Gold);
         Assert.Equal(1020, a.State!.Gold);
     }
 
@@ -788,7 +788,7 @@ public class DistrictIncomeTests
         Assert.Equal("Docks", r.Rewards[0].Label);
         Assert.Equal(0, r.ExtraRecruits);
         Assert.Equal(1000, r.GoldBefore);
-        Assert.Equal(1000 + 30 - 10, r.GoldAfter);
+        Assert.Equal(1000 + 30 - 20, r.GoldAfter);
         Assert.Null(Rewards.For("docks"));
     }
 

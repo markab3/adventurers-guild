@@ -55,9 +55,22 @@ Owner statements: Root Out Enemy Holding, "Attempt to remove an enemy's holding 
 - Every guild's holdings count toward standing: a guild with no holdings is eliminated (its remaining characters are disbanded, its control zeroed); the Headquarters, Storehouses and Safehouses all count. Rivals have holdings of the same kinds; they start with a Headquarters and do not build others in this card.
 - Whether enemies can see where holdings are: open (chosen: a guild knows the holdings in a district only while its intel there is 1 or more).
 
+## Owner Statement: Headquarters income (2026-12-30, verbatim)
+
+> "New rule - HQ grants 80 gold/month. Characters cost 20 gold/month plus 5 / month per level past 1."
+
+Facts (a summary of the quote, not extra rules): the Headquarters grants 80 gold a month. Interpretations, **chosen, owner may change** (built in Core 2026-12-30; full text in [guild-finances.md](guild-finances.md) interpretation 13):
+
+- Every guild that owns a Headquarters earns the 80, the rivals too (they start with a Headquarters, [new-game.md](new-game.md)).
+- It is credited at month end with the district income, before the wages, and shows on the month-end card as `Headquarters: +80 gold`.
+- It stacks with district income: a Headquarters in the Docks (30) held by its guild earns 30 + 80; the two sources are counted once each.
+- A destroyed Headquarters stops it (the holding is removed, see "Holdings can be destroyed" above).
+- The amount is data (`Data/holding_income.json`, holding kind to gold per month): only the Headquarters has an entry. Storehouses and Safehouses earn nothing and cost nothing (no statement; open question).
+- Whether the income changes if the Headquarters is relocated is not decided (nothing relocates it).
+
 ## Requirements Satisfied
 
-REQ-021, REQ-037, REQ-038 (see [requirements.md](../spec/requirements.md))
+REQ-021, REQ-037, REQ-038, REQ-053 (see [requirements.md](../spec/requirements.md))
 
 ## Behaviour
 
@@ -88,3 +101,4 @@ Not decided by the owner; do not invent answers:
 - Whether Establish may be run in a district a rival controls (chosen: allowed); when the 50 gold is charged (chosen: at Start)
 - Item catalogue and item use
 - HQ upgrades, if any
+- Whether other holdings (Storehouse, Safehouse) produce income or cost upkeep (none now); whether the Headquarters income changes if the Headquarters is relocated

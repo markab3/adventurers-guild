@@ -57,3 +57,20 @@ Not executed: phone look of the extra card lines, touch, device (no device or em
 ## Findings
 
 None. Observations (not defects): the Hires header no longer carries "Refreshes next month" (moved to the footnote) because the gold took its place; the month-end card is also shown when the player is on the Map (it floats over the action pane like mission cards).
+
+## Update 2026-12-30: Headquarters income and wages by level (implementer)
+
+Owner statement: "New rule - HQ grants 80 gold/month. Characters cost 20 gold/month plus 5 / month per level past 1." Core rules are in `tests/AdventurersGuild.Core.Tests/EconomyTests.cs` (xUnit); the UI checks changed in these headless scripts, all run on the branch `agecon1`:
+
+| Script | Check | Expected | Result |
+|---|---|---|---|
+| `gold_ui.gd` GU-02 | Every Hires candidate costs `20g/month` | All four rows end with `20g/month` | Passed |
+| `gold_ui.gd` GU-08 | Month end with plenty of gold | One card with a `Headquarters: +80 gold` line; before + 80 - wages = after | Passed |
+| `gold_ui.gd` GU-10 | Gold 50 (+80 Headquarters, below the wages due) | Random characters dropped, before + 80 - paid = after | Passed |
+| `gold_ui.gd` GU-11 | Headquarters lost (DEBUG), gold 0 | Everyone dropped, empty-roster line | Passed |
+| `district_rewards.gd` DR-04/06 | Slums and Docks seeds | gold = before + (30 for the Docks) + 80 - wages | Passed |
+| `district_rewards_flow.gd` SY-01..SY-07 | 60 seeds and the edge cases | The card has the Headquarters line; the 80 is credited before wages (edge cases use two extra hires so the wages exceed the credit) | Passed |
+| `lose_condition.gd`, `rivals_flow.gd` RV-12 | A lone character dropped at month end | Needs the Headquarters gone (DEBUG `DebugLoseHeadquarters`); popover after the card | Passed |
+| `lists_screens.gd` LS-02, `main_ui_layout.gd` MUI-10 | Mira's wage, status bar bracket | `30g/mo`, `(-140)` | Passed |
+
+Not executed: any run on a device or emulator (none on this host); iOS impossible here.

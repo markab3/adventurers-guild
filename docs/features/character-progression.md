@@ -18,6 +18,8 @@ Recorded: **stat growth: none.** Stats are static after the character is generat
 
 The skill list with stat basis is in [characters.md](characters.md).
 
+**Wage follows the level (2026-12-30, owner, [characters.md](characters.md)):** a character's monthly wage is 20 + 5 per level past 1, read from the current level, so a level-up raises the next month-end payment (built, `WagePolicy`; the level-up screen and the Guild row show the current wage).
+
 ## Requirements Satisfied
 
 REQ-008, REQ-009, REQ-010, REQ-011

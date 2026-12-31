@@ -29,14 +29,17 @@ public sealed record HireCandidate(
     string Role,
     AbilityScores Scores,
     IReadOnlyDictionary<string, int> Skills,
-    int Wage,
     int Fee,
     string Source,
-    int PortraitId);
+    int PortraitId)
+{
+    /// <summary>The monthly wage the hire will cost: a new recruit is level 1, so <see cref="WagePolicy.Default"/> at level 1 (20). Not stored; the hired character's wage follows their level.</summary>
+    public int Wage => WagePolicy.Default.For(1);
+}
 
 /// <summary>
 /// The pools and ranges the generator draws from. The owner has not decided any of these (names, roles,
-/// skills, stat ranges, wages, fees), so Core holds no defaults: the caller supplies them (MOCK for now).
+/// skills, stat ranges, fees; wages follow the level, WagePolicy), so Core holds no defaults: the caller supplies them (MOCK for now).
 /// Names and portraits come from <see cref="CharacterGenerator"/>; <see cref="PortraitCount"/> is how many portraits exist.
 /// </summary>
 public sealed record HirePool(
@@ -46,7 +49,6 @@ public sealed record HirePool(
     int StatMin, int StatMax,
     int SkillCountMin, int SkillCountMax,
     int SkillLevelMin, int SkillLevelMax,
-    int WageMin, int WageMax,
     int FeeMin, int FeeMax,
     int PortraitCount)
 {
@@ -69,7 +71,6 @@ public sealed record HirePool(
         Range(StatMin, StatMax, "Stat");
         Range(SkillCountMin, SkillCountMax, "SkillCount");
         Range(SkillLevelMin, SkillLevelMax, "SkillLevel");
-        Range(WageMin, WageMax, "Wage");
         Range(FeeMin, FeeMax, "Fee");
         if (SkillCountMax > Skills.Count) throw new ArgumentException("SkillCountMax exceeds the number of skills.");
     }
@@ -137,9 +138,8 @@ public static class HireGenerator
             if (legal.Count > 0) skills[legal[rng.Next(legal.Count)]] = 1;
         }
 
-        int wage = rng.Next(pool.WageMin, pool.WageMax + 1);
         int fee = rng.Next(pool.FeeMin, pool.FeeMax + 1);
-        return new HireCandidate(who.Name, role, scores, skills, wage, fee, source, who.PortraitId);
+        return new HireCandidate(who.Name, role, scores, skills, fee, source, who.PortraitId);
     }
 
     /// <summary>Draws items without repeats until the list runs out, then starts over.</summary>

@@ -31,7 +31,7 @@ static class WorldFixtures
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17,
         SkillCountMin: 1, SkillCountMax: 3, SkillLevelMin: 1, SkillLevelMax: 3,
-        WageMin: 35, WageMax: 80, FeeMin: 60, FeeMax: 130,
+        FeeMin: 60, FeeMax: 130,
         PortraitCount: 54) { Catalogue = SkillCatalogue.Default };
 
     /// <summary>A map file in the city format with a grid of <paramref name="districts"/> square districts.</summary>

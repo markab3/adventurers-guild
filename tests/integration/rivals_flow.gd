@@ -306,6 +306,7 @@ func _initialize() -> void:
 	hires.find_child("DebugGoldInput", true, false).text = "0"
 	hires.find_child("DebugGoldSet", true, false).emit_signal("pressed")
 	await frames()
+	scene.get_node("%MapScreen").DebugLoseHeadquarters()   # the Headquarters income (80 a month) would pay the lone character
 	run_days(scene, 31)
 	await frames()
 	check("RV-12", scene.GameOver and scene.DateText == "1 February 1312" and scene.get_node_or_null("DissolvedPopover") == null, "date '%s', game over %s, popover waits behind the month-end card" % [scene.DateText, scene.GameOver])
