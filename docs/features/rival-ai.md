@@ -319,4 +319,16 @@ Nothing else changed: no chance, no wage, no mission reward, no team size. The p
 
 ### Not built
 
-The toast, Events log screen, level 5 pane and target picker of the intel levels card (UI); a player UI for rival hiring (rival hiring has no UI); notices as planner information beyond naming a guild and a district (the planner does not use mission names or "who failed what" otherwise); rivals running Establish missions; rivals lowering intel; the constabulary; the Territory and Influence strategies (Income stands in); saving rival state (no save system exists); the win by control of all districts. See [open-questions.md](../notes/open-questions.md) item 1p.
+The toast, Events log screen and level 5 pane of the intel levels card (UI; the target picker was built in card 4 of 4, below); a player UI for rival hiring (rival hiring has no UI); notices as planner information beyond naming a guild and a district (the planner does not use mission names or "who failed what" otherwise); rivals running Establish missions; rivals lowering intel; the constabulary; the Territory and Influence strategies (Income stands in); saving rival state (no save system exists); the win by control of all districts. See [open-questions.md](../notes/open-questions.md) item 1p.
+
+## Built: player-facing win and lose, target picker and rival DEBUG controls (card 4 of 4, 2026-12-30)
+
+UI only; no rival rule changed. Owner statement (2026-12-30), recorded verbatim again:
+
+> "Rivals get wages and infamy and should not know the whole map."
+>
+> "Add the win condition for only 1 guild standing."
+>
+> "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out"
+
+What the player sees of the rivals (all chosen, owner may change; details in [victory-and-rivals.md](victory-and-rivals.md)): a victory popover when every rival has fallen and a no-holdings popover; the player's own Root Out Enemy Holding and Call in Hit result cards describe their effect; when a rival destroys the player's holding or kills a player's character through its missions the player gets a stone loss card (the owner has not asked for notifications); what rivals do to each other is never reported and no goal is shown anywhere outside the DEBUG panel (headless test VT-14). The DEBUG panel (debug builds only, marked for removal) shows per rival: goal, gold, infamy, characters, holdings, intel count (districts with intel 1 or more), districts held, missions, and has buttons to eliminate the chosen rival, force a win, force the no-holdings loss and fast-forward N days.

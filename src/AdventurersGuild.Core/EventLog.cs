@@ -16,8 +16,11 @@ public enum EventKind
     CharacterLost,
 }
 
-/// <summary>One line of the Events log: the game date, the text, the district it is about (null when none) and its kind.</summary>
-public sealed record EventEntry(GameDate Date, string Text, string? DistrictId, EventKind Kind);
+/// <summary>
+/// One line of the Events log: the game date, the text, the district it is about (null when none) and its kind. <see cref="CardText"/> is the
+/// short sentence the stone loss card shows for a loss notice ("Your Safehouse in Docks was destroyed"; chosen, owner may change); null for other kinds.
+/// </summary>
+public sealed record EventEntry(GameDate Date, string Text, string? DistrictId, EventKind Kind, string? CardText = null);
 
 /// <summary>
 /// The Events log (docs/features/intel-levels.md, chosen, owner may change): a ring buffer of the last <see cref="DefaultCapacity"/> entries; when full,

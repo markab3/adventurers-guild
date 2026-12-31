@@ -58,3 +58,39 @@ Spec: [victory-and-rivals.md](../features/victory-and-rivals.md) "Built: standin
 - **Headless Godot scripts re-run**: all scripts in `tests/integration/` pass with the same counts as before (checked: `lose_condition.gd` 30, `mission_rules_ui.gd` 86, `mission_play.gd` 28, `rivals_flow.gd` 23, `missions_reqs.gd` 14, `mission_dialog.gd` 41, `new_game.gd` 18, `game_clock.gd` 16 checks, 0 FAIL); the dissolved popover and its owner text are unchanged.
 - **Existing tests changed (the spec changed, not a loosened assertion):** `tests/integration/map_select.gd` MAP-06 now expects 6 locked rows (Root Out Enemy Holding and Call in Hit join, both with the reason "Need intel here"; Root Out was locked "Needs Intel 3+" before); `AnEliminatedRival_StartsNothing_AndItsControlStaysAsItWas` is now `..._AndItsControlIsGone` (an eliminated guild's control is zeroed; the earlier "territory stays" rule is superseded, [rival-ai.md](../features/rival-ai.md)); five planner tests that run an unattended player for months now give the player gold (`AddGold(100_000)`), because without hires the wages end the guild and an eliminated guild loses its holdings and control, which those tests did not expect.
 - **Not executed:** the no-holdings and victory popover texts in the real UI (nothing in the UI can destroy a holding or kill a rival yet; the popover reuse is a placeholder for the UI card), the player's auto-picked target flow in the dialog, a device. iOS: impossible on this host.
+
+## Card 4 of 4: victory and no-holdings popovers, target picker, loss cards, rival DEBUG controls (2026-12-30, run by the implementer)
+
+Spec: [victory-and-rivals.md](../features/victory-and-rivals.md) "Built: the victory and no-holdings popovers, loss cards, target picker and rival DEBUG controls", [missions.md](../features/missions.md), [main-ui.md](../features/main-ui.md). Owner statements (verbatim there and in [rival-ai.md](../features/rival-ai.md)): "Rivals get wages and infamy and should not know the whole map." / "Add the win condition for only 1 guild standing." / "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out". The texts, picker layout, cards and the notification of the player's own losses are **chosen, owner may change** (the owner has not asked for notifications).
+
+**Tested:** branch `agdm4ui` (on `agdm3ai`, the rival AI card), 2026-12-30, Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8. Headless dummy renderer. **Not tested on a device.**
+
+```bash
+dotnet build game && godot --headless --path game --import
+godot --headless --path game --script "$PWD/tests/integration/victory_and_targets.gd"   # VT-01..VT-14, 54 checks
+dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none   # 979 passed
+```
+
+Real flow: title, New Game, settings, Start; the DEBUG panel (debug builds, marked for removal) buttons and hooks set the situations up (rivals switched off, skills, intel 5 and a second rival holding granted, 100 chance forced, a rival started on a Root Out or Call in Hit against the player or another rival). Time is advanced with `Main.AdvanceClock`.
+
+| ID | Purpose | Expected | Status |
+|---|---|---|---|
+| VT-01 | Picker, 0 targets | Intel 0: Root Out and Call in Hit listed locked "Need intel 5 here"; intel 5 where no rival holds anything: Root Out locked "No target here" | Passed |
+| VT-02 | Picker, 1 target | Dialog opens at intel 5 beside a rival Headquarters; one row, preselected, guild name, colour (the guild's) and kind "Headquarters"; chance line and requirement checklist as before; Start waits for the team; no goal word in any UI text | Passed |
+| VT-03 | Picker, 2 targets | A second rival holding: two rows, none preselected, Start says "Choose a target"; picking the second enables Start | Passed |
+| VT-04 | Root Out result card | Safehouse destroyed: card line "Safehouse of the Crimson Hand destroyed"; the rival keeps 1 holding and stands; no "has fallen" | Passed |
+| VT-05 | Call in Hit | Four agent rows (portrait, name, "role · guild"), none preselected; card "A Crimson Hand agent was eliminated"; the rival has 3 characters | Passed |
+| VT-06 | Guild falls | Last holding rooted out: "Headquarters of the Crimson Hand destroyed" and "The Crimson Hand has fallen"; two rivals still stand; no game over | Passed |
+| VT-07 | Victory after the player's own last mission | One rival; the mission eliminates it: game over, result card shows, popover waits; after Dismiss `VictoryPopover` with "Every rival guild has fallen. Tor-Caelis is yours." and one OK; clock locked; scrim covers the scene; OK to the title; New Game fresh | Passed |
+| VT-08 | Scripted run to the win | Three rivals eliminated one by one with the DEBUG button: no popover before the last, then the victory popover; every DEBUG block says ELIMINATED | Passed |
+| VT-09 | Force a win under a month-end card | Popover waits behind the card; after Dismiss the victory popover; OK to the title | Passed |
+| VT-10 | No-holdings loss | Force the loss under a month-end card: waits; then `NoHoldingsPopover` "You no longer have any holdings and your guild is dissolved." with one OK; no other popover; OK to the title; New Game fresh | Passed |
+| VT-11 | Loss by a rival's Root Out | A rival roots out the player's Headquarters: loss card "Your Headquarters in <district> was destroyed", popover waits, then the no-holdings popover | Passed |
+| VT-12 | The player is told | A rival destroys the player's Safehouse: card "Your Safehouse in <district> was destroyed", no result card; the map drops the Safehouse mark at once, keeps the Headquarters and ownership; the Holdings screen no longer lists it. A rival's Call in Hit: card "<name> was killed by Crimson Hand"; the roster is one smaller | Passed |
+| VT-13 | Rival-vs-rival is silent | A rival roots out another's last holding (it falls) and a third hits a character: no result card, no loss card, no UI text with "destroyed", "eliminated", "has fallen" or "was killed"; no game over | Passed |
+| VT-14 | A year | 365 days at 2x, 3 rivals playing (seed 21): no error; ended on day 365 (no win, no loss in that run); 181 UI texts outside the DEBUG panel hold no rival goal | Passed |
+
+- **Also run, all pass, 0 errors in the output:** the other 25 scripts in `tests/integration/` (characters_flow, city_map_sections, coastal_map, custom_maps, district_rewards_flow, district_rewards, game_clock, gold_ui, guild_layout, guild_roster_flow, level_up_flow, lists_screens, lose_condition, main_ui_layout, map_select, mission_dialog, mission_play, mission_rules_ui, missions_reqs, new_game, new_game_settings, new_game_ui, progression_mock_data, rivals_flow, title_time_controls); `rivals_performance.gd` was not re-run.
+- **Existing tests changed:** none removed or weakened. Two xUnit tests in `RivalNoticeTests.cs` gained an assertion on the new `CardText`.
+- **Found, not fixed:** the 365-day run (VT-14) ends on day 365 for this seed; the win and loss paths inside a year are covered by VT-07 to VT-11 with DEBUG help, and in Core by `EliminationTests.cs`. How often a year ends in a win or loss is in the simulation report in [rival-ai.md](../features/rival-ai.md). The Guild screen "In <district>" line and the Events log screen/toast are not built (other cards).
+- **Not executed:** a device or emulator (look on 360 and 390 px, the Android back button, touch), iOS (impossible on this host), the picker with several rows on a real small screen (the rows scroll with the character list; layout checked only by node sizes).

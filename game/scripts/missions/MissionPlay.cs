@@ -41,6 +41,9 @@ public static class MissionPlay
     /// <summary>Raised once when the game ends: Won (every rival fell) or Lost (the player's guild was eliminated, its Dissolved event comes first).</summary>
     public static event Action<GameOutcome>? GameEnded;
 
+    /// <summary>Raised when a rival's mission destroyed one of the player's holdings or killed one of the player's characters (the stone loss card).</summary>
+    public static event Action<EventEntry>? LossNotice;
+
     static MonthEnd? _monthEnd;
     static RivalPlanner? _rivalPlanner;
     const int RivalSeedMask = 0x52495641;   // keeps the rivals' random stream apart from the world's own seed
@@ -87,6 +90,12 @@ public static class MissionPlay
         // The win and lose conditions (Core GameState): one guild standing wins, the player's elimination loses. The UI listens to GameEnded.
         _game = new GameState(_world);
         _game.Ended += o => GameEnded?.Invoke(o);
+        // The player is told of the losses a rival's missions cause (a holding destroyed, a character killed); the owner has not asked for
+        // this (chosen, owner may change). Nothing a rival does to another rival ever reaches the player's log, so nothing of it is reported.
+        _world.Events.Added += e =>
+        {
+            if (e.Kind is EventKind.HoldingLost or EventKind.CharacterLost && e.CardText != null) LossNotice?.Invoke(e);
+        };
         _runner = new MissionRunner(Catalogue.Settings, new Random(MockData.MissionSeed), MockData.Guild, _world);
         _runner.MissionFinished += r => Finished?.Invoke(r);
         _runner.MissionCancelled += _ => Changed?.Invoke();
@@ -185,20 +194,17 @@ public static class MissionPlay
     /// The characters become Busy; <see cref="Changed"/> is raised. Returns the runner's result (a refusal carries the reason).
     /// </summary>
     public static StartResult Start(MissionDef mission, IReadOnlyList<MockData.Character> team,
-        string districtId, string districtName, string districtType)
+        string districtId, string districtName, string districtType, MissionTarget? target = null)
     {
         _districtNames[districtId] = districtName;
         var district = new MissionDistrict(districtId, districtType);
         Remember(team);
-        // PLACEHOLDER until the target picker (UI card): a mission that needs a target auto-picks the only valid one and is refused
-        // when there is none or several (the offer is listed locked in those cases, see ViewOf).
-        MissionTarget? target = null;
-        if (mission.NeedsTarget != null)
+        // A mission that needs a target is started with the one the dialog's picker chose (Root Out Enemy Holding, Call in Hit);
+        // the runner checks it is one of the valid targets. With none chosen it is refused here with a reason.
+        if (mission.NeedsTarget != null && target == null)
         {
             var valid = MissionTargets.Valid(World, World.Player.Id, mission, districtId);
-            if (valid.Count != 1)
-                return new StartResult(false, valid.Count == 0 ? MissionTargets.NoTargetReason(World, World.Player.Id, districtId) : SeveralTargets, null);
-            target = valid[0];
+            return new StartResult(false, valid.Count == 0 ? MissionTargets.NoTargetReason(World, World.Player.Id, districtId) : "Choose a target", null);
         }
         var result = _runner.Start(mission, team.Select(c => c.Agent).ToList(), district, _clock.Date, target);
         if (result.Started) Changed?.Invoke();
@@ -254,18 +260,12 @@ public static class MissionPlay
         District District, DistrictVisibility Visibility, int PlayerControl, int Intel, bool IsHeadquarters,
         string Bonus, IReadOnlyList<MissionOffer> Missions, IReadOnlyList<Holding> Holdings);
 
-    /// <summary>Placeholder lock text while the target picker is not built (several valid targets, the player cannot choose yet).</summary>
-    public const string SeveralTargets = "Several targets (picker not built yet)";
-
     public static DistrictView ViewOf(District district)
     {
         var w = World;
         bool hq = w.Player.Headquarters?.DistrictId == district.Id;
-        // PLACEHOLDER until the target picker (UI card): a target mission with several valid targets is listed locked.
-        var offers = MissionAvailability.For(Catalogue, w, district)
-            .Select(o => o.Mission.NeedsTarget != null && !o.Locked && MissionTargets.Valid(w, w.Player.Id, o.Mission, district.Id).Count > 1
-                ? o with { Locked = true, Requirement = SeveralTargets } : o)
-            .ToList();
+        // Target missions are listed locked "Need intel 5 here" / "No target here" by Core (MissionAvailability); the dialog's picker lists the targets.
+        var offers = MissionAvailability.For(Catalogue, w, district);
         return new DistrictView(district, WorldState.VisibleDistrictInfo(w, district),
             w.ControlOf(w.Player.Id, district.Id), w.IntelOf(district.Id), hq,
             MockData.BonusFor(district), offers,

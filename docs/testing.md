@@ -31,6 +31,7 @@ dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemies 3
 # Rival integration scripts (headless Godot, after `godot --headless --path game --import`)
 godot --headless --path game --script "$PWD/tests/integration/rivals_flow.gd"          # RV-01..RV-14
 godot --headless --path game --script "$PWD/tests/integration/rivals_performance.gd"   # measurement, prints timings
+godot --headless --path game --script "$PWD/tests/integration/victory_and_targets.gd"  # VT-01..VT-14: popovers, target picker, cards, a year
 
 # Godot C# build and headless import
 dotnet build game

@@ -209,6 +209,19 @@ Game-over popover (owner statement 2026-12-29, verbatim; built, headless tested,
 - The Android back button does nothing while the popover shows (chosen).
 - DEBUG (debug builds, marked for removal): `Keep one` and `Empty roster` buttons at the end of the Hires list.
 
+Victory and no-holdings popovers, loss cards, target picker and rival DEBUG controls (card 4 of 4, 2026-12-30; built, headless tested, **not tested on a device**; every text, size and layout here is chosen, owner may change; details and the interpretations in [victory-and-rivals.md](victory-and-rivals.md) and [missions.md](missions.md)). Owner statement (2026-12-30), verbatim:
+
+> "Rivals get wages and infamy and should not know the whole map."
+>
+> "Add the win condition for only 1 guild standing."
+>
+> "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out"
+
+- **Popovers.** The same stone panel, scrim and one OK button as the dissolved popover, three node names: `DissolvedPopover` (no characters, the owner's sentence), `NoHoldingsPopover` ("You no longer have any holdings and your guild is dissolved."), `VictoryPopover` ("Every rival guild has fallen. Tor-Caelis is yours."). OK returns to the title; New Game is fresh. They appear after any month-end, mission result or loss card showing at the time.
+- **Loss card.** Stone card with a Dismiss button, in the result card stack: "Your Safehouse in Docks was destroyed" / "Mara was killed by Crimson Hand", with the date. The owner has not asked for it.
+- **Mission dialog.** Root Out Enemy Holding and Call in Hit show a target list above the optional checklist (rows 56 px high, guild colour swatch); Start says "Choose a target" until one is chosen.
+- **DEBUG panel (marked for removal).** Rival list with goal, gold, infamy, characters, holdings, intel count, districts held, missions; buttons: eliminate the chosen rival, force a win, force the no-holdings loss, fast-forward N days, plus the earlier controls.
+
 Everything else: TBD.
 
 ## Data
