@@ -108,8 +108,8 @@ public sealed class RivalMonthEnd
         foreach (var (c, i) in ordered)
         {
             if (hired.Count >= _settings.MaxHiresPerMonth || state.Roster.Count >= _settings.MaxRoster) break;
-            // Never end the month unable to pay next month's wages: gold after the fee covers the wages including the new character's.
-            if (c.Fee > state.Gold || state.Gold - c.Fee < state.TotalMonthlyWages + c.Wage) continue;
+            // Never end the month unable to pay the wages of the months ahead: gold after the fee covers HireReserveMonths months of wages (at least next month) including the new character's.
+            if (c.Fee > state.Gold || state.Gold - c.Fee < (state.TotalMonthlyWages + c.Wage) * _settings.HireReserveMonths) continue;
             var result = state.TryHire(c, $"{guild.Id}_h{year}{month:00}_{i}");
             if (result.Hired) hired.Add(result.Member!);
         }

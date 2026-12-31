@@ -57,7 +57,7 @@ public sealed class NewGameGenerator
             var members = MakeCharacters(rng, def.Id, usedPortraits, usedNames);
             records.Add(isPlayer
                 ? new GuildRecord(def, true, Array.Empty<GuildMember>(), new GuildState(_settings.StartingGold, members))
-                : new GuildRecord(def, false, members, null, null, _settings.StartingGold));   // rivals start with the same gold as the player
+                : new GuildRecord(def, false, members, null, null, _content.Rivals.StartingGold ?? _settings.StartingGold));   // rivals start with the same gold as the player unless the MOCK rival setting says otherwise
         }
 
         var world = new WorldState(map, _content.World, records, _settings.Seed, GameDate.Start);

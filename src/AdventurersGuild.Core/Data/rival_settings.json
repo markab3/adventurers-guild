@@ -2,5 +2,7 @@
   "rivalGoalAssignment": "AllDomination",
   "rivalsHire": true,
   "maxHiresPerMonth": 2,
-  "maxRoster": 8
+  "maxRoster": 8,
+  "hireReserveMonths": 3,
+  "rivalStartingGold": 10000
 }

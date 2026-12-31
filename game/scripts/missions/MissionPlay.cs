@@ -44,6 +44,7 @@ public static class MissionPlay
     static MonthEnd? _monthEnd;
     static RivalPlanner? _rivalPlanner;
     const int RivalSeedMask = 0x52495641;   // keeps the rivals' random stream apart from the world's own seed
+    const int RivalMonthSeedMask = 0x5257414D;   // the rivals' month-end drops: their own stream, so the player's drops never depend on rivals
     static bool _generated;
 
     /// <summary>Raised once at the end of <see cref="Begin"/>: a new world is in place (the map re-centres on the starting territory).</summary>
@@ -96,7 +97,10 @@ public static class MissionPlay
         _rivalPlanner.SpreadPlanning = true;   // the frame loop pumps the planning within RivalFrameBudgetMicroseconds (same results, tested)
         _rivalPlanner.Attach(clock);
         // Month end after the runner, so missions finishing on the first of a month are resolved before wages are paid.
-        _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner, _world, DistrictRewardTable.Default, DistrictIncomeTable.Default);
+        // The rivals pay wages and hire at month end, right after the player (owner 2026-12-30: "Rivals get wages and infamy"); their own random stream.
+        var rivalMonth = new RivalMonthEnd(_world, MockData.NewGameContent.Rivals, MockData.HirePool, DistrictRewardTable.Default,
+            new Random(_world.Seed ^ RivalMonthSeedMask), _rivalPlanner);
+        _monthEnd = new MonthEnd(MockData.Guild, new Random(MockData.MonthEndSeed), clock.Date, _runner, _world, DistrictRewardTable.Default, DistrictIncomeTable.Default, rivalMonth);
         _monthEnd.MonthPaid += r =>
         {
             MockData.RegenerateHires(r);   // the hire list changes every month: 3 base candidates plus the Slums' extras

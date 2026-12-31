@@ -1,25 +1,34 @@
 using AdventurersGuild.Core;
 
-// Rival simulation (card "Computer player"): plays N game days of a New Game with the player idle and prints, per rival, the goal
-// (test output only: it is never shown in the game), districts held over time, gold, missions started and their outcomes, then a
-// one-line summary per run. Used to check that rivals act sensibly with the MOCK data.
+// Rival simulation (cards "Computer player" and "Aggressive rivals"): plays whole headless games of a New Game on the shipped map, with the rivals
+// on the Domination default, and prints per guild the goal, days alive, holdings destroyed, characters killed, missions started by kind and the
+// intel reached (test output only: nothing here is shown in the game). Then, over all seeds, how the games ended.
 //
-//   dotnet run --project tools/RivalSim -- [--seeds 1,2,3] [--days 365] [--enemies 3] [--quiet] [--timing]
-//   --timing also prints, per seed, what one simulated game day cost in this headless run (whole clock tick) and what the planner
-//   alone cost per day (mean and worst day). Wall time of this host, NOT a device figure.
+//   dotnet run --project tools/RivalSim -c Release -- [--seeds 1,2,3 | --seed-range 1-20] [--days 730] [--enemies 3] [--player idle|bot]
+//       [--quiet] [--timing] [--random-goals]
+//   --player idle (default): the player does nothing (10,000 gold, so wages never dissolve the guild: only the rivals can end it).
+//   --player bot: the planner plays the player's guild like a Domination rival, with the rival hiring rule: a stand-in for a human, to
+//                 measure whether the game can be won. It is NOT a measure of a human player.
+//   --random-goals: the earlier uniform random goal assignment instead of every rival Domination.
+//   --rival-settings JSON: rival settings (the Data/rival_settings.json format) instead of the shipped ones, to try values without editing the data.
 
 var seeds = new List<int> { 1, 2, 3 };
-int days = 365, enemies = 3;
-bool quiet = false, timing = false;
+int days = 730, enemies = 3;
+bool quiet = false, timing = false, bot = false, randomGoals = false;
+string? rivalJson = null;
 for (int i = 0; i < args.Length; i++)
 {
     switch (args[i])
     {
         case "--seeds": seeds = args[++i].Split(',').Select(int.Parse).ToList(); break;
+        case "--seed-range": { var p = args[++i].Split('-'); seeds = Enumerable.Range(int.Parse(p[0]), int.Parse(p[1]) - int.Parse(p[0]) + 1).ToList(); break; }
         case "--days": days = int.Parse(args[++i]); break;
         case "--enemies": enemies = int.Parse(args[++i]); break;
+        case "--player": bot = args[++i] == "bot"; break;
         case "--quiet": quiet = true; break;
         case "--timing": timing = true; break;
+        case "--random-goals": randomGoals = true; break;
+        case "--rival-settings": rivalJson = args[++i]; break;
         default: Console.Error.WriteLine($"Unknown argument '{args[i]}'."); return 2;
     }
 }
@@ -39,88 +48,66 @@ var content = new NewGameContent(
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17, SkillCountMin: 1, SkillCountMax: 3, SkillLevelMin: 1, SkillLevelMax: 3,
         WageMin: 35, WageMax: 80, FeeMin: 60, FeeMax: 130, PortraitCount: 54) { Catalogue = SkillCatalogue.Default },
-    StartingControl: 60, ExtraHireCount: 0, ExtraHireSource: "Slums", BaseHireSource: "City");
+    StartingControl: 60, ExtraHireCount: 0, ExtraHireSource: "Slums", BaseHireSource: "City")
+{
+    Rivals = (rivalJson != null ? RivalSettings.FromJson(rivalJson) : RivalSettings.Default) with { Assignment = randomGoals ? RivalGoalAssignment.Random : (rivalJson != null ? RivalSettings.FromJson(rivalJson).Assignment : RivalSettings.Default.Assignment) },
+};
 
-var checkpoints = new[] { 30, 90, 180, days }.Where(d => d <= days).Distinct().ToArray();
+var results = new List<RivalSimResult>();
 foreach (int seed in seeds)
 {
-    var g = new NewGameGenerator(new NewGameSettings(enemies, "tor_caelis", 1240, 4, seed), content).Generate();
-    var w = g.World;
-    var clock = new GameClock(); clock.Time.Set(TimeSpeed.Play);
-    var cat = MissionCatalogue.Default;
-    var playerRunner = new MissionRunner(cat.Settings, new Random(seed ^ 0x5eed), w.Player.State!, w);
-    playerRunner.Attach(clock);
-    var planner = new RivalPlanner(w, cat, DistrictIncomeTable.Default, new Random(seed ^ 0xA11));
-    planner.Attach(clock);
-    var monthEnd = new MonthEnd(w.Player.State!, new Random(seed ^ 0xBEE), clock.Date, playerRunner, w, DistrictRewardTable.Default, DistrictIncomeTable.Default);
-    monthEnd.Attach(clock);
-
-    var outcomes = w.Rivals.ToDictionary(r => r.Id, _ => new SortedDictionary<string, int>());
-    var kills = w.Rivals.ToDictionary(r => r.Id, _ => 0);
-    var firstEliminated = new Dictionary<string, int>();
-    planner.MissionFinished += (id, r) =>
-    {
-        string key = r.Success ? "success" : r.Outcome.ToString()!;
-        outcomes[id][key] = outcomes[id].GetValueOrDefault(key) + 1;
-        if (r.Outcome == FailureOutcome.CharacterKilled) kills[id]++;
-    };
-    var byMission = w.Rivals.ToDictionary(r => r.Id, _ => new SortedDictionary<string, int>());
-    var firstDays = new List<string>();
-    planner.MissionStarted += s =>
-    {
-        byMission[s.GuildId][s.Mission.Id] = byMission[s.GuildId].GetValueOrDefault(s.Mission.Id) + 1;
-        if (firstDays.Count < 12) firstDays.Add($"d{s.On.DaysSinceStart} {s.GuildId} {s.Mission.Id}@{s.DistrictId} x{s.TeamIds.Count}");
-    };
-    var held = w.Guilds.ToDictionary(x => x.Id, _ => new List<int>());
-    var playerLostAt = -1;
-    int playerStartHeld = 1;
-
-    if (!quiet) Console.WriteLine($"=== seed {seed}, {enemies} rival(s), {days} days, player idle ===");
     var wall = System.Diagnostics.Stopwatch.StartNew();
-    var slowDays = new List<string>();
-    long lastTicks = 0;
-    for (int day = 1; day <= days; day++)
-    {
-        clock.Tick(1.0);
-        double dayMs = (planner.TotalElapsedTicks - lastTicks) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-        lastTicks = planner.TotalElapsedTicks;
-        if (dayMs > 1.0) slowDays.Add($"d{day}={dayMs:F1}ms");
-        foreach (var r in w.Rivals)
-            if (r.IsEliminated && !firstEliminated.ContainsKey(r.Id)) firstEliminated[r.Id] = day;
-        if (Array.IndexOf(checkpoints, day) >= 0)
-            foreach (var gd in w.Guilds) held[gd.Id].Add(w.Districts.Count(d => w.HolderOf(d.Id)?.Id == gd.Id));
-        if (playerLostAt < 0 && w.Districts.All(d => w.HolderOf(d.Id)?.Id != w.Player.Id)) playerLostAt = day;
-    }
-
+    var r = RivalSimulation.Run(content, new RivalSimOptions(seed, enemies, days, PlayerBot: bot));
     wall.Stop();
-    if (timing)
-        Console.WriteLine($"seed {seed} timing: {wall.Elapsed.TotalMilliseconds / days * 1000:F1} us per simulated day (whole tick: player runner, planner, month end), " +
-                          $"planner {planner.MeanDayMicroseconds:F1} us per day on average, worst day {planner.MaxDayMicroseconds:F1} us ({planner.DaysHandled} days, {enemies} rivals); " +
-                          $"planner days over 1 ms: {slowDays.Count}" + (slowDays.Count > 0 ? " (" + string.Join(", ", slowDays.Take(8)) + ")" : ""));
-    foreach (var r in w.Rivals)
+    results.Add(r);
+    if (!quiet)
     {
-        string elim = firstEliminated.TryGetValue(r.Id, out var e) ? $" ELIMINATED day {e}" : "";
-        if (!quiet)
+        Console.WriteLine($"=== seed {seed}, {enemies} rival(s), up to {days} days, player {(bot ? "bot (planner)" : "idle")}: {r.EndKind} on day {r.EndDay}" +
+                          (r.PlayerLossCause is { } c ? $" (player lost: {c})" : "") + (r.WinnerId != null ? $", last guild standing: {r.WinnerId}" : "") + " ===");
+        foreach (var g in r.Guilds)
         {
-            Console.WriteLine($"  {r.Name,-16} goal={r.Goal,-9} held@{string.Join("/", checkpoints)}={string.Join("/", held[r.Id])} gold={r.Gold} " +
-                              $"started={planner.StartedBy(r.Id)} chars={r.Characters.Count} killed={kills[r.Id]}{elim}");
-            Console.WriteLine($"      outcomes: {string.Join(", ", outcomes[r.Id].Select(kv => $"{kv.Key}={kv.Value}"))}");
-            Console.WriteLine($"      missions: {string.Join(", ", byMission[r.Id].Select(kv => $"{kv.Key}={kv.Value}"))}");
+            string elim = g.Eliminated ? $" ELIMINATED day {g.DaysAlive} ({g.Cause})" : "";
+            Console.WriteLine($"  {g.Name,-16} goal={(g.IsPlayer ? "(player)" : g.Aim),-10} daysAlive={g.DaysAlive,3} holdingsDestroyed={g.HoldingsDestroyed} charsKilled={g.CharactersKilled} " +
+                              $"lostOnMissions={g.KilledOnMissions} hired={g.Hired} droppedForWages={g.DroppedForWages} gold={g.FinalGold} chars={g.FinalCharacters} holdings={g.FinalHoldings} " +
+                              $"districts={g.FinalDistrictsHeld} infamy={g.Infamy}{elim}");
+            Console.WriteLine($"      intel: known={g.DistrictsKnown} atLevel5={g.DistrictsAtLevel5} max={g.MaxIntel} firstLevel5Day={(g.FirstLevel5Day < 0 ? "never" : g.FirstLevel5Day.ToString())}; " +
+                              $"started={g.Started}: {string.Join(", ", g.StartedByKind.Select(kv => $"{kv.Key}={kv.Value}"))}");
+            if (g.Samples.Count > 0)
+                Console.WriteLine("      every 90 days (day gold/chars/held/known/atLevel5): " + string.Join("  ", g.Samples.Select(s => $"d{s.Day} {s.Gold}/{s.Characters}/{s.Held}/{s.Known}/{s.Level5}")));
         }
     }
-    if (!quiet) Console.WriteLine("      first starts: " + string.Join("; ", firstDays));
-    if (!quiet)
-        foreach (var gd in w.Guilds)
-            Console.WriteLine($"      control {gd.Name}: " + string.Join(", ", w.Districts.Where(d => w.ControlOf(gd.Id, d.Id) > 0)
-                .Select(d => $"{d.Id}={w.ControlOf(gd.Id, d.Id)}")));
-    int playerHeld = w.Districts.Count(d => w.HolderOf(d.Id)?.Id == w.Player.Id);
-    int rivalsHeld = w.Districts.Count(d => w.Rivals.Any(r => w.HolderOf(d.Id)?.Id == r.Id));
-    int started = w.Rivals.Sum(r => planner.StartedBy(r.Id));
-    string lost = playerLostAt >= 0 ? $", player held nothing from day {playerLostAt}" : "";
-    Console.WriteLine($"seed {seed}: after {days} days rivals hold {rivalsHeld} of {w.Districts.Count} districts (player {playerHeld}, started with {playerStartHeld}), " +
-                      $"{started} rival missions, {w.Rivals.Count(r => r.IsEliminated)} of {enemies} rivals eliminated{lost}, refused starts {planner.RefusedTotal}");
+    if (timing) Console.WriteLine($"seed {seed} timing: {wall.Elapsed.TotalMilliseconds:F0} ms wall for {r.EndDay} days ({wall.Elapsed.TotalMilliseconds * 1000 / Math.Max(1, r.EndDay):F0} us per day)");
+    Console.WriteLine($"seed {seed}: {r.EndKind} day {r.EndDay}; rivals eliminated {r.Rivals.Count(x => x.Eliminated)}/{enemies}; holdings destroyed {r.Guilds.Sum(x => x.HoldingsDestroyed)}; " +
+                      $"characters killed {r.Guilds.Sum(x => x.CharactersKilled)}; rival missions {r.Rivals.Sum(x => x.Started)}; refused starts {r.RefusedStarts}; hash {r.WorldHash[..12]}");
+}
+
+if (results.Count > 1)
+{
+    Console.WriteLine();
+    Console.WriteLine($"--- {results.Count} games, {enemies} rival(s), {days} days max, player {(bot ? "bot" : "idle")} ---");
+    foreach (var grp in results.GroupBy(r => r.EndKind).OrderBy(g => g.Key))
+        Console.WriteLine($"{grp.Key,-11} {grp.Count(),3} games" + (grp.Any() ? $"; end day min {grp.Min(r => r.EndDay)} median {Median(grp.Select(r => r.EndDay))} max {grp.Max(r => r.EndDay)}" : ""));
+    var rivalStats = results.SelectMany(r => r.Rivals).ToList();
+    Console.WriteLine($"rivals: {rivalStats.Count}, eliminated {rivalStats.Count(x => x.Eliminated)}, " +
+                      $"reached intel 5 somewhere {rivalStats.Count(x => x.FirstLevel5Day >= 0)} (first on day median {Median(rivalStats.Where(x => x.FirstLevel5Day >= 0).Select(x => x.FirstLevel5Day))}), " +
+                      $"destroyed a holding {rivalStats.Count(x => x.HoldingsDestroyed > 0)}, killed a character {rivalStats.Count(x => x.CharactersKilled > 0)}, " +
+                      $"holdings destroyed total {rivalStats.Sum(x => x.HoldingsDestroyed)}, characters killed total {rivalStats.Sum(x => x.CharactersKilled)}");
+    Console.WriteLine($"rival eliminations by cause: no characters {rivalStats.Count(x => x.Cause == EliminationCause.NoCharacters)}, no holdings {rivalStats.Count(x => x.Cause == EliminationCause.NoHoldings)}; " +
+                      $"hired {rivalStats.Sum(x => x.Hired)}, dropped for wages {rivalStats.Sum(x => x.DroppedForWages)}, killed on own missions {rivalStats.Sum(x => x.KilledOnMissions)}, " +
+                      $"mean days alive {rivalStats.Average(x => x.DaysAlive):F0}; missions by kind: {string.Join(", ", rivalStats.SelectMany(x => x.StartedByKind).GroupBy(kv => kv.Key).OrderByDescending(g => g.Sum(kv => kv.Value)).Select(g => $"{g.Key}={g.Sum(kv => kv.Value)}"))}");
+    var lost = results.Where(r => r.Outcome == GameOutcome.Lost).ToList();
+    if (lost.Count > 0) Console.WriteLine($"player lost in {lost.Count} games: day min {lost.Min(r => r.EndDay)} median {Median(lost.Select(r => r.EndDay))} max {lost.Max(r => r.EndDay)}; " +
+                                          $"by no characters {lost.Count(r => r.PlayerLossCause == EliminationCause.NoCharacters)}, by no holdings {lost.Count(r => r.PlayerLossCause == EliminationCause.NoHoldings)}");
+    var pl = results.Select(r => r.Player).ToList();
+    Console.WriteLine($"player guild: reached intel 5 {pl.Count(x => x.FirstLevel5Day >= 0)}, mean districts held at the end {pl.Average(x => x.FinalDistrictsHeld):F1}");
 }
 return 0;
+
+static int Median(IEnumerable<int> xs)
+{
+    var l = xs.OrderBy(x => x).ToList();
+    return l.Count == 0 ? -1 : l[l.Count / 2];
+}
 
 static string FindRoot()
 {

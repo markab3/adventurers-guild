@@ -75,6 +75,12 @@ public sealed class RivalPlanner
     /// <param name="Own">The guild holds the district: Domination raises control there first, to hold its territory.</param>
     readonly record struct Candidate(District District, int Income, int Need, int Tie, bool Contested, bool Own);
 
+    /// <summary>How far above the territory threshold Domination keeps the control of a district it holds (chosen, MOCK: 20 control). It raises control only below that, so a held district is defended without absorbing every idle character.</summary>
+    public const int HoldMargin = 20;
+
+    /// <summary>A Domination rival is "poor" while its gold is below this many months of its wages (chosen, MOCK: 2); it then earns first (<see cref="Earn"/>).</summary>
+    public const int PoorMonths = 2;
+
     /// <summary>Raised for each mission a rival starts. For tests and tools only: rival activity is never reported to the player.</summary>
     public event Action<RivalMissionStarted>? MissionStarted;
 
@@ -276,6 +282,7 @@ public sealed class RivalPlanner
 
     void PlanDay(Rival r, GameDate today)
     {
+        if (_world.IsOver) return;   // the game ended earlier today (an earlier rival's mission result): nothing more starts
         var guild = r.Guild;
         _avail.Clear();
         var roster = guild.Characters;
@@ -291,14 +298,19 @@ public sealed class RivalPlanner
 
         if (StrategyOf(r) == RivalStrategy.Domination)
         {
+            // The Income strategy is Domination's fallback for earning (rival-ai.md interpretation 33): when the guild cannot cover PoorMonths months of
+            // wages, characters first take missions that pay gold, then the Domination steps go on with whoever is left.
+            if (guild.State!.Gold < guild.State.TotalMonthlyWages * PoorMonths) Earn();
             RootOut();
             CallInHit();
             Explore(r);
-            ControlMissions(r, includeOwn: true);
+            ControlMissions(r, own: true);
+            Earn();   // gold missions keep characters busy too: before taking more districts
+            ControlMissions(r, own: false);
         }
         else
         {
-            ControlMissions(r, includeOwn: false);
+            ControlMissions(r, own: false);
             Explore(r);
         }
         Filler();
@@ -427,6 +439,23 @@ public sealed class RivalPlanner
         }
     }
 
+    /// <summary>Earning fallback: missions that pay gold, biggest reward first, in districts the guild knows, while characters can cover them.</summary>
+    void Earn()
+    {
+        foreach (var m in _fillerMissions)
+        {
+            if (m.RewardGold <= 0) break;   // the filler list is sorted by reward, biggest first
+            while (_avail.Count > 0 && m.Cost <= _gold && FormTeam(m))
+            {
+                var district = PickDistrict(m, null);
+                if (district == null) break;
+                _plans.Add(new Plan(m, district, new List<MissionAgent>(_team), false));
+                foreach (var a in _team) _avail.Remove(a);
+                _gold -= m.Cost;
+            }
+        }
+    }
+
     // ---- shared steps ----
 
     /// <summary>
@@ -475,11 +504,11 @@ public sealed class RivalPlanner
     /// Control-raising missions: known districts the guild does not hold, ranked by income per control still needed, and for Domination its own held
     /// districts first (to hold its territory), lowest control first. Biggest gain first, while the gain on its way is below what is needed.
     /// </summary>
-    void ControlMissions(Rival r, bool includeOwn)
+    void ControlMissions(Rival r, bool own)
     {
         if (_avail.Count == 0) return;
-        BuildTargets(_me, _world.Settings.ControlThreshold, includeOwn);
-        if (!includeOwn && _targets.Count > 0) _preferred = _targets[0].District;
+        BuildTargets(_me, _world.Settings.ControlThreshold, own);
+        if (!own && _targets.Count > 0 && StrategyOf(r) == RivalStrategy.Income) _preferred = _targets[0].District;
         foreach (var t in _targets)
         {
             if (_avail.Count == 0) break;
@@ -552,7 +581,7 @@ public sealed class RivalPlanner
     }
 
     /// <summary>Fills <see cref="_targets"/> with the guild's candidate districts, best first (ties in seeded random order). Only districts the guild knows; never one where it sees another guild's headquarters.</summary>
-    void BuildTargets(GuildRecord guild, int threshold, bool includeOwn)
+    void BuildTargets(GuildRecord guild, int threshold, bool heldOnly)
     {
         _targets.Clear();
         foreach (var d in _world.Districts)
@@ -560,10 +589,10 @@ public sealed class RivalPlanner
             int gold = _income.For(d);
             if (gold <= 0 || !Knows(d)) continue;
             bool held = _world.HolderOf(d.Id)?.Id == guild.Id;
-            if (held && !includeOwn) continue;
+            if (held != heldOnly) continue;   // own: the districts it holds (to hold them); otherwise the districts it does not hold
             if (!held && _hqSeen.Contains(d.Id)) continue;
             int own = _world.ControlOf(guild.Id, d.Id);
-            int need = held ? _world.Settings.ControlMax - own : Math.Max(1, threshold - own);
+            int need = held ? Math.Min(_world.Settings.ControlMax, threshold + HoldMargin) - own : Math.Max(1, threshold - own);
             if (need <= 0) continue;
             _targets.Add(new Candidate(d, gold, need, _rng.Next(), SeenControlMission(d.Id), held));
         }
@@ -614,16 +643,19 @@ public sealed class RivalPlanner
     bool Unlocked(MissionDef m, District d) =>
         m.LockedReason == null && _world.ControlOf(_me.Id, d.Id) >= m.MinControl && _world.IntelOf(_me.Id, d.Id) >= m.MinIntel;
 
+    /// <summary>A control mission never goes to a district where the guild SEES another guild's headquarters (rival-ai.md interpretation 9; it can only see it at intel 5).</summary>
+    bool SeenHeadquartersOf(MissionDef m, District d) => m.ControlGain > 0 && _hqSeen.Contains(d.Id);
+
     /// <summary>A random district the guild KNOWS where the mission is allowed and unlocked, the preferred one when it qualifies; null when none.</summary>
     District? PickDistrict(MissionDef m, District? preferred)
     {
-        if (preferred != null && Allowed(m, preferred) && Unlocked(m, preferred) && Knows(preferred)) return preferred;
+        if (preferred != null && Allowed(m, preferred) && Unlocked(m, preferred) && Knows(preferred) && !SeenHeadquartersOf(m, preferred)) return preferred;
         if (!_allowed.TryGetValue(m.Id, out var list)) return null;
         District? pick = null;
         int seen = 0;
         foreach (var d in list)
         {
-            if (!Knows(d) || !Unlocked(m, d)) continue;
+            if (!Knows(d) || !Unlocked(m, d) || SeenHeadquartersOf(m, d)) continue;
             seen++;
             if (_rng.Next(seen) == 0) pick = d;   // reservoir sampling: uniform, no allocation
         }

@@ -9,9 +9,9 @@ public enum RivalGoalAssignment { AllDomination, Random }
 /// <summary>
 /// Data settings of the rivals (docs/features/rival-ai.md): <c>rivalGoalAssignment</c> (owner: "Actually default rival guilds to Domination"),
 /// <c>rivalsHire</c> (chosen, owner may change or switch off: the flag turns rival hiring off), and the MOCK hiring limits
-/// <c>maxHiresPerMonth</c> and <c>maxRoster</c>. <c>Data/rival_settings.json</c> (embedded). No setting changes the player.
+/// <c>rivalStartingGold</c> (MOCK; absent = the New Game starting gold, the same as the player), <c>maxHiresPerMonth</c>, <c>maxRoster</c> and <c>hireReserveMonths</c> (months of wages a rival must still have in gold after a hire; at least 1, the owner-agnostic floor "wages for next month"). <c>Data/rival_settings.json</c> (embedded). No setting changes the player.
 /// </summary>
-public sealed record RivalSettings(RivalGoalAssignment Assignment, bool RivalsHire, int MaxHiresPerMonth, int MaxRoster)
+public sealed record RivalSettings(RivalGoalAssignment Assignment, bool RivalsHire, int MaxHiresPerMonth, int MaxRoster, int HireReserveMonths = 1, int? StartingGold = null)
 {
     public const string ResourceName = "AdventurersGuild.Core.rival_settings.json";
 
@@ -38,6 +38,10 @@ public sealed record RivalSettings(RivalGoalAssignment Assignment, bool RivalsHi
         int roster = e.TryGetProperty("maxRoster", out var r) ? r.GetInt32() : 8;
         if (perMonth < 1) throw new FormatException("maxHiresPerMonth must be at least 1.");
         if (roster < 1) throw new FormatException("maxRoster must be at least 1.");
-        return new RivalSettings(assignment, hire, perMonth, roster);
+        int reserve = e.TryGetProperty("hireReserveMonths", out var rv) ? rv.GetInt32() : 1;
+        if (reserve < 1) throw new FormatException("hireReserveMonths must be at least 1.");
+        int? startGold = e.TryGetProperty("rivalStartingGold", out var sg) ? sg.GetInt32() : null;
+        if (startGold < 0) throw new FormatException("rivalStartingGold must not be negative.");
+        return new RivalSettings(assignment, hire, perMonth, roster, reserve, startGold);
     }
 }

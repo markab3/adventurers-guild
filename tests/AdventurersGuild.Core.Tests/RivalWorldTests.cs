@@ -566,6 +566,19 @@ public class RivalGoalTests
     }
 
     [Fact]
+    public void TheShippedMockRivalGold_OnlyChangesTheRivals_AndNullMeansTheSameAsThePlayer()
+    {
+        // Tuned MOCK value (docs/features/rival-ai.md, simulation report): rivals start with RivalSettings.StartingGold; the player's gold is the New Game choice.
+        var shipped = RivalSettings.Default;
+        Assert.NotNull(shipped.StartingGold);
+        var g = new NewGameGenerator(WorldFixtures.Settings(3) with { StartingGold = 777 }, WorldFixtures.Content() with { Rivals = shipped }).Generate();
+        Assert.Equal(777, g.World.Player.Gold);
+        Assert.All(g.World.Rivals, r => Assert.Equal(shipped.StartingGold, r.Gold));
+        var same = new NewGameGenerator(WorldFixtures.Settings(3) with { StartingGold = 777 }, WorldFixtures.Content()).Generate();
+        Assert.All(same.World.Rivals, r => Assert.Equal(777, r.Gold));
+    }
+
+    [Fact]
     public void RivalsStartWithTheNewGameStartingGold_AndTheirOwnRoster()
     {
         var g = new NewGameGenerator(WorldFixtures.Settings(3) with { StartingGold = 777 }, WorldFixtures.Content()).Generate();

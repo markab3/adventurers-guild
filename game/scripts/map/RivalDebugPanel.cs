@@ -217,7 +217,7 @@ public partial class RivalDebugPanel : VBoxContainer
 
     // ---- the list ----
 
-    /// <summary>The text of one rival's block: goal, gold, characters, districts held, current missions. DEBUG-ONLY: shows the hidden goal.</summary>
+    /// <summary>The text of one rival's block: goal, gold, infamy (rivals have it like the player, owner 2026-12-30; no other effect yet), characters, districts held, current missions. DEBUG-ONLY: shows the hidden goal.</summary>
     public static string DescribeRival(WorldState world, GuildRecord rival)
     {
         var held = world.Districts.Where(d => world.HolderOf(d.Id)?.Id == rival.Id).Select(d => d.Name).ToList();
@@ -226,7 +226,7 @@ public partial class RivalDebugPanel : VBoxContainer
             .Select(m => $"{m.Mission.Name} in {world.Map.Find(m.District.Id)?.Name ?? m.District.Id}, {m.Team.Count} char, until {m.FinishDate}").ToList()
             ?? new List<string>();
         string eliminated = rival.IsEliminated ? "  ELIMINATED" : "";
-        return $"{rival.Name}: goal {rival.Goal}, gold {rival.Gold:N0}{eliminated}\n"
+        return $"{rival.Name}: goal {rival.Goal}, gold {rival.Gold:N0}, infamy {rival.Infamy}{eliminated}\n"
             + $"  characters ({chars.Count}): {(chars.Count == 0 ? "none" : string.Join(", ", chars))}\n"
             + $"  districts held ({held.Count}): {(held.Count == 0 ? "none" : string.Join(", ", held))}\n"
             + $"  missions ({missions.Count}): {(missions.Count == 0 ? "none" : string.Join("; ", missions))}";
