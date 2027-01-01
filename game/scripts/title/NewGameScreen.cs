@@ -79,7 +79,7 @@ public partial class NewGameScreen : Control
         plaque.AddChild(heading);
         column.AddChild(plaque);
 
-        _scroll = new ScrollContainer { Name = "Scroll", SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _scroll = new StoneScroll { Name = "Scroll", SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         column.AddChild(_scroll);
         var content = new VBoxContainer { Name = "Content", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         content.AddThemeConstantOverride("separation", 10);
@@ -178,7 +178,7 @@ public partial class NewGameScreen : Control
         };
         _message.AddThemeFontSizeOverride("font_size", 13);
         content.AddChild(_message);
-        content.AddChild(new Control { Name = "BottomGap", CustomMinimumSize = new Vector2(0, 8) });
+        content.AddChild(new Control { Name = "BottomGap", CustomMinimumSize = new Vector2(0, 8), MouseFilter = MouseFilterEnum.Pass });
 
         // Pinned bottom bar: Back and Start.
         var bar = new HBoxContainer { Name = "BottomBar" };
@@ -372,7 +372,7 @@ public partial class NewGameScreen : Control
 
     static VBoxContainer Section(VBoxContainer parent, string title)
     {
-        var panel = new PanelContainer { Name = title.Replace(' ', '_') + "Section" };
+        var panel = new PanelContainer { Name = title.Replace(' ', '_') + "Section", MouseFilter = MouseFilterEnum.Pass };
         var margin = new MarginContainer();
         foreach (var side in new[] { "left", "right", "top", "bottom" }) margin.AddThemeConstantOverride("margin_" + side, 8);
         var box = new VBoxContainer();

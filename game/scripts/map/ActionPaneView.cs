@@ -35,7 +35,7 @@ public partial class ActionPaneView : VBoxContainer
     public void ShowOverview()
     {
         Clear();
-        var panel = new PanelContainer { Name = "OverviewPanel" };
+        var panel = new PanelContainer { Name = "OverviewPanel", MouseFilter = MouseFilterEnum.Pass };
         var box = new VBoxContainer();
         panel.AddChild(box);
         box.AddChild(new Label { Text = "Overview", ThemeTypeVariation = "HeadingLabel" });

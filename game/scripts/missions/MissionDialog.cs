@@ -103,7 +103,7 @@ public partial class MissionDialog : Control
         vbox.AddChild(BuildChecklist());
 
         // Scrollable character list.
-        var scroll = new ScrollContainer
+        var scroll = new StoneScroll
         {
             Name = "CharacterScroll",
             SizeFlagsVertical = SizeFlags.ExpandFill,
@@ -317,7 +317,7 @@ public partial class MissionDialog : Control
     /// </summary>
     Control BuildOptionalChecklist()
     {
-        var panel = new PanelContainer { Name = "OptionalChecklist" };
+        var panel = new PanelContainer { Name = "OptionalChecklist", MouseFilter = MouseFilterEnum.Pass };
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 4);
         panel.AddChild(box);

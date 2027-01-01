@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.cs" id="1"]
 [ext_resource type="Script" path="res://scripts/map/MapScreen.cs" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/missions/ResultToasts.cs" id="10"]
 [ext_resource type="Script" path="res://scripts/lists/EventsScreen.cs" id="11"]
 [ext_resource type="Script" path="res://scripts/missions/EventToasts.cs" id="12"]
+[ext_resource type="Script" path="res://scripts/ui/StoneScroll.cs" id="13"]
 
 [sub_resource type="ButtonGroup" id="TabGroup"]
 
@@ -182,6 +183,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+script = ExtResource("13")
 
 [node name="ActionContent" type="VBoxContainer" parent="Safe/VBox/Content/MapScreen/Layout/ActionPane/Margin/PaneBox/Scroll"]
 unique_name_in_owner = true

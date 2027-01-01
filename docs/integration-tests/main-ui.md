@@ -131,6 +131,35 @@ Result: **passed** (headless, dummy renderer: geometry is real, nothing is drawn
 | TC-11 | Alignment | Three hit areas of at least 44 px, same y and height, evenly spaced, last one 6 px from the map's right edge, top 6 px from the map's top | as expected at 390x844 and 360x640 | Passed |
 | GL-09 / TC-12 | Look on a phone: glyph legibility over district colours, header wrap, wage and stat fit with the real font, touch | Looks as specified | Not executed: no device, emulator or renderer | Not executed, blocked by environment |
 
+## Pass: touch scrolling (2027-01-01, run by implementer, branch `agscroll` on `hermes` 2ce092b)
+
+Owner report 2026-12-31 (verbatim in [`../features/main-ui.md`](../features/main-ui.md)). Script `tests/integration/touch_scroll.gd`, run with `godot --headless --path game --script "$PWD/tests/integration/touch_scroll.gd"` after `godot --headless --path game --import`. Headless has no OS touch, so the script pushes what a phone delivers for one finger: an `InputEventScreenTouch` / `InputEventScreenDrag` plus the mouse event Godot emulates from it (`device` -1), through `SubViewport.push_input`. **These are synthetic events: speed, friction, the 12 px limit and the look of the bar are NOT verified without a device.** Momentum steps are driven by `StoneScroll.Advance(seconds)` and a test clock, so the result does not depend on frame time. Viewport 390 x 844; the short MOCK lists get a tall filler so that every area overflows.
+
+| ID | Purpose | Expected | Observed | Status |
+|---|---|---|---|---|
+| TS-01 | Cause, on a plain 4.3 `ScrollContainer` | A drag on a Stop panel never reaches the container; on a Pass panel it does but the stock container still does not scroll headless | panel saw 3 events, container 0; Pass: container saw 3, scroll stays 0 | Passed (characterisation) |
+| TS-02 | MouseFilter audit of every scroll area (main scene, level-up list, mission dialog list, New Game) | No plain `ScrollContainer`; no Stop node except buttons and text boxes | first run on the old screens listed 8 offenders (see mobile.md); after the fixes none | Passed |
+| TS-03 | Bar is 6 px wide and hidden at rest | width 6, alpha 0 | 6, 0 | Passed |
+| TS-04 | Drag up 120 px on a row (not the bar) scrolls Guild, Hires, Holdings, Events; drag down scrolls back | about 100+ px | 103 to 104 px each | Passed |
+| TS-05 | Action pane scrolls by drag; a drag that starts on the map does not touch it | pane scrolls, map drag leaves it | 83 px; unchanged | Passed |
+| TS-06 | Tap on the level-up arrow inside the Guild scroll presses it | 1 press | 1 | Passed |
+| TS-07 | Level-up list scrolls by drag, Cancel does not move | scrolls | 134 px, Cancel fixed | Passed |
+| TS-08 | Drag that starts on a skill button scrolls and presses nothing; a tap presses once | 0 presses / 1 press | 0 / 1 | Passed |
+| TS-09 | Mission dialog list scrolls by drag from a character row, row not picked; footer pinned; a tap picks the row | as stated | as stated | Passed |
+| TS-10 | A drag on the open dialog does not scroll the action pane underneath | unchanged | unchanged | Passed |
+| TS-11 | Momentum: coasts after a fast flick, slows, stops by itself, stays stopped; a finger that rested leaves none; touching a gliding list stops it at once and presses no button; never past the end | as stated | coast 712 px/s, 117 to 207 px after release, stop at 0, end clamped | Passed |
+| TS-12 | The bar fades in while moving, is semi-transparent, can still be dragged, fades out and then ignores the mouse | as stated | alpha 0 at rest, dragging the bar 40 to 542 px | Passed |
+| TS-13 | Desktop mouse drag | scrolls | 108 px | Passed |
+| TS-14 | 8 px wobble is a tap; 40 px is a drag | tap presses, drag does not | pressed 1, scrolled 0; pressed 0, scrolled | Passed |
+| TS-15 | A second finger is ignored | no scroll | no scroll | Passed |
+| TS-16 | Month-end card reward box and running-missions list | StoneScroll, audit clean, reward box scrolls by drag | yes | Passed |
+| TS-17 | New Game: many items (20 extra map buttons) scroll by a swipe that starts on a section panel; Start and Back pinned | scrolls, Start fixed | 133 px, Start at y 756 | Passed |
+| TS-18 | New Game: tap on Enemies + presses, drag from it scrolls and does not press | 3 to 4; then 4 | 3 to 4; 4, scrolled 83 | Passed |
+| TS-19 | New Game: drag with a text box focused (keyboard open on a phone) | scrolls | scrolls | Passed |
+| TS-20 | Real finger feel: speed, friction, tap versus drag at 12 px, bar look, each screen, the real on-screen keyboard | feels like a phone app | Not executed: no device or emulator | Not executed, blocked by environment |
+
+Map gestures: `coastal_map.gd`, `map_select.gd`, `city_map_sections.gd` and every other script re-run unchanged (table in the PR); no scroll area overlaps the map area.
+
 ## Findings
 
 None.

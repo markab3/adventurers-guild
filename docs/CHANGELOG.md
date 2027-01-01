@@ -1,5 +1,16 @@
 # Changelog
 
+## Touch scrolling: drag anywhere with momentum on every list (2027-01-01)
+
+Owner report of 2026-12-31 (verbatim in [features/main-ui.md](features/main-ui.md) and [design/mobile.md](design/mobile.md)): swiping up on the New Game screen did nothing, only the scroll bar scrolled, "elsewhere too".
+
+- **Cause.** Godot 4.3's `ScrollContainer` scrolls only from mouse events that reach its own `gui_input` (never `InputEventScreenTouch` / `ScreenDrag`), behind an `is_touchscreen_available()` gate, and a press taken by a child with MouseFilter Stop (Button, `PanelContainer`, `LineEdit`) takes the whole gesture, so the container never sees the drag. The New Game screen is built from Stop panels full of buttons and boxes. Proved by `touch_scroll.gd` TS-01 (a Stop panel saw the press, drag and release, the container saw nothing) and the `MouseFilter` audit TS-02. Details, source quotes and what is UNVERIFIED in [design/mobile.md](design/mobile.md) "Touch Scrolling".
+- **New component.** `StoneScroll` (`game/scripts/ui/StoneScroll.cs`), a `ScrollContainer` subclass reading the raw touch and real mouse events: drag anywhere, 12 px tap limit, a drag from a button scrolls and cancels its press, momentum (last 100 ms, exponential friction, stop at 30 px/s), touch stops a glide and presses nothing, clamped ends, 6 px semi-transparent bar that fades in and out, first finger only, events not consumed, the top-most control under the finger decides which scroller owns a touch (so a dialog's scrim shields the list under it). The stock finger scrolling is switched off in it so content is not moved twice.
+- **Screens changed.** New Game settings, Guild, Hires, Holdings, Events (`ListScreen`), level-up list, mission dialog character list, month-end card reward box, running missions list, map action pane (`main.tscn`). MouseFilter Pass on the New Game section panels and gap, the action pane overview panel and the dialog's optional checklist panel. The map, its gestures and the pinned Start, Back, Cancel and Save are unchanged.
+- **Tests.** New `tests/integration/touch_scroll.gd` (TS-01..TS-19, synthetic touch events; [record](integration-tests/main-ui.md)); all other headless scripts re-run unchanged (35 of the 36 scripts, all but the `rivals_performance.gd` measurement: 0 FAIL lines; `dotnet test` 1092 passed).
+- **APK.** Debug APK exported with `godot --headless --path game --export-debug Android` (signed, `apksigner verify` passes v1, v2, v3; 110,021,589 bytes, sha256 `ce51d4f5a91d6c5386442801dc888c74099a00a5fa269746ae52ae5f90f7b153`), copied to `~/.hermes/kanban/artifacts/` and `ag-share/`; **not tested on a device**.
+- **Not verified:** real finger feel on a phone (speed, friction, 12 px limit, bar look, the real on-screen keyboard). iOS impossible on this host.
+
 ## Default reward 20, gates 30, Traveller's Hearth grants intel (2026-12-31)
 
 Owner statement of 2026-12-31 (verbatim in [features/section-types-and-yields.md](features/section-types-and-yields.md) and [features/guild-finances.md](features/guild-finances.md)): "Make default control reward 20 gold. Pearl stays 40. Docks and all gates are 30. Traveler's Hearth grants Intel in a random district every month." REQ-057, REQ-058.

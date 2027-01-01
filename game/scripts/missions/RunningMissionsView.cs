@@ -36,7 +36,7 @@ public partial class RunningMissionsView : VBoxContainer
         _toggle.Pressed += () => SetExpanded(!_expanded);
         AddChild(_toggle);
 
-        _scroll = new ScrollContainer
+        _scroll = new StoneScroll
         {
             Name = "RunningScroll",
             Visible = false,
