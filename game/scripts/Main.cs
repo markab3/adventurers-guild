@@ -86,6 +86,11 @@ public partial class Main : Control
         MissionPlay.MonthPaid += OnMonthPaid;
         _toasts.Cleared += TryShowPopover;
 
+        // Auto pause (owner 2027-01-01): the clock stops while a result, month-end or loss card waits and returns to its speed after the last is dismissed.
+        _autoPause = new AutoPause(_clock.Time);
+        _toasts.PopupShown += () => { if (_autoPauseOn) _autoPause.PopupShown(); };
+        _toasts.PopupDismissed += () => { if (_autoPauseOn) _autoPause.PopupDismissed(); };
+
         // Grain goes last so it sits over every surface; it ignores input.
         AddChild(StoneTheme.CreateGrainOverlay());
 
@@ -151,6 +156,25 @@ public partial class Main : Control
         GetNode<Button>("%MapTab").ButtonPressed = true;   // shows the map
         GetNode<MapScreen>("%MapScreen").ShowDistrict(districtId);
     }
+
+    AutoPause _autoPause = null!;
+    bool _autoPauseOn = true;
+
+    /// <summary>
+    /// Switches the auto pause off or on, for the headless scripts only (the player has no such setting). Scripts about other features run the
+    /// clock for months with result and month-end cards left undismissed; they switch it off right after the scene is made. Call it before any card shows.
+    /// </summary>
+    public void SetAutoPause(bool on)
+    {
+        _autoPauseOn = on;
+        if (!on) _autoPause.Reset();
+    }
+
+    /// <summary>Popups (result, month-end and loss cards) that hold the clock paused and are not yet dismissed (for tests).</summary>
+    public int AutoPausePending() => _autoPause.Pending;
+
+    /// <summary>True while the clock is held paused by a popup, and the player has not chosen a speed since (for tests).</summary>
+    public bool AutoPauseHolding() => _autoPause.Holding;
 
     GuildState _guild = null!;
     ResultToasts _toasts = null!;

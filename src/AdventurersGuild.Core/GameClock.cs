@@ -58,7 +58,8 @@ public sealed class GameClock
 
         decimal real = (decimal)Math.Min(realSecondsElapsed, MaxTickRealSeconds);
         _progress += real * mult / RealSecondsPerDayAtOneX;
-        while (_progress >= 1m)
+        // A day handler may pause the clock (a result popup, see AutoPause): the days still owed stay in _progress and run on resume.
+        while (_progress >= 1m && Multiplier(Speed) != 0)
         {
             _progress -= 1m;
             Date = Date.AddDays(1);

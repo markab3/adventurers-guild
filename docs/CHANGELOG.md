@@ -1,5 +1,14 @@
 # Changelog
 
+## Auto pause when a mission result popup appears (2027-01-01)
+
+Owner statement of 2027-01-01 (verbatim in [features/game-clock.md](features/game-clock.md) and [features/main-ui.md](features/main-ui.md)): "It should auto pause when your missions finish until you clear the pop up notification".
+
+- **Built.** The clock pauses the moment a result card, a month-end card or a loss card (own holding destroyed, own character killed by a rival) is queued, and the speed returns (Play or 2x; Paused stays Paused) when the last card is dismissed. New Core class `AutoPause` (no Godot types); `ResultToasts` raises `PopupShown` / `PopupDismissed`, `Main` wires them. `TimeState.SpeedSelected` (raised on every accepted `Set`) lets a press on the already-down Pause button count as the player's choice. `GameClock.Tick` stops its day loop once a handler leaves the clock Paused; the day still owed runs first after the resume, so no time is lost.
+- **Interpretations, chosen, owner may change** (list in [features/game-clock.md](features/game-clock.md) "Auto pause"): trigger is the player's own mission result card; what pauses is the whole clock (rivals, month end too); the previous speed returns after the last popup; a speed the player presses with a card up is honoured and the card stays; several cards pause once and resume after the last; month-end and loss cards count, a pending level-up does not; rival notices and Events entries never pause ("Don't pause for rivals"); game over never restores. Open questions added to [notes/open-questions.md](notes/open-questions.md).
+- **Tests.** New xUnit `AutoPauseTests` (12 test methods); new `tests/integration/auto_pause.gd` (AP-01..AP-06). Eight older headless scripts that run the clock past cards left up now call the new test hook `Main.SetAutoPause(false)` (no expected value changed). `dotnet test` 1106 passed and all 37 headless scripts (all but the `rivals_performance.gd` measurement) pass.
+- **Not tested on a device.**
+
 ## Time buttons no longer cut off at the top of the map (2027-01-01)
 
 Owner report of 2027-01-01 (verbatim in [features/main-ui.md](features/main-ui.md) and [design/mobile.md](design/mobile.md)): "Time buttons are cut off at the top. See screenshot".
