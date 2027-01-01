@@ -1,5 +1,15 @@
 # Changelog
 
+## Time buttons no longer cut off at the top of the map (2027-01-01)
+
+Owner report of 2027-01-01 (verbatim in [features/main-ui.md](features/main-ui.md) and [design/mobile.md](design/mobile.md)): "Time buttons are cut off at the top. See screenshot".
+
+- **Cause (two defects, found with a real render at 360 x 740, 390 x 844 and 412 x 915).** (1) `TimeGlyph` and its row used `SetAnchorsPreset(FullRect)`, which keeps the offsets; the glyph was created while its button was 0 x 0 and stayed 0 x 0, so it was drawn centred on the button's top left corner and the upper half was clipped by the map area (controls 6 px below its top). (2) The map renderer adds its layers as children of the map area after `TimeControls`, so the map painted over the controls.
+- **Fix.** `SetAnchorsAndOffsetsPreset(FullRect)` for the glyph and the row; `MapView.KeepTimeControlsOnTop` keeps `TimeControls` the last child after every draw; the controls sit 8 px (was 6) from the top and right edge. Touch areas stay 48 x 48, 144 x 48 in all, no boxes, floating at the top right.
+- **Checked, unchanged:** status bar, the map's top wall border and the legend strip show fully. The "MOCK map" hint is covered by the map layers (same cause as 2), left as it was.
+- **Tests.** New `tests/integration/time_controls_clip.gd` (TCC-01..TCC-06, three phone sizes plus a simulated 48 px notch); it fails with either fix reverted. `title_time_controls.gd` TC-11 now expects the 8 px inset. `dotnet test` 1092 passed; the related headless scripts pass.
+- **APK.** Debug APK exported with `godot --headless --path game --export-debug Android` (signed, `apksigner verify` passes v1, v2, v3; 110,021,589 bytes, sha256 `218009ba92a3b77c545d97ce759746b88107b06f6d75937de4b70b7b022fcc99`), copied to `~/.hermes/kanban/artifacts/` and `ag-share/`; **not tested on a device**: the owner is asked to check the time buttons on the phone.
+
 ## Touch scrolling: drag anywhere with momentum on every list (2027-01-01)
 
 Owner report of 2026-12-31 (verbatim in [features/main-ui.md](features/main-ui.md) and [design/mobile.md](design/mobile.md)): swiping up on the New Game screen did nothing, only the scroll bar scrolled, "elsewhere too".

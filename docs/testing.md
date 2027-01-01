@@ -39,6 +39,7 @@ godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_flow
 godot --headless --path game --script "$PWD/tests/integration/travellers_hearth_flow.gd"     # TH-01..TH-08: Traveller's Hearth intel reward, gates 30, cap, control loss (about 35 s)
 godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_level_wage.gd"  # MC-03b: a level from a real mission raises the wage
 godot --headless --path game --script "$PWD/tests/integration/touch_scroll.gd"            # TS-01..TS-19: drag, tap, momentum, bar, MouseFilter audit on every scroll area (synthetic touch events, not a real finger)
+godot --headless --path game --script "$PWD/tests/integration/time_controls_clip.gd"        # TCC-01..TCC-06: time buttons whole, 8 px margins, top-most, with a 48 px notch (layout and paint order; headless draws nothing)
 
 # Godot C# build and headless import
 dotnet build game

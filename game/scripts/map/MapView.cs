@@ -324,6 +324,19 @@ public partial class MapView : Control
         if (_map == null || _camera == null) return;
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         _renderer.Draw(this, CurrentScene(_map));
+        KeepTimeControlsOnTop();
         LastDrawMicroseconds = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1_000_000 / System.Diagnostics.Stopwatch.Frequency;
+    }
+
+    /// <summary>
+    /// The renderer adds its drawing layers as children of this view when it first draws, after the scene's own children, and a layer
+    /// paints over every sibling before it. The time controls would sit under the map (bug report 2027-01-01: glyphs cut off), so
+    /// they are moved back to the last child, the top-most, after every draw (a no-op when already last).
+    /// </summary>
+    void KeepTimeControlsOnTop()
+    {
+        var tc = GetNodeOrNull<TimeControls>("TimeControls");
+        int last = GetChildCount() - 1;
+        if (tc != null && tc.GetIndex() != last) MoveChild(tc, last);
     }
 }

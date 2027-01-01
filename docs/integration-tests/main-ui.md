@@ -131,6 +131,23 @@ Result: **passed** (headless, dummy renderer: geometry is real, nothing is drawn
 | TC-11 | Alignment | Three hit areas of at least 44 px, same y and height, evenly spaced, last one 6 px from the map's right edge, top 6 px from the map's top | as expected at 390x844 and 360x640 | Passed |
 | GL-09 / TC-12 | Look on a phone: glyph legibility over district colours, header wrap, wage and stat fit with the real font, touch | Looks as specified | Not executed: no device, emulator or renderer | Not executed, blocked by environment |
 
+## Pass: time buttons cut off (2027-01-01, run by implementer, branch `agtimeclip` on `hermes` 862e3b3)
+
+Owner report 2027-01-01 (verbatim in [`../features/main-ui.md`](../features/main-ui.md)): "Time buttons are cut off at the top. See screenshot". Script `tests/integration/time_controls_clip.gd` (new), run with `godot --headless --path game --script "$PWD/tests/integration/time_controls_clip.gd"`. Headless draws nothing, so the script asserts real layout, real child order (paint order) and glyph rectangles bounded from the drawing code. Evidence of the cause came from a non-headless render of `main.tscn` in a SubViewport on the host display (Godot 4.3, Mesa/OpenGL): before the fix the three glyph controls measured 0 x 0 and the map layers were after `TimeControls`; after it the glyphs are whole and 8 px from the top (image look by the implementer only).
+
+| ID | Purpose | Expected | Observed | Status |
+|---|---|---|---|---|
+| TCC-01 | Glyph ink bound and hit areas inside the map area's visible rect (clipped by every clipping ancestor and the viewport), at 360 x 740, 390 x 844, 412 x 915 and with a simulated 48 px top inset at 390 x 844 and 360 x 740 | inside, margin top and right at least 8 px | margin 8.0 top and 8.0 right in all five | Passed |
+| TCC-02 | Touch areas | three 48 x 48, control 144 x 48, stops input | as stated | Passed |
+| TCC-03 | Paint order | `TimeControls` is the last of the 8 children of `MapArea` | index 7 of 8 | Passed |
+| TCC-04 | Status bar, map, notch | map directly under the status bar; status bar at the inset; controls 8 px under the status bar | status bar y 0 / 48, map y 43 / 91 | Passed |
+| TCC-05 | Renderer swap | still last after the flat renderer and back to the coastal one | true, true | Passed |
+| TCC-06 | Glyph control fills its button | glyph rect equals button rect | equal | Passed |
+
+Regression proof: with the `MapView` change reverted TCC-03 and TCC-05 fail (8 failures); with the `TimeControls` change reverted TCC-01 and TCC-06 fail (10 failures); both restored, 0 failures. Changed existing check: `title_time_controls.gd` TC-11 now expects the 8 px inset (was 6), a deliberate spec change. Re-run unchanged and passing: `title_time_controls.gd`, `map_select.gd`, `coastal_map.gd`, `main_ui_layout.gd`, `game_clock.gd`, `touch_scroll.gd`, `guild_layout.gd`, `victory_and_targets.gd`; `dotnet test` 1092 passed.
+
+Not executed, blocked by environment: a real phone (real notch, density, finger). Findings: the "MOCK map" hint label (child before the renderer layers) is painted over by the map layers for the same reason as defect 2 and was not changed (out of scope; a backlog item if it should show).
+
 ## Pass: touch scrolling (2027-01-01, run by implementer, branch `agscroll` on `hermes` 2ce092b)
 
 Owner report 2026-12-31 (verbatim in [`../features/main-ui.md`](../features/main-ui.md)). Script `tests/integration/touch_scroll.gd`, run with `godot --headless --path game --script "$PWD/tests/integration/touch_scroll.gd"` after `godot --headless --path game --import`. Headless has no OS touch, so the script pushes what a phone delivers for one finger: an `InputEventScreenTouch` / `InputEventScreenDrag` plus the mouse event Godot emulates from it (`device` -1), through `SubViewport.push_input`. **These are synthetic events: speed, friction, the 12 px limit and the look of the bar are NOT verified without a device.** Momentum steps are driven by `StoneScroll.Advance(seconds)` and a test clock, so the result does not depend on frame time. Viewport 390 x 844; the short MOCK lists get a tall filler so that every area overflows.
