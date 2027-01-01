@@ -29,7 +29,7 @@ public partial class TimeControls : Control
 
         var row = new HBoxContainer { Name = "Row", MouseFilter = MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 0);
-        row.SetAnchorsPreset(LayoutPreset.FullRect);
+        row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(row);
 
         var group = new ButtonGroup();
@@ -97,7 +97,9 @@ public partial class TimeGlyph : Control
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Ignore;
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        // Anchors AND offsets: SetAnchorsPreset alone keeps the current offsets, and the glyph is created while its button
+        // is still 0 x 0, so it stayed 0 x 0 and was drawn centred on the button's top left corner (bug report 2027-01-01).
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
     }
 
     public void SetDown(bool down)

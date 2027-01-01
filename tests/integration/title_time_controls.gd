@@ -169,7 +169,7 @@ func test_time_controls(size: Vector2i, tag: String) -> void:
 	var r2: Rect2 = btns[2].get_global_rect()
 	var line_ok: bool = is_equal_approx(r0.position.y, r1.position.y) and is_equal_approx(r1.position.y, r2.position.y) and is_equal_approx(r0.size.y, r1.size.y) and is_equal_approx(r1.size.y, r2.size.y)
 	var even_ok: bool = absf((r1.position.x - r0.end.x) - (r2.position.x - r1.end.x)) < 0.5 and absf(r0.size.x - r2.size.x) < 0.5
-	var inset_ok: bool = absf((mr.end.x - r2.end.x) - 6.0) < 0.5 and absf((r0.position.y - mr.position.y) - 6.0) < 0.5
+	var inset_ok: bool = absf((mr.end.x - r2.end.x) - 8.0) < 0.5 and absf((r0.position.y - mr.position.y) - 8.0) < 0.5   # 8 px since 2027-01-01 (was 6)
 	check("TC-11 " + tag, line_ok and even_ok and inset_ok and r0.size.x >= MIN_TOUCH and r1.size.x >= MIN_TOUCH and r2.size.x >= MIN_TOUCH,
 		"hit areas %s %s %s: one line %s, evenly spaced %s, 6 px inset from the map's top right %s" % [r0, r1, r2, line_ok, even_ok, inset_ok])
 

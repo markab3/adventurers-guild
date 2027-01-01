@@ -6,6 +6,15 @@ Platform-specific design for Android and iOS. See also [frontend.md](frontend.md
 
 Owner statement (2026-12-28, verbatim in [main-ui.md](../features/main-ui.md)): normal gesture-based map controls, pinch to zoom and tap and drag to pan. Built (2026-12-28), **not tested on a device**: one-finger drag pans, two-finger pinch zooms about the finger centre, mouse wheel and mouse drag work on desktop. Chosen, owner may change: a tap is a press that moves 10 pixels or less, a drag or pinch never selects, zoom is clamped between "whole city fits" and 2.5 pixels per map unit, pan cannot leave the map (details in [frontend.md](frontend.md) "City Map Screen"). Risk to check on a device: Godot also emulates a mouse from the first finger, so the map reads touch events for the pinch and ignores the single-pointer path while two fingers are down. The floating time controls (top right of the map, buttons 44 px wide and at least 44 px high) stop touches, so a touch on them does not pan, zoom or select; a finger that starts on them does not join a pinch. Not tested on a device. Everything else about touch input: TBD.
 
+## Time Controls Clipping
+
+Owner report (2027-01-01, verbatim, also in [main-ui.md](../features/main-ui.md)): "Time buttons are cut off at the top. See screenshot". Fixed; **not tested on a device**. Rules that keep it fixed on a phone:
+
+- The floating time controls are the last, top-most child of the map area (the renderer's layers are added after them, so `MapView` moves them back to the end after every draw) and sit 8 px from the map's top and right edge. Touch areas stay 48 x 48 px, 144 x 48 in all; they stop touches only inside that area.
+- The top safe-area inset (notch or status bar) moves the status bar and the map down together (`Main.ApplySafeArea` sets the margin of `%Safe`), so it cannot cut the controls. `time_controls_clip.gd` checks this with a simulated 48 px inset at 390 x 844 and 360 x 740, and the layout at 360 x 740, 390 x 844 and 412 x 915 (glyph rects inside the map area's visible rect with an 8 px margin, top-most child).
+- A `Control` created in code under a parent that is not laid out yet is 0 x 0: use `SetAnchorsAndOffsetsPreset`, not `SetAnchorsPreset`, which keeps the offsets and the size.
+- Risk to check on a device: the real notch or gesture bar height and the real density; the layout is in viewport units, so a larger inset only moves the controls down.
+
 ## Touch Scrolling
 
 Owner report (2026-12-31, verbatim, also in [main-ui.md](../features/main-ui.md)): "On the new game setup screen it has a scroll bar on the right but you have to tap that bar specifically and it won't scroll just swiping up on the main content. This seems to be the case elsewhere too. Want it to be more fluid and usable"
