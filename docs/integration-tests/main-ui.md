@@ -206,3 +206,13 @@ Other scripts: 8 existing headless scripts ran the clock with cards left up and 
 None.
 
 None.
+
+## Pass: tapping a rival notice (2027-01-01, implementer run)
+
+Owner statement (verbatim): "Don't pause for rivals but when you tap a notification about a rival operation it should pause and select the district". Rules: [game-clock.md](../features/game-clock.md) "Notice tap".
+
+Commands: `godot --headless --path game --import`, then `godot --headless --path game --script "$PWD/tests/integration/notice_tap.gd"` (NT-01..NT-08, all pass, exit 0). Covers: a result card still auto pauses and restores; a rival toast never pauses (clock runs at 2x); a tap on the toast pauses, shows the Map tab, selects and centres the district, dismisses the toast at once; the speed does not come back by itself and Play resumes; a tap on an Events entry does the same from the Events tab; a district tap outside the toast rectangle is unaffected; game over ignores taps.
+
+Other scripts: all of `tests/integration/` except `long_soak.gd` and `year_stall_repro.gd` (not run) pass, except `rivals_performance.gd` RP-02 ("planner handled the days"), which fails the same way on the unchanged base (not caused by this change; separate work). `game_clock.gd` GC-11..GC-13 needed the toast to pass before clicking the time controls: a toast now stops the mouse inside its own rectangle and covers the time controls at the top right for up to 3 seconds (chosen trade-off; tapping the toast pauses). `dotnet test AdventurersGuildCore.sln`: 1116 passed, 0 failed.
+
+Debug APK: `godot --headless --path game --export-debug Android` completed ("Signing debug APK", "Verifying APK", end); sha256 `5ce045f0a501695784fffd012e5136a98afca5267bad3487dc59494520a092d5`, copied to `~/.hermes/kanban/artifacts/adventurers-guild-debug.apk` and `~/.hermes/kanban/artifacts/ag-share/adventurers-guild-debug.apk` (same sha256). Never installed or run on a device.

@@ -51,7 +51,8 @@ public partial class Main : Control
         _eventsTab.AddChild(MakeBadge());
         MissionPlay.EventAdded += OnEventAdded;
         MissionPlay.SessionBegan += OnSessionBegan;
-        GetNode<EventsScreen>("%EventsScreen").DistrictChosen += OnEventDistrict;
+        GetNode<EventsScreen>("%EventsScreen").DistrictChosen += id => OnNoticeTapped(id, false);
+        GetNode<EventToasts>("%EventToasts").Tapped += id => OnNoticeTapped(id, true);
 
         ShowMockStatus();
 
@@ -151,10 +152,20 @@ public partial class Main : Control
         ShowBadge();
     }
 
-    void OnEventDistrict(string districtId)
+    /// <summary>
+    /// A tap on a notice, a toast or an Events entry (owner 2027-01-01: "Don't pause for rivals but when you tap a notification about a rival operation it
+    /// should pause and select the district"; details chosen, owner may change: docs/features/game-clock.md "Notice tap"). <see cref="NoticeTap"/> decides.
+    /// The pause is a manual one, the same as pressing Pause, so no auto pause restores the speed.
+    /// </summary>
+    void OnNoticeTapped(string districtId, bool fromToast)
     {
-        GetNode<Button>("%MapTab").ButtonPressed = true;   // shows the map
-        GetNode<MapScreen>("%MapScreen").ShowDistrict(districtId);
+        var mapScreen = GetNode<MapScreen>("%MapScreen");
+        var d = NoticeTap.Decide(_dissolved, PopoverShowing, districtId, mapScreen.Visible);
+        if (!d.Act) return;
+        if (fromToast && d.Dismiss) GetNode<EventToasts>("%EventToasts").DismissCurrent();
+        if (d.Pause) _clock.Time.Set(TimeSpeed.Paused);
+        if (d.ShowMap) GetNode<Button>("%MapTab").ButtonPressed = true;   // shows the map
+        if (d.DistrictId != null) mapScreen.ShowDistrict(d.DistrictId);
     }
 
     AutoPause _autoPause = null!;

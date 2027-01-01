@@ -1,5 +1,14 @@
 # Changelog
 
+## Tapping a rival operation notice pauses and selects its district (2027-01-01)
+
+Owner statement of 2027-01-01 (verbatim in [features/game-clock.md](features/game-clock.md) and [features/main-ui.md](features/main-ui.md)): "Don't pause for rivals but when you tap a notification about a rival operation it should pause and select the district".
+
+- **Built.** Rival notices still never pause by themselves. Event toasts are now tappable (they still show 3 seconds; a tap dismisses one at once). A tap on a toast, or on its entry on the Events screen, pauses the clock (manual pause: the speed does not come back), shows the Map tab, and selects and centres the notice's district. New Core `NoticeTap.Decide` (no Godot types); `EventToasts.Tapped` and `DismissCurrent`; `Main.OnNoticeTapped` does it for both sources.
+- **Interpretations, chosen, owner may change** (list in [features/game-clock.md](features/game-clock.md) "Notice tap"): a rival notice is any rival operation toast or Events entry (levels 2 to 5 and the failure message); the pause is manual, not an auto pause; loss notices do the same when tapped and keep their cards; a toast without a district only dismisses; only the toast panel takes the tap; nothing happens at game over or with a popover showing. While a toast shows (3 s) it covers the floating time buttons on a narrow phone.
+- **Tests.** New xUnit `NoticeTapTests` (10 cases); new `tests/integration/notice_tap.gd` (NT-01..NT-08).
+- **Not tested on a device.**
+
 ## Auto pause when a mission result popup appears (2027-01-01)
 
 Owner statement of 2027-01-01 (verbatim in [features/game-clock.md](features/game-clock.md) and [features/main-ui.md](features/main-ui.md)): "It should auto pause when your missions finish until you clear the pop up notification".

@@ -8,7 +8,9 @@ namespace AdventurersGuild.Missions;
 /// <summary>
 /// The short toast for each Events log entry (card "Events screen, intel panes by level, character locations in the UI"; chosen, owner may change):
 /// a small stone panel at the top of the content area that shows one entry's text for <see cref="Seconds"/> real seconds, then the next queued entry.
-/// Entries wait in a queue (oldest first), so a burst of notices is shown one after the other. A toast takes no touch (the Events tab keeps the list).
+/// Entries wait in a queue (oldest first), so a burst of notices is shown one after the other. A tap on the toast raises <see cref="Tapped"/> with the
+/// entry's district (owner 2027-01-01: tapping a notice pauses and selects the district; Main decides and dismisses it). Only the panel's own rectangle takes
+/// the tap (Stop); this node and the panel's children ignore the mouse, so the map's gestures work everywhere else.
 /// </summary>
 public partial class EventToasts : Control
 {
@@ -16,6 +18,9 @@ public partial class EventToasts : Control
     public const double Seconds = 3.0;
 
     public const string ToastGroup = "event_toast";
+
+    /// <summary>Raised when the toast is tapped, with its district id ("" when it has none). The listener decides what happens and calls <see cref="DismissCurrent"/>.</summary>
+    public event System.Action<string>? Tapped;
 
     readonly Queue<EventEntry> _queue = new();
     PanelContainer? _toast;
@@ -80,7 +85,8 @@ public partial class EventToasts : Control
     {
         if (_queue.Count == 0) return;
         var e = _queue.Dequeue();
-        _toast = new PanelContainer { Name = "EventToast", MouseFilter = MouseFilterEnum.Ignore };
+        _toast = new PanelContainer { Name = "EventToast", MouseFilter = MouseFilterEnum.Stop };
+        _toast.GuiInput += OnToastInput;
         _toast.AddToGroup(ToastGroup);
         _toast.SetMeta("kind", e.Kind.ToString());
         _toast.SetMeta("district", e.DistrictId ?? "");
@@ -98,6 +104,23 @@ public partial class EventToasts : Control
         AddChild(_toast);
         _left = Seconds;
         ShownCount++;
+    }
+
+    /// <summary>Dismisses the toast that shows now at once; the next queued entry (if any) shows.</summary>
+    public void DismissCurrent()
+    {
+        if (_toast == null) return;
+        Hide_();
+        ShowNext();
+    }
+
+    void OnToastInput(InputEvent e)
+    {
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } && _toast != null)
+        {
+            _toast.AcceptEvent();
+            Tapped?.Invoke((string)_toast.GetMeta("district"));
+        }
     }
 
     void Hide_()

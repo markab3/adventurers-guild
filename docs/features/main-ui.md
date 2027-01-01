@@ -131,6 +131,12 @@ Consequences (no new design, a fix of the 2026-12-28 and 2026-12-29 time control
 
 Consequences (one sentence stated; the rest is chosen, owner may change; full rules in [game-clock.md](game-clock.md) "Auto pause"): while a result card (mission finished), a month-end card or a loss card for the player's own losses waits, the game clock is Paused and the Pause glyph is selected. When the last such card is dismissed the clock returns to the speed it had (Play or 2x; Paused stays Paused). Pressing Play or 2x with a card up is honoured and the card stays. Rival notices (toasts, Events log) do not pause ("Don't pause for rivals"). A pending level-up is not a popup.
 
+## Owner Statement: tapping a rival notice (2027-01-01, verbatim)
+
+> "Don't pause for rivals but when you tap a notification about a rival operation it should pause and select the district"
+
+Consequences (one sentence stated; the rest is chosen, owner may change; full rules in [game-clock.md](game-clock.md) "Notice tap"): rival operation toasts and Events entries never pause by themselves. Tapping a toast (now tappable; it still shows 3 seconds and a tap dismisses it at once) or an Events entry pauses the clock (a manual pause: the Pause glyph is selected and the speed does not come back by itself), shows the Map tab, selects the district and centres the map on it. Only the toast's own rectangle takes the tap. Loss notices do the same when tapped (their cards are unchanged). Nothing happens when the game is over or a popover shows.
+
 ## Owner Statement: touch scrolling (2026-12-31, verbatim)
 
 > "On the new game setup screen it has a scroll bar on the right but you have to tap that bar specifically and it won't scroll just swiping up on the main content. This seems to be the case elsewhere too. Want it to be more fluid and usable"
@@ -180,8 +186,8 @@ Events, intel panes and character locations (2026-12-30, card "Events screen, in
 
 - **Tab bar.** Five tabs: Map, Guild, Hires, Holdings, **Events**. No label was changed. At 360 px wide each tab is 59 to 84 px wide (Holdings is the widest label, 68 px of text) and at 390 px 68 to 84 px; every label fits, checked by `main_ui_layout.gd` MUI-18.
 - **Events tab badge.** A small orange rounded badge at the top right of the tab with the number of log entries not yet seen ("99+" above 99); gone when the Events screen is shown.
-- **Events screen.** Heading "Events"; one stone row per log entry, newest first: the game date (small) and the text (loss notices in the warning colour, failure messages gold). Tapping an entry about a district shows the map with that district selected and centred. Empty: "Nothing to report yet. Notices of rival operations and your losses appear here."
-- **Toast.** A small stone panel at the top of the content area, 3 real seconds per entry, queued one after another, for every log entry. Not tappable.
+- **Events screen.** Heading "Events"; one stone row per log entry, newest first: the game date (small) and the text (loss notices in the warning colour, failure messages gold). Tapping an entry about a district pauses the clock (manual pause), shows the map with that district selected and centred (owner statement 2027-01-01 above). Empty: "Nothing to report yet. Notices of rival operations and your losses appear here."
+- **Toast.** A small stone panel at the top of the content area, 3 real seconds per entry, queued one after another, for every log entry. Tappable (2027-01-01): a tap dismisses it at once, pauses the clock, shows the Map tab and selects and centres its district; only the panel takes the tap, the rest of the screen keeps its gestures; ignored when the game is over or a popover shows.
 - **District action pane by intel level.** Level 0 "Unknown: you need intel here to see who controls it"; level 1 the controlling guild and control; levels 2 to 5 add "Operation notices: level N (...)"; level 5 adds the "Rivals here" section (holdings with owner colour, kind and owner; characters with portrait, name, guild and role; running rival missions). Under the five intel pips a small text tells what the next level reveals. Missions locked by intel say "Need intel 5 here".
 - **Guild screen and mission dialog.** "In <district>" (and the mission while on one) on each Guild row; "In <district>" under each character in the mission dialog (rows are 84 px high instead of 72).
 - **DEBUG.** Buttons 0 to 5 in the map's DEBUG panel set the player's intel in the selected district (marked for removal with the panel).
