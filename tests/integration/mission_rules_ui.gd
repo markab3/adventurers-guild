@@ -72,6 +72,7 @@ func new_scene() -> void:
 	vpc.add_child(scene)
 	await process_frame
 	await process_frame
+	scene.SetAutoPause(false)   # this script runs days with result cards left up; auto pause has its own script (auto_pause.gd)
 
 func mapscreen() -> Node:
 	return scene.get_node("%MapScreen")

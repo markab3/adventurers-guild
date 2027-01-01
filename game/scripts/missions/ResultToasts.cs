@@ -16,6 +16,12 @@ public partial class ResultToasts : Control
 {
     public const string CardGroup = "result_toast";
 
+    /// <summary>Raised when a popup the player must clear is queued or shown (a result card, a month-end card, a loss card): Main pauses the clock (<see cref="AutoPause"/>).</summary>
+    public event System.Action? PopupShown;
+
+    /// <summary>Raised when the player dismisses one such popup (each <see cref="PopupShown"/> is matched by one of these).</summary>
+    public event System.Action? PopupDismissed;
+
     VBoxContainer _stack = null!;
     int _count;
 
@@ -72,10 +78,12 @@ public partial class ResultToasts : Control
         {
             _stack.RemoveChild(card);
             card.QueueFree();
+            PopupDismissed?.Invoke();
             NotifyIfClear();
         };
         box.AddChild(ok);
         _stack.AddChild(card);
+        PopupShown?.Invoke();
     }
 
     // ---- Month-end card (chosen, owner may change): same stone card style and Dismiss button as a mission result.
@@ -112,6 +120,7 @@ public partial class ResultToasts : Control
     void OnMonthPaid(MonthEndResult r)
     {
         _monthQueue.Enqueue(r);
+        PopupShown?.Invoke();   // a queued card counts: the clock is paused now, also while a result card waits ahead of it
         ShowNextMonthCard();
     }
 
@@ -214,6 +223,7 @@ public partial class ResultToasts : Control
         {
             _stack.RemoveChild(card);
             card.QueueFree();
+            PopupDismissed?.Invoke();
             ShowNextMonthCard();
             NotifyIfClear();
         };
@@ -224,7 +234,11 @@ public partial class ResultToasts : Control
     /// <summary>The cards currently shown, oldest first.</summary>
     public IReadOnlyList<Control> Cards => _stack.GetChildren().OfType<Control>().Where(c => c.IsInGroup(CardGroup)).ToList();
 
-    void OnFinished(MissionResult result) => _stack.AddChild(MakeCard(result));
+    void OnFinished(MissionResult result)
+    {
+        _stack.AddChild(MakeCard(result));
+        PopupShown?.Invoke();
+    }
 
     /// <summary>The lines of a result card, in order (also used by tests). First is the headline.</summary>
     public static List<string> Lines(MissionResult r)
@@ -365,6 +379,7 @@ public partial class ResultToasts : Control
         {
             _stack.RemoveChild(card);
             card.QueueFree();
+            PopupDismissed?.Invoke();
             ShowNextMonthCard();   // a month-end card that waited behind the mission results
             NotifyIfClear();
         };

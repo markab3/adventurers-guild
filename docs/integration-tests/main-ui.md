@@ -177,7 +177,31 @@ Owner report 2026-12-31 (verbatim in [`../features/main-ui.md`](../features/main
 
 Map gestures: `coastal_map.gd`, `map_select.gd`, `city_map_sections.gd` and every other script re-run unchanged (table in the PR); no scroll area overlaps the map area.
 
+## Pass: auto pause on result popups (2027-01-01, run by implementer, branch `agautopause` on `hermes` b7c9f62)
+
+Spec: [game-clock.md](../features/game-clock.md) "Auto pause" (owner statement verbatim there and in [main-ui.md](../features/main-ui.md); all readings beyond the one sentence are chosen, owner may change). Host Linux Mint, Godot 4.3.stable.mono, .NET 8. Headless (dummy renderer): nodes, state and text are real. Script: `tests/integration/auto_pause.gd`, real `main.tscn` with real taps on the time buttons and the mission dialog.
+
+```bash
+godot --headless --path game --script "$PWD/tests/integration/auto_pause.gd"
+```
+
+| ID | Purpose | Expected | Observed | Status |
+|---|---|---|---|---|
+| AP-01 | A player mission (the MOCK start's Burglary) finishes at 2x, the finishing day the first of the two days of a tick | Card shows; clock Paused, Pause glyph the only one pressed; the second day of that tick is not run (date stays 21 January); 5 more real seconds change nothing; dismissing returns to 2x (Fast glyph); the day still owed runs first (24 January after 1 s) | As expected | Passed |
+| AP-02 | Two missions finish the same day (Burglary and a Pickpocket started through the dialog) | Two cards, one pause, pending 2; one dismissed: still Paused, still frozen; second dismissed: back to 2x | As expected | Passed |
+| AP-03 | Month-end card (1 February) | Clock Paused while it shows, frozen, back to 2x after Dismiss | As expected | Passed |
+| AP-04 | Player taps Play with the card up | Speed Play, card stays, the date moves; dismissing leaves Play (not 2x) | As expected | Passed |
+| AP-05 | Player taps Pause (already Paused by the card), then dismisses | Stays Paused | As expected (failed before `TimeState.SpeedSelected` existed, fixed) | Passed |
+| AP-06 | A rival operation notice toast (New Game flow, intel 4, rival Patrol) | Toast shows; clock keeps running at 2x; no pending popup; date still moves | As expected | Passed |
+| AP-07 | A real phone: the pause is noticed, the speed returns, a tap on Play with a card up | as described | Not executed: no device | Not executed, blocked by environment |
+
+Not covered by a script (covered by xUnit `AutoPauseTests`): a loss card, game over never restoring, a new card while the player runs the clock.
+
+Other scripts: 8 existing headless scripts ran the clock with cards left up and stalled once auto pause existed (`game_clock`, `events_and_intel_ui`, `district_rewards_flow`, `mission_play`, `rivals_flow`, `victory_and_targets`, `gold_ui`, `mission_rules_ui`). They now call `scene.SetAutoPause(false)` right after the scene is made; no expected value was changed. All 37 scripts except the `rivals_performance.gd` measurement were run: 0 FAIL lines, 0 SCRIPT ERROR (the 8 above after the change, the other 29 unchanged). `dotnet test`: 1106 passed.
+
 ## Findings
+
+(Auto pause card) The headless scripts of other features now need `SetAutoPause(false)`; a new script that runs the clock past a result or month-end card must do the same.
 
 None.
 

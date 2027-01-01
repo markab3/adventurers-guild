@@ -29,6 +29,7 @@ func frames() -> void:
 func new_game(seed: int) -> Node:
 	current_scene.get_node("%MapScreen").DebugNewGame(seed)
 	await frames()
+	current_scene.SetAutoPause(false)   # this script runs a year with month-end cards left up; auto pause has its own script (auto_pause.gd)
 	return current_scene
 
 func num(s: String) -> int:

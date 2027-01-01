@@ -19,6 +19,9 @@ public sealed class TimeState
     /// <summary>Raised only when the speed actually changes.</summary>
     public event Action<TimeSpeed>? SpeedChanged;
 
+    /// <summary>Raised on every accepted <see cref="Set"/> call, also when the speed is already the one selected (a press on the button that is already down; <see cref="AutoPause"/> reads it as the player's choice).</summary>
+    public event Action<TimeSpeed>? SpeedSelected;
+
     /// <summary>True after <see cref="Lock"/>: the speed can no longer be changed (game over).</summary>
     public bool Locked { get; private set; }
 
@@ -34,6 +37,7 @@ public sealed class TimeState
     {
         if (!Enum.IsDefined(speed)) throw new ArgumentOutOfRangeException(nameof(speed));
         if (Locked) return false;
+        SpeedSelected?.Invoke(speed);
         if (speed == Speed) return false;
         Speed = speed;
         SpeedChanged?.Invoke(speed);

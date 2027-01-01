@@ -127,6 +127,7 @@ func _initialize() -> void:
 	vpc.add_child(scene)
 	await process_frame
 	await process_frame
+	scene.SetAutoPause(false)   # this script runs days with result cards left up; auto pause has its own script (auto_pause.gd)
 	# The rivals are switched off with the DEBUG toggle (changed 2026-12-30, card "Aggressive rivals"): this script checks the player's own mission cards over
 	# some 400 game days, and the Domination rivals would otherwise destroy the player's headquarters or characters within that time and end the game.
 	var rivals_toggle: Button = scene.find_child("DebugRivalsToggle", true, false)

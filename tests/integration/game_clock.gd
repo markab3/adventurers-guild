@@ -49,6 +49,7 @@ func make_scene(size: Vector2i) -> Array:
 	vpc.add_child(scene)
 	await process_frame
 	await process_frame
+	scene.SetAutoPause(false)   # this script runs the clock through the MOCK Burglary's result card and month ends; auto pause has its own script (auto_pause.gd)
 	return [vpc, scene]
 
 func test_clock() -> void:

@@ -40,6 +40,7 @@ godot --headless --path game --script "$PWD/tests/integration/travellers_hearth_
 godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_level_wage.gd"  # MC-03b: a level from a real mission raises the wage
 godot --headless --path game --script "$PWD/tests/integration/touch_scroll.gd"            # TS-01..TS-19: drag, tap, momentum, bar, MouseFilter audit on every scroll area (synthetic touch events, not a real finger)
 godot --headless --path game --script "$PWD/tests/integration/time_controls_clip.gd"        # TCC-01..TCC-06: time buttons whole, 8 px margins, top-most, with a 48 px notch (layout and paint order; headless draws nothing)
+godot --headless --path game --script "$PWD/tests/integration/auto_pause.gd"                # AP-01..AP-06: the clock pauses while a result or month-end card shows, speed returns after Dismiss, Play or Pause pressed with a card up, rival toast does not pause (scripts that run the clock past cards call scene.SetAutoPause(false))
 
 # Godot C# build and headless import
 dotnet build game

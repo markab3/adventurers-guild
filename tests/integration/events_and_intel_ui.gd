@@ -41,6 +41,7 @@ func start_game(enemies: int, gold: int, seed: int) -> Node:
 	s.find_child("StartButton", true, false).emit_signal("pressed")
 	await frames()
 	current_scene.find_child("DebugToggle", true, false).button_pressed = true
+	current_scene.SetAutoPause(false)   # this script runs the clock with cards left up; auto pause has its own script (auto_pause.gd)
 	await frames()
 	return current_scene
 

@@ -37,6 +37,7 @@ func start_game(enemies: int, gold: int, seed: int) -> Node:
 	s.find_child("StartButton", true, false).emit_signal("pressed")
 	await frames()
 	current_scene.find_child("DebugToggle", true, false).button_pressed = true   # open the DEBUG panel as a tester would
+	current_scene.SetAutoPause(false)   # this script fast-forwards months with cards left up; auto pause has its own script (auto_pause.gd)
 	await frames()
 	return current_scene
 
