@@ -24,7 +24,7 @@ The owner defined five intel levels per district and said that characters are al
 
 ## Earlier owner statements that still apply
 
-- Gathering intel raises the level: a successful Gather Intel gives +1 (the +1 was chosen earlier and approved by the owner, [new-game.md](new-game.md)).
+- Gathering intel raises the level: a successful Gather Intel gives +1 (the +1 was chosen earlier and approved by the owner, [new-game.md](new-game.md)). A second source since 2026-12-31: the Traveller's Hearth (interpretation 14a below).
 - Intel does not decay (owner, 2026-12-29: "It doesn't necessarily need to decay though"). Enemy guilds can lower intel with certain missions (owner; which missions and how much is not defined and NOT built; `WorldState.LowerIntel` exists, nothing calls it).
 - Call in Hit: "Eliminate an enemy agent." Root Out Enemy Holding: "Attempt to remove an enemy's holding from a district." ([missions.md](missions.md)).
 
@@ -52,6 +52,7 @@ The owner defined five intel levels per district and said that characters are al
 11. **Events log.** Notices are queued in an Events log for the receiving guild and the player's are shown as a short toast. The player's own mission results are NOT in it (they have result cards). Rival operation notices, rival failure messages and the player's own loss notices (a rival destroyed your holding or killed your character, from the earlier decision in [missions.md](missions.md)) are. Toast duration, log screen and spam handling are open.
 12. **Character location.** Every character (the player's and the rivals') has a location, a district id. A new character starts in its guild's Headquarters district (hires too). A character moves to the mission's district when the mission is STARTED (chosen: immediately, no travel time) and stays there after the mission ends until its next mission. A character on a mission is in that district for as long as it runs. Wounded and imprisoned characters keep their location (chosen). Killed characters and the characters of an eliminated guild are removed.
 13. **Where location is shown.** The player's Guild screen shows "In <district>" on each character row (and the roster rows, [guild-roster.md](guild-roster.md)). A rival's characters are visible only at intel 5 in that district (item 7).
+14a. **A second source of intel: the Traveller's Hearth (owner 2026-12-31, [section-types-and-yields.md](section-types-and-yields.md), REQ-058).** Owner: "Traveler's Hearth grants Intel in a random district every month." Chosen, owner may change: at each month end the guild that holds the Hearth gets +1 intel in one district drawn uniformly (seeded) among the districts where ITS intel is below 5 (any district, its own included, one it already has intel in too; nothing when all are 5). It goes through the same `WorldState.RaiseIntel` as a successful Gather Intel, so the snapshot is taken at level 1 and the levels' visibility applies as usual; it applies to the player and to rivals by the same rule, is a line on the player's month-end card only (`Traveller's Hearth: +1 intel in <district>`), and notifies nobody (no rival notice, no Events entry).
 14. **Gather Intel and caps.** +1 per success up to the cap 5; a rival's successful Gather Intel does the same for it.
 
 ## Built: Core logic (2026-12-30)

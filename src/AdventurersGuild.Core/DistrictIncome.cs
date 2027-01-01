@@ -22,12 +22,12 @@ public sealed class DistrictIncomeTable
     readonly Dictionary<string, int> _byDistrict;
     readonly HashSet<string> _otherRewards;
 
-    /// <summary>Gold a held district earns when it has no control reward defined (owner 2026-12-30: "Give districts with no control reward a default 40 gold/ month reward."). Data: <c>defaultReward.gold</c> in the JSON.</summary>
+    /// <summary>Gold a held district earns when it has no control reward defined (owner 2026-12-31: "Make default control reward 20 gold."; it was 40 from 2026-12-30). Data: <c>defaultReward.gold</c> in the JSON.</summary>
     public int DefaultGold { get; }
 
     /// <param name="knownTypes">When given, every one of these types must have an entry (a 0 is an entry); throws <see cref="FormatException"/> otherwise.</param>
     /// <param name="defaultGold">The default monthly gold of a district with no reward (0 turns the default off).</param>
-    /// <param name="districtsWithOtherReward">Ids of districts whose reward is not gold (the Slums' extra recruits): they have a reward, so they get no default.</param>
+    /// <param name="districtsWithOtherReward">Ids of districts whose reward is not gold (the Slums' extra recruits, the Hearth's intel): they have a reward, so they get no default.</param>
     public DistrictIncomeTable(IReadOnlyDictionary<string, int> byType, IReadOnlyDictionary<string, int>? byDistrict = null,
         IEnumerable<string>? knownTypes = null, int defaultGold = 0, IEnumerable<string>? districtsWithOtherReward = null)
     {
@@ -93,7 +93,7 @@ public sealed class DistrictIncomeTable
             ?? throw new InvalidOperationException($"Embedded resource {ResourceName} is missing.");
         using var reader = new System.IO.StreamReader(stream);
         return FromJson(reader.ReadToEnd(), DistrictTypeCatalogue.Default,
-            DistrictRewardTable.Default.Rewards.Where(r => r.ExtraRecruits > 0 || r.Gold > 0).Select(r => r.DistrictId));
+            DistrictRewardTable.Default.Rewards.Where(r => r.ExtraRecruits > 0 || r.Gold > 0 || r.GrantIntel > 0).Select(r => r.DistrictId));
     });
 
     /// <summary>The table from the embedded <c>district_income.json</c>, validated against every legal district type.</summary>

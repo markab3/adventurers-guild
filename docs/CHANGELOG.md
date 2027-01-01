@@ -1,5 +1,15 @@
 # Changelog
 
+## Default reward 20, gates 30, Traveller's Hearth grants intel (2026-12-31)
+
+Owner statement of 2026-12-31 (verbatim in [features/section-types-and-yields.md](features/section-types-and-yields.md) and [features/guild-finances.md](features/guild-finances.md)): "Make default control reward 20 gold. Pearl stays 40. Docks and all gates are 30. Traveler's Hearth grants Intel in a random district every month." REQ-057, REQ-058.
+
+- **Data.** `Data/district_income.json`: `defaultReward.gold` 40 to 20, `Gate` 15 to 30 (North, Main and South Gate); Pearl (40) and the Docks (30) unchanged. `Data/district_rewards.json`: new row `travellers_hearth` with `grantIntel` 1 and `randomDistrict` true (a new reward kind).
+- **Code.** `DistrictReward` gained `GrantIntel`, `RandomDistrict` and `IntelDistrictName`; `DistrictRewardTable.GrantIntel` picks one district uniformly among those below intel 5 (seeded by world seed, guild, month and year) and raises the intel through `WorldState.RaiseIntel`, the Gather Intel call; `MonthEnd` does it for the player (card line `Traveller's Hearth: +1 intel in <district>`) and for every standing rival (unreported, no notice). The Hearth keeps its Inns gold 15 (chosen). The wage drops and the rivals' hiring use their own random streams and are unchanged.
+- **Tests.** New `TravellersHearthTests` (10), new gate, default-anywhere and reward-table tests, the validation test prints every district's gold and reward; existing tests updated, none weakened: the default 40 to 20, the gate 15 to 30, and the rival planner tests whose first pick was Commons (tied with Pearl at 40) now pick Pearl (Commons is 20). `monthly_cycle_flow.gd` updated (Commons 20, gates 30) with a new MC-11 (card line, seed 30).
+- **Docs.** section-types-and-yields, guild-finances, city-files (how a reward is attached to a district id), intel-levels (a second source), data-model, requirements, open-questions (amount, choice rule, gold, announcement), integration test record, status.
+- **Not built / open:** [notes/open-questions.md](notes/open-questions.md) item 1h. Verification: `dotnet test` 1092 passed; all 34 headless scripts in `tests/integration/` pass. Debug APK exported with `godot --headless --path game --export-debug Android` (signed, `apksigner verify` passes v1, v2, v3; 109,996,935 bytes, sha256 `49af43f6976832ff60212baf3a0284a91c06e6a8da6f2831d461cafb63208e25`), copied to `~/.hermes/kanban/artifacts/` and `ag-share/`; **not tested on a device**.
+
 ## Flavor text for Docks, Artisans District and Smiths (2026-12-31)
 
 Owner statement of 2026-12-31 (verbatim in [features/districts.md](features/districts.md)): flavor text for the Docks, the Artisans District and the Smiths. Data and docs only.
