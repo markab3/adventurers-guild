@@ -97,8 +97,12 @@ func test_clock() -> void:
 
 	# Real clicks on the buttons change the speed at once and the clock follows.
 	# A toast (tappable since the notice tap card) covers the top of the screen for 3 real seconds, time controls included: let it pass first, as a player would.
-	scene.get_node("%EventToasts").Advance(10.0)
-	await process_frame
+	# Drain the whole toast queue (each toast shows 3 s), capped at 50 rounds.
+	for _i in 50:
+		scene.get_node("%EventToasts").Advance(3.0)
+		await process_frame
+		if get_nodes_in_group("event_toast").is_empty():
+			break
 	var before: String = date.text
 	await click(vpc, tc.find_child("PlayButton", true, false).get_global_rect().get_center())
 	var play_ok: bool = int(tc.SpeedValue) == 1 and pressed_names(tc) == ["PlayButton"]
