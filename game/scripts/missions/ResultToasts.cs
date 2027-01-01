@@ -135,6 +135,7 @@ public partial class ResultToasts : Control
         {
             if (reward.Gold > 0) lines.Add($"{reward.Label}: +{reward.Gold:N0} gold");
             if (reward.ExtraRecruits > 0) lines.Add($"{reward.Label}: {reward.ExtraRecruits} extra recruits available");
+            if (reward.GrantIntel > 0 && reward.IntelDistrictName != null) lines.Add($"{reward.Label}: +{reward.GrantIntel} intel in {reward.IntelDistrictName}");
         }
         if (r.RosterEmpty)
             lines.Add("The guild has no characters left.");

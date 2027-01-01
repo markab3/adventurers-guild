@@ -39,10 +39,11 @@ public class DistrictRewardTests
     }
 
     [Fact]
-    public void TheTable_HasExactlyTheSlumsEntry_AndDocksGoldIsInTheIncomeTable()
+    public void TheTable_HasExactlyTheSlumsAndHearthEntries_AndDocksGoldIsInTheIncomeTable()
     {
-        Assert.Single(Table.Rewards);   // the docks 30 gold moved to the income table (paid once, to every guild that holds it)
+        Assert.Equal(2, Table.Rewards.Count);   // the docks 30 gold moved to the income table (paid once, to every guild that holds it)
         Assert.Equal(new DistrictReward("slums", "Slums", 0, 2), Table.For("slums"));
+        Assert.Equal(new DistrictReward("travellers_hearth", "Traveller's Hearth", 0, 0, 1, true), Table.For("travellers_hearth"));   // owner 2026-12-31: grants intel
         Assert.Null(Table.For("docks"));
         Assert.Equal(30, Income.For(Map.Find("docks")!));
         Assert.All(Table.Rewards, r => Assert.NotNull(Map.Find(r.DistrictId)));
@@ -89,7 +90,7 @@ public class DistrictRewardTests
     public void NoControl_NoReward()
     {
         var (w, g) = Make(1000, 100);
-        // (the player holds nothing here that pays; the default 40 for a held reward-less district is covered by DefaultRewardTests)
+        // (the player holds nothing here that pays; the default 20 for a held reward-less district is covered by DefaultRewardTests)
         w.SetControl("a", "slums", 100);         // a rival's control gives the player nothing
         var r = new MonthEnd(g, new Random(1), GameDate.Start, null, w, Table, Income).PayMonth(1, 1312);
         Assert.Empty(r.Rewards);

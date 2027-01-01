@@ -8,7 +8,7 @@ namespace AdventurersGuild.Core;
 public sealed record MonthEndResult(
     int Month, int Year, int TotalDue, IReadOnlyList<GuildMember> Dropped, int TotalPaid, int GoldBefore, int GoldAfter)
 {
-    /// <summary>District rewards credited at this month end (owner-stated: Docks gold, Slums recruits), in table order; empty when none applies.</summary>
+    /// <summary>District rewards credited at this month end (owner-stated: Docks gold, Slums recruits, Traveller's Hearth intel), in table order; empty when none applies.</summary>
     public IReadOnlyList<DistrictReward> Rewards { get; init; } = Array.Empty<DistrictReward>();
 
     /// <summary>Gold credited from district rewards, before wages were paid. <see cref="GoldBefore"/> is the gold before this credit.</summary>
@@ -94,12 +94,27 @@ public sealed class MonthEnd
         return results;
     }
 
+    /// <summary>The seeded random stream of one guild's intel reward draw for a month: same world, guild and month give the same pick.</summary>
+    Random IntelRandom(GuildRecord guild, int month, int year)
+    {
+        int index = _world!.Guilds.ToList().IndexOf(guild);
+        return new Random(unchecked(_world.Seed * 31 + index * 7919 + year * 12 + month + 104729));
+    }
+
     /// <summary>Pays the wages for the given (ended) month, dropping random characters until the rest can be paid.</summary>
     public MonthEndResult PayMonth(int month, int year)
     {
         int goldBefore = _guild.Gold;
         // Rewards first (chosen, owner may change), so the Docks gold can help pay the wages.
-        var earned = (_world != null && _rewards != null ? _rewards.EarnedBy(_world) : Array.Empty<DistrictReward>()).ToList();
+        var earned = (_world != null && _rewards != null ? _rewards.EarnedBy(_world) : Array.Empty<DistrictReward>()).Where(r => r.GrantIntel == 0).ToList();
+        if (_world != null && _rewards != null)
+        {
+            // Intel rewards (Traveller's Hearth, owner 2026-12-31): +1 intel in one random district, for the player (on the card) and for every standing rival (unreported).
+            // Each guild draws from its own Random seeded by the world seed, the guild and the month, so the player's wage drops and the rivals' hiring are unchanged.
+            earned.AddRange(_rewards.GrantIntel(_world, _world.Player.Id, IntelRandom(_world.Player, month, year)));
+            foreach (var rival in _world.Rivals.ToList())
+                if (rival.IsStanding) _rewards.GrantIntel(_world, rival.Id, IntelRandom(rival, month, year));
+        }
         if (_world != null && _income != null)
         {
             // District income (Docks 30, Market 25, ...): the player's lines join the card's list; every rival is credited too, unreported.

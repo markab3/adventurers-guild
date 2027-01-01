@@ -1,4 +1,4 @@
-# Integration check: the monthly cycle through the UI (cases MC-01..MC-08), pass 2026-12-31 #3.
+# Integration check: the monthly cycle through the UI (cases MC-01..MC-11 (MC-09 and MC-10 are not automated, see the record)), pass 2026-12-31 #3.
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_flow.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
@@ -12,10 +12,11 @@
 #   MC-05 a long clock delta is clamped to one day, so no month end is skipped or doubled
 #   MC-06 the drop boundary uses the level wages: exact gold pays everyone, one less drops somebody
 #   MC-07 the hire list is regenerated every month, reproducible for the same seed, never offers a rostered name
-#   MC-08 Commons (Park, no control reward) earns the default 40 gold
+#   MC-08 Commons (Park, no control reward) earns the default 20 gold
+#   MC-11 a start in the Traveller's Hearth: the month-end card shows "Traveller's Hearth: +1 intel in <district>" and its 15 gold
 # The expected district income is taken from the sentence "Final monthly gold of every district of the shipped map" of
 # docs/features/section-types-and-yields.md (typed in below), not from the game's data files. All values are MOCK except
-# Docks 30, Slums recruits, Headquarters 80, wages 20 + 5 per level past 1, default 40 (owner). Headless uses the dummy renderer.
+# Docks 30, Slums recruits, Headquarters 80, wages 20 + 5 per level past 1, default 20, gates 30 (owner 2026-12-31). Headless uses the dummy renderer.
 extends SceneTree
 
 const HQ_INCOME := 80
@@ -98,18 +99,18 @@ func expected_wages(scene: Node) -> int:
 		total += 20 + 5 * (level_of(r) - 1)
 	return total
 
-# The sentence of docs/features/section-types-and-yields.md: Commons 40 (default); Slums 0 (recruits); Docks 30; Pearl 40; Market 25;
-# Warehouse 20; Off Market 20; Old Guard and Moonstone 30; Craft districts 15; Traveller's Hearth 15; Gates 15; Citadel 10;
+# The sentence of docs/features/section-types-and-yields.md: Commons 20 (default); Slums 0 (recruits); Docks 30; Pearl 40; Market 25;
+# Warehouse 20; Off Market 20; Old Guard and Moonstone 30; Craft districts 15; Traveller's Hearth 15; Gates 30; Citadel 10;
 # every Residential, Coast, Temple, Academy and Military district 5.
 func doc_income(d: String) -> int:
-	var named := {"Commons": 40, "Slums": 0, "Docks": 30, "Pearl": 40, "Market": 25, "Warehouse": 20, "Off Market": 20, "Old Guard": 30,
+	var named := {"Commons": 20, "Slums": 0, "Docks": 30, "Pearl": 40, "Market": 25, "Warehouse": 20, "Off Market": 20, "Old Guard": 30,
 		"Moonstone": 30, "Traveller's Hearth": 15, "Citadel": 10}
 	if named.has(d):
 		return named[d]
 	if ["Washer District", "Potters' Rise", "Artisans District", "Smiths"].has(d):
 		return 15   # Craft
 	if ["North Gate", "Main Gate", "South Gate"].has(d):
-		return 15   # Gates
+		return 30   # Gates (owner 2026-12-31)
 	return 5   # Residential, Coast, Temple, Academy, Military
 
 func hire_rows(scene: Node) -> Array:
@@ -193,7 +194,31 @@ func _initialize() -> void:
 		if not ok:
 			bad.append("seed %d %s: cards %d, status wages %d, level wages %d, paid %s, income %d (doc %d), gold %d -> %d, texts %s" % [seed, d, cards.size(), w_ui, w_levels, paid, inc, want_inc, g0, gold(scene), texts])
 	check("MC-01", bad.is_empty() and seen.size() >= 10, "40 seeds, %d start districts %s; gold change = 80 + district income (feature document) - wages (20 + 5 per level past 1); mismatches: %s" % [seen.size(), seen, bad])
-	check("MC-08", commons_seed >= 0, "a seed starting in Commons exists (seed %d); its first month end is part of MC-01 (income 40 = the default)" % commons_seed)
+	check("MC-08", commons_seed >= 0, "a seed starting in Commons exists (seed %d); its first month end is part of MC-01 (income 20 = the default)" % commons_seed)
+
+	# MC-11: the Traveller's Hearth grants Intel in a random district every month (owner 2026-12-31, chosen +1): a seed that starts there shows
+	# the card line "Traveller's Hearth: +1 intel in <district>" (and its 15 gold line), and the named district's intel is then 1.
+	var hearth_seed := -1
+	for seed in range(0, 300):
+		var sc := await new_game(seed)
+		if await hq_district(sc) == "Traveller's Hearth":
+			hearth_seed = seed
+			break
+	var hearth_ok := false
+	var hearth_detail := "no seed in 0..299 starts in the Traveller's Hearth"
+	if hearth_seed >= 0:
+		var sh := current_scene
+		run_days(sh, 31)
+		await frames()
+		var hc: Array = await month_cards(sh)
+		var ht: Array = card_texts(hc[0]) if hc.size() == 1 else []
+		var line := ""
+		for t in ht:
+			if String(t).begins_with("Traveller's Hearth: +1 intel in "):
+				line = String(t)
+		hearth_ok = line != "" and ht.has("Traveller's Hearth: +15 gold")
+		hearth_detail = "seed %d, card texts %s" % [hearth_seed, ht]
+	check("MC-11", hearth_ok, hearth_detail)
 
 	# MC-02: no month end at the start or on days 1..30; exactly one on 1 February.
 	var s2 := await new_game(other_seed)

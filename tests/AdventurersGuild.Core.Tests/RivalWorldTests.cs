@@ -659,7 +659,7 @@ public class DistrictIncomeTests
     {
         var expected = new Dictionary<string, int>
         {
-            ["Market"] = 25, ["BlackMarket"] = 20, ["Docks"] = 30, ["Noble"] = 30, ["Craft"] = 15, ["Warehouses"] = 20, ["Inns"] = 15, ["Gate"] = 15,
+            ["Market"] = 25, ["BlackMarket"] = 20, ["Docks"] = 30, ["Noble"] = 30, ["Craft"] = 15, ["Warehouses"] = 20, ["Inns"] = 15, ["Gate"] = 30,
             ["Civic"] = 10, ["Temple"] = 5, ["Academy"] = 5, ["Military"] = 5, ["Residential"] = 5, ["Coast"] = 5, ["Park"] = 0, ["Slums"] = 0,
         };
         foreach (var (type, gold) in expected) Assert.Equal(gold, Income.ByType[type]);

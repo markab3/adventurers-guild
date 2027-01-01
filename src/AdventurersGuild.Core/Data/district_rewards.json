@@ -1,6 +1,7 @@
 {
-  "note": "Monthly district rewards, owner statement 2026-12-29 (docs/features/section-types-and-yields.md): slums: 2 additional recruits per month. The docks' 30 gold a month moved to the district income table (Data/district_income.json, 2026-12-30) so it is paid once, to every guild that holds the docks, not twice. Keys are district ids of game/data/maps/tor_caelis.json.",
+  "note": "Monthly district rewards, owner statement 2026-12-29 (docs/features/section-types-and-yields.md): slums: 2 additional recruits per month. The docks' 30 gold a month moved to the district income table (Data/district_income.json, 2026-12-30) so it is paid once, to every guild that holds the docks, not twice. Owner statement 2026-12-31: \"Traveler's Hearth grants Intel in a random district every month.\" grantIntel 1 (chosen amount) with randomDistrict true: at each month end the guild that holds the Hearth (the player or a rival) gets +1 intel in one district drawn uniformly, seeded, among the districts where its intel is below 5; nothing when all are at 5. The Hearth also keeps its Inns gold (district_income.json; chosen, owner may change). Keys are district ids of game/data/maps/tor_caelis.json.",
   "rewards": [
-    { "districtId": "slums", "label": "Slums", "extraRecruits": 2 }
+    { "districtId": "slums", "label": "Slums", "extraRecruits": 2 },
+    { "districtId": "travellers_hearth", "label": "Traveller's Hearth", "grantIntel": 1, "randomDistrict": true }
   ]
 }
