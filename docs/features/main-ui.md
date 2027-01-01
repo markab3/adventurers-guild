@@ -112,6 +112,12 @@ Honoured by the map look (built, see [city-map.md](city-map.md) "How the map is 
 
 Built as city files ([../city-files.md](../city-files.md), [city-map.md](city-map.md)). UI (chosen, owner may change): the New Game settings screen is the only place that exists for it, so its Map section lists the custom cities found in the user maps folder labelled "(Custom)" (a file that fails validation is greyed, not selectable, with its first problem under it), prints the real path of that folder, and has a small **Export maps** button that writes the built-in map(s) to `user://maps/exports/<id>.json` and shows the full path in the message, so the file can be copied off the device.
 
+## Owner Statement: touch scrolling (2026-12-31, verbatim)
+
+> "On the new game setup screen it has a scroll bar on the right but you have to tap that bar specifically and it won't scroll just swiping up on the main content. This seems to be the case elsewhere too. Want it to be more fluid and usable"
+
+Built (2027-01-01; headless tested with synthetic touch events, **feel not tested on a device**). Every scrolling area (New Game settings, Guild, Hires, Holdings, Events, level-up list, mission dialog character list, month-end result card reward box, running missions list, map action pane) uses one component, `StoneScroll` (`game/scripts/ui/StoneScroll.cs`). Behaviour, all chosen, owner may change: drag anywhere on the content to scroll (not only on the bar); a press that moves 12 px or less is a tap and presses a button as before; a press that moves more is a drag, scrolls the list and cancels the press of the button under the finger; after release the list keeps gliding (speed over the last 100 ms, friction until it is slow) and stops at once when touched again (that touch presses nothing); the list never goes past its ends; the scroll bar is 6 px wide, semi-transparent, shows only while the list moves and fades out about a second after it stops, and can be dragged while it shows. Start, Back, Cancel and Save stay pinned outside the scroll areas. The map's own pan and pinch are untouched. Cause, evidence and rules: [../design/mobile.md](../design/mobile.md) "Touch scrolling".
+
 ## Requirements Satisfied
 
 REQ-023 (the New Game settings list); otherwise TBD (no other requirements defined yet)

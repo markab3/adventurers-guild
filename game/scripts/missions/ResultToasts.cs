@@ -192,7 +192,7 @@ public partial class ResultToasts : Control
         var rewards = lines.Skip(first + 1).Where(l => !l.StartsWith("The guild has no")).ToList();
         if (rewards.Count > 0)
         {
-            var scroll = new ScrollContainer
+            var scroll = new StoneScroll
             {
                 Name = "RewardScroll",
                 HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,

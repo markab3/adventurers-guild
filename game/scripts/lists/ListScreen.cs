@@ -1,3 +1,4 @@
+using AdventurersGuild.Ui;
 using Godot;
 
 namespace AdventurersGuild.Lists;
@@ -37,7 +38,7 @@ public abstract partial class ListScreen : Control
         head.AddChild(Aside);
         Frame.AddChild(head);
 
-        Scroll = new ScrollContainer
+        Scroll = new StoneScroll
         {
             Name = "Scroll",
             SizeFlagsVertical = SizeFlags.ExpandFill,

@@ -68,7 +68,7 @@ public partial class LevelUpScreen : Control
             MouseFilter = MouseFilterEnum.Ignore,
         });
 
-        var scroll = new ScrollContainer
+        var scroll = new StoneScroll
         {
             Name = "Scroll",
             SizeFlagsVertical = SizeFlags.ExpandFill,
