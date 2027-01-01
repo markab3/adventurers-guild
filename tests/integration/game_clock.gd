@@ -96,6 +96,9 @@ func test_clock() -> void:
 	check("GC-10", pressed_names(tc) == ["PauseButton"], "speed set from code to Paused: %s" % [pressed_names(tc)])
 
 	# Real clicks on the buttons change the speed at once and the clock follows.
+	# A toast (tappable since the notice tap card) covers the top of the screen for 3 real seconds, time controls included: let it pass first, as a player would.
+	scene.get_node("%EventToasts").Advance(10.0)
+	await process_frame
 	var before: String = date.text
 	await click(vpc, tc.find_child("PlayButton", true, false).get_global_rect().get_center())
 	var play_ok: bool = int(tc.SpeedValue) == 1 and pressed_names(tc) == ["PlayButton"]

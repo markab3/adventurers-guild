@@ -24,6 +24,12 @@ Owner statement 2027-01-01 on pausing (verbatim):
 
 Effect: see "Auto pause" below. Everything in that section beyond this one sentence is chosen by the worker, owner may change.
 
+Owner statement 2027-01-01 on rival notices (verbatim):
+
+> "Don't pause for rivals but when you tap a notification about a rival operation it should pause and select the district"
+
+Effect: see "Notice tap" below. Everything in that section beyond this one sentence is chosen by the worker, owner may change.
+
 Earlier owner statement for the buttons: Pause, Play, 2x, top right, floating over the map ("Put time controls at the top right - floating over the map", [main-ui.md](main-ui.md)).
 
 The earlier paraphrase of the clock statement (recorded from the mission-spec card, not verbatim) is replaced by the verbatim text above. Mission durations count in game days (see [missions.md](missions.md)).
@@ -58,12 +64,30 @@ Interpretations, **chosen, owner may change**:
 2. **What pauses.** The game clock stops advancing. The speed is set to Paused, so the Pause glyph is selected (the time buttons follow the real speed). Rival missions, the rival planner, month end and everything else are driven by the clock and stop with it.
 3. **Resume.** When the last pending popup is dismissed the clock returns to the speed it had before the auto pause (Play or 2x). A clock that was already Paused stays Paused. **If the player picks a speed while a popup is up** (presses Play, 2x, or Pause itself), that choice is honoured: the clock runs at (or stays at) the speed they chose, the popup stays until dismissed, and dismissing it changes nothing. If a new popup arrives while the player has the clock running, it pauses again and remembers the speed the player chose.
 4. **Several popups.** Two missions finishing on the same day, or a month-end card behind them, pause once; the speed returns only after every queued popup is dismissed (a month-end card waiting in the queue counts from the moment it is queued).
-5. **Which popups count.** The player's own mission result cards; also (chosen) the month-end card and the loss cards for the player's own losses (a holding destroyed, a character killed by a rival; [main-ui.md](main-ui.md)). A pending level-up is not a popup (it is a badge on the Guild screen). The short event toasts and Events log entries, including rival operation notices, do **not** pause by themselves (owner 2027-01-01: "Don't pause for rivals"; a toast pausing on tap is a later card). The victory and dissolved popovers end the game anyway.
+5. **Which popups count.** The player's own mission result cards; also (chosen) the month-end card and the loss cards for the player's own losses (a holding destroyed, a character killed by a rival; [main-ui.md](main-ui.md)). A pending level-up is not a popup (it is a badge on the Guild screen). The short event toasts and Events log entries, including rival operation notices, do **not** pause by themselves (owner 2027-01-01: "Don't pause for rivals"; tapping one pauses, see "Notice tap"). The victory and dissolved popovers end the game anyway.
 6. **Game over, New Game.** At game over the clock is locked at Paused; nothing is restored and the time buttons stay inert. The dissolved popover still waits for the cards as before. A New Game is a new scene with a fresh auto pause.
 
 Built as `AutoPause` in Core (`src/AdventurersGuild.Core/AutoPause.cs`, no Godot types): `PopupShown()` and `PopupDismissed()` around a `TimeState`. `ResultToasts` raises `PopupShown` when it queues a result, month-end or loss card and `PopupDismissed` when the player dismisses one; `Main` connects them. `TimeState` gained the event `SpeedSelected` (raised on every accepted `Set`, also for the speed already selected) so a press on the already-down Pause button counts as the player's choice. `GameClock.Tick` stops its day loop when a handler leaves the clock Paused. `Main.SetAutoPause(bool)` exists only so the headless scripts of other features, which run months with cards left up, can switch it off; the player has no such setting.
 
+## Notice tap (2027-01-01; built, headless tested, not tested on a device)
+
+Owner statement (verbatim, also in [main-ui.md](main-ui.md)): "Don't pause for rivals but when you tap a notification about a rival operation it should pause and select the district"
+
+Interpretations, **chosen, owner may change**:
+
+1. **What a rival operation notice is.** Any Events log entry or event toast about another guild's operation: the level 2 to 5 notices and the always-on failure message ([intel-levels.md](intel-levels.md)). Showing one never pauses the clock (as in "Auto pause" point 5; unchanged).
+2. **Tapping one pauses and selects.** A tap on the toast (toasts were not tappable before; they are now, the 3 second display is kept and a tap dismisses the toast at once, the next queued toast then shows) or on its entry on the Events screen: (a) the clock is set to Paused and the Pause glyph is selected. This is a **manual pause**, the same as pressing Pause: it is not an auto pause and nothing restores the speed; the player resumes with Play or 2x. (b) The Map tab is shown if another tab was showing. (c) The notice's district is selected and the map is centred on it (the tap-to-centre the Events screen already had, zoom kept), so its action pane shows, with the intel rules as usual.
+3. **Loss notices** (your holding destroyed, your character killed) keep their loss cards unchanged; their toast and Events entry do the same as a rival notice when tapped (pause, select the district).
+4. **A toast with no district** (none exists today) only dismisses on a tap; nothing else happens.
+5. **Only the toast's own rectangle takes the tap** (mouse filter Stop on the toast panel, Ignore on its text and on the toast layer), so map gestures work everywhere else. The no-box style is kept. While a toast shows (3 seconds) it covers what lies under it at the top of the content area, on the Map tab the top of the map, including the floating time buttons at the top right on a narrow phone; a tap there is a tap on the toast (and pauses, which is what the buttons' Pause does anyway).
+6. **No effect** when the game is over or a popover (dissolved, victory) is showing: the tap does nothing, the toast is not dismissed.
+7. **Interaction with auto pause.** The tap's pause is the player's choice (`TimeState.Set(Paused)`), so if a result card is also up, dismissing the card afterwards does not bring the old speed back (the same as pressing Pause with a card up).
+
+Built as `NoticeTap.Decide(gameOver, popoverShowing, districtId, mapShowing)` in Core (`src/AdventurersGuild.Core/NoticeTap.cs`, no Godot types) returning what to do (act, dismiss, pause, show the map, district). `EventToasts` raises `Tapped` from its panel's `GuiInput` and has `DismissCurrent()`; `EventsScreen.DistrictChosen` is unchanged; `Main.OnNoticeTapped` asks `NoticeTap` and does it for both.
+
 ## Tests
+
+xUnit: `NoticeTapTests` (decision with and without a district, Map tab already showing, game over, popover, a manual pause is not restored by auto pause). Headless Godot: `tests/integration/notice_tap.gd` NT-01..NT-08 (result card still auto pauses and restores; a rival notice at 2x keeps the clock running; tapping the toast pauses, shows Map, selects and centres; the speed does not come back; the Events entry does the same from another tab; map gestures near a toast; game over taps do nothing).
 
 xUnit: `AutoPauseTests` (pause on popup, restore Play and 2x, stays Paused, queue of several pauses once, the player's speed wins, Pause pressed again, a new popup while running, game over never restores, repeated and extra dismissals, a pause inside a day handler stops the tick and keeps the owed day). Headless Godot: `tests/integration/auto_pause.gd` AP-01..AP-06.
 
@@ -76,7 +100,7 @@ Not decided by the owner; see also [open-questions.md](../notes/open-questions.m
 - Month rollover and pay timing: whether months roll over automatically at the end of the calendar month and what happens then (income, wages, hires refresh; [monthly-cycle.md](monthly-cycle.md)).
 - Calendar details: start day and month, month lengths, leap years (chosen: 1 January 1312, usual lengths, none).
 - What the clock does while the app is in the background or closed (chosen: it only advances with frames, one tick is clamped to 1 s, nothing catches up).
-- Whether the clock should pause automatically on other events (a dialog open, a level-up, a rival notice). Chosen: no; it pauses for the player's own result, month-end and loss cards only ("Auto pause" above). Open: whether rival notices should pause (owner said not for rivals), whether the speed should come back after dismissal (chosen: yes), whether the month-end and loss cards should count (chosen: yes).
+- Whether the clock should pause automatically on other events (a dialog open, a level-up, a rival notice). Chosen: no; it pauses for the player's own result, month-end and loss cards only ("Auto pause" above). Rival notices do not pause by themselves (owner: "Don't pause for rivals"); a tap pauses ("Notice tap" above). Open: whether a tap on a rival notice should also open something else (for example the rival or the mission), whether the speed should come back after dismissal (chosen: yes), whether the month-end and loss cards should count (chosen: yes).
 - Whether 2x is exactly twice as fast, and whether other speeds are wanted.
 - Whether the clock keeps running on non-map screens (chosen: yes).
 - What the clock does with Continue Game and saved games (no save exists).
