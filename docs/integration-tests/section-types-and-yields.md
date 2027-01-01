@@ -53,3 +53,58 @@ Notes: the script reads the starting district from the headquarters row of the H
 ## Findings
 
 None.
+
+---
+
+# Pass 2027-01-01 #1: the 2026-12-31 district rules (REQ-057, REQ-058; REQ-056 default 20)
+
+On `hermes` at `7fa344e`. Spec: [section-types-and-yields.md](../features/section-types-and-yields.md) (section "Owner Statement: default reward 20, gates 30, Traveller's Hearth grants intel (2026-12-31)"), REQ-056, REQ-057, REQ-058.
+
+Why this feature again: the record above (2026-12-30) predates PR #75 (`8475bcd`), which changed the spec and the code of this feature: default reward 40 to 20, all gates 30, and a new reward kind (the Traveller's Hearth grants intel in a random district each month). No finding of this feature is open, so this is not a fix re-test; the feature is "partly covered" and has new built behaviour without an integration record of its own. The implementer's `monthly_cycle_flow.gd` MC-01 (gold by start district, now with the gates at 30 and Commons at 20) and MC-11 (one seed: the card line and the 15 gold) cover the gold side and the card line; this pass adds the effect the player can see on the map (the Intel pips), the year, repeatability, the cap, control loss and the Events tab.
+
+Tested: Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8, headless (dummy renderer: nodes, text and state are real, nothing is drawn). The amount +1, the uniform seeded pick and the card line are chosen readings (spec: chosen, owner may change); "Intel in a random district every month", "Docks and all gates are 30" and "default 20" are owner-stated. Intel is read as a player would: the district is tapped on the map (`MapArea.Select`) and the lit Intel pips of the action pane are counted. Rivals are switched off with the DEBUG control where the test needs a stable control of the Hearth (TH-01..TH-07); TH-08 runs with them on.
+
+## How to run
+
+```bash
+dotnet build game
+godot --headless --path game --import
+godot --headless --path game --script "$PWD/tests/integration/travellers_hearth_flow.gd"   # TH-01..TH-08 (new, about 35 s, 3 runs: identical)
+godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_flow.gd"       # MC-01, MC-08, MC-11 (implementer's, re-run)
+dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none   # TravellersHearthTests, DefaultRewardAndControlTests
+```
+
+## Cases
+
+| ID | Purpose | Preconditions | Steps | Expected (source) | Observed | Status |
+|---|---|---|---|---|---|---|
+| TH-01 | A start in the Traveller's Hearth grants +1 intel in one district at the first month end, visible on the map (owner 2026-12-31, REQ-058) | DEBUG New Game on a seed that starts in the Hearth (seed 30, found by scanning seeds 0..299 on the Holdings screen), rivals off, gold 100000 | Count the lit Intel pips of all 35 districts on the map; run 31 days; read the month-end card; count again | One card line `Traveller's Hearth: +1 intel in <district>` and `Traveller's Hearth: +15 gold` (the Hearth keeps its Inns gold); the named district gains exactly one pip, no other district changes | Line `+1 intel in Warehouse`, `+15 gold` present, pips 0 to 1, only Warehouse changed | Passed |
+| TH-02 | Every month of a year, and the pick is random (REQ-058 "every month", "random district") | As TH-01 | Play 12 month ends (1 Jan 1312 to 1 Jan 1313); each month the pips before and after | 12 cards each with one line; total pips +1 each month, the named district +1; the picks are not always one district | 12 picks: Warehouse, Temple, Docks, Moonstone, Artisans District, Marina, Big Hill, Ironhold, The Heights, Smugglers' Shore, Market, The Brambles (12 distinct); total pips 12 | Passed |
+| TH-03 | The pick is seeded: the same game gives the same picks (chosen reading) | As TH-01, a second game on the same seed | Play the 12 month ends again | The same 12 districts in the same order | Identical to TH-02 | Passed |
+| TH-04 | A start outside the Hearth gets no intel (REQ-058 is about the Hearth) | Seed 7 (starts in Market), rivals off | 3 month ends, pips before and after | No card line, no new pip | None, as expected | Passed |
+| TH-05 | The cap: the pick is among the districts below intel 5; with all at 5 nothing happens and no line is shown (chosen reading) | Hearth start, rivals off; the DEBUG intel button sets 5 in 34 districts and 0 in Market | Month end 1: read card and pips. Then set Market to 5 as well; month end 2 | Month end 1: the line names Market (the only open district), pips 170 to 171. Month end 2: no intel line, the `+15 gold` line stays, pips stay at 175 | As expected: `+1 intel in Market`, then no line and `+15 gold` | Passed |
+| TH-06 | All three gates pay 30 gold a month (owner 2026-12-31 "all gates are 30"), no intel | One start in each of North Gate (seed 61), Main Gate (seed 4), South Gate (seed 17) | First month end: read the card | `<Gate>: +30 gold`, `Headquarters: +80 gold`, no intel line | As expected for all three | Passed |
+| TH-07 | The reward raises no notice (chosen: no rival is notified, the guild gets no event) | Hearth start, rivals off | 3 month ends, open the Events tab | No Events entry for the reward | 0 rows | Passed |
+| TH-08 | The reward stops when the Hearth is lost (spec: "the reward stops the month after control is lost", looked up at each month end), with the rivals on | Hearth start (seed 30), rivals on, gold 100000 | On the eve of each of 8 month ends read the Hearth's control on the map; read the card | While a control number is shown: lines present exactly when it is at or above 50 | Months 1 and 2: control 60 and 55, both lines present. Month 3 onward: the pane shows `Unknown: need intel`, and neither line is on the card (6 months). No mismatch where a number was shown | Passed (months 3 to 8 are consistent with lost control, but the control number was not shown, see O-1) |
+| TH-09 | Gold amounts of the other districts, the Commons default 20, gates 30, Pearl 40 (REQ-056, REQ-057) | 40 seeds | `monthly_cycle_flow.gd` MC-01, MC-08 | See that record | Passed (re-run, the implementer's script) | Passed (re-run) |
+| TH-10 | A rival holding the Hearth gets the reward too, unreported to the player (REQ-058) | Rival holds the Hearth | n/a | Not visible to the player by design | Not executed through the UI: by design nothing is shown to the player. Core `TravellersHearthTests` cover the rival side (re-run, pass) | Not executed (not observable) |
+| TH-11 | Control of the Hearth gained and lost at the exact threshold, a tie holds nobody | n/a | n/a | n/a | Not executed through the UI: no way to set control in the app (missions change it by 5 at a time and rivals act randomly). Core unit tests only | Not executed (no way in the app) |
+| TH-12 | Look of the extra card line on a phone | Phone or emulator | Pass a month end | Readable | Not executed: no device, emulator or renderer. iOS impossible on this host | Not executed, blocked by environment |
+
+## Other runs this pass (same commit, with the new script in the tree)
+
+| Command | Result |
+|---|---|
+| `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none` | Passed: 1092, failed 0, skipped 0 |
+| `dotnet build game` and `godot --headless --path game --import` | OK (the usual EditorSettings message only) |
+| `travellers_hearth_flow.gd`, 3 runs | RESULT: PASS each, identical output |
+| The 33 other `tests/integration/*.gd` scripts (`rivals_performance.gd`, measurement only, and `year_stall_repro.gd`, skipped by default, left out), one run each | All exit 0, 0 FAIL lines |
+
+## Observations (not confirmed defects)
+
+- O-1 (consistent with the spec, a design question): in TH-08 the player lost control of its own Headquarters district within two months (control 60, 55, then not shown) to the rivals' Patrol missions. The pane then says `Unknown: need intel` for the player's own HQ district. This is what [intel-levels.md](../features/intel-levels.md) defines: the player's intel starts at 0 in every district and level 0 shows "Unknown: you need intel here to see who controls it"; the line "Level 1: shows who controls the district" under the pips is the hint for the NEXT level, not the current one. Not a defect. Whether a guild should always see who holds the district of its own Headquarters is a question for the owner; the spec does not say.
+- My first draft of TH-02 failed from month 3 because the rivals had taken the Hearth (the reward stops with control, as specified); the test now switches the rivals off for TH-01..TH-07 and TH-08 covers the rival case. My first draft of TH-07 matched "Gather Intel in" and "Traveller's Hearth" in rival failure notices (test error). Neither was a defect.
+
+## Findings
+
+None. No fix card filed.
