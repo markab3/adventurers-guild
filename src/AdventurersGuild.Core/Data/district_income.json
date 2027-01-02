@@ -1,26 +1,7 @@
 {
-  "note": "MOCK monthly gold income of a district for the guild that holds it (control at or above the threshold and the highest there), applied at month end to EVERY guild, the player included (docs/features/guild-finances.md, docs/features/rival-ai.md). Owner-stated (2026-12-29): the docks give 30 gold a month, the market gives money; the Slums give recruits, not gold (district_rewards.json). Every other number is a MOCK placeholder chosen 2026-12-30, owner may change; set all to 0 to take the player's MOCK income away. byType needs an entry (or 0) for every district type; byDistrict overrides one district id (Pearl, the wealthiest district per the owner's description, is a Noble type district). Museum has no district in the shipped map and no stated amount: 0. Owner statements: 2026-12-30 \"Give districts with no control reward a default 40 gold/ month reward.\"; 2026-12-31 \"Make default control reward 20 gold. Pearl stays 40. Docks and all gates are 30. Traveler's Hearth grants Intel in a random district every month.\" defaultReward.gold is that default (20): a district with no amount above 0 here and no other reward (the Slums give recruits, the Traveller's Hearth intel, district_rewards.json) earns it, so Commons (Park, 0) earns 20. All three gates (type Gate) give 30, Pearl 40 (byDistrict). Alternative reading (the default replaces this whole table): a one-line data change.",
-  "defaultReward": { "gold": 20 },
+  "note": "Monthly gold a held district pays the guild that holds it (control at or above the threshold and the highest there), at month end, to EVERY guild, the player included (docs/features/guild-finances.md, docs/features/district-rewards.md). Since the card 'payout by district' (owner 2027-01-01: 'Want to generally replace straight gold rewards for district control.') this holds ONLY what the owner stated (2026-12-29: 'If you hold the docks you get 30 gold a month'). The MOCK table (Market 25, Noble 30, gates 30, Pearl 40 ...) and the default reward of 20 gold are removed (chosen reading, owner may change): a district with no entry pays nothing. The Headquarters 80 is in holding_income.json; the Slums' recruits and the Traveller's Hearth's intel are in district_rewards.json; gold for missions is scaled by payout_scale.json. byType is keyed by district type, byDistrict overrides one district id.",
   "byType": {
-    "Market": 25,
-    "BlackMarket": 20,
-    "Docks": 30,
-    "Noble": 30,
-    "Craft": 15,
-    "Warehouses": 20,
-    "Inns": 15,
-    "Gate": 30,
-    "Civic": 10,
-    "Temple": 5,
-    "Academy": 5,
-    "Military": 5,
-    "Residential": 5,
-    "Coast": 5,
-    "Park": 0,
-    "Slums": 0,
-    "Museum": 0
+    "Docks": 30
   },
-  "byDistrict": {
-    "pearl": 40
-  }
+  "byDistrict": {}
 }

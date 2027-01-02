@@ -26,6 +26,8 @@ dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blam
 
 # Rival simulation (prints per rival goal, districts held, gold, missions, outcomes; test output only)
 dotnet run --project tools/RivalSim -- --seeds 1,2,3 --days 365 --enemies 3
+# Gold economy summary: average final gold of rivals and player, wage drops, early eliminations (card "payout by district", 2027-01-02)
+dotnet run --project tools/RivalSim -c Release -- --seed-range 1-10 --days 365 --player bot --player-gold 160 > out.txt && python3 tools/RivalSim/gold_summary.py out.txt
 # (add --timing for the cost per simulated day and the planner's worst days; run with -c Release for meaningful timings)
 
 # Rival integration scripts (headless Godot, after `godot --headless --path game --import`)

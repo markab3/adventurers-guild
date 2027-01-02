@@ -233,7 +233,8 @@ func _initialize() -> void:
 	check("RV-09", fast_speed == 2 and moved == 30 and scene.get_node("%TimeControls").SpeedValue == 0 and n_frames < 600,
 		"speed while running %d (max 2), date moved %d days over %d frames, status '%s', speed after %d" % [fast_speed, moved, n_frames, scene.find_child("DebugFastForwardStatus", true, false).text, scene.get_node("%TimeControls").SpeedValue])
 
-	# RV-09b: the player holds 12 income districts: the month-end card lists all 12 with their amounts, in a scroll box 4 lines high, and stays compact.
+	# RV-09b (changed 2027-01-02, card "payout by district"): the player takes 12 districts and holds the Docks; only the Headquarters and the Docks pay gold
+	# now, so the month-end card lists exactly those two income lines, stays compact (a box two lines high).
 	scene = await start_game(3, 10000, 62)
 	var taken := 0
 	for id in district_ids:
@@ -248,8 +249,8 @@ func _initialize() -> void:
 	var big_scroll: ScrollContainer = big.find_child("RewardScroll", true, false)
 	var shown_amounts := big_lines.map(func(l): return l.text)
 	var bar := big_scroll.get_v_scroll_bar()
-	check("RV-09", big_lines.size() >= 8 and big_scroll.custom_minimum_size.y == 96.0 and big.get_combined_minimum_size().x <= 348.0 and big.get_combined_minimum_size().y <= 320.0 and bar.max_value > bar.page,
-		"%d district lines (first: %s), scroll box %s (size %s), line %s, card minimum %s, scrollable: content %s over page %s" % [big_lines.size(), shown_amounts.slice(0, 3), big_scroll.custom_minimum_size.y, big_scroll.size, big_lines[0].size, big.get_combined_minimum_size(), bar.max_value, bar.page])
+	check("RV-09", shown_amounts.size() == 2 and shown_amounts.has("Docks: +30 gold") and shown_amounts.has("Headquarters: +80 gold") and big.get_combined_minimum_size().x <= 348.0 and big.get_combined_minimum_size().y <= 320.0 and big_scroll.custom_minimum_size.y == 48.0,
+		"%d income lines %s, scroll box %s (size %s, two lines of 24 px: the box is sized to its lines, no empty space), card minimum %s" % [big_lines.size(), shown_amounts, big_scroll.custom_minimum_size.y, big_scroll.size, big.get_combined_minimum_size()])
 
 	# RV-10: what the map shows when a rival takes districts (cards: owner statement "to know who holds a district the player needs intel there").
 	scene = await start_game(3, 10000, 62)

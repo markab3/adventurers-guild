@@ -1,6 +1,6 @@
 # District Rewards, Perks, Items and Contacts
 
-**Status:** Draft. Docs only (2027-01-02); nothing here is built. Later cards extend this file.
+**Status:** Draft. Built so far: card 1 of 7, "Stop paying gold for control: payout by district" (2027-01-02, see "Built so far" below). Everything else here is specified only (docs, 2027-01-02); later cards extend this file.
 
 ## Chosen readings (owner may change; read this list first)
 
@@ -19,6 +19,17 @@ None of these is an owner statement. Each is a reading chosen by the worker to t
 11. **Rivals** get the same perks and multipliers through the same code. The rival planner does not run item or contact missions in this work; they become available to rivals later.
 12. **Stealthy missions** are the first defined effect of infamy and intel (owner, 2027-01-02, below). The amounts (-2 per infamy point, +4 per intel level in the district) and which missions are stealthy are MOCK, chosen, for the build card.
 13. **Kinds added to the card's vocabulary** because the accepted proposal needs them: mission duration scale (North Gate), monthly item drop (Smugglers' Shore), and payout that rises with control (Market). Percent control gain (Bridge) is treated as a scale.
+
+## Built so far
+
+### Card 1 of 7: stop paying gold for control, payout by district (2027-01-02; Core and the month-end card; xUnit and headless; not tested on a device)
+
+- **Income table removed.** `src/AdventurersGuild.Core/Data/district_income.json` now lists only what the owner stated: `byType` `Docks` 30 (owner 2026-12-29: "If you hold the docks you get 30 gold a month"). `defaultReward`, the MOCK `byType` amounts (Market 25, Noble 30, gates 30, ...) and the `pearl` 40 override are gone. A district with no entry pays nothing, so holding it earns no gold; a custom city file that lists no rewards loads and pays nothing except a Docks-type district ([city-files.md](../city-files.md)). `holding_income.json` (Headquarters 80), the Slums' 2 recruits and the Traveller's Hearth's intel are unchanged. The Hearth no longer earns Inns gold.
+- **Payout multiplier.** `game/data/payout_scale.json` (embedded into Core like `district_types.json`): `byType` (every legal type listed: Noble 2, Slums 0.5, the rest 1; a type not listed pays x1), `byDistrict` overrides (none), and `byControl`: `{ "missionId": "shakedown", "districtIds": ["market"], "base": 0.5, "perControl": 0.01 }`. `MissionRunner` applies it when a mission succeeds, for every guild: `gold = floor(rewardGold x type scale x control scale)`, where the control scale uses the acting guild's own control in that district (Market's Shakedown pays x0.5 at 0 control, x1 at 50, x1.5 at 100; the lock "Needs high Control (TBD)" of `mock_missions.json` stays). Pearl's Burglary and Heist get only the Noble x2 here; the Pearl +20 chance perk and the other perk payout scales (Off Market, The Heights) come on later cards and multiply on top. It applies held or not.
+- **Month-end card.** Income lines are `Headquarters: +80 gold` and, when the Docks are held, `Docks: +30 gold`; the Slums and Hearth lines are as before. The scroll box of 4 lines stays as a limit.
+- **Rivals.** The same month end and payout code. The rival planner ranks control targets by `max(1, district income)` per control still needed, so every known district stays a candidate (the Slums too, which used to be skipped) and the Docks come first; nothing else in its behaviour was changed. Rival item and contact missions are not run (listed in [open-questions.md](../notes/open-questions.md) item 1r).
+- **MOCK mission rewards were not changed** (Pickpocket 40, Burglary 150, Shakedown 90, Fence Items 60, Smuggle 200, Heist 500, Blackmail 120): the simulation (10 seeds x 365 days, [rival-ai.md](rival-ai.md)) showed wages are paid without them (the Headquarters' 80 alone covers the 40 wages of 2 characters). Numbers are in the changelog.
+- **Not built on this card** (later cards of the 7): perks, the district missions, Bribe Officials, Launder the Evidence, items and contacts, stealthy missions.
 
 ## Owner statements (verbatim)
 

@@ -762,7 +762,8 @@ public class GeneratedWorldEliminationTests
                     Assert.InRange(g.World.ControlOf(guild.Id, d.Id), 0, 100);
             if (game.Outcome == GameOutcome.Lost)
             {
-                Assert.Equal(EliminationCause.NoCharacters, game.LossCause);   // no hires, so the wages ended the guild
+                // An unattended player ends either by wages (no hires) or, since the income table is gone and the rivals rank the Docks first, by a rival rooting out its Headquarters.
+                Assert.Contains(game.LossCause, new EliminationCause?[] { EliminationCause.NoCharacters, EliminationCause.NoHoldings });
                 Assert.True(g.World.IsOver);
             }
         }

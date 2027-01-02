@@ -586,8 +586,10 @@ public sealed class RivalPlanner
         _targets.Clear();
         foreach (var d in _world.Districts)
         {
-            int gold = _income.For(d);
-            if (gold <= 0 || !Knows(d)) continue;
+            // Worth of a district as a target: the monthly gold it pays (only the Docks now), at least 1, so every known district is a candidate
+            // and the gold-paying ones rank first (the income table no longer pays gold for holding; card "payout by district").
+            int gold = Math.Max(1, _income.For(d));
+            if (!Knows(d)) continue;
             bool held = _world.HolderOf(d.Id)?.Id == guild.Id;
             if (held != heldOnly) continue;   // own: the districts it holds (to hold them); otherwise the districts it does not hold
             if (!held && _hqSeen.Contains(d.Id)) continue;

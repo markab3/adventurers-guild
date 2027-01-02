@@ -135,25 +135,30 @@ public class RivalPlannerTests
     // ---- targets ----
 
     [Fact]
-    public void WithNoControlAnywhere_ARivalTargetsTheHighestIncomePerNeededControl_Pearl()
+    public void WithNoControlAnywhere_ARivalTargetsTheHighestIncomePerNeededControl_TheDocks()
     {
         var (w, _, _, _) = PlannerFixtures.Hand();
         var run = new PlannerFixtures.Run(w);
         run.Days(1);
         var control = run.Started.Where(s => s.GuildId == "a" && s.ControlMission).ToList();
         Assert.NotEmpty(control);
-        Assert.All(control, s => Assert.Equal("pearl", s.DistrictId));   // 40 gold / 50 needed is the best: Pearl (table); the default is 20 since 2026-12-31, so Commons no longer ties it
+        Assert.All(control, s => Assert.Equal("docks", s.DistrictId));   // 30 gold / 50 needed is the best: the Docks are the only district that pays gold for being held (every other one is worth 1)
     }
 
     [Fact]
     public void ADistrictCloserToBeingHeld_BeatsAHigherIncomeOne()
     {
         var (w, _, _, _) = PlannerFixtures.Hand();
-        w.SetControl("a", "market", 40);   // market 25 / 10 needed = 2.5, pearl 40 / 50 = 0.8
+        w.SetControl("a", "market", 45);   // market worth 1 / 5 needed = 0.2, the docks 30 / 50 = 0.6: the docks win
         var run = new PlannerFixtures.Run(w);
         run.Days(1);
-        var first = run.Started.First(s => s.GuildId == "a" && s.ControlMission);
-        Assert.Equal("market", first.DistrictId);   // a Bribe Guards (+10) there covers the 10 still needed
+        Assert.Equal("docks", run.Started.First(s => s.GuildId == "a" && s.ControlMission).DistrictId);
+
+        var (w2, _, _, _) = PlannerFixtures.Hand();
+        w2.SetControl("a", "market", 49);   // market 1 / 1 needed = 1.0 beats the docks' 0.6: closer to being held wins
+        var run2 = new PlannerFixtures.Run(w2);
+        run2.Days(1);
+        Assert.Equal("market", run2.Started.First(s => s.GuildId == "a" && s.ControlMission).DistrictId);
     }
 
     [Fact]
@@ -165,8 +170,8 @@ public class RivalPlannerTests
             var r = new Random(seed);
             foreach (var d in w.Districts) if (r.Next(3) == 0) w.SetControl("a", d.Id, r.Next(0, 50));
             var income = DistrictIncomeTable.Default;
-            double Score(District d) => (double)income.For(d) / Math.Max(1, 50 - w.ControlOf("a", d.Id));
-            var eligible = w.Districts.Where(d => income.For(d) > 0 && w.HolderOf(d.Id)?.Id != "a" && d.Id != "south_gate" && d.Id != "potters_rise").ToList();
+            double Score(District d) => (double)Math.Max(1, income.For(d)) / Math.Max(1, 50 - w.ControlOf("a", d.Id));
+            var eligible = w.Districts.Where(d => w.HolderOf(d.Id)?.Id != "a" && d.Id != "south_gate" && d.Id != "potters_rise").ToList();
             double best = eligible.Max(Score);
             var run = new PlannerFixtures.Run(w);
             run.Days(1);
@@ -194,7 +199,7 @@ public class RivalPlannerTests
     public void ADistrictIsNotOverbooked_ControlMissionsStopOnceTheGainUnderWayCoversTheNeed()
     {
         var (w, _, _, _) = PlannerFixtures.Hand();
-        w.SetControl("a", "market", 40);   // needs 10: ONE bribe/patrol worth 10 is enough
+        w.SetControl("a", "market", 49);   // needs 1: ONE bribe/patrol is enough (market is the best target: 1 / 1 beats the docks' 30 / 50)
         var run = new PlannerFixtures.Run(w);
         run.Days(1);
         var inMarket = run.Started.Where(s => s.GuildId == "a" && s.DistrictId == "market" && s.ControlMission).ToList();
@@ -298,17 +303,17 @@ public class RivalPlannerTests
     {
         var (w, _, a, _) = PlannerFixtures.Hand();
         var run = new PlannerFixtures.Run(w, PlannerFixtures.WithChance(100, "patrol", "gather_intel"), monthEnd: false);
-        Assert.Null(w.HolderOf("pearl"));
+        Assert.Null(w.HolderOf("docks"));
         var history = new List<int>();
         string? holderBefore = null;
-        for (int day = 1; day <= 120 && w.HolderOf("pearl")?.Id != "a"; day++)
+        for (int day = 1; day <= 120 && w.HolderOf("docks")?.Id != "a"; day++)
         {
-            holderBefore = w.HolderOf("pearl")?.Id;
+            holderBefore = w.HolderOf("docks")?.Id;
             run.Days(1);
-            history.Add(w.ControlOf("a", "pearl"));
+            history.Add(w.ControlOf("a", "docks"));
         }
-        Assert.Equal("a", w.HolderOf("pearl")?.Id);
-        Assert.True(w.ControlOf("a", "pearl") >= RivalFixtures.Threshold);
+        Assert.Equal("a", w.HolderOf("docks")?.Id);
+        Assert.True(w.ControlOf("a", "docks") >= RivalFixtures.Threshold);
         Assert.Null(holderBefore);                               // it was nobody's until the threshold was reached
         Assert.Equal(history.OrderBy(x => x), history);           // only successes: control never fell on the way
         Assert.Contains(history, x => x > 0 && x < RivalFixtures.Threshold);
@@ -319,18 +324,18 @@ public class RivalPlannerTests
     public void ThePlayersTerritory_CanBeTaken_ThroughTheZeroSumContest()
     {
         var (w, player, _, _) = PlannerFixtures.Hand();
-        w.SetControl("player", "market", 60);   // a second player district, not the headquarters
-        w.SetControl("a", "market", 40);        // close to a's reach: market is its best-scoring target
-        Assert.Equal("player", w.HolderOf("market")?.Id);
+        w.SetControl("player", "docks", 60);   // a second player district, not the headquarters (the docks: the best target now)
+        w.SetControl("a", "docks", 40);        // close to a's reach: docks is its best-scoring target
+        Assert.Equal("player", w.HolderOf("docks")?.Id);
         var run = new PlannerFixtures.Run(w, PlannerFixtures.WithChance(100, "patrol", "gather_intel"), monthEnd: false);
-        int before = w.ControlOf("player", "market");
+        int before = w.ControlOf("player", "docks");
         run.Days(31);   // two patrols (+5 each, 100% chance) finish: 50 against 50, a tie holds nobody
-        Assert.True(w.ControlOf("player", "market") < before);
-        Assert.Equal(100, w.ControlOf("player", "market") + w.ControlOf("a", "market"));   // taken, not created
+        Assert.True(w.ControlOf("player", "docks") < before);
+        Assert.Equal(100, w.ControlOf("player", "docks") + w.ControlOf("a", "docks"));   // taken, not created
         run.Days(40);   // one more patrol tips it
-        Assert.True(w.ControlOf("player", "market") < 50);
-        Assert.Equal("a", w.HolderOf("market")?.Id);
-        Assert.NotEqual("player", w.HolderOf("market")?.Id);
+        Assert.True(w.ControlOf("player", "docks") < 50);
+        Assert.Equal("a", w.HolderOf("docks")?.Id);
+        Assert.NotEqual("player", w.HolderOf("docks")?.Id);
     }
 
     [Fact]
@@ -446,11 +451,11 @@ public class RivalPlannerTests
         foreach (var c in a.Characters.ToList()) a.State!.RemoveCharacter(c.Id);
         Assert.True(a.IsEliminated);
         Assert.Equal(0, w.ControlOf("a", "ironhold"));   // zeroed by the elimination
-        w.SetControl("a", "docks", 33);                  // set afterwards by hand: nothing changes it
+        w.SetControl("a", "commons", 33);                // set afterwards by hand: nothing changes it (a district no rival ranks first)
         var run = new PlannerFixtures.Run(w);
         run.Days(100);
         Assert.Equal(0, run.Planner.StartedBy("a"));
-        Assert.Equal(33, w.ControlOf("a", "docks"));
+        Assert.Equal(33, w.ControlOf("a", "commons"));
     }
 
     [Fact]

@@ -8,8 +8,8 @@ namespace AdventurersGuild.Core.Tests;
 
 /// <summary>
 /// Owner statement 2026-12-31: "Traveler's Hearth grants Intel in a random district every month." Chosen (owner may change): +1 intel, in one
-/// district drawn uniformly among the districts where the holder's intel is below 5, seeded; nothing when all are at 5; the Hearth keeps its
-/// Inns gold (15, MOCK). Applies to the player (shown on the month-end card) and to rivals (unreported). Data: <c>district_rewards.json</c>.
+/// district drawn uniformly among the districts where the holder's intel is below 5, seeded; nothing when all are at 5; the Hearth's MOCK Inns gold (15)
+/// was removed with the income table (card "payout by district"): it pays intel only. Applies to the player (shown on the month-end card) and to rivals (unreported). Data: <c>district_rewards.json</c>.
 /// </summary>
 public class TravellersHearthTests
 {
@@ -22,7 +22,7 @@ public class TravellersHearthTests
     static int TotalIntel(WorldState w, string guild) => w.Districts.Sum(d => w.IntelOf(guild, d.Id));
 
     [Fact]
-    public void ThePlayerHoldingTheHearth_EarnsItsInnsGold_AndOneIntelInOneDistrict()
+    public void ThePlayerHoldingTheHearth_EarnsNoGold_AndOneIntelInOneDistrict()
     {
         var (w, p, _, _) = PlannerFixtures.Hand(knowsMap: false);
         w.SetControl("player", Hearth, 60);
@@ -34,14 +34,14 @@ public class TravellersHearthTests
         Assert.Equal(1, intel.GrantIntel);
         var picked = w.Districts.Single(d => w.IntelOf("player", d.Id) == 1);
         Assert.Equal(picked.Name, intel.IntelDistrictName);
-        // the Hearth's gold (Inns 15) plus the HQ district's own income, both on the card
-        Assert.Contains(r.Rewards, x => x.DistrictId == Hearth && x.Gold == 15);
-        Assert.Equal(15 + 15, r.RewardGold);   // Potters' Rise (Craft 15) + the Hearth (Inns 15)
+        // the Hearth pays intel only: no gold line for it (the income table is gone), and nothing for the HQ district either
+        Assert.DoesNotContain(r.Rewards, x => x.DistrictId == Hearth && x.Gold > 0);
+        Assert.Equal(0, r.RewardGold);
         Assert.Equal(gold + r.RewardGold - r.TotalPaid, p.State!.Gold);
     }
 
     [Fact]
-    public void ARivalHoldingTheHearth_GetsTheSameIntel_AndItsGold_UnreportedToThePlayer()
+    public void ARivalHoldingTheHearth_GetsTheSameIntel_AndNoGold_UnreportedToThePlayer()
     {
         var (w, p, a, _) = PlannerFixtures.Hand(knowsMap: false);
         w.SetControl("a", Hearth, 60);
@@ -50,7 +50,7 @@ public class TravellersHearthTests
         Assert.Equal(1, TotalIntel(w, "a"));
         Assert.Equal(0, TotalIntel(w, "player"));
         Assert.DoesNotContain(r.Rewards, x => x.GrantIntel > 0);   // not on the player's card
-        Assert.True(a.State!.Gold >= aGold + 15);
+        Assert.Equal(aGold, a.State!.Gold);   // no gold for holding the Hearth
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public class TravellersHearthTests
         var r = Me(p, w).PayMonth(1, 1312);
         Assert.Equal(5 * w.Districts.Count, TotalIntel(w, "player"));
         Assert.DoesNotContain(r.Rewards, x => x.GrantIntel > 0);   // no line on the card
-        Assert.Contains(r.Rewards, x => x.DistrictId == Hearth && x.Gold == 15);   // the gold still comes
+        Assert.DoesNotContain(r.Rewards, x => x.DistrictId == Hearth);   // and no gold line either
     }
 
     [Fact]
@@ -164,14 +164,13 @@ public class TravellersHearthTests
     }
 
     [Fact]
-    public void ACustomCityFile_GetsTheIntelOnlyForADistrictWithTheId_AndOtherInnsGetTheirGoldOnly()
+    public void ACustomCityFile_GetsTheIntelOnlyForADistrictWithTheId_AndOtherInnsGetNothing()
     {
         Assert.Contains(CityMapDataTests.Map.Value.Districts, d => d.DistrictType == "Inns" && d.Id == Hearth);
-        // a custom city's other Inns district has no reward entry (rewards are keyed by district id, not by type): its type's gold only
+        // a custom city's other Inns district has no reward entry (rewards are keyed by district id, not by type): nothing (no gold for an Inns district)
         var poly = new[] { new MapPoint(0, 0), new MapPoint(1, 0), new MapPoint(0, 1) };
         var other = new District("old_coaching_inn", "Old Coaching Inn", "Inn", "Inns", poly, new MapPoint(0, 0));
         Assert.Null(Rewards.For(other.Id));
-        Assert.Equal(Income.ByType["Inns"], Income.For(other));
-        Assert.Equal(15, Income.For(other));
+        Assert.Equal(0, Income.For(other));
     }
 }

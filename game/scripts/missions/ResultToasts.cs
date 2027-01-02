@@ -91,7 +91,7 @@ public partial class ResultToasts : Control
     // last mission card is dismissed. Only one month-end card shows at a time. The game keeps running meanwhile.
     public const string MonthCardGroup = "month_end_toast";
 
-    /// <summary>Most district income lines the month-end card shows before it scrolls (chosen: 4 lines, about 96 px, so the card fits a 360 px wide, 640 px high phone).</summary>
+    /// <summary>Most income lines the month-end card shows before it scrolls (chosen: 4 lines, about 96 px, so the card fits a 360 px wide, 640 px high phone). Only the Headquarters and the Docks pay gold since 2027-01-02.</summary>
     public const int MonthRewardMaxLines = 4;
     const float MonthRewardLineHeight = 24;
     const int MonthRewardFontSize = 15;
@@ -196,7 +196,7 @@ public partial class ResultToasts : Control
         }
         int first = 1 + r.Dropped.Count;
         box.AddChild(new Label { Name = "GoldLine", Text = lines[first], AutowrapMode = TextServer.AutowrapMode.WordSmart, ThemeTypeVariation = "HintLabel" });
-        // The district income lines (one per held district, up to 35) sit in a scroll box of at most MonthRewardMaxLines lines, so the card
+        // The income lines (since 2027-01-02 only the Headquarters and the Docks pay gold, so at most two; the limit stays for data that adds more) sit in a scroll box of at most MonthRewardMaxLines lines, so the card
         // stays compact on a 360 px phone (chosen, owner may change); the "no characters left" line stays below it.
         var rewards = lines.Skip(first + 1).Where(l => !l.StartsWith("The guild has no")).ToList();
         if (rewards.Count > 0)

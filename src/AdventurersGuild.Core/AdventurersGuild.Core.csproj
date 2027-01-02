@@ -21,6 +21,8 @@
     <EmbeddedResource Include="Data\holding_income.json" LogicalName="AdventurersGuild.Core.holding_income.json" />
     <!-- Rival settings: goal assignment, hiring flag and limits (MOCK numbers). -->
     <EmbeddedResource Include="Data\rival_settings.json" LogicalName="AdventurersGuild.Core.rival_settings.json" />
+    <!-- Payout multiplier by district type (MOCK, chosen), one data file shared with the game project (game/data/payout_scale.json). -->
+    <EmbeddedResource Include="..\..\game\data\payout_scale.json" LogicalName="AdventurersGuild.Core.payout_scale.json" />
     <EmbeddedResource Include="..\..\game\data\district_types.json" LogicalName="AdventurersGuild.Core.district_types.json" />
   </ItemGroup>
 </Project>
