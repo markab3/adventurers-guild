@@ -154,6 +154,8 @@ public sealed class WorldState
         Player = Guilds.First(g => g.IsPlayer);
         Events = new EventLog();
         Notifier = new RivalOperationNotifier(this);
+        Inventory = new StorehouseInventory(this);
+        Contacts = new SupplierContacts(this);
         // The player's notices go to the Events log (rivals' stay in the notifier's feed, information for the planner).
         Notifier.Raised += e =>
         {
@@ -273,6 +275,7 @@ public sealed class WorldState
         foreach (var d in _control.Values)
             if (d.TryGetValue(guild.Id, out var v) && v != 0) d[guild.Id] = 0;
         guild.ClearTerritories();
+        foreach (var lost in guild.Holdings.ToList()) HoldingLost?.Invoke(guild, lost);
         guild.ClearHoldings();
         guild.State?.Disband();
         GuildEliminated?.Invoke(guild, cause);
@@ -282,10 +285,21 @@ public sealed class WorldState
     public bool DestroyHolding(string guildId, string holdingId)
     {
         var guild = FindGuild(guildId);
-        if (guild == null || !guild.RemoveHolding(holdingId)) return false;
+        var lost = guild?.Holdings.FirstOrDefault(h => h.Id == holdingId);
+        if (guild == null || lost == null || !guild.RemoveHolding(holdingId)) return false;
+        HoldingLost?.Invoke(guild, lost);
         Check(guild, EliminationCause.NoHoldings);
         return true;
     }
+
+    /// <summary>Raised when a holding leaves its guild (destroyed, or removed by the guild's elimination), once it is gone from the guild. A Storehouse's items go with it.</summary>
+    public event Action<GuildRecord, Holding>? HoldingLost;
+
+    /// <summary>What the guilds hold in their Storehouses (docs/features/guild-assets.md).</summary>
+    public StorehouseInventory Inventory { get; }
+
+    /// <summary>The guilds' supplier contacts (docs/features/guild-assets.md).</summary>
+    public SupplierContacts Contacts { get; }
 
     /// <summary>The Events log: the player's rival operation notices and loss notices, the last 100 (docs/features/intel-levels.md).</summary>
     public EventLog Events { get; }

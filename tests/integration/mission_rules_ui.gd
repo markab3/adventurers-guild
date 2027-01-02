@@ -273,7 +273,7 @@ func _initialize() -> void:
 		if b.get_meta("kind") == "Headquarters":
 			check("MR-12", b.find_child("Icon", true, false) != null and b.disabled, "the Headquarters row has its icon and opens nothing")
 	await tap_node(store)
-	check("MR-13", hs.find_child("InventoryView", true, false) != null and label(hs, "NoInventoryLabel") == "No inventory system yet" and hs.find_child("BackButton", true, false) != null, "inventory view with the line '%s' and Back" % label(hs, "NoInventoryLabel"))
+	check("MR-13", hs.find_child("InventoryView", true, false) != null and label(hs, "EmptyInventoryLabel") == "Empty" and label(hs, "CapacityLabel") == "0 of 40" and hs.find_child("BackButton", true, false) != null, "inventory view (items exist since card 5 of 7): '%s', capacity '%s' and Back" % [label(hs, "EmptyInventoryLabel"), label(hs, "CapacityLabel")])
 	await tap_node(hs.find_child("BackButton", true, false))
 	var back_rows := hs.find_children("Building_*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion())
 	check("MR-13", hs.find_child("InventoryView", true, false) == null and back_rows.size() == 2, "Back returns to the list")

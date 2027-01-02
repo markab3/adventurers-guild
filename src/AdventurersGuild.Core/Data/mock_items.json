@@ -1,0 +1,21 @@
+{
+  "mock": true,
+  "note": "MOCK DATA: the item catalogue (docs/features/guild-assets.md, docs/features/district-rewards.md). The owner said items exist and Storehouses hold them (and named contraband, loot, a significant item); every id, name, kind, value and the capacity below is a placeholder chosen by a worker, not an owner statement. Kinds: Contraband, Loot, Curio, Tool. Items stack by id. A Storehouse holds storehouseCapacity item units (one unit per item).",
+  "storehouseCapacity": 40,
+  "items": [
+    { "id": "smuggled_spirits", "name": "Smuggled Spirits", "kind": "Contraband", "value": 30, "description": "Casks of untaxed brandy (MOCK)." },
+    { "id": "fine_silks", "name": "Fine Silks", "kind": "Contraband", "value": 45, "description": "Bolts of silk that never paid the gate toll (MOCK)." },
+    { "id": "forbidden_tomes", "name": "Forbidden Tomes", "kind": "Contraband", "value": 60, "description": "Banned books, wrapped in oilcloth (MOCK)." },
+    { "id": "poppy_tar", "name": "Poppy Tar", "kind": "Contraband", "value": 40, "description": "Dark resin sold in small clay pots (MOCK)." },
+    { "id": "rare_spices", "name": "Rare Spices", "kind": "Contraband", "value": 35, "description": "Saffron and pepper from the far coast (MOCK)." },
+    { "id": "unstamped_coin", "name": "Unstamped Coin", "kind": "Contraband", "value": 25, "description": "Silver with no mint mark (MOCK)." },
+    { "id": "silver_candlesticks", "name": "Silver Candlesticks", "kind": "Loot", "value": 50, "description": "A matched pair from a dining hall (MOCK)." },
+    { "id": "jewelled_goblet", "name": "Jewelled Goblet", "kind": "Loot", "value": 80, "description": "A goblet set with small red stones (MOCK)." },
+    { "id": "merchants_ledger", "name": "Merchant's Ledger", "kind": "Loot", "value": 55, "description": "Accounts somebody would pay to get back (MOCK)." },
+    { "id": "gilded_snuffbox", "name": "Gilded Snuffbox", "kind": "Loot", "value": 20, "description": "A small vanity piece (MOCK)." },
+    { "id": "museum_curio", "name": "Museum Curio", "kind": "Curio", "value": 120, "description": "A strange artefact from a collector's cabinet (MOCK)." },
+    { "id": "saints_relic", "name": "Saint's Relic", "kind": "Curio", "value": 150, "description": "A bone in a silver reliquary (MOCK)." },
+    { "id": "custom_lockpicks", "name": "Custom Lockpicks", "kind": "Tool", "value": 35, "description": "A roll of picks fitted to one maker's locks (MOCK)." },
+    { "id": "forged_seals", "name": "Forged Seals", "kind": "Tool", "value": 45, "description": "Wax seals that pass for an official's (MOCK)." }
+  ]
+}

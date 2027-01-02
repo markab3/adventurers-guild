@@ -25,6 +25,9 @@
     <EmbeddedResource Include="..\..\game\data\payout_scale.json" LogicalName="AdventurersGuild.Core.payout_scale.json" />
     <!-- District perks (MOCK, chosen): what holding a district gives to missions; shared with the game project (game/data/district_perks.json). -->
     <EmbeddedResource Include="..\..\game\data\district_perks.json" LogicalName="AdventurersGuild.Core.district_perks.json" />
+    <!-- MOCK item catalogue (Storehouse capacity included) and the per-district supplier stock list. -->
+    <EmbeddedResource Include="Data\mock_items.json" LogicalName="AdventurersGuild.Core.mock_items.json" />
+    <EmbeddedResource Include="..\..\game\data\district_stock.json" LogicalName="AdventurersGuild.Core.district_stock.json" />
     <EmbeddedResource Include="..\..\game\data\district_types.json" LogicalName="AdventurersGuild.Core.district_types.json" />
   </ItemGroup>
 </Project>

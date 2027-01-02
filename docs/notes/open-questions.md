@@ -258,7 +258,7 @@ Owner statements of 2026-12-30 (verbatim in [missions.md](../features/missions.m
 - **Whether rival-controlled districts allow Establish.** Chosen: allowed in any district whoever controls it.
 - **Whether one Safehouse per district is the limit** (and one Storehouse). Chosen: one of each per district. Also: what happens when an Establish mission of the same kind is already running in a district (not decided).
 - **Whether a Safehouse has effects besides the failure bonus.** Chosen: none.
-- **What a Storehouse holds.** Items are not designed; the drill-down shows an empty inventory, "No inventory system yet" (chosen).
+- **What a Storehouse holds.** ANSWERED in design 2027-01-02 (card 5 of 7): items, capacity 40 units (MOCK); see item 1r. The drill-down no longer says "No inventory system yet".
 - **Killed-character handling.** Chosen: the character is removed from the roster permanently. Open: a memorial, a replacement, any effect on the other participants, and what is lost.
 - **The earlier "Make Contact then Smuggle" docks chain** (item 1l, 2026-12-29) is still not built; Smuggle Contraband stays locked ("Needs a supplier contact").
 - **Scry and custom cities.** Scry and the Establish missions are listed by district id of the built-in Tor-Caelis; a custom city file with other ids would not list Scry. Whether the lists should be by id, by type or in the city file is open.
@@ -346,7 +346,18 @@ Owner statements (2026-12-30, verbatim in [intel-levels.md](../features/intel-le
 - **The failure message at intel 0.** The owner said "You always get a message if it fails too (who and what)". Chosen: it applies to every other guild, anywhere, and hides the outcome and characters.
 - **Whether a rival that cannot reach a district is told.** Not decided.
 
-## 1r. District rewards, perks, items and contacts (owner statements 2027-01-01 and 2027-01-02, verbatim in [district-rewards.md](../features/district-rewards.md); cards 1 and 2 of 7 built, the rest docs only)
+## 1r. District rewards, perks, items and contacts (owner statements 2027-01-01 and 2027-01-02, verbatim in [district-rewards.md](../features/district-rewards.md); cards 1 to 5 of 7 built, the rest docs only)
+
+Items, inventory and contacts (card 5 of 7, 2027-01-02) added these open points; all numbers are MOCK and the readings chosen (owner: "Go ahead with all, Including items and contacts"):
+
+- **Item catalogue.** 14 MOCK items in four kinds (Contraband, Loot, Curio, Tool) with base values 20 to 150. Which items exist, their names, kinds and values are not owner statements. Should Tools and Curios exist at all, and which item is a Heist's "significant item"?
+- **Capacity.** A Storehouse holds 40 item units, one unit per item (MOCK). Should big items count more? Should a Headquarters or Safehouse hold a few? Should capacity grow (an upgrade)?
+- **Where an item goes.** The Storehouse in the mission's district, else the first with room, else the mission cannot start ("No storehouse space"). Alternatives: let it start and lose the items, or let the guild choose where they go. Items are not moved between Storehouses (not built).
+- **Selling.** Fence Items and the Auction pay the item's base value (and the Off Market and Heights payout perks) in the plan; the owner gave no prices and no rule for which item is sold. Does the price vary by district or time?
+- **What rivals do with items.** The same Core objects exist for every guild, but the rival planner runs no item or contact mission in this work. Should rivals hold items, sell them, run Smuggle? Do rivals' Storehouses hold items the player can learn of by intel?
+- **Item use.** Nothing uses an item yet (the owner said "perhaps" an item could grant an extra stat point, item 1f). Tools (Custom Lockpicks, Forged Seals) are the obvious candidates for a chance bonus.
+- **Theft and loss.** A destroyed Storehouse loses its items (chosen). Can items be stolen from a rival's Storehouse (Root Out Enemy Holding, a Heist), or seized by the watch on a failure?
+- **Contacts.** One per district per guild, 1 or 2 item kinds from the district's MOCK stock list, drawn once at creation; a second success in the district adds nothing ("Already known"). Should a repeat success add a kind, should a contact ever be lost, and which districts have a supplier (8 of 35 in the MOCK list: Docks, Smugglers' Shore, Marina, North Lighthouse, the three gates and Off Market)?
 
 Perk engine A (card 2 of 7, 2027-01-02) added these open points; all numbers are MOCK and the readings chosen:
 

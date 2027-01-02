@@ -28,6 +28,17 @@ Feature: [district-rewards.md](../features/district-rewards.md). Requirements: R
 
 UI checks (headless DM-01 to DM-09): the action pane lists the missions of the district only, with the lock text and the cost (`Need control of this district · 40 gold`); the dialog shows `On success: infamy -1`, `intel +1 here`, `intel +1 in 2 neighbouring districts` and no line for Pickpocket; the chosen-district drop-down is there and a district can be picked; the chance line works (`Success chance 54%: base 50, Intel +4 (level 1)`).
 
+**Card 5 of 7 (items, Storehouse inventory and supplier contacts, 2027-01-02), run by the implementer.** Built and checked: DR-21 to DR-26. The system is Core xUnit `ItemsInventoryContactsTests` (28) and headless `tests/integration/items_ui.gd` (IC-01..IC-09); no mission produces or uses items or contacts yet, so DR-10 stays open until card 6 of 7. The items and contacts are put in with the DEBUG buttons of the Holdings screen (debug builds). MR-13 of `mission_rules_ui.gd` now expects "Empty" and "0 of 40" instead of "No inventory system yet".
+
+| Id | Check (card 5) | Result |
+|---|---|---|
+| DR-21 | The catalogue has 14 MOCK items of four kinds with the names of the card; the loader names the path of a fault; the stock list names only Contraband items and covers every Gate, Docks and Coast district | Passed (xUnit) |
+| DR-22 | A Storehouse holds exactly 40 units; the 41st is refused with nothing changed; a stack never splits; it goes to the Storehouse in the wanted district, else the first with room; the Headquarters holds nothing; `StartBlock` says "No storehouse space" | Passed (xUnit; headless IC-06) |
+| DR-23 | Items stack by id; removing is all or nothing and takes from the Storehouses in order; an emptied stack disappears; each guild has its own items | Passed (xUnit) |
+| DR-24 | A destroyed Storehouse loses its items, the others keep theirs, a rebuilt one starts empty; an eliminated guild loses every item; the same calls give the same inventory in the same order | Passed (xUnit) |
+| DR-25 | Contacts: 1 or 2 stocked Contraband kinds, dated, belong to the guild that made it; a second success in the district changes nothing and says "Already known" (50 seeds); several contacts, one per district; "No supplier here" without stock; the same seed gives the same contact and every stocked item can be drawn | Passed (xUnit; headless IC-07, IC-08) |
+| DR-26 | Screens: the Storehouse drill-down shows the capacity "0 of 40", "Empty" and the same Back button, then the items with name, kind tag, quantity and value (2 x 45 = "90 gold"), exactly "40 of 40" and the refusal; the Contacts section is at the bottom of the Holdings list with the district and item kinds; the Guild screen has none of it; the list scrolls with the touch scroll component | Passed (headless IC-01..IC-09); layout on a phone not tested |
+
 ## Planned checks (chosen; every number MOCK)
 
 | Id | Check |
