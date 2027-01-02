@@ -269,7 +269,7 @@ public partial class RivalDebugPanel : VBoxContainer
             var p = c.Agent.Progress;
             var skills = p.SkillLevels.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
             if (!skills.TryGetValue(skill, out int have) || have < level) skills[skill] = level;
-            c.Agent.Progress = new CharacterProgression(p.Level, p.MissionsAttempted, p.MissionsSucceeded, p.SuccessesSinceLevelUp, p.PendingLevelUps, skills);
+            c.Agent.Progress = new CharacterProgression(p.Level, p.MissionsAttempted, p.MissionsSucceeded, p.ExperienceSinceLevelUp, p.PendingLevelUps, skills);
         }
         MissionPlay.NotifyChanged();
     }

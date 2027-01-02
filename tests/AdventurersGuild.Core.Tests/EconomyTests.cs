@@ -107,7 +107,8 @@ public class WageFormulaTests
         var me = new RivalMonthEnd(w, RivalSettings.Default with { RivalsHire = false }, WorldFixtures.Pool, DistrictRewardTable.Default, new Random(1));
         var r = me.Pay(1, 1312).Single(x => x.GuildId == "a");
         Assert.Equal(45, r.Paid);
-        Assert.Equal(955, a.Gold);
+        // 1000 - 45 wages - 20 for the level-up that character has pending (rival level-ups cost 20 gold since 2027-01-01).
+        Assert.Equal(1000 - 45 - ProgressionSettings.Default.LevelUpGold, a.Gold);
     }
 }
 

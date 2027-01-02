@@ -1,0 +1,4 @@
+{
+  "note": "Gold charged per skill level taken when a level-up is spent (owner 2027-01-01: \"Add a gold charge for leveling up - 20 gold\"). Chosen reading: per skill level, charged on Save; rivals pay it from their own gold. docs/features/character-progression.md.",
+  "levelUpGold": 20
+}

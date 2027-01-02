@@ -182,7 +182,7 @@ public class NewGameGeneratorTests
                 Assert.Equal(1, p.Level);
                 Assert.Equal(0, p.MissionsAttempted);
                 Assert.Equal(0, p.MissionsSucceeded);
-                Assert.Equal(0, p.SuccessesSinceLevelUp);
+                Assert.Equal(0, p.ExperienceSinceLevelUp);
                 Assert.Equal(0, p.PendingLevelUps);
                 foreach (var stat in c.Scores.All) Assert.InRange(stat.Value, 7, 17);
                 var skill = Assert.Single(p.SkillLevels);
