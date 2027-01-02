@@ -147,3 +147,7 @@ Picked section-types-and-yields again, for a stated reason: PR #75 (`8475bcd`, a
 - Findings: none. No fix card filed. Test errors in my first drafts, fixed in the tests: the rivals took the Hearth from month 3 (by design the reward then stops; the script now switches the rivals off for TH-01..TH-07 and covers the rivals-on case as TH-08), and the Events check matched "Gather Intel in" and the name Hearth in rival failure notices.
 - Observation (not a defect, a question for the owner): a rival can take the player's own HQ district within two months and the pane then shows `Unknown: need intel` there (intel 0, as specified).
 - Not executed: rival side of the Hearth (not observable by design), control exactly at the threshold or tied (no way to set control in the app), look on a phone, touch (blocked by environment); iOS (impossible on this host).
+
+## Planned, not run
+
+- district-rewards (perks, payout multipliers, Bribe Officials, stealthy missions, items and contacts; REQ-063, REQ-064): checks DR-01..DR-10 listed in [district-rewards.md](district-rewards.md); nothing is built, so NOT RUN.

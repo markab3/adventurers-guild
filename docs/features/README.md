@@ -13,6 +13,7 @@ One file per game system. Each file defines how that system behaves and is the a
 | [intel-levels.md](intel-levels.md) | Intel levels 1 to 5, rival operation notices, character location (owner statements, docs only) |
 | [districts.md](districts.md) | The 35 districts: owner descriptions, flavor text |
 | [section-types-and-yields.md](section-types-and-yields.md) | Section types and monthly yields |
+| [district-rewards.md](district-rewards.md) | Accepted district rewards: perks, district missions, Bribe Officials, items and contacts, stealthy missions (owner statements 2027-01-01 and 2027-01-02, docs only) |
 | [missions.md](missions.md) | Assigning characters to work in sections, requirements, timer, outcomes |
 | [mission-resolution.md](mission-resolution.md) | Success chance formula, failure outcomes and bands, infamy on failure, Establish missions |
 | [game-clock.md](game-clock.md) | Game days, date display, clock speed |

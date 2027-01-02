@@ -1,5 +1,7 @@
 # District proposals (PROPOSAL, not owner decided)
 
+**Note 2027-01-02:** the district reward proposal v2 (perks, district missions, items and contacts for the 35 districts) was accepted by the owner and is recorded in [../features/district-rewards.md](../features/district-rewards.md). This older proposal stays a note; where the two differ, district-rewards.md wins.
+
 Status: proposal written by the concierge on 2026-12-29 at the owner's request ("come up with a full list of districts ... a more colorful name for slums ... expected reward and a couple of suggested missions ... unique to those districts"). Every district name, reward and mission below is a SUGGESTION for the owner to accept, change or reject. All amounts are placeholders on a scale where the docks pay 30 gold a month (owner-stated). Only the two entries marked OWNER are owner statements.
 
 Conventions: "Anywhere missions" (owner: patrol, gather intel, bribe guards) are available in every district and are not repeated. A suggested mission is "unique" to the district(s) listed. Rewards are per month while the guild holds the district (control at or above the threshold). Number of districts: 37.

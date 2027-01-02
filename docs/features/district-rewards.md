@@ -1,0 +1,227 @@
+# District Rewards, Perks, Items and Contacts
+
+**Status:** Draft. Docs only (2027-01-02); nothing here is built. Later cards extend this file.
+
+## Chosen readings (owner may change; read this list first)
+
+None of these is an owner statement. Each is a reading chosen by the worker to turn the owner's words into rules. Every number is MOCK and belongs in a data file, never in code.
+
+1. **Control is an enabler, not a paycheck.** Patrol and bribing raise control. Rewards come from missions run in a district and from perks that holding the district gives.
+2. **The monthly gold income table is removed.** `district_income.json` `byType` and `byDistrict` (Market 25, Noble 30, Pearl 40, gates 30 ...) and the default reward of 20 gold are gone. Kept, because the owner stated them as rules: **Headquarters 80 gold a month** and **Docks 30 gold a month**. The Slums' 2 recruits and the Traveller's Hearth's intel stay. (Note: the owner also said on 2026-12-31 "Pearl stays 40" and "all gates are 30". Those two go with the table because the owner asked to replace straight gold rewards and accepted the proposal; this is an open question.)
+3. **Holding** is the existing rule: control at or above the territory threshold and the highest there (a tie holds nobody). Perks apply to the holder, player and rivals alike, and stop the moment control is lost.
+4. **Payout multiplier by district type** for a mission's gold (`rewardGold`), applied where the mission is earned, on top of perk payout scales: Noble x2; Slums x0.5; every other type x1 (Market, BlackMarket, Inns, Docks, Warehouses, Craft, Residential, Gate, Civic, Military, Academy, Temple, Coast, Park). It applies whether or not the district is held.
+5. **Pearl's "pay x2" and Moonstone's "Blackmail pays x2"** are the Noble type multiplier, not an extra perk. Pearl's held perk is the +20 chance.
+6. **Perk scope.** A perk that names missions applies to those missions wherever the holder runs them (Smiths: Root Out Enemy Holding and Call in Hit anywhere). A perk that says "there", "here" or names districts applies only to missions in those districts.
+7. **Infamy is lowered by two new missions: Bribe Officials (here) and Launder the Evidence (8).** Offered only in the administrative districts Citadel and Old Guard, and only to a guild that holds the district (owner: "Need control to do that"). MOCK: costs 40 gold at start, needs Persuasion 1, team 1, 20 days; success lowers the guild's infamy by 1 (floor 0); failure uses the usual outcomes.
+8. **Washer District has Launder the Evidence** (owner, 2027-01-02: "Washer reward lowering infamy is good too"): offered only there, only to a guild that holds the district; 20 gold at start, success lowers infamy by 1 (floor 0). A second way to lower infamy besides Bribe Officials. It has no held perk.
+9. **Stacking.** Same kind adds up (chance, failure score, flat control, recruits, intel). Scales multiply (payout, XP, costs, recovery, duration, Safehouse bonus, percent control gain). Only held districts count. The chance total is still clamped 0 to 100.
+10. **Items and contacts** are built as a design (owner: "Go ahead with all, Including items and contacts"): high level below and in [guild-assets.md](guild-assets.md); detail on a later items card.
+11. **Rivals** get the same perks and multipliers through the same code. The rival planner does not run item or contact missions in this work; they become available to rivals later.
+12. **Stealthy missions** are the first defined effect of infamy and intel (owner, 2027-01-02, below). The amounts (-2 per infamy point, +4 per intel level in the district) and which missions are stealthy are MOCK, chosen, for the build card.
+13. **Kinds added to the card's vocabulary** because the accepted proposal needs them: mission duration scale (North Gate), monthly item drop (Smugglers' Shore), and payout that rises with control (Market). Percent control gain (Bridge) is treated as a scale.
+
+## Owner statements (verbatim)
+
+2027-01-01:
+
+> "Want to generally replace straight gold rewards for district control. You should need to do other missions beyond patrol. Places like market would make sense... But Pearl might make more sense as a place to burglarize. Rich people wouldn't pay protection money really. Suggest some creative rewards for different districts"
+
+2027-01-02 (on the proposal below):
+
+> "These suggestions are accepted."
+
+> "Lowering infamy is done by bribing officials in administrative districts. Need control to do that."
+
+> "Go ahead with all, Including items and contacts"
+
+> "Infamy makes stealthy missions harder. Intel makes them easier."
+
+> "Washer reward lowering infamy is good too"
+
+Earlier owner statements that still apply (full quotes in [section-types-and-yields.md](section-types-and-yields.md), [guild-finances.md](guild-finances.md), [guild-assets.md](guild-assets.md)):
+
+- The Slums give 2 additional recruits per month (2026-12-29).
+- "If you hold the docks you get 30 gold a month" (2026-12-29).
+- The Headquarters grants 80 gold a month (2026-12-30).
+- The Traveller's Hearth grants Intel in a random district every month (2026-12-31).
+- The Docks run Contact Supplier (a supplier contact for certain types of items), then Smuggle (an agent or two man the district; on completion you get an item from a contact; contact first). Gates may run docks-like missions. Fence Items = sell items discreetly. Purchase Contraband = exchange money for contraband items. Burglary = a larger amount of money AND items. Heist = a significant item. Storehouses hold items.
+- "Districts that provide extra recruits may provide recruits at level 2 with an additional skill."
+
+## The accepted proposal (all 35 districts ACCEPTED, 2027-01-02)
+
+Source: the concierge's district reward proposal v2 of 2027-01-01, accepted by the owner ("These suggestions are accepted."). Copied from it without cuts. Mission names are the proposal's. Amounts are the proposal's, all MOCK. Three entries are read with a choice: the **Market**, **Pearl** and **Moonstone** lines, read as in readings 4 and 5. Everything else is accepted as written.
+
+The proposal's idea, recorded: control becomes an enabler, not a paycheck; gold comes from missions whose payout depends on the district (wealth multiplier by type); perks use systems that exist today (recruits, intel, success chance, failure score, recovery times, costs, XP); anything marked NEW needs a system that does not exist yet.
+
+**Gate and trade**
+
+- North Gate (ACCEPTED): NEW contacts. Make Contact and Smuggle like the docks. Held: Smuggle takes 25% fewer days.
+- Main Gate (ACCEPTED): one extra hire candidate each month (travellers arrive). Missions as North Gate.
+- South Gate (ACCEPTED): as North Gate; held: Make Contact succeeds more often (+10).
+- Traveller's Hearth (ACCEPTED): owner: +1 intel in a random district each month. Mission: Loosen Tongues (+1 intel).
+- Market (ACCEPTED): Shakedown is the gold source; payout rises with control (owner: needs high control).
+- Off Market (ACCEPTED): Fence Items pays 50% more. Mission: Broker a Stolen-Goods Auction.
+- Docks (ACCEPTED): owner: Make Contact, then Smuggle. Held: Smuggle +10 chance. Owner's 30 gold a month stays (chosen; still desired? open).
+- Smugglers' Shore (ACCEPTED): NEW items. Smuggle missions here yield a contraband item. Held: a drop each month.
+- Marina (ACCEPTED): getaway boats: failure score +10 for missions in Coast and Docks districts.
+- Warehouse (ACCEPTED): Establish Storehouse costs half. Mission: Raid a Shipment.
+- Potters' Rise (ACCEPTED): Establish Safehouse costs half (kilns hide things). Mission: Hide Loot in the Kilns.
+
+**Craft and homes**
+
+- Artisans District (ACCEPTED): custom tools: +10 chance for Burglary and Heist.
+- Smiths (ACCEPTED): weapons: +10 chance for Root Out Enemy Holding and Call in Hit.
+- Washer District (ACCEPTED): NEW infamy reduction. Mission: Launder the Evidence (costs 20 gold, infamy -1). Built into the spec (owner, 2027-01-02: "Washer reward lowering infamy is good too").
+- Big Hill (ACCEPTED): mentors: +25% XP for missions run by characters here.
+- The Heights (ACCEPTED): rich merchants: Blackmail and Fence Items pay 50% more.
+- Northreach (ACCEPTED): new housing: +1 recruit a month (migrants).
+- The Stretch (ACCEPTED): working-class graduates: +1 recruit a month at level 2 with a second skill (owner's idea for district recruits; wage 25).
+- Basin (ACCEPTED): off-duty soldiers: a hire candidate with a Combat skill each month.
+- South Shore (ACCEPTED): guild lodging: wages -10% (rounded down).
+- Mist View (ACCEPTED): mist cover: failure score +10 for missions here and next door.
+- Oerwall (ACCEPTED): old wall tunnels. Mission: Explore the Tunnels (+1 intel in two neighbouring districts).
+- The Brambles (ACCEPTED): thorn hedges: your Safehouses here give +30 instead of +20.
+- Commons (ACCEPTED): herbalists and fresh air: wounded characters recover in half the time.
+- Slums (ACCEPTED): owner: 2 extra recruits a month; Pickpocket allowed.
+
+**Wealth, faith, power**
+
+- Pearl (ACCEPTED): no protection money. Burglary and Heist pay x2; held: +20 chance there (inside informants). Mission: Rob a Merchant Prince.
+- Moonstone (ACCEPTED): wealthy clerics with secrets: Blackmail pays x2. Mission: Learn the Confessional.
+- Temple (ACCEPTED): wounded recover in half the time. Mission: Rob the Collection Plate.
+- Academy (ACCEPTED): level-up fee 20 -> 10. Mission: Steal a Rare Tome (bonus XP). Scry stays here.
+- Citadel (ACCEPTED): clerks on your payroll: Bribe Guards gains +5 control anywhere. Mission: Steal Archive Records (+2 intel in one district). Also offers Bribe Officials (reading 7).
+- Old Guard (ACCEPTED): the jail: imprisoned characters freed in half the time. Mission: Jailbreak (frees one). Also offers Bribe Officials (reading 7).
+- Ironhold (ACCEPTED): guards on your side: failure score +10 on all your missions. Mission: Steal the Armoury Keys.
+- Watch Cliffs (ACCEPTED): harbour guns look away: Smuggle +10 at Docks, Marina, Smugglers' Shore.
+- Bridge (ACCEPTED): you watch who crosses: Patrol gains +50% in neighbouring districts.
+- North Lighthouse (ACCEPTED): the beacon sees the coast: rival operations in Coast and Docks districts give you a level 2 notice for free.
+
+Needs a new system (proposal, now accepted): items and contacts (Smugglers' Shore, the gates, Docks); perks that change costs, recovery times or payouts need new data fields (small). The infamy reduction (Washer District, Launder the Evidence) and Bribe Officials are the two ways to lower infamy.
+
+## Perk vocabulary (chosen)
+
+A **perk** is a row: the district id it belongs to, a kind, an amount and a scope (which missions, which districts). All perk numbers are MOCK data in `district_perks.json` (data-model.md).
+
+| Kind | Unit | Scope examples | Stacks |
+|---|---|---|---|
+| Mission chance bonus | points added to the success chance | Smuggle (Docks, Watch Cliffs); Burglary and Heist (Artisans); Burglary and Heist in Pearl | adds |
+| Failure score bonus | points added to the score that decides negative effects | Marina (Coast and Docks districts); Mist View (here and neighbours); Ironhold (all) | adds; the total stays capped at 100 as today |
+| Payout scale | multiplier on a mission's gold | Blackmail and Fence Items (The Heights); Fence Items (Off Market) | multiplies |
+| Control gain bonus | flat points (Citadel: Bribe Guards +5 anywhere) or a percent (Bridge: Patrol +50% in neighbours, a scale) | named missions, named districts | flat adds; percent multiplies |
+| XP bonus | percent of a mission's XP (Big Hill +25% for missions run by characters here) | characters in the district | multiplies |
+| Cost scale | multiplier on: Establish Storehouse (Warehouse 0.5), Establish Safehouse (Potters' Rise 0.5), level-up fee (Academy 0.5, 20 becomes 10), wages (South Shore 0.9, rounded down) | the guild | multiplies |
+| Recovery time scale | multiplier on days to recover: wounded (Commons, Temple 0.5), imprisoned (Old Guard 0.5) | the guild's characters | multiplies |
+| Extra recruits or hire candidates | count, with a level and a skill kind when stated | Slums 2; Northreach 1; Main Gate 1; The Stretch 1 at level 2 with a second skill; Basin 1 with a Combat skill | adds |
+| Intel grant | +N intel in a random district each month (Hearth) | monthly | adds |
+| Free level 2 notices | rival operations in the named districts give a level 2 notice without intel there (North Lighthouse: Coast and Docks districts) | type list | any one holder suffices |
+| Safehouse bonus scale | multiplier on the Safehouse failure bonus (The Brambles: 20 becomes 30, scale 1.5) | Safehouses in that district | multiplies |
+| Unique district missions | a mission offered only in that district, with its effect (table below) | the district | n/a |
+| Mission duration scale (added) | multiplier on days (North Gate: Smuggle x0.75) | named missions | multiplies |
+| Monthly item drop (added) | an item each month (Smugglers' Shore) | monthly, needs the items system | adds |
+
+Rounding (chosen): gold amounts round down to whole gold; days round up to whole days; XP as today (hundredths, up).
+
+## Stacking rules (chosen)
+
+1. Only **held** districts give perks. Losing control removes the perk at once.
+2. Bonuses of the same kind **add** (two +10 chance perks give +10 + 10). Scales **multiply** (two recovery scales of 0.5 give 0.25).
+3. The chance total (formula, perks, the stealthy modifier below) is **clamped 0 to 100** last.
+4. Payout order: `rewardGold` x district type multiplier x perk payout scales, rounded down.
+5. The Safehouse bonus scale multiplies the Safehouse's 20; the failure score stays capped at 100.
+
+## Mission modifiers (the list of what changes a mission)
+
+1. The owner's formula terms ([mission-resolution.md](mission-resolution.md)).
+2. Perks of held districts (this file).
+3. **Infamy and intel on stealthy missions** (owner, 2027-01-02, verbatim, the first defined effect of infamy):
+
+> "Infamy makes stealthy missions harder. Intel makes them easier."
+
+Chosen reading, for a separate build card, MOCK: a mission flag `stealthy`; the chance changes by **-2 per infamy point** (0 to 10, so at most -20) and **+4 per intel level** the guild has in the district (0 to 5, so at most +20); it applies to every guild that runs the mission (rivals too); which missions are stealthy is not stated (the build card chooses a MOCK list). It is added to the chance before the 0 to 100 clamp.
+
+## Launder the Evidence
+
+Owner, 2027-01-02, verbatim: "Washer reward lowering infamy is good too". The proposal entry for the Washer District is therefore accepted as written and IS built into the spec: the mission **Launder the Evidence**, offered only in the Washer District (`washer_district`) and only to a guild that holds it (chosen, same rule as Bribe Officials; otherwise locked "Need control of this district"). Cost 20 gold charged at start (from the proposal, MOCK), success lowers the guild infamy by 1 (floor 0); other numbers (skill, team, days) MOCK, chosen by the build card. It is a second way to lower infamy besides Bribe Officials. REQ-063.
+
+## Bribe Officials
+
+Offered only in **Citadel** and **Old Guard**, listed by district id, and only to a guild that holds the district (otherwise listed locked "Need control of this district"). MOCK: 40 gold charged at start (refused with "Not enough gold (need 40)"), Persuasion 1, team 1, 20 days. Success lowers the guild's infamy by 1 (floor 0, `GuildState.ChangeInfamy(-1)`). Failure uses the usual outcomes and the usual +1 infamy unless Clean Getaway. It is not Bribe Guards, which raises control.
+
+## Unique district missions (effects from the proposal; costs, skills and durations MOCK at build)
+
+| Mission | District | Effect |
+|---|---|---|
+| Loosen Tongues | Traveller's Hearth | +1 intel (in the district) |
+| Broker a Stolen-Goods Auction | Off Market | sells items (Fence Items style); amount MOCK |
+| Raid a Shipment | Warehouse | items and gold; amounts MOCK |
+| Hide Loot in the Kilns | Potters' Rise | effect not stated in the proposal; open |
+| Explore the Tunnels | Oerwall | +1 intel in two neighbouring districts |
+| Rob a Merchant Prince | Pearl | gold (Noble x2) and an item; amounts MOCK |
+| Learn the Confessional | Moonstone | a Blackmail-style yield; amounts MOCK |
+| Rob the Collection Plate | Temple | gold; amount MOCK |
+| Steal a Rare Tome | Academy | an item and bonus XP |
+| Steal Archive Records | Citadel | +2 intel in one district |
+| Jailbreak | Old Guard | frees one imprisoned character |
+| Steal the Armoury Keys | Ironhold | effect not stated in the proposal; open |
+| Bribe Officials | Citadel, Old Guard | infamy -1 (above) |
+| Launder the Evidence | Washer District | infamy -1 (above); 20 gold, must hold the district |
+
+## Per-district table (all 35, id as in `tor_caelis.json`; every number MOCK)
+
+Type multiplier: Noble x2, Slums x0.5, every other type x1. Status of every row: ACCEPTED.
+
+| District (id, type) | Payout x | Held perk | Unique mission |
+|---|---|---|---|
+| North Gate (`north_gate`, Gate) | 1 | Smuggle takes 25% fewer days | Make Contact, Smuggle (docks-like) |
+| Main Gate (`main_gate`, Gate) | 1 | +1 hire candidate a month | as North Gate |
+| South Gate (`south_gate`, Gate) | 1 | Make Contact +10 chance | as North Gate |
+| Traveller's Hearth (`travellers_hearth`, Inns) | 1 | +1 intel in a random district a month | Loosen Tongues |
+| Market (`market`, Market) | 1 | none; Shakedown payout rises with control | none |
+| Off Market (`off_market`, BlackMarket) | 1 | Fence Items payout x1.5 | Broker a Stolen-Goods Auction |
+| Docks (`docks`, Docks) | 1 | Smuggle +10 chance; 30 gold a month | Make Contact, Smuggle (owner) |
+| Smugglers' Shore (`smugglers_shore`, Coast) | 1 | a contraband item drop each month; Smuggle here yields a contraband item | none |
+| Marina (`marina`, Coast) | 1 | failure score +10 in Coast and Docks districts | none |
+| Warehouse (`warehouse`, Warehouses) | 1 | Establish Storehouse cost x0.5 | Raid a Shipment |
+| Potters' Rise (`potters_rise`, Craft) | 1 | Establish Safehouse cost x0.5 | Hide Loot in the Kilns |
+| Artisans District (`artisans_district`, Craft) | 1 | Burglary and Heist +10 chance | none |
+| Smiths (`smiths`, Craft) | 1 | Root Out Enemy Holding and Call in Hit +10 chance | none |
+| Washer District (`washer_district`, Craft) | 1 | none | Launder the Evidence (owner: infamy -1, 20 gold, must hold) |
+| Big Hill (`big_hill`, Residential) | 1 | +25% XP for missions run by characters here | none |
+| The Heights (`the_heights`, Residential) | 1 | Blackmail and Fence Items payout x1.5 | none |
+| Northreach (`northreach`, Residential) | 1 | +1 recruit a month | none |
+| The Stretch (`the_stretch`, Residential) | 1 | +1 recruit a month, level 2, a second skill | none |
+| Basin (`basin`, Residential) | 1 | a hire candidate with a Combat skill each month | none |
+| South Shore (`south_shore`, Residential) | 1 | wages x0.9, rounded down | none |
+| Mist View (`mist_view`, Residential) | 1 | failure score +10 here and in neighbours | none |
+| Oerwall (`oerwall`, Residential) | 1 | none | Explore the Tunnels |
+| The Brambles (`the_brambles`, Residential) | 1 | Safehouse bonus x1.5 (30) here | none |
+| Commons (`commons`, Park) | 1 | wounded recover in half the time | none |
+| Slums (`slums`, Slums) | 0.5 | +2 recruits a month (owner) | none (Pickpocket allowed) |
+| Pearl (`pearl`, Noble) | 2 | Burglary and Heist +20 chance in Pearl | Rob a Merchant Prince |
+| Moonstone (`moonstone`, Noble) | 2 | none (Blackmail pays x2 through the Noble multiplier) | Learn the Confessional |
+| Temple (`temple`, Temple) | 1 | wounded recover in half the time | Rob the Collection Plate |
+| Academy (`academy`, Academy) | 1 | level-up fee x0.5 | Steal a Rare Tome |
+| Citadel (`citadel`, Civic) | 1 | Bribe Guards +5 control anywhere | Steal Archive Records; Bribe Officials |
+| Old Guard (`old_guard`, Noble) | 2 | imprisoned freed in half the time | Jailbreak; Bribe Officials |
+| Ironhold (`ironhold`, Military) | 1 | failure score +10 on all your missions | Steal the Armoury Keys |
+| Watch Cliffs (`watch_cliffs`, Military) | 1 | Smuggle +10 at Docks, Marina, Smugglers' Shore | none |
+| Bridge (`bridge`, Residential) | 1 | Patrol control gain x1.5 in neighbouring districts | none |
+| North Lighthouse (`north_lighthouse`, Coast) | 1 | free level 2 notices for rival operations in Coast and Docks districts | none |
+| Headquarters (a holding, not a district) | n/a | 80 gold a month (owner) | n/a |
+
+That is 35 district rows plus the Headquarters line. (Old Guard's type in the shipped map is Noble; the owner describes it as administrative elites.)
+
+## Items and contacts (high level; chosen design; detail on a later items card)
+
+- **Item:** a catalogue entry (id, name, category such as contraband, stolen goods or a significant item, a MOCK gold value). Items live in a guild's **Storehouses** ([guild-assets.md](guild-assets.md)). Sources: Smuggle (from a contact), Burglary (money and items), Heist (a significant item), Purchase Contraband (money for an item), Raid a Shipment, Rob a Merchant Prince, Steal a Rare Tome, the monthly drop at Smugglers' Shore. Sinks: Fence Items and Broker a Stolen-Goods Auction (gold from the item's value).
+- **Contact:** a guild's supplier contact, made by Make Contact with Supplier (owner: "Contact Supplier"), covering certain item categories. Smuggle needs a contact first and gives an item from a contact the guild has (owner).
+- **Not decided, for the items card and the owner:** catalogue, values, capacity, what happens with no Storehouse, whether items have uses, which district holds which contact.
+
+## Requirements and data
+
+Requirements: REQ-063 (infamy is lowered by bribing officials), REQ-064 (infamy and intel and stealthy missions); the stated Slums, Docks and Headquarters rules stay REQ-024, REQ-025, REQ-053 ([requirements.md](../spec/requirements.md)). Data: [data-model.md](../design/data-model.md) "District perks, items and contacts". Related: [section-types-and-yields.md](section-types-and-yields.md), [districts.md](districts.md), [missions.md](missions.md), [mission-resolution.md](mission-resolution.md), [guild-finances.md](guild-finances.md), [guild-assets.md](guild-assets.md), [infamy.md](infamy.md), [intel-levels.md](intel-levels.md), [victory-and-rivals.md](victory-and-rivals.md).
+
+## Open questions
+
+Mirrored in [open-questions.md](../notes/open-questions.md) item 1r.

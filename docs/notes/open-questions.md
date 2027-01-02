@@ -35,7 +35,7 @@ Raised by the owner statements in [missions.md](../features/missions.md), [city-
 - Per mission: single agent or team, team size, whether extra characters are allowed and their effect on success rate or yield
 - What Scry needs (a magic skill?)
 - How Tail Agent notifications work
-- Infamy: how it rises and falls (nothing changes it yet; Core has `GuildState.ChangeInfamy` for it), what it does at high values (the owner stated the start, 0: "Infamy starts at 0 for a new game.", and the cap, 10: "Infamy cap at 10."; nothing says what happens at 10 or at any value in between), how much harder missions get, what the authorities do
+- **Partly answered 2027-01-02:** infamy is lowered by bribing officials in administrative districts with control (REQ-063), and infamy makes stealthy missions harder while intel makes them easier (REQ-064); see item 1r. Still open: what infamy does beyond stealthy missions, what the authorities do, and the rest below. Infamy: how it rises and falls (nothing changes it yet; Core has `GuildState.ChangeInfamy` for it), what it does at high values (the owner stated the start, 0: "Infamy starts at 0 for a new game.", and the cap, 10: "Infamy cap at 10."; nothing says what happens at 10 or at any value in between), how much harder missions get, what the authorities do
 
 ## 1b. Rival guilds, win and lose
 
@@ -345,6 +345,28 @@ Owner statements (2026-12-30, verbatim in [intel-levels.md](../features/intel-le
 - **Own mission completion.** Chosen: the player's own results are not in the Events log (result cards stay).
 - **The failure message at intel 0.** The owner said "You always get a message if it fails too (who and what)". Chosen: it applies to every other guild, anywhere, and hides the outcome and characters.
 - **Whether a rival that cannot reach a district is told.** Not decided.
+
+## 1r. District rewards, perks, items and contacts (owner statements 2027-01-01 and 2027-01-02, verbatim in [district-rewards.md](../features/district-rewards.md); docs only, not built)
+
+The owner accepted the district reward proposal v2 ("These suggestions are accepted."), said infamy is lowered by bribing officials in administrative districts with control, said "Go ahead with all, Including items and contacts", said "Infamy makes stealthy missions harder. Intel makes them easier." and "Washer reward lowering infamy is good too". The readings are listed at the top of district-rewards.md. Open:
+
+- **Washer District.** Owner 2027-01-02: "Washer reward lowering infamy is good too"; Launder the Evidence (20 gold, must hold the district, infamy -1) is in the spec. Open: whether it needs control as chosen, its skill, team and days (MOCK), and whether the Washer District should also have a held perk.
+- **Administrative districts.** Chosen: Citadel (Civic) and Old Guard (administrative elites).  The Washer District has its own mission. Are there others (Ironhold, Temple, Academy)? Bribe Officials numbers (40 gold, Persuasion 1, team 1, 20 days, infamy -1) are MOCK.
+- **Item and contact detail.** The catalogue, item values, Storehouse capacity, what happens with no Storehouse, item uses, which district holds which contact, what a contact covers, whether a lost Storehouse loses its items.
+- **Rival items.** Rivals get perks through the same code, but the rival planner does not run item, contact, district or Bribe Officials missions in this work. When should they?
+- **Docks 30 still desired?** Chosen: the Docks 30 gold a month stays (owner-stated 2026-12-29).
+- **HQ 80 still desired?** Chosen: the Headquarters 80 gold a month stays (owner-stated 2026-12-30).
+- **Gates 30, Pearl 40, the Hearth's Inns gold.** The owner said on 2026-12-31 "Pearl stays 40. Docks and all gates are 30." These went with the removed MOCK table (chosen, because the owner asked to replace straight gold). Should they come back?
+- **Balance of every perk.** Every amount (+10, +20 chance, half cost, half recovery, +25% XP, 0.9 wages ...) is MOCK from the proposal.
+- **Payout multiplier table.** Noble x2, Slums x0.5, everything else x1 (chosen), applied also when the district is not held; Pearl's and Moonstone's "x2" are read as this multiplier, not an extra perk. Is that right?
+- **Perk stacking.** Same kind adds, scales multiply, held only, chance clamped 0 to 100 (chosen). Rounding (gold down, days up) is chosen. South Shore's wage cut applied per character.
+- **Perk scope.** Perks that name missions apply wherever the holder runs them (chosen). "Next door" and "neighbouring" mean map-adjacent districts.
+- **Should perks show in the pane?** Whether the district pane, the Holdings screen or the month-end card lists the perks a held district gives, and how.
+- **Market.** "Payout rises with control" needs a formula; not chosen.
+- **Unknown effects.** Hide Loot in the Kilns (Potters' Rise) and Steal the Armoury Keys (Ironhold) have no stated effect. Amounts of the other district missions are MOCK.
+- **Kinds added to the card's vocabulary** (chosen): mission duration scale, monthly item drop, payout that rises with control, percent control gain as a scale.
+- **Stealthy missions.** Which missions are stealthy; the amounts (-2 per infamy point, +4 per intel level) are MOCK; whether they apply to rivals (chosen: yes). What infamy does otherwise (the authorities) is still open.
+- **Recruits at level 2.** The owner: "Districts that provide extra recruits may provide recruits at level 2 with an additional skill." Chosen: The Stretch only (as proposed), Basin gets a Combat-skill candidate.
 
 ## Deferred
 

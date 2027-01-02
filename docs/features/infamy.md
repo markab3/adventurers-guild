@@ -22,6 +22,24 @@ Verbatim:
 
 Reading, all **chosen, owner may change** (docs ahead of code, not built; rules in [mission-resolution.md](mission-resolution.md)): every failed mission whose outcome is not Clean Getaway (Close Call, Fight Broke Out, Character Captured, Character Wounded, Character Killed) adds exactly 1 infamy, once per failed mission (not per affected character); a failed mission with the outcome Clean Getaway adds 0; a successful mission adds 0; infamy stays within 0 to 10 (owner cap, below), so at 10 it stays 10: ten failures reach 10 and the eleventh adds nothing. This is the first owner-stated way infamy rises, via the existing `GuildState.ChangeInfamy(+1)`. Infamy's effects (harder missions, authorities) are still undefined, so none is built, and the owner's chance formula has no infamy term. Open question: what infamy does ([open-questions.md](../notes/open-questions.md) item 1n).
 
+## Owner Statement: how infamy is lowered (2027-01-02, verbatim)
+
+> "Lowering infamy is done by bribing officials in administrative districts. Need control to do that."
+
+Facts only: infamy is lowered by bribing officials; this is done in administrative districts; the guild needs control of the district. REQ-063. Reading, **chosen, owner may change** (docs ahead of code, not built; details in [district-rewards.md](district-rewards.md)): a new mission **Bribe Officials**, listed only in the administrative districts **Citadel** (Civic) and **Old Guard** (administrative elites), and only to a guild that holds the district (control at or above the threshold and the highest there). MOCK: 40 gold charged at start, Persuasion 1, team 1, 20 days; success lowers the guild's infamy by 1 (floor 0, through `GuildState.ChangeInfamy(-1)`); failure uses the usual outcomes (and the usual +1 infamy, unless Clean Getaway). Nothing else lowers infamy besides these two missions; it does not fall by itself over time (no statement). Rivals have infamy; they use the same mission through the same code when the planner runs it (not in this work). Which other districts count as administrative is open. A second way, owner 2027-01-02 (below): the Washer District mission Launder the Evidence.
+
+## Owner Statement: the Washer District reward (2027-01-02, verbatim)
+
+> "Washer reward lowering infamy is good too"
+
+Facts only: the Washer District's proposed reward, lowering infamy, is accepted. Reading, **chosen, owner may change** (docs only, not built): the mission **Launder the Evidence**, offered only in the Washer District and only to a guild that holds it; MOCK: 20 gold charged at start (the proposal's cost), success lowers infamy by 1 (floor 0); failure uses the usual outcomes. It is the second way infamy is lowered, besides Bribe Officials; nothing else lowers it. Details: [district-rewards.md](district-rewards.md). REQ-063.
+
+## Owner Statement: infamy and stealthy missions (2027-01-02, verbatim)
+
+> "Infamy makes stealthy missions harder. Intel makes them easier."
+
+This is the first defined effect of infamy (REQ-064; it answers part of "what infamy does" in [open-questions.md](../notes/open-questions.md) item 1a). Reading, **chosen, owner may change**, for a separate build card, MOCK: a mission flag `stealthy`; the success chance changes by -2 per infamy point (0 to 10, at most -20) and +4 per intel level in the district (0 to 5, at most +20), added before the 0 to 100 clamp, for every guild (rivals too). Which missions are stealthy is not stated. Mission modifiers list: [district-rewards.md](district-rewards.md). Infamy still has no other effect; the "authorities" part of the owner's first statement is undefined.
+
 ## Owner Statement: the cap (2026-12-30, verbatim)
 
 > "Infamy cap at 10."
