@@ -2,7 +2,7 @@
 
 Each requirement is numbered `REQ-xxx` and is followed by a testability criterion. Requirements that are design properties verifiable only by inspection are marked *Non-testable as stated*.
 
-Requirements below come only from owner statements (2026-12-25; REQ-008 to REQ-014 from 2026-12-28; REQ-024 to REQ-026 from 2026-12-29; REQ-027 to REQ-039 from 2026-12-30; REQ-059 to REQ-062 from 2027-01-01; REQ-063 and REQ-064 from 2027-01-02). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
+Requirements below come only from owner statements (2026-12-25; REQ-008 to REQ-014 from 2026-12-28; REQ-024 to REQ-026 from 2026-12-29; REQ-027 to REQ-039 from 2026-12-30; REQ-059 to REQ-062 from 2027-01-01; REQ-063 and REQ-064 from 2027-01-02; REQ-065 and REQ-066 restate owner statements of 2026-12-25 and 2026-12-29 for the items card). Values the owner did not give are TBD. Do not add requirements without owner input. Platform and engine choice: [ADR-001](../adr/001-godot-mobile-client.md).
 
 ## Format
 
@@ -212,6 +212,12 @@ REQ-063: Infamy is lowered by bribing officials in administrative districts, and
 
 REQ-064: Infamy makes stealthy missions harder and intel makes them easier (owner, 2027-01-02, verbatim: "Infamy makes stealthy missions harder. Intel makes them easier."). Readings chosen, owner may change, MOCK: a mission flag `stealthy`; -2 chance per infamy point and +4 per intel level in the district, before the 0 to 100 clamp (docs/features/infamy.md, docs/features/intel-levels.md, docs/features/district-rewards.md).
   *Testable when:* on a stealthy mission the chance falls as infamy rises and rises as intel in the district rises (infamy 5 and intel 3 is -10 + 12 = +2 on the base chance), and is clamped 0 to 100; a non-stealthy mission is unchanged by infamy and intel. BUILT 2027-01-02 (Core, `StealthyMissionTests`; dialog line `stealthy_ui.gd`); not tested on a device.
+
+REQ-065: Storehouses hold items (owner, 2026-12-25, verbatim: "You need an HQ, and can have Storehouses to hold items."). The catalogue, the capacity (MOCK 40 item units), where an item goes, the Headquarters holding none and the loss of the items of a destroyed Storehouse are chosen, owner may change (docs/features/guild-assets.md).
+  *Testable when:* a Storehouse lists the items the guild put in it; a guild with no Storehouse has nowhere to put an item. BUILT 2027-01-02 (card 5 of 7; Core `StorehouseInventory`, xUnit; Holdings screen drill-down, headless `items_ui.gd`); not tested on a device.
+
+REQ-066: A supplier contact is for certain types of items (owner, 2026-12-29, verbatim: "a supplier contact for certain types of items"). That it belongs to the guild that made it, that a contact covers 1 to 2 contraband item ids drawn from the district's stock list, and that a guild holds at most one per district are chosen, owner may change (docs/features/guild-assets.md).
+  *Testable when:* a contact made in a district lists 1 or 2 of the contraband items that district's supplier deals in, belongs to the guild that made it and not to another. BUILT 2027-01-02 (card 5 of 7; Core `SupplierContacts`, xUnit; Holdings screen "Contacts" section, headless `items_ui.gd`); no mission makes one yet; not tested on a device.
 
 ## Non-Functional Requirements
 

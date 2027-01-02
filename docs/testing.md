@@ -49,6 +49,7 @@ godot --headless --path game --script "$PWD/tests/integration/experience_spec_fl
 godot --headless --path game --script "$PWD/tests/integration/perk_ui.gd"                   # PK-01..PK-05: the mission dialog's chance line shows "Perk: Artisans District +10" while the district is held (control 50 and 60), not at 49 (2027-01-02)
 godot --headless --path game --script "$PWD/tests/integration/stealthy_ui.gd"                # ST-01..ST-06: the mission dialog's chance line lists "Infamy -6 (infamy 3)" and "Intel +8 (level 2)" on a stealthy mission (Burglary), a term only while it is not 0, and neither on Patrol (2027-01-02)
 godot --headless --path game --script "$PWD/tests/integration/district_missions_ui.gd"           # DM-01..DM-09: district missions in the action pane (lock text and cost), Bribe Officials through a result card (Infamy -1, the pips), Jailbreak "Nobody to free", the chosen-district picker, the effect lines (2027-01-02)
+godot --headless --path game --script "$PWD/tests/integration/items_ui.gd"                    # IC-01..IC-09: Storehouse drill-down with the capacity "N of 40" and the items, the Contacts section, the DEBUG buttons, the refusal at 40, the Guild screen unaffected (2027-01-02)
 godot --headless --path game --script "$PWD/tests/integration/character_gender.gd"           # CG-01..CG-03: name and portrait gender data valid (40 and 40 names, 54 portraits), every roster and hire first name is from the list matching its portrait (2027-01-01)
 
 # Godot C# build and headless import

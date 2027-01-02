@@ -1,6 +1,6 @@
 # District Rewards, Perks, Items and Contacts
 
-**Status:** Draft. Built so far: card 1 of 7, "Stop paying gold for control: payout by district" (2027-01-02), card 2 of 7, "Perk engine A: chance, failure, payout, control and XP perks" (2027-01-02), card 3 of 7, "Perk engine B: costs, recovery, wages, recruits, notices" (2027-01-02), and card 4 of 7, "Unique district missions (without items) and Bribe Officials" (2027-01-02); see "Built so far" below. Everything else here is specified only (docs, 2027-01-02); later cards extend this file.
+**Status:** Draft. Built so far: card 1 of 7, "Stop paying gold for control: payout by district" (2027-01-02), card 2 of 7, "Perk engine A: chance, failure, payout, control and XP perks" (2027-01-02), card 3 of 7, "Perk engine B: costs, recovery, wages, recruits, notices" (2027-01-02), card 4 of 7, "Unique district missions (without items) and Bribe Officials" (2027-01-02), and card 5 of 7, "Items, storehouse inventory and supplier contacts" (2027-01-02); see "Built so far" below. Everything else here is specified only (docs, 2027-01-02); later cards extend this file.
 
 ## Chosen readings (owner may change; read this list first)
 
@@ -125,6 +125,19 @@ Owner statements behind it (verbatim in the section below): "Lowering infamy is 
 - **Perks that were already there** still apply to these missions where they name them (a payout scale names Blackmail or Fence Items, so none of these is scaled; Ironhold's failure score +10 applies to all missions of its holder, Steal the Armoury Keys included).
 
 **Tests.** `UniqueDistrictMissionTests` (Core xUnit, prints the mission table): each mission only in its district on the shipped map, locked without control (below the threshold, a tie, a rival ahead), each effect (intel here, two distinct neighbours, the cap, a chosen district and its refusals, a rival's chosen district, the freed prisoner, bonus XP), gold with the type multiplier, costs charged and not refunded and the gold refusal, infamy lowered and floored at 0, a failed bribe, rival use (infamy 3, the gold, the hold, one at a time, the threshold in data), the loader's refusals, the dialog lines. Existing count, stealthy, XP and band-table tests were extended for the 14 new missions; `RivalAggressionTests` infamy over a year now also counts reductions. Headless `tests/integration/district_missions_ui.gd` DM-01..DM-09 (the locked rows and their text, Jailbreak "Nobody to free", a held Citadel, the dialog line and cost, a Bribe Officials run to a result card with `Infamy -1` and the pips, infamy 0, the lock returning, the district picker, the chance line). **Not tested on a device.**
+
+### Card 5 of 7: items, Storehouse inventory and supplier contacts (2027-01-02; Core, data, Holdings screen; xUnit and headless; not tested on a device)
+
+Owner statements behind it: "Go ahead with all, Including items and contacts" (below), "You need an HQ, and can have Storehouses to hold items" and "a supplier contact for certain types of items" ([guild-assets.md](guild-assets.md)). The design is a CHOSEN reading (owner may change); every number is MOCK data. Full text: [guild-assets.md](guild-assets.md) "Items, contacts and Storehouse inventory"; data: [data-model.md](../design/data-model.md).
+
+- **Items.** `Data/mock_items.json`: 14 MOCK items (kinds Contraband, Loot, Curio, Tool), base value in gold, description; items stack by id; Storehouse capacity 40 item units.
+- **Inventory.** `WorldState.Inventory`: per guild and Storehouse; a stack goes to the Storehouse in the mission's district when it has room, else the first with room, else it is refused and a mission that would yield items cannot start ("No storehouse space"); the Headquarters holds none; a destroyed Storehouse loses its items. No move between Storehouses.
+- **Contacts.** `WorldState.Contacts`: `{id, guild, districtId, itemKinds, createdDate}` with 1 or 2 Contraband ids in `itemKinds` from the district's stock in `game/data/district_stock.json`, drawn with the seeded Random; one per district per guild, "Already known" for a second success.
+- **Screens.** The Storehouse drill-down shows "12 of 40" and the items (name, kind, quantity, value), the Holdings list ends with a Contacts section; the Guild screen is unchanged. A DEBUG block (debug builds, to be removed) adds a test item and a contact.
+- **Not built (card 6 of 7 and later).** No mission produces or uses items or contacts yet: Make Contact, Smuggle, Purchase Contraband, Fence Items, Burglary and Heist items, Raid a Shipment, Rob a Merchant Prince, Steal a Rare Tome, the Auction and the Smugglers' Shore drop are still as card 4 left them (gold or XP only). The rival planner runs no item or contact mission (they become available to rivals later).
+- **Washer District** still has no held perk (its Launder the Evidence mission is built on card 4 after the owner's 2027-01-02 "Washer reward lowering infamy is good too").
+
+**Tests.** `ItemsInventoryContactsTests` (Core xUnit, 28): the catalogue and its loader errors, the stock list (contraband only, gates, Docks and Coast covered), capacity exactly 40 and refusal with nothing changed, stacking, the stack never split, district then first-with-room placement, all-or-nothing removal, unknown items and bad quantities, guilds keep their own items, a destroyed Storehouse and an eliminated guild lose their items, determinism, a custom capacity read from data; contacts: guild, 1 or 2 stocked kinds, date, "Already known" over 50 seeds, several contacts, no supplier, same seed same contact, every stocked item can be drawn. Headless `tests/integration/items_ui.gd` IC-01..IC-09 (the Contacts section at the bottom, the DEBUG refusal, capacity "0 of 40", items with name, kind, quantity and value, exactly 40 of 40 and the refusal, contacts with district and item kinds, the Guild screen unaffected, touch scroll). `mission_rules_ui.gd` MR-13 changed its expected text: the empty Storehouse no longer says "No inventory system yet" but "Empty" and "0 of 40" (an intended change of this card). **Not tested on a device.**
 
 ## Owner statements (verbatim)
 
@@ -318,7 +331,7 @@ Type multiplier: Noble x2, Slums x0.5, every other type x1. Status of every row:
 
 That is 35 district rows plus the Headquarters line. (Old Guard's type in the shipped map is Noble; the owner describes it as administrative elites.)
 
-## Items and contacts (high level; chosen design; detail on a later items card)
+## Items and contacts (high level; chosen design; the system is BUILT on card 5 of 7, see above and [guild-assets.md](guild-assets.md); the missions that use it come on card 6)
 
 - **Item:** a catalogue entry (id, name, category such as contraband, stolen goods or a significant item, a MOCK gold value). Items live in a guild's **Storehouses** ([guild-assets.md](guild-assets.md)). Sources: Smuggle (from a contact), Burglary (money and items), Heist (a significant item), Purchase Contraband (money for an item), Raid a Shipment, Rob a Merchant Prince, Steal a Rare Tome, the monthly drop at Smugglers' Shore. Sinks: Fence Items and Broker a Stolen-Goods Auction (gold from the item's value).
 - **Contact:** a guild's supplier contact, made by Make Contact with Supplier (owner: "Contact Supplier"), covering certain item categories. Smuggle needs a contact first and gives an item from a contact the guild has (owner).
@@ -326,7 +339,7 @@ That is 35 district rows plus the Headquarters line. (Old Guard's type in the sh
 
 ## Requirements and data
 
-Requirements: REQ-063 (infamy is lowered by bribing officials), REQ-064 (infamy and intel and stealthy missions); the stated Slums, Docks and Headquarters rules stay REQ-024, REQ-025, REQ-053 ([requirements.md](../spec/requirements.md)). Data: [data-model.md](../design/data-model.md) "District perks, items and contacts". Related: [section-types-and-yields.md](section-types-and-yields.md), [districts.md](districts.md), [missions.md](missions.md), [mission-resolution.md](mission-resolution.md), [guild-finances.md](guild-finances.md), [guild-assets.md](guild-assets.md), [infamy.md](infamy.md), [intel-levels.md](intel-levels.md), [victory-and-rivals.md](victory-and-rivals.md).
+Requirements: REQ-063 (infamy is lowered by bribing officials), REQ-064 (infamy and intel and stealthy missions), REQ-065 (Storehouses hold items), REQ-066 (a supplier contact is for certain types of items); the stated Slums, Docks and Headquarters rules stay REQ-024, REQ-025, REQ-053 ([requirements.md](../spec/requirements.md)). Data: [data-model.md](../design/data-model.md) "District perks, items and contacts". Related: [section-types-and-yields.md](section-types-and-yields.md), [districts.md](districts.md), [missions.md](missions.md), [mission-resolution.md](mission-resolution.md), [guild-finances.md](guild-finances.md), [guild-assets.md](guild-assets.md), [infamy.md](infamy.md), [intel-levels.md](intel-levels.md), [victory-and-rivals.md](victory-and-rivals.md).
 
 ## Open questions
 

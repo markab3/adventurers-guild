@@ -1,0 +1,14 @@
+{
+  "mock": true,
+  "note": "MOCK DATA: which contraband items a supplier in a district can deal in (docs/features/guild-assets.md). The owner said a supplier contact is for certain types of items and that the Docks, and the gates like the Docks, run Contact Supplier; which district stocks which item is a placeholder chosen by a worker. Every id must be a Contraband item of mock_items.json. A district with no entry has no supplier to make contact with.",
+  "stock": [
+    { "districtId": "docks", "items": ["smuggled_spirits", "rare_spices", "poppy_tar", "fine_silks"] },
+    { "districtId": "smugglers_shore", "items": ["smuggled_spirits", "unstamped_coin", "poppy_tar", "forbidden_tomes"] },
+    { "districtId": "marina", "items": ["fine_silks", "rare_spices", "smuggled_spirits"] },
+    { "districtId": "north_lighthouse", "items": ["smuggled_spirits", "unstamped_coin", "rare_spices"] },
+    { "districtId": "north_gate", "items": ["fine_silks", "forbidden_tomes", "rare_spices", "unstamped_coin"] },
+    { "districtId": "main_gate", "items": ["fine_silks", "rare_spices", "smuggled_spirits", "poppy_tar"] },
+    { "districtId": "south_gate", "items": ["poppy_tar", "forbidden_tomes", "unstamped_coin", "smuggled_spirits"] },
+    { "districtId": "off_market", "items": ["forbidden_tomes", "unstamped_coin", "fine_silks"] }
+  ]
+}
