@@ -242,7 +242,7 @@ public class ControlChangeTests
     [Fact]
     public void ControlMissionSettings_RejectsANegativeGain()
     {
-        string json = "{\"settings\":{\"woundedDays\":1,\"imprisonedDays\":1,\"controlLossAmount\":1},\"missions\":[{\"id\":\"x\",\"name\":\"X\",\"teamMin\":1,\"durationDays\":1,\"baseChance\":50,\"rewardGold\":0,\"controlGain\":-1,\"failureBands\":[{\"outcome\":\"CleanGetaway\",\"upTo\":100}]}]}";
+        string json = "{\"settings\":{\"woundedDays\":1,\"imprisonedDays\":1,\"controlLossAmount\":1,\"infamyPerPoint\":2,\"intelPerLevel\":4},\"missions\":[{\"id\":\"x\",\"stealthy\":false,\"name\":\"X\",\"teamMin\":1,\"durationDays\":1,\"baseChance\":50,\"rewardGold\":0,\"controlGain\":-1,\"failureBands\":[{\"outcome\":\"CleanGetaway\",\"upTo\":100}]}]}";
         Assert.Throws<FormatException>(() => MissionCatalogue.FromJson(json));
     }
 }

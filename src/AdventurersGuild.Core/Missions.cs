@@ -81,6 +81,13 @@ public sealed record MissionDef(
     /// <summary>Data flag kept from the first target card: a target mission needs the guild's intel in the district to be <see cref="MissionTargets.MinIntel"/> (5) to list targets there; the mission is listed locked "Need intel 5 here" otherwise.</summary>
     public bool NeedsIntel { get; init; }
 
+    /// <summary>
+    /// True for a stealthy mission (owner 2027-01-02: "Infamy makes stealthy missions harder. Intel makes them easier."). Which missions are
+    /// stealthy is chosen, owner may change (mock_missions.json <c>stealthy</c>; the loader requires the field). Only stealthy missions get the
+    /// infamy and intel terms of the success chance (<see cref="MissionChance.TermsFor"/>).
+    /// </summary>
+    public bool Stealthy { get; init; }
+
     /// <summary>MOCK: when set, the mission is listed but always locked with this reason (its real requirement is undecided).</summary>
     public string? LockedReason { get; init; }
 
@@ -104,11 +111,17 @@ public sealed record MissionDef(
     }
 }
 
-/// <summary>MOCK tuning values shared by all missions (not rules): recovery times and control loss.</summary>
+/// <summary>
+/// MOCK tuning values shared by all missions (not rules): recovery times and control loss, and the two terms a stealthy mission adds to
+/// the success chance: percentage points LOST per point of the acting guild's infamy (<see cref="InfamyPerPoint"/>, MOCK 2) and GAINED per
+/// level of its intel in the mission's district (<see cref="IntelPerLevel"/>, MOCK 4).
+/// </summary>
 public sealed record MissionSettings(
     int WoundedDays,
     int ImprisonedDays,
-    int ControlLossAmount);
+    int ControlLossAmount,
+    int InfamyPerPoint,
+    int IntelPerLevel);
 
 /// <summary>The mission definitions plus the MOCK settings. Data lives in <c>Data/mock_missions.json</c> (embedded).</summary>
 public sealed class MissionCatalogue
@@ -131,6 +144,7 @@ public sealed class MissionCatalogue
         }
         if (settings.WoundedDays < 1 || settings.ImprisonedDays < 1) throw new FormatException("Recovery days must be at least 1.");
         if (settings.ControlLossAmount < 0) throw new FormatException("ControlLossAmount must not be negative.");
+        if (settings.InfamyPerPoint < 0 || settings.IntelPerLevel < 0) throw new FormatException("InfamyPerPoint and IntelPerLevel must not be negative.");
     }
 
     static void Validate(MissionDef m)
@@ -206,7 +220,8 @@ public sealed class MissionCatalogue
         var root = doc.RootElement;
         if (!root.TryGetProperty("settings", out var s)) throw new FormatException("Missing 'settings'.");
         if (!root.TryGetProperty("missions", out var arr) || arr.ValueKind != JsonValueKind.Array) throw new FormatException("Missing array 'missions'.");
-        var settings = new MissionSettings(Int(s, "woundedDays"), Int(s, "imprisonedDays"), Int(s, "controlLossAmount"));
+        var settings = new MissionSettings(Int(s, "woundedDays"), Int(s, "imprisonedDays"), Int(s, "controlLossAmount"),
+            Int(s, "infamyPerPoint"), Int(s, "intelPerLevel"));
         var list = new List<MissionDef>();
         foreach (var e in arr.EnumerateArray())
         {
@@ -238,6 +253,7 @@ public sealed class MissionCatalogue
                 LockedReason = e.TryGetProperty("lockedReason", out _) ? Str(e, "lockedReason") : null,
                 NeedsTarget = e.TryGetProperty("needsTarget", out _) ? Str(e, "needsTarget") : null,
                 NeedsIntel = e.TryGetProperty("needsIntel", out var ni) && ni.ValueKind == JsonValueKind.True,
+                Stealthy = Flag(e, "stealthy"),
             });
         }
         return new MissionCatalogue(list, settings);
@@ -247,6 +263,9 @@ public sealed class MissionCatalogue
         e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>();
     static string Str(JsonElement e, string key) =>
         e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : throw new FormatException($"Missing text '{key}'.");
+    /// <summary>A required true/false field (the stealthy flag): missing or not a boolean throws, so a new mission must decide it.</summary>
+    static bool Flag(JsonElement e, string key) =>
+        e.TryGetProperty(key, out var v) && (v.ValueKind == JsonValueKind.True || v.ValueKind == JsonValueKind.False) ? v.ValueKind == JsonValueKind.True : throw new FormatException($"Missing true or false '{key}'.");
     static int Int(JsonElement e, string key) =>
         e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i) ? i : throw new FormatException($"Missing integer '{key}'.");
 }

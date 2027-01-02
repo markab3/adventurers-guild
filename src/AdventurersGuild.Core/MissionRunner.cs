@@ -129,6 +129,18 @@ public sealed class MissionRunner
     public IReadOnlyList<PerkEffect> ChancePerks(MissionDef mission, MissionDistrict district) =>
         Perks.ChanceEffects(World, GuildId, mission.Id, district);
 
+    /// <summary>
+    /// The infamy and intel terms this guild has right now for <paramref name="mission"/> in <paramref name="district"/>: null unless the mission
+    /// is stealthy (owner 2027-01-02). The guild's OWN infamy and its OWN intel in the district, for the player and a rival alike; read at
+    /// resolution, never stored. The mission dialog shows them before Start.
+    /// </summary>
+    public StealthyTerms? StealthyTerms(MissionDef mission, MissionDistrict district)
+    {
+        if (!mission.Stealthy) return null;
+        int intel = World != null ? World.IntelOf(GuildId ?? World.Player.Id, district.Id) : 0;
+        return MissionChance.TermsFor(mission, _settings, Guild.Infamy, intel);
+    }
+
     /// <summary>The guild state that owns the gold; mission rewards are credited to it.</summary>
     public GuildState Guild { get; }
 
@@ -353,7 +365,7 @@ public sealed class MissionRunner
         // Perks of the districts this guild holds NOW (control read at resolution, not stored): they join the chance as lines of the breakdown.
         var chancePerks = ChancePerks(mission, m.District);
         var perkEffects = new List<PerkEffect>(chancePerks);
-        var breakdown = MissionChance.SuccessChance(mission, m.Team, m.District, chancePerks);
+        var breakdown = MissionChance.SuccessChance(mission, m.Team, m.District, chancePerks, StealthyTerms(mission, m.District));
         int chance = DebugForcedChance is { } fc ? Math.Clamp(fc, 0, 100) : breakdown.Total;   // DEBUG-ONLY override
         double roll = _rng.NextDouble() * 100;
         bool success = roll < chance;
