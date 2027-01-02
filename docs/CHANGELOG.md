@@ -29,7 +29,7 @@ Read with care: the shipped rival start gold is 10,000 (MOCK `rivalStartingGold`
 - **Headless scripts** (45): `monthly_cycle_flow` (MC-01, MC-06, MC-11), `travellers_hearth_flow` (TH-01, 02, 05, 06, 08) and `rivals_flow` RV-09b were rewritten to the new rule (no district gold but the Docks; no Hearth gold; the card shows two lines), `game_clock` GC-13 switches the rivals off (a rival can now end the game inside the simulated year); all pass. `rivals_performance` RP-02 fails the same way on clean `hermes` (known). `characters_flow` crashed once at shutdown (Godot mono finalize) and passed on rerun.
 - **Not built** (later cards): perks, district missions, Bribe Officials, Launder the Evidence, items, contacts, stealthy missions.
 - **Tools.** `tools/RivalSim --player-gold N` and `tools/RivalSim/gold_summary.py` (new).
-- Not tested on a device.
+- **APK.** Debug APK exported with `godot --headless --path game --export-debug Android` (exit 0, `apksigner verify` passes v1, v2, v3; 110,054,510 bytes, sha256 `6ed0deed5d724c553daab2e1dd358770bb58b31da2570d85407cff9e43d0ad41`), copied to `~/.hermes/kanban/artifacts/` and `ag-share/`. **Not tested on a device.**
 
 ## District rewards, perks, items and contacts recorded in the spec (2027-01-02, docs only)
 
@@ -307,7 +307,7 @@ Card "Raise the infamy cap to 10". Owner statement (2026-12-30), verbatim in `do
 - **Status bar:** pips = `InfamyMax` = 10. Pips are 4 px wide (were 6) with no gap (was 1 px): 40 px for ten, the six old ones took 41. With the longest date the row needs 336 px (the bar fits 360). Display only, so the 44 px rule does not apply.
 - **Tests:** xUnit `TenFailures_ReachTheCapOfTen_TheEleventhAddsNothing`, `InfamyTests` expect 10; `main_ui_layout.gd` MUI-10 and `game_clock.gd` GC-14 expect 10 pips; new MUI-17 checks fit and no clipping at 390x844, 360x640 and 1080x2340.
 - **Docs:** infamy.md, mission-resolution.md, missions.md, main-ui.md, frontend.md, data-model.md, requirements (REQ-005, REQ-039, REQ-040), status.md, open-questions.md (what infamy does at high values is still open), integration test docs.
-- Not tested on a device.
+- **APK.** Debug APK exported with `godot --headless --path game --export-debug Android` (exit 0, `apksigner verify` passes v1, v2, v3; 110,054,510 bytes, sha256 `6ed0deed5d724c553daab2e1dd358770bb58b31da2570d85407cff9e43d0ad41`), copied to `~/.hermes/kanban/artifacts/` and `ag-share/`. **Not tested on a device.**
 
 ## Mission rules in the UI (2026-12-30)
 
