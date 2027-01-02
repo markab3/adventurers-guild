@@ -85,8 +85,22 @@ The XP value of every mission in the MOCK catalogue (printed by the test `EveryM
 | Tail Agent | Tracking 1+ | 1 | 1 |
 | Establish Storehouse | Persuasion 1+ | 1 | 1 |
 | Establish Safehouse | Streetwise 1+ | 1 | 1 |
+| Bribe Officials | Persuasion 1+ | 1 | 1 |
+| Launder the Evidence | Streetwise 1+ | 1 | 1 |
+| Loosen Tongues | Gather Information 1+ | 1 | 1 |
+| Broker a Stolen-Goods Auction | Persuasion 1+ | 1 | 1 |
+| Raid a Shipment | Intimidation 1+ | 2 | 2 |
+| Hide Loot in the Kilns | Stealth 1+ | 1 | 1 |
+| Rob a Merchant Prince | Stealth 1+, Lockpicking 1+ | 2 | 2 |
+| Learn the Confessional | Religion 1+ | 1 | 1 |
+| Rob the Collection Plate | Thievery 1+ | 1 | 1 |
+| Steal a Rare Tome | Stealth 1+, History 1+ | 2 | 4 |
+| Steal Archive Records | Stealth 1+, Lockpicking 1+ | 2 | 2 |
+| Jailbreak | Lockpicking 1+, Stealth 1+ | 2 | 2 |
+| Steal the Armoury Keys | Thievery 1+, Stealth 1+ | 2 | 2 |
+| Explore the Tunnels | Traps 1+ | 2 | 2 |
 
-Worked examples: Heist (Lockpicking 2, Intimidation 1, team 2) = 2 skills + 1 level above 1 + 0 warm bodies = 3; two characters get 1.5 each, three get 1 each, four get 0.75 each. Root Out Enemy Holding (one skill, team 3) = 1 + 0 + 2 warm bodies = 3. The owner's Thievery 3 plus Intimidation 1 (team 2) = 4. Patrol with 3 characters: 0.34 each (1/3 rounded up), so three patrols give 1.02 and all three level up.
+The 14 district missions are in the table too (2027-01-02). Steal a Rare Tome is worth 4: 2 required skills plus the `bonusXp` effect of 2 points (the only mission with one). Worked examples: Heist (Lockpicking 2, Intimidation 1, team 2) = 2 skills + 1 level above 1 + 0 warm bodies = 3; two characters get 1.5 each, three get 1 each, four get 0.75 each. Root Out Enemy Holding (one skill, team 3) = 1 + 0 + 2 warm bodies = 3. The owner's Thievery 3 plus Intimidation 1 (team 2) = 4. Patrol with 3 characters: 0.34 each (1/3 rounded up), so three patrols give 1.02 and all three level up.
 
 The result card of a success lists each participant's share (`Mira +0.5 XP`); the mission dialog shows `XP value: 3 (shared among the team)`.
 
@@ -141,7 +155,7 @@ Owner statement (2027-01-02, verbatim):
 
 It is the first defined effect of infamy ("makes missions harder", owner 2026-12-25) and it answers the owner's earlier "Higher control and intel gives better chances of success" for intel, for stealthy missions. It ADDS two terms; the owner's earlier formula (base 50 or 80, +20 per required skill level above the minimum, +20 per optional skill, +10/+5/+5 extras, then perks) is unchanged. REQ-064. Everything below is a **chosen reading** (owner may change; none is an owner statement):
 
-1. **"Stealthy" is a per-mission flag** in `mock_missions.json` (`stealthy: true`; the loader REQUIRES the field on every mission, true or false, and refuses a mission without it, so each later mission must decide). Chosen stealthy set (11): Pickpocket, Burglary, Heist, Blackmail, Make Contact with Supplier, Smuggle Contraband, Purchase Contraband, Tail Agent, Call in Hit, Assassinate Official, Gather Intel. Not stealthy (open combat and public missions, 8): Root Out Enemy Holding, Patrol, Shakedown, Bribe Guards, Fence Items, Establish Storehouse, Establish Safehouse, Scry; the later missions Bribe Officials and Launder the Evidence are not stealthy either, and every new district mission sets the flag itself ([missions.md](missions.md)).
+1. **"Stealthy" is a per-mission flag** in `mock_missions.json` (`stealthy: true`; the loader REQUIRES the field on every mission, true or false, and refuses a mission without it, so each later mission must decide). Chosen stealthy set (11): Pickpocket, Burglary, Heist, Blackmail, Make Contact with Supplier, Smuggle Contraband, Purchase Contraband, Tail Agent, Call in Hit, Assassinate Official, Gather Intel. Not stealthy (open combat and public missions, 8): Root Out Enemy Holding, Patrol, Shakedown, Bribe Guards, Fence Items, Establish Storehouse, Establish Safehouse, Scry. The 14 district missions of 2027-01-02 set their own flag (11 stealthy, 3 not: Bribe Officials, Launder the Evidence, Broker a Stolen-Goods Auction), so 22 of the 33 missions are stealthy ([missions.md](missions.md)).
 2. **Infamy term: -2 percentage points per point of the acting guild's infamy** (0 to 10, so 0 to -20), stealthy missions only. `settings.infamyPerPoint` in the mission data (MOCK 2).
 3. **Intel term: +4 percentage points per level of the acting guild's own intel in the mission's district** (0 to 5, so 0 to +20), stealthy missions only. `settings.intelPerLevel` (MOCK 4). The guild is the one running the mission: the player's or a rival's (rivals get both terms, from their own infamy and their own intel; the player's intel never helps a rival).
 4. **Shown in the breakdown and the dialog line** as `Infamy -6 (infamy 3)` and `Intel +8 (level 2)`, after the extras and before the perks, for stealthy missions only and only while the term is not 0 (like the other terms); a non-stealthy mission shows neither. The total stays clamped 0 to 100.
@@ -221,6 +235,20 @@ The band numbers are **MOCK** (the owner gave none). They differ between mission
 | Tail Agent | none | to 10 | to 20 | to 30 | to 60 | to 100 |
 | Establish Storehouse | none | to 10 | none | to 25 | to 55 | to 100 |
 | Establish Safehouse | none | to 10 | none | to 20 | to 50 | to 100 |
+| Bribe Officials | none | to 15 | none | to 40 | to 70 | to 100 |
+| Launder the Evidence | none | to 10 | none | to 25 | to 55 | to 100 |
+| Loosen Tongues | none | none | to 10 | to 25 | to 55 | to 100 |
+| Broker a Stolen-Goods Auction | none | to 10 | none | to 25 | to 60 | to 100 |
+| Raid a Shipment | to 3 | to 20 | to 35 | to 50 | to 75 | to 100 |
+| Hide Loot in the Kilns | none | to 10 | to 20 | none | to 55 | to 100 |
+| Rob a Merchant Prince | to 4 | to 22 | to 37 | to 48 | to 72 | to 100 |
+| Learn the Confessional | none | to 20 | to 30 | to 50 | to 75 | to 100 |
+| Rob the Collection Plate | none | to 15 | to 25 | none | to 55 | to 100 |
+| Steal a Rare Tome | none | to 15 | to 30 | to 45 | to 70 | to 100 |
+| Steal Archive Records | none | to 20 | to 30 | to 45 | to 70 | to 100 |
+| Jailbreak | to 5 | to 25 | to 40 | to 55 | to 75 | to 100 |
+| Steal the Armoury Keys | to 4 | to 25 | to 40 | to 55 | to 75 | to 100 |
+| Explore the Tunnels | none | none | to 15 | to 30 | to 60 | to 100 |
 
 Each cell is the band's upper bound (a score from the previous bound plus one up to this value). Example, Heist: scores 0 to 5 Killed, 6 to 25 Captured, 26 to 40 Wounded, 41 to 55 Fight Broke Out, 56 to 75 Close Call, 76 to 100 Clean Getaway. The first column that is not "none" starts at 0.
 
@@ -357,3 +385,17 @@ The original specification of these terms follows (2027-01-02, written before th
 ## Perks, type multipliers and the stealthy modifier (2027-01-02, specified before the build; the stealthy modifier is BUILT 2027-01-02 in the card "Infamy makes stealthy missions harder", see "Infamy and intel on stealthy missions" above; chosen, owner may change)
 
 Owner statements: "Infamy makes stealthy missions harder. Intel makes them easier." and the accepted district reward proposal ([district-rewards.md](district-rewards.md)). This adds terms to the success chance and the failure score without changing the tables above: the chance is the owner's formula plus the held-district **mission chance bonuses**, plus the **stealthy modifier** (mission flag `stealthy`: MOCK -2 per infamy point, +4 per intel level in the district), clamped 0 to 100 last. The failure score gets the held-district **failure score bonuses** (and a Safehouse bonus scale), still capped at 100. A mission's gold is `rewardGold` x the district type multiplier x held-district payout scales, rounded down. The rule that the formula has no infamy term is therefore replaced for stealthy missions (built). Which missions are stealthy is a chosen MOCK set (open). Infamy is lowered by the missions Bribe Officials and Launder the Evidence ([infamy.md](infamy.md)).
+
+## Success effects, the hold rule and the district missions (BUILT 2027-01-02, card 4 of 7 "Unique district missions and Bribe Officials"; chosen, owner may change; MOCK numbers)
+
+Owner statements (verbatim): "Lowering infamy is done by bribing officials in administrative districts. Need control to do that." and "Washer reward lowering infamy is good too". The missions, their table and the effects vocabulary are in [missions.md](missions.md) "Unique district missions, Bribe Officials and Launder the Evidence"; this section is what the runner does. Everything below is chosen (none is an owner statement) except the two statements above.
+
+- **Where the effects happen.** On a SUCCESS only, in `MissionRunner.ResolveCore` after the gold, the holding, the control gain and the target effect, in the order of the mission's `effects` list, through `ApplyEffects` (one implementation per kind). The rolls are unchanged: success `NextDouble`, failure score `Next(101)`, victim `Next(teamSize)`. `intelNeighbours` draws with `Next(n)` from the same `Random`, after the success roll, so a mission without it consumes exactly what it did before.
+- **`intelHere`, `intelNeighbours`, `intelChosen`** raise the ACTING guild's intel through `WorldState.RaiseIntel(guildId, district, amount, day)` (the player's or a rival's; capped at 5; the last-known snapshot is taken at intel 1 as for Gather Intel). The result lists each district and the levels actually added (`MissionResult.Intel`); a district already at 5 lists 0.
+- **`freePrisoner`.** The guild's imprisoned character with the most days left (ties: roster order) becomes Available at once and is removed from the runner's recovery list. Start refuses with "Nobody to free" when nobody is imprisoned, and the mission list shows it locked with that text; a prisoner who served the time before the mission ended leaves nobody to free and the result says nothing.
+- **`infamyDelta`.** `GuildState.ChangeInfamy(delta)`, within 0 and 10; `MissionResult.InfamyChange` is the change that happened (-1, or 0 at infamy 0). The status bar pips follow the guild. A success of Bribe Officials or Launder the Evidence at infamy 0 still succeeds and the card says "Infamy is already 0".
+- **`bonusXp`.** Counted in `ExperienceRules.MissionPoints` (so the dialog's "XP value" and the result card show it): Steal a Rare Tome is worth 2 required skills + 2 = 4 points, split among the participants as in [character-progression.md](character-progression.md).
+- **The hold rule** (`requiresHold`): Start refuses Bribe Officials and Launder the Evidence with "Need control of this district" unless the acting guild holds the district (`WorldState.HolderOf`). The list shows the same text as the lock. Checked at Start only.
+- **Costs.** Bribe Officials 40 gold and Launder the Evidence 20 gold, charged by `MissionRunner.Start` like the Establish missions ("Not enough gold (need 40)"), not refunded on failure. Costs are not touched by the `costScale` perks, which name only Establish Storehouse, Establish Safehouse, the level-up fee and wages.
+- **A failure** of any district mission uses the mission's band table and the usual infamy (+1 unless Clean Getaway). The new bands and XP values are in the two tables above.
+- **Rivals.** Same runner and same effects. The planner starts the infamy missions itself (infamy at least `lowerInfamyAt`, MOCK 3, and the gold; a district it holds and knows; one at a time), plays Jailbreak only while it has a prisoner and gives Steal Archive Records a random district (one below intel 5 when any). See [rival-ai.md](rival-ai.md).

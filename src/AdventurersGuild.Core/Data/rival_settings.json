@@ -4,5 +4,6 @@
   "maxHiresPerMonth": 2,
   "maxRoster": 8,
   "hireReserveMonths": 3,
-  "rivalStartingGold": 10000
+  "rivalStartingGold": 10000,
+  "lowerInfamyAt": 3
 }

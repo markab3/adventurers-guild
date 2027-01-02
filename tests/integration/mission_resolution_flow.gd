@@ -6,7 +6,7 @@
 # table (not copied here): the outcome name on the result card for every score at and around each band boundary of Pickpocket (Gather Intel
 # too when a character who can start it exists; the legacy MOCK roster has none, see MRES-07), the Safehouse +20 (and the cap, and no bonus for another district), what Captured and Wounded do to the character (days left on the
 # Guild screen), the reward gold on success, the Gather Intel base of 80, and the failure score and Safehouse lines on the card.
-# The Core side (all 19 band rows, every boundary, the worked chance examples) is tests/AdventurersGuild.Core.Tests/MissionResolutionDocConformanceTests.cs.
+# The Core side (all 33 band rows, 19 before the district missions of 2027-01-02, every boundary, the worked chance examples) is tests/AdventurersGuild.Core.Tests/MissionResolutionDocConformanceTests.cs.
 # Failures are forced with the DEBUG controls (MapScreen.DebugForceChance / DebugForceScore, debug builds only). Missions run one at a time because a
 # forced roll applies to the next mission to resolve. Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
@@ -188,7 +188,7 @@ func _initialize() -> void:
 	vpc.size = Vector2i(390, 844)
 	root.add_child(vpc)
 	load_bands()
-	check("MRES-06", bands.size() == 19 and bands.has("Pickpocket") and bands.has("Gather Intel"), "the document band table was read: %d missions" % bands.size())
+	check("MRES-06", bands.size() == 33 and bands.has("Pickpocket") and bands.has("Gather Intel"), "the document band table was read: %d missions" % bands.size())
 
 	# ---- MRES-06: Pickpocket in the Market, every score at and around each bound of the DOCUMENT table. The card names the outcome, shows the
 	# score, and Infamy +1 for every outcome but Clean Getaway (REQ-039). Doran (Thievery 1) goes alone and is freed each time by a fresh game only

@@ -24,11 +24,13 @@ public static class MissionAvailability
 
     /// <summary>
     /// The offers for a district. <paramref name="holdsDistrict"/>: whether the guild holds the district (control at or above the threshold and the
-    /// highest there); false locks an Establish mission <see cref="NeedControlHere"/>, null does not check (no world known). <paramref name="playerHoldings"/> are the player's holdings: a mission that produces a holding
+    /// highest there); false locks an Establish mission and a hold-only mission (Bribe Officials, Launder the Evidence) <see cref="NeedControlHere"/>, null does not check (no world known).
+    /// <paramref name="hasPrisoner"/>: whether the guild has an imprisoned character; false locks Jailbreak "Nobody to free", null does not check.
+    /// <paramref name="playerHoldings"/> are the player's holdings: a mission that produces a holding
     /// the district already has is listed locked "Already established". Gold is not checked here (Start refuses with its reason).
     /// </summary>
     public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, District district, int playerControl, int playerIntel,
-        IEnumerable<Holding>? playerHoldings = null, Func<MissionDef, bool>? hasKnownTarget = null, bool? holdsDistrict = null)
+        IEnumerable<Holding>? playerHoldings = null, Func<MissionDef, bool>? hasKnownTarget = null, bool? holdsDistrict = null, bool? hasPrisoner = null)
     {
         ArgumentNullException.ThrowIfNull(catalogue);
         ArgumentNullException.ThrowIfNull(district);
@@ -45,6 +47,18 @@ public static class MissionAvailability
             if (m.ProducesHolding != null && m.LockedReason == null && holdsDistrict == false)
             {
                 list.Add(new MissionOffer(m, true, NeedControlHere));
+                continue;
+            }
+            // Bribe Officials and Launder the Evidence are offered only to a guild that holds the district (owner: "Need control to do that").
+            if (m.RequiresHold && m.LockedReason == null && holdsDistrict == false)
+            {
+                list.Add(new MissionOffer(m, true, NeedControlHere));
+                continue;
+            }
+            // Jailbreak frees an imprisoned character: locked while the guild has none.
+            if (MissionEffectRules.NeedsPrisoner(m) && m.LockedReason == null && hasPrisoner == false)
+            {
+                list.Add(new MissionOffer(m, true, MissionEffectRules.NobodyToFree));
                 continue;
             }
             if (m.NeedsTarget != null && m.LockedReason == null)
@@ -68,5 +82,6 @@ public static class MissionAvailability
     public static IReadOnlyList<MissionOffer> For(MissionCatalogue catalogue, WorldState world, District district) =>
         For(catalogue, district, world.ControlOf(world.Player.Id, district.Id), world.IntelOf(district.Id), world.Player.Holdings,
             m => MissionTargets.Valid(world, world.Player.Id, m, district.Id).Count > 0,
-            world.HolderOf(district.Id)?.Id == world.Player.Id);
+            world.HolderOf(district.Id)?.Id == world.Player.Id,
+            world.Player.State != null ? MissionEffectRules.HasPrisoner(world.Player.State) : null);
 }

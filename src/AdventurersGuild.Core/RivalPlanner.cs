@@ -58,6 +58,8 @@ public sealed class RivalPlanner
     readonly List<MissionDef> _fillerMissions = new();     // everything else usable, gold reward first, then catalogue order
     readonly Dictionary<string, List<District>> _allowed = new(StringComparer.Ordinal);   // mission id -> districts that allow it
     readonly MissionDef? _gatherIntel, _rootOut, _callInHit;
+    readonly List<MissionDef> _lowerInfamy = new();         // missions whose success lowers infamy (Bribe Officials, Launder the Evidence), catalogue order: run by LowerInfamy only
+
     readonly HashSet<string> _controlMissionIds = new(StringComparer.Ordinal);
 
     sealed class Rival
@@ -120,6 +122,8 @@ public sealed class RivalPlanner
             var districts = world.Districts.Where(d => m.AllowsDistrict(d.Id, d.DistrictType)).ToList();
             if (districts.Count == 0) continue;
             _allowed[m.Id] = districts;
+            // Bribe Officials and Launder the Evidence are never filler: the LowerInfamy step runs them when the guild's infamy is high (chosen, owner may change).
+            if (LowersInfamy(m)) { _lowerInfamy.Add(m); continue; }
             ranked.Add((m, order++));
         }
         _controlMissions.AddRange(ranked.Where(x => x.m.ControlGain > 0)
@@ -295,6 +299,7 @@ public sealed class RivalPlanner
         _gold = guild.Gold;
         _preferred = null;
         Observe(r);
+        LowerInfamy(r);   // before any strategy: a guild with high infamy pays to bring it down first (chosen, owner may change)
 
         if (StrategyOf(r) == RivalStrategy.Domination)
         {
@@ -319,7 +324,8 @@ public sealed class RivalPlanner
         // Start everything through the shared runner.
         foreach (var p in _plans)
         {
-            var result = r.Runner.Start(p.Mission, p.Team, new MissionDistrict(p.District.Id, p.District.DistrictType), today, p.Target);
+            string? chosen = MissionEffectRules.NeedsChosenDistrict(p.Mission) ? ChooseDistrict(guild.Id) : null;   // Steal Archive Records: the rival picks a district at random
+            var result = r.Runner.Start(p.Mission, p.Team, new MissionDistrict(p.District.Id, p.District.DistrictType), today, p.Target, chosen);
             if (!result.Started) { r.Refused++; continue; }
             r.Started++;
             MissionStarted?.Invoke(new RivalMissionStarted(guild.Id, p.Mission, p.District.Id, p.Team.Select(a => a.Id).ToList(), today, p.Control, p.Target));
@@ -454,6 +460,47 @@ public sealed class RivalPlanner
                 _gold -= m.Cost;
             }
         }
+    }
+
+    // ---- lowering infamy ----
+
+    /// <summary>
+    /// A rival runs Bribe Officials or Launder the Evidence when its infamy is at least <see cref="LowerInfamyAt"/> (MOCK 3,
+    /// <c>rival_settings.json</c> <c>lowerInfamyAt</c>; chosen, owner may change) and it has the mission's gold. The planner's own hook of the card
+    /// "Unique district missions and Bribe Officials": first in the day's planning, before any strategy. At most one such mission runs at a time
+    /// per guild (chosen). It needs a district where the guild HOLDS the district and knows it, and a team that covers the requirements.
+    /// </summary>
+    void LowerInfamy(Rival r)
+    {
+        if (_lowerInfamy.Count == 0 || _avail.Count == 0 || r.Guild.Infamy < LowerInfamyAt) return;
+        foreach (var a in r.Runner.Active) if (LowersInfamy(a.Mission)) return;
+        foreach (var m in _lowerInfamy)
+        {
+            if (r.Runner.CostOf(m) > _gold || !_allowed.TryGetValue(m.Id, out var districts)) continue;
+            foreach (var d in districts)
+            {
+                if (!Knows(d) || !Unlocked(m, d)) continue;
+                if (!FormTeam(m)) break;   // nobody can cover it today
+                _plans.Add(new Plan(m, d, new List<MissionAgent>(_team), false));
+                foreach (var a in _team) _avail.Remove(a);
+                _gold -= r.Runner.CostOf(m);
+                return;
+            }
+        }
+    }
+
+    /// <summary>The infamy a rival needs before it runs a mission that lowers it (<c>rival_settings.json</c>; chosen 3).</summary>
+    public int LowerInfamyAt { get; set; } = RivalSettings.Default.LowerInfamyAt;
+
+    /// <summary>True when a success of the mission lowers infamy (an infamyDelta effect below 0): Bribe Officials, Launder the Evidence.</summary>
+    static bool LowersInfamy(MissionDef m) => m.Effects.Any(e => e.Kind == MissionEffectKinds.InfamyDelta && e.Amount < 0);
+
+    /// <summary>The district a rival gives intel in for a mission that lets the guild choose: a random one among those where its intel is below the maximum, else any.</summary>
+    string ChooseDistrict(string guildId)
+    {
+        var open = _world.Districts.Where(d => _world.IntelOf(guildId, d.Id) < _world.Settings.IntelMax).ToList();
+        var pool = open.Count > 0 ? open : _world.Districts;
+        return pool[_rng.Next(pool.Count)].Id;
     }
 
     // ---- shared steps ----
@@ -643,7 +690,9 @@ public sealed class RivalPlanner
 
     /// <summary>The mission's locks for the acting guild: its own control reaches <see cref="MissionDef.MinControl"/> and its own intel there reaches <see cref="MissionDef.MinIntel"/>.</summary>
     bool Unlocked(MissionDef m, District d) =>
-        m.LockedReason == null && _world.ControlOf(_me.Id, d.Id) >= m.MinControl && _world.IntelOf(_me.Id, d.Id) >= m.MinIntel;
+        m.LockedReason == null && _world.ControlOf(_me.Id, d.Id) >= m.MinControl && _world.IntelOf(_me.Id, d.Id) >= m.MinIntel
+        && (!m.RequiresHold || _world.HolderOf(d.Id)?.Id == _me.Id)                                  // Bribe Officials, Launder the Evidence: only where the guild holds the district
+        && (!MissionEffectRules.NeedsPrisoner(m) || (_me.State != null && MissionEffectRules.HasPrisoner(_me.State)));   // Jailbreak: somebody must be imprisoned
 
     /// <summary>A control mission never goes to a district where the guild SEES another guild's headquarters (rival-ai.md interpretation 9; it can only see it at intel 5).</summary>
     bool SeenHeadquartersOf(MissionDef m, District d) => m.ControlGain > 0 && _hqSeen.Contains(d.Id);

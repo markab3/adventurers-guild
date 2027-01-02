@@ -254,6 +254,14 @@ public partial class ResultToasts : Control
                 lines.Add(perk.Text);   // "Perk: Moonstone x2", "Perk: Citadel +5", "Perk: Big Hill +25% XP"
             if (r.MissionId == MissionRunner.GatherIntelMissionId)
                 lines.Add($"Intel +{MissionRunner.GatherIntelAmount} in {where}");
+            // The effects of the district missions (card "Unique district missions and Bribe Officials"): intel given, a prisoner freed, infamy lowered, bonus XP.
+            foreach (var g in r.Intel.Where(g => g.Amount > 0))
+                lines.Add($"Intel +{g.Amount} in {MissionPlay.DistrictName(g.DistrictId)}");
+            if (r.FreedCharacter != null) lines.Add($"{r.FreedCharacter} is freed");
+            var def = MissionPlay.Catalogue.Find(r.MissionId);
+            if (r.InfamyChange < 0) lines.Add($"Infamy {r.InfamyChange}");   // "Infamy -1": the status bar pips follow
+            else if (def != null && MissionEffectRules.Find(def, MissionEffectKinds.InfamyDelta) is { Amount: < 0 }) lines.Add("Infamy is already 0");
+            if (def != null && MissionEffectRules.BonusXp(def) > 0) lines.Add($"Bonus XP +{MissionEffectRules.BonusXp(def)} points");
             // Each participant's share of the mission's experience points (owner 2027-01-01), extras included.
             foreach (var p in r.Participants)
                 lines.Add($"{p.Name} +{ExperienceRules.Format(p.Experience)} XP");

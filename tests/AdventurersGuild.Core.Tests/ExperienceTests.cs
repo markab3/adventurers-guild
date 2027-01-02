@@ -27,6 +27,10 @@ public class ExperiencePointsTests
         ["make_contact_supplier"] = 1, ["purchase_contraband"] = 1, ["smuggle_contraband"] = 2, ["fence_items"] = 1, ["shakedown"] = 1,
         ["root_out_enemy_holding"] = 3, ["patrol"] = 1, ["call_in_hit"] = 1, ["assassinate_official"] = 3, ["scry"] = 1, ["tail_agent"] = 1,
         ["establish_storehouse"] = 1, ["establish_safehouse"] = 1,
+        // the district missions (2027-01-02): required skills + levels above 1 + warm bodies, plus the bonusXp points (Steal a Rare Tome: 2 + 2)
+        ["bribe_officials"] = 1, ["launder_the_evidence"] = 1, ["loosen_tongues"] = 1, ["broker_stolen_goods_auction"] = 1, ["raid_a_shipment"] = 2,
+        ["hide_loot_in_the_kilns"] = 1, ["rob_a_merchant_prince"] = 2, ["learn_the_confessional"] = 1, ["rob_the_collection_plate"] = 1,
+        ["steal_a_rare_tome"] = 4, ["steal_archive_records"] = 2, ["jailbreak"] = 2, ["steal_the_armoury_keys"] = 2, ["explore_the_tunnels"] = 2,
     };
 
     [Fact]

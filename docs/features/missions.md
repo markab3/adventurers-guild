@@ -311,32 +311,76 @@ Owner, 2027-01-02, verbatim: "Infamy makes stealthy missions harder. Intel makes
 | Scry | false | Magic, not secrecy |
 | Establish Storehouse | false | Building, a public act |
 | Establish Safehouse | false | Building, a public act |
+| Bribe Officials | false | Public dealing with officials (chosen) |
+| Launder the Evidence | false | Paperwork and bought silence, not sneaking (chosen, card) |
+| Loosen Tongues | true | Quiet talk in an inn |
+| Broker a Stolen-Goods Auction | false | A sale, like Fence Items |
+| Raid a Shipment | true | Theft from a guarded place |
+| Hide Loot in the Kilns | true | Hiding goods |
+| Rob a Merchant Prince | true | Theft from a home |
+| Learn the Confessional | true | Secret leverage |
+| Rob the Collection Plate | true | Theft from strangers |
+| Steal a Rare Tome | true | Theft from a guarded place |
+| Steal Archive Records | true | Theft from a guarded place |
+| Jailbreak | true | A covert rescue |
+| Steal the Armoury Keys | true | Theft from a guarded place |
+| Explore the Tunnels | true | Moving unseen |
 
-Bribe Officials and Launder the Evidence (specified below, not built) are chosen not stealthy. **Every new district mission sets its own flag** in its data row (the loader refuses a row without it), and this table is extended when it is built.
+The two infamy missions and the twelve district missions below set their flag like the rows above: 22 stealthy missions in all (the chosen 11 and 11 district missions), 11 not (the 8 above and Bribe Officials, Launder the Evidence, Broker a Stolen-Goods Auction). The loader still refuses a row without the field.
 
-### New missions from the accepted district reward proposal (2027-01-02, docs only, not built; chosen, owner may change; all numbers MOCK)
+### Unique district missions, Bribe Officials and Launder the Evidence (BUILT 2027-01-02, card 4 of 7; chosen, owner may change; every number MOCK)
 
-The owner accepted the proposal of district missions ([district-rewards.md](district-rewards.md), verbatim statements there). Each is offered **only in its district (by district id)** unless noted, and is listed locked when requirements are not met, like every mission above. Effects are those of the proposal; gold, durations, skills and costs are MOCK data chosen by the build card.
+Owner statements, verbatim ([district-rewards.md](district-rewards.md), [infamy.md](infamy.md)):
 
-| Mission | Offered in | Effect |
+> "Lowering infamy is done by bribing officials in administrative districts. Need control to do that."
+
+> "Washer reward lowering infamy is good too"
+
+> "These suggestions are accepted."
+
+The accepted district reward proposal gave each district a mission name and an effect. They are in `mock_missions.json` now: 14 missions, each offered **only in its district (`districtIds`, no `districtTypes`)**, base chance 50 (owner), the usual failure bands, durations 15 to 30 days, team 1 to 3 (`teamMin`; up to 3 extras as for every mission). Skills, durations, costs and gold are MOCK, chosen by the build card. Items are not built yet (card 5 of 7), so the item parts of the proposal (Raid a Shipment, Rob a Merchant Prince, Steal a Rare Tome, the auction's sale) are **gold or XP only for now**.
+
+The table as built (printed by the test `TheMissionTable_IsPrinted_AndEveryRowFollowsTheCardsRanges`; bands are in [mission-resolution.md](mission-resolution.md), XP values there too):
+
+| Mission | District (id) | Requires | Team | Days | Cost | Gold (`rewardGold`, before the type multiplier) | Success effect | Hold needed |
+|---|---|---|---|---|---|---|---|---|
+| **Bribe Officials** | Citadel (`citadel`), Old Guard (`old_guard`) | Persuasion 1 (optional Politics) | 1 | 20 | 40 | 0 | Infamy -1 (floor 0) | yes |
+| **Launder the Evidence** | Washer District (`washer_district`) | Streetwise 1 (optional Deception) | 1 | 20 | 20 | 0 | Infamy -1 (floor 0) | yes |
+| Loosen Tongues | Traveller's Hearth (`travellers_hearth`) | Gather Information 1 (optional Persuasion) | 1 | 15 | 0 | 0 | +1 intel there | no |
+| Broker a Stolen-Goods Auction | Off Market (`off_market`) | Persuasion 1 (optional Streetwise) | 1 | 20 | 0 | 120 | gold | no |
+| Raid a Shipment | Warehouse (`warehouse`) | Intimidation 1 (optional Stealth, Combat: Melee Weapons) | 2 | 25 | 0 | 180 | gold | no |
+| Hide Loot in the Kilns | Potters' Rise (`potters_rise`) | Stealth 1 (optional Streetwise) | 1 | 15 | 0 | 70 | gold (card: "use gold MOCK") | no |
+| Rob a Merchant Prince | Pearl (`pearl`) | Stealth 1, Lockpicking 1 (optional Disguise, Acrobatics) | 2 | 30 | 0 | 300 (x2 Noble = 600 in Pearl) | gold, the biggest payout | no |
+| Learn the Confessional | Moonstone (`moonstone`) | Religion 1 (optional Disguise, Gather Information) | 1 | 20 | 0 | 100 (x2 Noble) | gold and +1 intel there | no |
+| Rob the Collection Plate | Temple (`temple`) | Thievery 1 (optional Disguise) | 1 | 15 | 0 | 80 | gold | no |
+| Steal a Rare Tome | Academy (`academy`) | Stealth 1, History 1 (optional Magic Items, Disguise) | 2 | 25 | 0 | 0 | +2 bonus XP points | no |
+| Steal Archive Records | Citadel (`citadel`) | Stealth 1, Lockpicking 1 (optional Disguise, Politics) | 2 | 25 | 0 | 0 | +2 intel in one district the player chooses | no |
+| Jailbreak | Old Guard (`old_guard`) | Lockpicking 1, Stealth 1 (optional Intimidation, Disguise) | 2 | 30 | 0 | 0 | frees one imprisoned character at once | no (locked "Nobody to free" without a prisoner) |
+| Steal the Armoury Keys | Ironhold (`ironhold`) | Thievery 1, Stealth 1 (optional Disguise, Acrobatics) | 2 | 25 | 0 | 200 | gold (card: no new state) | no |
+| Explore the Tunnels | Oerwall (`oerwall`) | Traps 1 (optional Tracking, Nature) | 2 | 25 | 0 | 0 | +1 intel in two neighbouring districts | no |
+
+Shakedown already exists for the Market, Artisans, Warehouse and Docks by type and is unchanged.
+
+**Effects vocabulary (data).** A mission row may carry `"effects": [ { "kind", "amount", "count" } ]`. The vocabulary of the card is `gold`, `intelHere`, `intelNeighbours`, `intelChosen`, `freePrisoner`, `infamyDelta`, `bonusXp`, `controlGain`. **`gold` and `controlGain` are the existing fields `rewardGold` and `controlGain`** (built earlier, paid once in the runner's success path, with the type multiplier, control scale and perks); the other six are entries of `effects`, each implemented **once** in `MissionRunner.ApplyEffects` (`bonusXp` in `ExperienceRules.MissionPoints`):
+
+| Kind | Fields | Meaning (chosen readings) |
 |---|---|---|
-| **Bribe Officials** (owner: "Lowering infamy is done by bribing officials in administrative districts. Need control to do that.") | Citadel, Old Guard; only to a guild that HOLDS the district (else locked "Need control of this district") | Success lowers the guild's infamy by 1 (floor 0). MOCK: 40 gold charged at start, Persuasion 1, team 1, 20 days. Failure: the usual outcomes |
-| **Launder the Evidence** (owner, 2027-01-02: "Washer reward lowering infamy is good too") | Washer District; only to a guild that HOLDS the district (else locked "Need control of this district") | Success lowers the guild's infamy by 1 (floor 0). MOCK: 20 gold charged at start (the proposal's cost), skill, team and days chosen by the build card. The second way to lower infamy |
-| Loosen Tongues | Traveller's Hearth | +1 intel |
-| Broker a Stolen-Goods Auction | Off Market | sells items |
-| Raid a Shipment | Warehouse | items and gold |
-| Hide Loot in the Kilns | Potters' Rise | effect not stated |
-| Explore the Tunnels | Oerwall | +1 intel in two neighbouring districts |
-| Rob a Merchant Prince | Pearl | gold and an item |
-| Learn the Confessional | Moonstone | a Blackmail-style yield |
-| Rob the Collection Plate | Temple | gold |
-| Steal a Rare Tome | Academy | an item and bonus XP |
-| Steal Archive Records | Citadel | +2 intel in one district |
-| Jailbreak | Old Guard | frees one imprisoned character |
-| Steal the Armoury Keys | Ironhold | effect not stated |
-| Make Contact with Supplier, Smuggle Contraband | North Gate, Main Gate, South Gate, Docks (docks-like) | as in the table above; the item comes from a contact ([guild-assets.md](guild-assets.md)) |
+| `intelHere` | amount | +amount intel for the acting guild in the mission's district (cap 5) |
+| `intelNeighbours` | count, amount | +amount intel in `count` different neighbouring districts (districts that share a border, see [district-rewards.md](district-rewards.md) card 2), drawn at random among the neighbours still below the cap (fewer when fewer qualify) |
+| `intelChosen` | amount | +amount intel in ONE district chosen when the mission **starts**: the player picks it in the dialog (a drop-down of every district, with the intel now; Start says "Choose a district" until then); the rival planner picks a random one below the cap. Start refuses a missing or unknown district, and a mission without the effect refuses one |
+| `freePrisoner` | none | frees ONE imprisoned character of the acting guild at once (their status becomes Available): the one with the most days left. Listed locked "Nobody to free" while nobody is imprisoned, Start refuses it, and a success when the prisoner has served the time meanwhile frees nobody |
+| `infamyDelta` | amount (negative lowers) | changes the acting guild's infamy, within 0 and 10 |
+| `bonusXp` | amount | adds points to the mission's XP, which are split among the participants as usual ([character-progression.md](character-progression.md)) |
 
-Other facts: **Washer District** offers Launder the Evidence (owner, 2027-01-02: "Washer reward lowering infamy is good too"). Gold earned by a mission is its `rewardGold` x the district type multiplier (Noble x2, Slums x0.5, others x1) x held-district payout perks. Perks can change a mission's chance, failure score, control gain, XP, duration and recovery times ([district-rewards.md](district-rewards.md) vocabulary). **Stealthy missions** (owner, 2027-01-02: "Infamy makes stealthy missions harder. Intel makes them easier."): a mission flag, chosen -2 chance per infamy point and +4 per intel level in the district, MOCK; which missions are stealthy is not decided. The rival planner does not run item, contact, district or Bribe Officials missions in this work (open).
+A failure gives none of the effects (the usual failure outcomes and infamy apply). The dialog shows the line `On success: infamy -1` (gold and control first: `On success: gold 100, intel +1 here`); only the district missions have such a line. The result card lists `Intel +2 in Market`, `<name> is freed`, `Infamy -1` (or `Infamy is already 0`), `Bonus XP +2 points`.
+
+**Hold rule (Bribe Officials, Launder the Evidence).** Data flag `requiresHold`. Owner: "Need control to do that." The mission is offered only while the acting guild HOLDS the district (control at or above the territory threshold and the highest there, the rule of the perks and of Establish Storehouse and Safehouse); otherwise it is listed locked **"Need control of this district"** and Start refuses it. The hold is checked when the mission starts, not again when it ends (chosen). Gold is charged at start, not refunded on failure (chosen, as for Establish). For Launder the Evidence the hold rule is chosen by analogy (the owner's words were about bribing).
+
+**Rivals** play the same missions through the same code and the same effects. The rival planner treats most of them as ordinary filler (legal missions in known districts, gold missions first); the two infamy missions are never filler. **Planner hook (chosen, owner may change; MOCK in `rival_settings.json`):** a rival with infamy at least `lowerInfamyAt` (3) and the gold for the mission runs Bribe Officials or Launder the Evidence first in its day's plan, before any strategy, in a district it holds and knows; one such mission at a time per guild. Jailbreak is planned only while the rival has a prisoner, Steal Archive Records with a random district.
+
+There is no cap on infamy reductions (for example one per month per guild); it is **not built** (chosen). With a bribe at 40 gold and laundering at 20 gold, infamy may be too cheap to lower: open question for the owner ([open-questions.md](../notes/open-questions.md) item 1r).
+
+Other facts: gold earned by a mission is its `rewardGold` x the district type multiplier (Noble x2, Slums x0.5, others x1) x held-district payout perks. Perks can change a mission's chance, failure score, control gain, XP, duration and recovery times ([district-rewards.md](district-rewards.md) vocabulary). **Stealthy missions** (owner, 2027-01-02: "Infamy makes stealthy missions harder. Intel makes them easier."): see above. Still open: item and contact missions and the rival planner running them (cards 5 to 7).
 
 Built in the UI (playable missions card, 2026-12-28): the assignment dialog (requirement checklist, character rows, Start that shows what is missing), Start through the Core `MissionRunner` on the game clock, Busy characters on the Guild screen, a running-missions row in the map's action pane with progress and game days left, result cards on finish (success or failure, reward, wounded or imprisoned characters, control lost, pending level-ups), wounded and imprisoned status with days left, and district control reflected in the district panel and on the map. UI details are chosen, owner may change: [main-ui.md](main-ui.md) "Mission dialog", [frontend.md](../design/frontend.md) "Mission Dialog". Every number (duration, chance, reward, team size, recovery days, control lost, extra-character bonus) stays MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json`; which missions a district lists and whether they are locked stays MOCK in `game/scripts/mock/MockData.cs`; no rule was added. The pickpocket-only `MissionEligibility` check in Core is no longer used by the UI (the skill requirement on the mission replaced it; the Core class and its tests remain until the owner or a cleanup card removes them).
 

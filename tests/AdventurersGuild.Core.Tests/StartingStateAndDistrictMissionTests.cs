@@ -222,6 +222,7 @@ public class DistrictMissionListTests
         if (id is "academy" or "temple") yield return "scry";
         if (StorehouseIds.Contains(id)) yield return "establish_storehouse";
         if (!NoSafehouseIds.Contains(id)) yield return "establish_safehouse";
+        foreach (var (mission, districts) in UniqueMissions.ByDistrict) if (districts.Contains(id)) yield return mission;   // the district missions (card "Unique district missions")
     }
     public static IEnumerable<object[]> AllTypes() => DistrictTypeCatalogue.Default.Types.Select(t => new object[] { t.Id });
 
@@ -232,7 +233,7 @@ public class DistrictMissionListTests
         foreach (var id in Anywhere) Assert.Empty(cat.Get(id).DistrictTypes);
         foreach (var (id, types) in Chosen)
             Assert.Equal(types.OrderBy(x => x, StringComparer.Ordinal), cat.Get(id).DistrictTypes.OrderBy(x => x, StringComparer.Ordinal));
-        Assert.Equal(Anywhere.Length + Chosen.Count + 3, cat.Missions.Count);   // plus Scry and the two Establish missions (by district id)
+        Assert.Equal(Anywhere.Length + Chosen.Count + 3 + UniqueMissions.ByDistrict.Count, cat.Missions.Count);   // plus Scry and the two Establish missions (by district id) and the district missions (by district id)
     }
 
     [Theory]

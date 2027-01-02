@@ -53,7 +53,7 @@ public class MissionResolutionDocConformanceTests
         var doc = DocBands().Keys.OrderBy(x => x).ToList();
         var data = MissionCatalogue.Default.Missions.Select(m => m.Name).OrderBy(x => x).ToList();
         Assert.Equal(data, doc);
-        Assert.Equal(19, doc.Count);
+        Assert.Equal(19 + UniqueMissions.ByDistrict.Count, doc.Count);   // 33: the 17 owner missions, two Establish, the 14 district missions
     }
 
     [Theory]
@@ -78,6 +78,7 @@ public class MissionResolutionDocConformanceTests
         {
             DistrictTypes = Array.Empty<string>(), DistrictIds = Array.Empty<string>(), ExcludeDistrictIds = Array.Empty<string>(),
             Requirements = Array.Empty<SkillRequirement>(), TeamMin = 1, Cost = 0, ProducesHolding = null, NeedsTarget = null,
+            RequiresHold = false, Effects = Array.Empty<MissionEffect>(),   // the district missions' own gating (hold, prisoner, chosen district) is not under test either
             NeedsIntel = false, MinControl = 0, MinIntel = 0, LockedReason = null,
         };
         var scores = new SortedSet<int> { 0, 100 };

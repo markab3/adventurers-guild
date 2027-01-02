@@ -218,14 +218,16 @@ public class RivalWagesAndHiringTests
     {
         for (int seed = 1; seed <= 4; seed++)
         {
-            var counts = new Dictionary<string, int>();
+            var infamy = new Dictionary<string, int>();   // the infamy a rival should have: +1 per failure but Clean Getaway (cap 10); a success that lowers it (Bribe Officials, Launder the Evidence) changes it by its own reported amount (floor 0)
             var r = RivalSimulation.Run(AggressionFixtures.Content(), new RivalSimOptions(seed, 3, 365), setup: (w, planner, clock) =>
                 planner.MissionFinished += (id, res) =>
                 {
-                    if (!res.Success && res.Outcome != FailureOutcome.CleanGetaway) counts[id] = counts.GetValueOrDefault(id) + 1;
+                    int now = infamy.GetValueOrDefault(id);
+                    if (!res.Success && res.Outcome != FailureOutcome.CleanGetaway) infamy[id] = Math.Min(GuildState.InfamyMax, now + 1);
+                    else if (res.Success && res.InfamyChange < 0) infamy[id] = Math.Max(0, now + res.InfamyChange);
                 });
             foreach (var g in r.Rivals)
-                Assert.Equal(Math.Min(GuildState.InfamyMax, counts.GetValueOrDefault(g.GuildId)), g.Infamy);
+                Assert.Equal(infamy.GetValueOrDefault(g.GuildId), g.Infamy);
             Assert.Equal(0, r.Player.Infamy);   // the idle player ran no mission
         }
     }

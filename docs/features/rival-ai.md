@@ -370,3 +370,12 @@ Simulation check, `dotnet run --project tools/RivalSim -c Release -- --seed-rang
 | Hired / dropped for wages | 135 / 0 | 133 / 0 |
 
 Rivals do not stall: every rival keeps starting missions, no start is refused, gold and hiring are about the same, and intel 5 is reached as often. The harder stealthy missions change the random stream, so which rivals fall differs between runs (9 to 5 eliminations is within that noise, and each seed is a different game); no MOCK value was tuned.
+
+## District missions and lowering infamy (2027-01-02, card 4 of 7 "Unique district missions and Bribe Officials"; BUILT; chosen, owner may change; MOCK)
+
+Rivals play the 14 district missions ([missions.md](missions.md)) through the same runner, costs, locks and effects as the player.
+
+- **Infamy hook (new step in the day's plan, before any strategy).** A rival whose infamy is **at least `lowerInfamyAt` (MOCK 3, `rival_settings.json`)** and whose gold covers the mission's cost (40 or 20; after the cost perks) starts **Bribe Officials** (Citadel, Old Guard) or **Launder the Evidence** (Washer District) in a district it **holds** (`WorldState.HolderOf`) and knows (intel 1 or its own territory), with a team that covers the requirements. One such mission at a time per guild. The two missions are never filler, so a rival with low infamy does not run them. Rivals' infamy is their own (owner 2026-12-30: "Rivals get wages and infamy and should not know the whole map.").
+- **Other district missions** are ordinary legal missions: filler in a district the rival knows (gold missions first, Earn when poor). Jailbreak is planned only while the rival has an imprisoned character; the unlock check for `requiresHold` and for a prisoner is in `RivalPlanner.Unlocked`. Steal Archive Records gets a random district (below intel 5 when any) drawn from the planner's own `Random` when the mission starts.
+- **Simulation** (10 seeds x 365 days, 3 rivals, player idle, `tools/RivalSim --seed-range 1-10 --days 365 --enemies 3 --quiet`, after the card, nothing retuned): 3,584 rival missions (3,704 before), 0 refused starts, rivals eliminated 6 of 30, reached intel 5 17 of 30; the new missions started: Raid a Shipment 42, Broker a Stolen-Goods Auction 40, Learn the Confessional 35, Launder the Evidence 25, Rob the Collection Plate 11, Bribe Officials 9, Steal the Armoury Keys 2.
+- **Still not run by rivals:** item and contact missions (later cards).
