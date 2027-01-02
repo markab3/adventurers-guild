@@ -1,4 +1,4 @@
-# Integration check: a character's first name matches the gender of its portrait (cases CG-01..CG-04).
+# Integration check: a character's first name matches the gender of its portrait (cases CG-01..CG-03).
 # Owner statement (2027-01-01): "Make sure first names are separated out to male and female and that any generated
 # characters match names to portrait gender." Data: res://data/mock_character_names.json, res://data/portrait_gender.json.
 # Run from the repo root:
@@ -26,10 +26,8 @@ func judge(id: String, who: String, name: String, pid: int, table: Dictionary, m
 	var g := gender_of(table, pid)
 	if g == "M":
 		check(id, males.has(first), "%s: portrait %d is male, first name '%s' is in the male list" % [who, pid, first])
-	elif g == "F":
-		check(id, females.has(first), "%s: portrait %d is female, first name '%s' is in the female list" % [who, pid, first])
 	else:
-		check(id, males.has(first) or females.has(first), "%s: portrait %d is unspecified, first name '%s' is in one of the lists" % [who, pid, first])
+		check(id, females.has(first), "%s: portrait %d is female, first name '%s' is in the female list" % [who, pid, first])
 
 func _initialize() -> void:
 	var names: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/mock_character_names.json"))
@@ -42,12 +40,12 @@ func _initialize() -> void:
 	check("CG-01", males.size() >= 40 and females.size() >= 40 and both.is_empty(), "%d male and %d female first names, %d in both lists" % [males.size(), females.size(), both.size()])
 	var ok_ids := true
 	for i in range(1, 55):
-		ok_ids = ok_ids and table.has(str(i)) and ["M", "F", "?", "M?", "F?"].has(table[str(i)])
-	check("CG-01", ok_ids and table.size() == 54, "portrait_gender.json has ids 1..54 with valid values")
-	var chatgpt_male := true
-	for i in range(28, 37) + range(46, 55):
-		chatgpt_male = chatgpt_male and table[str(i)] == "M"
-	check("CG-01", chatgpt_male, "ids 28-36 and 46-54 (the ChatGPT sets) are all M")
+		ok_ids = ok_ids and table.has(str(i)) and ["M", "F"].has(table[str(i)])
+	check("CG-01", ok_ids and table.size() == 54, "portrait_gender.json has ids 1..54 with the value M or F")
+	var split_ok := true
+	for i in range(1, 55):
+		split_ok = split_ok and table[str(i)] == ("F" if i <= 27 else "M")
+	check("CG-01", split_ok, "ids 1-27 are F and ids 28-54 are M (owner 2027-01-01; every set of 9 uniform)")
 
 	var vpc := SubViewport.new()
 	vpc.size = Vector2i(390, 844)

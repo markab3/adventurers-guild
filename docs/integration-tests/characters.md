@@ -59,8 +59,8 @@ Not part of pass 2026-12-29 #1. `tests/integration/character_gender.gd` (headles
 
 | ID | Purpose | Expected (source) | Status |
 |---|---|---|---|
-| CG-01 | The data files are valid | At least 40 male and 40 female first names, none in both lists; `portrait_gender.json` has ids 1..54 with a value in M, F, ?, M?, F?; ids 28-36 and 46-54 are M (owner, 2026-12-28) | Passed (headless) |
-| CG-02 | The six starting roster characters | Each first name is from the list matching its portrait (an unspecified `?` portrait: either list) (owner, 2027-01-01) | Passed (headless) |
+| CG-01 | The data files are valid | At least 40 male and 40 female first names, none in both lists; `portrait_gender.json` has ids 1..54 with a value M or F; ids 1-27 F and 28-54 M (owner, 2027-01-01) | Passed (headless) |
+| CG-02 | The six starting roster characters | Each first name is from the list matching its portrait (owner, 2027-01-01) | Passed (headless) |
 | CG-03 | The hire candidates | Same check | Passed (headless) |
 
 The per-seed checks (many seeds, every portrait, determinism, no repeats) are Core xUnit: `CharacterGeneratorTests` and `CharacterDataFileTests`. Portrait genders other than the ChatGPT sets are unverified image-model readings; a check against the pictures themselves is the owner's.

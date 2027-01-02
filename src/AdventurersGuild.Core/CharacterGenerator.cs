@@ -6,27 +6,21 @@ using System.Text.Json;
 
 namespace AdventurersGuild.Core;
 
-/// <summary>
-/// The gender a character's portrait shows, which decides the first-name list the generator draws from.
-/// <see cref="Unspecified"/> is a portrait whose gender nobody has stated (chosen: the generator then picks
-/// either name list at random).
-/// </summary>
-public enum CharacterGender { Male, Female, Unspecified }
+/// <summary>The gender a character's portrait shows, which decides the first-name list the generator draws from.</summary>
+public enum CharacterGender { Male, Female }
 
 /// <summary>
 /// Who a character is: a display name and a portrait. Plain data, so a later save can store it.
 /// <see cref="PortraitId"/> runs from 1 to the portrait count (1 is <c>portrait_01.png</c>).
-/// <see cref="Gender"/> is the gender the generator used for the name: it is derived from the portrait
-/// (<see cref="PortraitGenderTable"/>), not stored on the character, and is <see cref="CharacterGender.Unspecified"/>
-/// when the portrait's gender is unspecified (the name was then drawn from either list).
+/// <see cref="Gender"/> is the gender of the portrait, which the name was matched to: it is derived from the portrait
+/// (<see cref="PortraitGenderTable"/>) and not stored on the character.
 /// </summary>
-public sealed record CharacterIdentity(string Name, int PortraitId, CharacterGender Gender = CharacterGender.Unspecified);
+public sealed record CharacterIdentity(string Name, int PortraitId, CharacterGender Gender);
 
 /// <summary>
-/// The gender of each portrait (<c>game/data/portrait_gender.json</c>). The portrait is the source of truth:
-/// a corrected file re-genders future characters only. Values are <c>M</c>, <c>F</c>, <c>?</c> (unspecified)
-/// and the unsure <c>M?</c> and <c>F?</c>, which count as male and female; the question marks stay in the
-/// file so the owner can see which readings were unsure. A portrait missing from the table is unspecified.
+/// The gender of each portrait (<c>game/data/portrait_gender.json</c>, values <c>M</c> and <c>F</c>). The portrait is
+/// the source of truth: a corrected file re-genders future characters only. Every portrait a generator can pick must be
+/// in the table; asking for one that is not is an error.
 /// </summary>
 public sealed class PortraitGenderTable
 {
@@ -38,28 +32,20 @@ public sealed class PortraitGenderTable
         foreach (var (id, v) in raw)
         {
             if (id < 1) throw new FormatException($"Portrait id {id} must be 1 or more.");
-            if (!IsValidValue(v)) throw new FormatException($"Portrait {id}: '{v}' is not one of M, F, ?, M?, F?.");
+            if (!IsValidValue(v)) throw new FormatException($"Portrait {id}: '{v}' is not M or F.");
         }
         _raw = raw;
     }
 
-    /// <summary>A table with no entries: every portrait is unspecified.</summary>
-    public static PortraitGenderTable Empty { get; } = new(new Dictionary<int, string>());
+    public static bool IsValidValue(string? v) => v is "M" or "F";
 
-    public static bool IsValidValue(string? v) => v is "M" or "F" or "?" or "M?" or "F?";
+    /// <summary>The gender of a portrait. Throws <see cref="ArgumentException"/> when the portrait is not in the table.</summary>
+    public CharacterGender Of(int portraitId) =>
+        _raw.TryGetValue(portraitId, out var v)
+            ? (v == "M" ? CharacterGender.Male : CharacterGender.Female)
+            : throw new ArgumentException($"Portrait {portraitId} has no gender in the portrait gender table.");
 
-    /// <summary>The value written in the file for a portrait (<c>M</c>, <c>F</c>, <c>?</c>, <c>M?</c>, <c>F?</c>), or null if absent.</summary>
-    public string? RawValue(int portraitId) => _raw.TryGetValue(portraitId, out var v) ? v : null;
-
-    /// <summary>The gender used for a portrait: <c>M</c> and <c>M?</c> are male, <c>F</c> and <c>F?</c> female, anything else unspecified.</summary>
-    public CharacterGender Of(int portraitId) => RawValue(portraitId) switch
-    {
-        "M" or "M?" => CharacterGender.Male,
-        "F" or "F?" => CharacterGender.Female,
-        _ => CharacterGender.Unspecified,
-    };
-
-    /// <summary>Reads <c>{"note": "...", "gender": {"1": "M?", ...}}</c>; a missing "gender" object or a bad value is a <see cref="FormatException"/>.</summary>
+    /// <summary>Reads <c>{"note": "...", "gender": {"1": "F", ...}}</c>; a missing "gender" object or a bad value is a <see cref="FormatException"/>.</summary>
     public static PortraitGenderTable FromJson(string json)
     {
         using var doc = JsonDocument.Parse(json);
@@ -78,41 +64,39 @@ public sealed class PortraitGenderTable
 }
 
 /// <summary>
-/// Male and female first names, and the surnames or epithets (one shared list) a character name is built from
-/// ("First Surname", for example "Pip" + "the Quiet"). The owner has not supplied names, so Core holds no
-/// defaults: the caller loads the lists (MOCK data in <c>game/data/mock_character_names.json</c>).
-/// <see cref="PortraitGenders"/> says which list a portrait draws from; when null every portrait is unspecified.
+/// Male and female first names, the surnames or epithets (one shared list) a character name is built from
+/// ("First Surname", for example "Pip" + "the Quiet"), and the gender of each portrait. The owner has not supplied
+/// names, so Core holds no defaults: the caller loads the lists (MOCK data in <c>game/data/mock_character_names.json</c>)
+/// and the portrait genders (<c>game/data/portrait_gender.json</c>).
 /// </summary>
 public sealed record CharacterNamePool(
-    IReadOnlyList<string> MaleFirstNames, IReadOnlyList<string> FemaleFirstNames, IReadOnlyList<string> Surnames)
+    IReadOnlyList<string> MaleFirstNames, IReadOnlyList<string> FemaleFirstNames, IReadOnlyList<string> Surnames,
+    PortraitGenderTable PortraitGenders)
 {
-    /// <summary>The gender of each portrait. Null means none are known, so every character gets a name from either list.</summary>
-    public PortraitGenderTable? PortraitGenders { get; init; }
-
-    /// <summary>Throws <see cref="ArgumentException"/> when a list is empty.</summary>
+    /// <summary>Throws <see cref="ArgumentException"/> when a list is empty or there is no portrait gender table.</summary>
     public void Validate()
     {
         if (MaleFirstNames == null || MaleFirstNames.Count == 0) throw new ArgumentException("MaleFirstNames must not be empty.");
         if (FemaleFirstNames == null || FemaleFirstNames.Count == 0) throw new ArgumentException("FemaleFirstNames must not be empty.");
         if (Surnames == null || Surnames.Count == 0) throw new ArgumentException("Surnames must not be empty.");
+        if (PortraitGenders == null) throw new ArgumentException("PortraitGenders must not be null.");
     }
 
-    /// <summary>The gender of a portrait (unspecified when no table is set).</summary>
-    public CharacterGender GenderOf(int portraitId) => PortraitGenders?.Of(portraitId) ?? CharacterGender.Unspecified;
+    /// <summary>The gender of a portrait (see <see cref="PortraitGenderTable.Of"/>).</summary>
+    public CharacterGender GenderOf(int portraitId) => PortraitGenders.Of(portraitId);
 
     /// <summary>
     /// Reads <c>{"maleFirstNames": [...], "femaleFirstNames": [...], "surnames": [...]}</c>; other fields (mock flag, note)
-    /// are ignored. A missing or empty list is an error. <paramref name="portraitGenderJson"/> (the contents of
-    /// <c>portrait_gender.json</c>) is optional here; the game loads it.
+    /// are ignored. A missing or empty list is an error. <paramref name="portraitGenderJson"/> is the contents of
+    /// <c>portrait_gender.json</c>.
     /// </summary>
-    public static CharacterNamePool FromJson(string json, string? portraitGenderJson = null)
+    public static CharacterNamePool FromJson(string json, string portraitGenderJson)
     {
+        ArgumentNullException.ThrowIfNull(portraitGenderJson);
         using var doc = JsonDocument.Parse(json);
         var root = doc.RootElement;
-        var pool = new CharacterNamePool(ReadList(root, "maleFirstNames"), ReadList(root, "femaleFirstNames"), ReadList(root, "surnames"))
-        {
-            PortraitGenders = portraitGenderJson == null ? null : PortraitGenderTable.FromJson(portraitGenderJson),
-        };
+        var pool = new CharacterNamePool(ReadList(root, "maleFirstNames"), ReadList(root, "femaleFirstNames"), ReadList(root, "surnames"),
+            PortraitGenderTable.FromJson(portraitGenderJson));
         pool.Validate();
         return pool;
     }
@@ -130,9 +114,8 @@ public sealed record CharacterNamePool(
 /// random portrait and name when created." Owner statement (2027-01-01): "Make sure first names are separated out
 /// to male and female and that any generated characters match names to portrait gender." Everything beyond that is
 /// chosen, owner may change: the portrait is picked FIRST from the unused ones while any remain (repeats only once all
-/// are in use), then the first name from the list matching the portrait's gender (from either list, at random, when
-/// the portrait's gender is unspecified), then the surname. The same seeded <see cref="Random"/> state and inputs give
-/// the same result.
+/// are in use), then the first name from the list matching the portrait's gender, then the surname. The same seeded
+/// <see cref="Random"/> state and inputs give the same result.
 /// </summary>
 public static class CharacterGenerator
 {
@@ -158,13 +141,12 @@ public static class CharacterGenerator
         var freePortraits = Enumerable.Range(1, portraitCount).Where(id => !used.Contains(id)).ToList();
         int portrait = freePortraits.Count > 0 ? freePortraits[rng.Next(freePortraits.Count)] : rng.Next(portraitCount) + 1;
 
-        // 2. The first-name list from the portrait's gender; an unspecified portrait picks a list at random.
+        // 2. The first-name list from the portrait's gender.
         var gender = pool.GenderOf(portrait);
         var firstNames = gender switch
         {
             CharacterGender.Male => pool.MaleFirstNames,
-            CharacterGender.Female => pool.FemaleFirstNames,
-            _ => rng.Next(2) == 0 ? pool.MaleFirstNames : pool.FemaleFirstNames,
+            _ => pool.FemaleFirstNames,
         };
 
         // 3. First name, then surname; try for a name not yet in use.

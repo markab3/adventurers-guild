@@ -26,7 +26,7 @@ static class WorldFixtures
 
     public static readonly HirePool Pool = new(
         Names: new CharacterNamePool(
-            Enumerable.Range(0, 10).Select(i => "M" + i).ToArray(), Enumerable.Range(0, 10).Select(i => "F" + i).ToArray(), Enumerable.Range(0, 10).Select(i => "S" + i).ToArray()),
+            Enumerable.Range(0, 10).Select(i => "M" + i).ToArray(), Enumerable.Range(0, 10).Select(i => "F" + i).ToArray(), Enumerable.Range(0, 10).Select(i => "S" + i).ToArray(), TestGenders.Alternating),
         Roles: new[] { "Pickpocket", "Burglar" },
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17,

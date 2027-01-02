@@ -11,13 +11,12 @@ namespace AdventurersGuild.Core.Tests;
 public class CharacterGeneratorTests
 {
     // Test-only pool; values are arbitrary and not game data.
-    // Portraits 1-18 male, 19-36 female, 37-54 unspecified.
+    // Portraits 1-18 male, 19-54 female.
     static readonly PortraitGenderTable Genders = new(
-        Enumerable.Range(1, 54).ToDictionary(i => i, i => i <= 18 ? (i % 2 == 0 ? "M" : "M?") : i <= 36 ? (i % 2 == 0 ? "F" : "F?") : "?"));
+        Enumerable.Range(1, 54).ToDictionary(i => i, i => i <= 18 ? "M" : "F"));
 
     static readonly CharacterNamePool Pool = new(
-        new[] { "Ann", "Bo", "Cy" }, new[] { "Di", "Ed", "Flo" }, new[] { "Fox", "Gray", "the Hare", "Ivy" })
-    { PortraitGenders = Genders };
+        new[] { "Ann", "Bo", "Cy" }, new[] { "Di", "Ed", "Flo" }, new[] { "Fox", "Gray", "the Hare", "Ivy" }, Genders);
 
     static string First(CharacterIdentity c) => c.Name.Split(' ', 2)[0];
 
@@ -122,25 +121,28 @@ public class CharacterGeneratorTests
     {
         var rng = new Random(1);
         Assert.Throws<ArgumentOutOfRangeException>(() => CharacterGenerator.Create(rng, Pool, 0));
-        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(rng, new CharacterNamePool(Array.Empty<string>(), new[] { "y" }, new[] { "x" }), 5));
-        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(rng, new CharacterNamePool(new[] { "y" }, Array.Empty<string>(), new[] { "x" }), 5));
-        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(rng, new CharacterNamePool(new[] { "x" }, new[] { "y" }, Array.Empty<string>()), 5));
+        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(rng, new CharacterNamePool(Array.Empty<string>(), new[] { "y" }, new[] { "x" }, Genders), 5));
+        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(rng, new CharacterNamePool(new[] { "y" }, Array.Empty<string>(), new[] { "x" }, Genders), 5));
+        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(rng, new CharacterNamePool(new[] { "x" }, new[] { "y" }, Array.Empty<string>(), Genders), 5));
     }
+
+    const string G = "{\"gender\":{\"1\":\"M\"}}";
 
     [Fact]
     public void NamePool_FromJson_ReadsAllThreeLists_AndRejectsMissingOnes()
     {
-        var pool = CharacterNamePool.FromJson("{\"mock\":true,\"maleFirstNames\":[\"A\",\"B\"],\"femaleFirstNames\":[\"C\"],\"surnames\":[\"x\"]}");
+        var pool = CharacterNamePool.FromJson("{\"mock\":true,\"maleFirstNames\":[\"A\",\"B\"],\"femaleFirstNames\":[\"C\"],\"surnames\":[\"x\"]}", G);
         Assert.Equal(new[] { "A", "B" }, pool.MaleFirstNames);
         Assert.Equal(new[] { "C" }, pool.FemaleFirstNames);
         Assert.Equal(new[] { "x" }, pool.Surnames);
-        Assert.Null(pool.PortraitGenders);
-        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"maleFirstNames\":[\"A\"],\"surnames\":[\"x\"]}"));            // no female list
-        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"femaleFirstNames\":[\"A\"],\"surnames\":[\"x\"]}"));          // no male list
-        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"firstNames\":[\"A\"],\"maleFirstNames\":[\"A\"],\"femaleFirstNames\":[\"B\"]}")); // no surnames
-        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"firstNames\":[\"A\"],\"surnames\":[\"x\"]}"));                // the old single list is gone
-        Assert.Throws<ArgumentException>(() => CharacterNamePool.FromJson("{\"maleFirstNames\":[],\"femaleFirstNames\":[\"B\"],\"surnames\":[\"x\"]}"));
-        Assert.Throws<ArgumentException>(() => CharacterNamePool.FromJson("{\"maleFirstNames\":[\"A\"],\"femaleFirstNames\":[],\"surnames\":[\"x\"]}"));
+        Assert.Equal(CharacterGender.Male, pool.GenderOf(1));
+        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"maleFirstNames\":[\"A\"],\"femaleFirstNames\":[\"B\"],\"surnames\":[\"x\"]}", "{}"));   // no gender table
+        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"maleFirstNames\":[\"A\"],\"surnames\":[\"x\"]}", G));            // no female list
+        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"femaleFirstNames\":[\"A\"],\"surnames\":[\"x\"]}", G));          // no male list
+        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"firstNames\":[\"A\"],\"maleFirstNames\":[\"A\"],\"femaleFirstNames\":[\"B\"]}", G)); // no surnames
+        Assert.Throws<FormatException>(() => CharacterNamePool.FromJson("{\"firstNames\":[\"A\"],\"surnames\":[\"x\"]}", G));                // the old single list is gone
+        Assert.Throws<ArgumentException>(() => CharacterNamePool.FromJson("{\"maleFirstNames\":[],\"femaleFirstNames\":[\"B\"],\"surnames\":[\"x\"]}", G));
+        Assert.Throws<ArgumentException>(() => CharacterNamePool.FromJson("{\"maleFirstNames\":[\"A\"],\"femaleFirstNames\":[],\"surnames\":[\"x\"]}", G));
     }
 
     // ---- Names match the portrait's gender (owner statement 2027-01-01) ----
@@ -161,41 +163,20 @@ public class CharacterGeneratorTests
     }
 
     [Fact]
-    public void UnsureValues_CountAsMaleAndFemale_AndQuestionMarkIsUnspecified()
+    public void GenderOf_FollowsTheTable_AndAMissingPortraitIsAnError()
     {
-        Assert.Equal(CharacterGender.Male, Genders.Of(1));          // M?
-        Assert.Equal(CharacterGender.Male, Genders.Of(2));          // M
-        Assert.Equal(CharacterGender.Female, Genders.Of(19));       // F?
-        Assert.Equal(CharacterGender.Female, Genders.Of(20));       // F
-        Assert.Equal(CharacterGender.Unspecified, Genders.Of(40));  // ?
-        Assert.Equal(CharacterGender.Unspecified, Genders.Of(999)); // not in the table
-        Assert.Equal("M?", Genders.RawValue(1));
+        Assert.Equal(CharacterGender.Male, Genders.Of(1));
+        Assert.Equal(CharacterGender.Male, Genders.Of(18));
+        Assert.Equal(CharacterGender.Female, Genders.Of(19));
+        Assert.Equal(CharacterGender.Female, Genders.Of(54));
+        Assert.Equal(CharacterGender.Female, Pool.GenderOf(54));
+        Assert.Throws<ArgumentException>(() => Genders.Of(999));
+        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(new Random(1), Pool, 60, Enumerable.Range(1, 54)));   // only 55..60 are free, and they have no gender
     }
 
     [Fact]
-    public void UnspecifiedPortraits_GetNamesFromEitherList_AcrossSeeds()
-    {
-        var firsts = new List<string>();
-        for (int seed = 0; seed < 200; seed++)
-        {
-            // Only portrait 40 (unspecified) is free.
-            var c = CharacterGenerator.Create(new Random(seed), Pool, Portraits, Enumerable.Range(1, Portraits).Where(i => i != 40));
-            Assert.Equal(40, c.PortraitId);
-            Assert.Equal(CharacterGender.Unspecified, c.Gender);
-            Assert.Contains(First(c), Pool.MaleFirstNames.Concat(Pool.FemaleFirstNames));
-            firsts.Add(First(c));
-        }
-        Assert.Contains(firsts, f => Pool.MaleFirstNames.Contains(f));
-        Assert.Contains(firsts, f => Pool.FemaleFirstNames.Contains(f));
-    }
-
-    [Fact]
-    public void NoTable_EveryPortraitIsUnspecified()
-    {
-        var bare = Pool with { PortraitGenders = null };
-        Assert.Equal(CharacterGender.Unspecified, bare.GenderOf(1));
-        Assert.Equal(CharacterGender.Unspecified, CharacterGenerator.Create(new Random(1), bare, Portraits).Gender);
-    }
+    public void PoolWithoutAGenderTable_IsRejected() =>
+        Assert.Throws<ArgumentException>(() => CharacterGenerator.Create(new Random(1), Pool with { PortraitGenders = null! }, Portraits));
 
     [Fact]
     public void GenderedPortraitsStillDoNotRepeat_WhenTheirNameListIsSmall()
@@ -217,12 +198,13 @@ public class CharacterGeneratorTests
     [Fact]
     public void PortraitGenderTable_FromJson_ReadsValues_AndRejectsBadOnes()
     {
-        var t = PortraitGenderTable.FromJson("{\"note\":\"n\",\"gender\":{\"1\":\"M\",\"2\":\"F?\",\"3\":\"?\"}}");
+        var t = PortraitGenderTable.FromJson("{\"note\":\"n\",\"gender\":{\"1\":\"M\",\"2\":\"F\"}}");
         Assert.Equal(CharacterGender.Male, t.Of(1));
         Assert.Equal(CharacterGender.Female, t.Of(2));
-        Assert.Equal(CharacterGender.Unspecified, t.Of(3));
         Assert.Throws<FormatException>(() => PortraitGenderTable.FromJson("{\"note\":\"n\"}"));
         Assert.Throws<FormatException>(() => PortraitGenderTable.FromJson("{\"gender\":{\"1\":\"X\"}}"));
+        Assert.Throws<FormatException>(() => PortraitGenderTable.FromJson("{\"gender\":{\"1\":\"?\"}}"));
+        Assert.Throws<FormatException>(() => PortraitGenderTable.FromJson("{\"gender\":{\"1\":\"M?\"}}"));
         Assert.Throws<FormatException>(() => PortraitGenderTable.FromJson("{\"gender\":{\"one\":\"M\"}}"));
         Assert.Throws<FormatException>(() => PortraitGenderTable.FromJson("{\"gender\":{\"1\":5}}"));
     }
@@ -252,20 +234,20 @@ public class CharacterDataFileTests
     }
 
     [Fact]
-    public void PortraitGenderFile_HasAll54Ids_WithValidValues_AndTheOwnerStatedMaleSets()
+    public void PortraitGenderFile_HasAll54Ids_1To27Female_28To54Male_EverySetOfNineUniform()
     {
         using var doc = JsonDocument.Parse(Read("game/data/portrait_gender.json"));
         var map = doc.RootElement.GetProperty("gender");
         Assert.True(doc.RootElement.TryGetProperty("note", out _));
         Assert.Equal(54, map.EnumerateObject().Count());
-        for (int id = 1; id <= 54; id++)
-        {
-            Assert.True(map.TryGetProperty(id.ToString(), out var v), $"portrait {id} missing");
-            Assert.True(PortraitGenderTable.IsValidValue(v.GetString()), $"portrait {id}: {v}");
-        }
-        // Owner, 2026-12-28: the ChatGPT sets (28-36 and 46-54) are all male.
-        foreach (int id in Enumerable.Range(28, 9).Concat(Enumerable.Range(46, 9)))
-            Assert.Equal("M", map.GetProperty(id.ToString()).GetString());
+        string G(int id) { Assert.True(map.TryGetProperty(id.ToString(), out var v), $"portrait {id} missing"); return v.GetString()!; }
+        for (int id = 1; id <= 54; id++) Assert.True(PortraitGenderTable.IsValidValue(G(id)), $"portrait {id}: {G(id)}");   // only M or F
+        // Owner, 2027-01-01: every set of 9 is entirely male or female; ChatGPT sets (4, 6) and the Gemini dagger set 5 male;
+        // Gemini sets 1, 2 and the dagger set 3 female (which dagger set is which: concierge, owner to confirm).
+        for (int id = 1; id <= 27; id++) Assert.Equal("F", G(id));
+        for (int id = 28; id <= 54; id++) Assert.Equal("M", G(id));
+        for (int set = 0; set < 6; set++)
+            Assert.Single(Enumerable.Range(set * 9 + 1, 9).Select(G).Distinct());
     }
 
     [Fact]
@@ -274,7 +256,7 @@ public class CharacterDataFileTests
         var pool = Real();
         var raw = JsonDocument.Parse(Read("game/data/portrait_gender.json")).RootElement.GetProperty("gender");
         var expected = Enumerable.Range(1, 54).ToDictionary(i => i, i => raw.GetProperty(i.ToString()).GetString()!);
-        var seenUnspecifiedLists = new HashSet<string>();
+        int male = 0, female = 0;
         for (int seed = 0; seed < 150; seed++)
         {
             var rng = new Random(seed);
@@ -285,18 +267,11 @@ public class CharacterDataFileTests
                 var c = CharacterGenerator.Create(rng, pool, 54, taken, takenNames);
                 taken.Add(c.PortraitId); takenNames.Add(c.Name);
                 string first = c.Name.Split(' ', 2)[0];
-                switch (expected[c.PortraitId])
-                {
-                    case "M": case "M?": Assert.Contains(first, pool.MaleFirstNames); Assert.Equal(CharacterGender.Male, c.Gender); break;
-                    case "F": case "F?": Assert.Contains(first, pool.FemaleFirstNames); Assert.Equal(CharacterGender.Female, c.Gender); break;
-                    default:
-                        Assert.Equal(CharacterGender.Unspecified, c.Gender);
-                        seenUnspecifiedLists.Add(pool.MaleFirstNames.Contains(first) ? "male" : pool.FemaleFirstNames.Contains(first) ? "female" : "neither");
-                        break;
-                }
+                if (expected[c.PortraitId] == "M") { Assert.Contains(first, pool.MaleFirstNames); Assert.Equal(CharacterGender.Male, c.Gender); male++; }
+                else { Assert.Contains(first, pool.FemaleFirstNames); Assert.Equal(CharacterGender.Female, c.Gender); female++; }
             }
         }
-        Assert.Equal(new[] { "female", "male" }, seenUnspecifiedLists.OrderBy(s => s).ToArray());
+        Assert.True(male > 0 && female > 0);
     }
 
     [Fact]
@@ -306,4 +281,10 @@ public class CharacterDataFileTests
         List<CharacterIdentity> Run(int seed) { var r = new Random(seed); var t = new List<int>(); return Enumerable.Range(0, 30).Select(_ => { var c = CharacterGenerator.Create(r, pool, 54, t); t.Add(c.PortraitId); return c; }).ToList(); }
         Assert.Equal(Run(7).Select(c => (c.Name, c.PortraitId, c.Gender)), Run(7).Select(c => (c.Name, c.PortraitId, c.Gender)));
     }
+}
+
+/// <summary>Test-only portrait genders: odd portrait ids male, even female (ids 1 to 54). Not game data.</summary>
+internal static class TestGenders
+{
+    public static readonly PortraitGenderTable Alternating = new(Enumerable.Range(1, 54).ToDictionary(i => i, i => i % 2 == 1 ? "M" : "F"));
 }

@@ -9,7 +9,7 @@ public class HireGeneratorTests
 {
     // Test-only pool; values are arbitrary and not game data.
     static readonly HirePool Pool = new(
-        Names: new CharacterNamePool(new[] { "A", "B", "C", "D" }, new[] { "E", "F", "G" }, new[] { "x", "y", "z" }),
+        Names: new CharacterNamePool(new[] { "A", "B", "C", "D" }, new[] { "E", "F", "G" }, new[] { "x", "y", "z" }, TestGenders.Alternating),
         Roles: new[] { "R1", "R2" },
         Skills: new[] { "S1", "S2", "S3", "S4" },
         StatMin: 5, StatMax: 9,
@@ -117,7 +117,7 @@ public class HireGeneratorTests
     [Fact]
     public void SmallNamePool_StillProducesCandidates()
     {
-        var tiny = Pool with { Names = new CharacterNamePool(new[] { "Only" }, new[] { "Lone" }, new[] { "One" }) };
+        var tiny = Pool with { Names = new CharacterNamePool(new[] { "Only" }, new[] { "Lone" }, new[] { "One" }, TestGenders.Alternating) };
         var list = HireGenerator.Generate(3, tiny, 1);
         Assert.Equal(4, list.Count);
     }
@@ -129,7 +129,7 @@ public class HireGeneratorTests
     [Fact]
     public void BadPool_Throws()
     {
-        Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { Names = new CharacterNamePool(Array.Empty<string>(), new[] { "y" }, new[] { "x" }) }));
+        Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { Names = new CharacterNamePool(Array.Empty<string>(), new[] { "y" }, new[] { "x" }, TestGenders.Alternating) }));
         Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { StatMin = 10, StatMax = 5 }));
         Assert.Throws<ArgumentException>(() => HireGenerator.Generate(1, Pool with { SkillCountMax = 9 }));
     }

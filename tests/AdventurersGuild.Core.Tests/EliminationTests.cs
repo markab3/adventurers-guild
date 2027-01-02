@@ -749,7 +749,7 @@ public class GeneratedWorldEliminationTests
     [Fact]
     public void AYearOfPlay_WithTheGameStateAttached_NeverRefusesARivalStart_AndAnUnattendedPlayerEndsInALossNotACrash()
     {
-        foreach (int seed in new[] { 1, 2, 4, 5, 6, 7 })   // was 1..6; seed 3 was replaced by 7: after names followed portrait gender the random stream shifted and seed 3 ends by NoHoldings (a valid loss) instead of NoCharacters
+        for (int seed = 1; seed <= 6; seed++)
         {
             var g = PlannerFixtures.NewGame(seed, 3);
             var game = new GameState(g.World);
