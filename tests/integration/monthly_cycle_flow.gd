@@ -93,10 +93,12 @@ func level_of(r: Node) -> int:
 	return int(r.find_child("ProgressLabel", true, false).text.split(" ")[1])
 
 # 20 + 5 per level past 1 (owner, 2026-12-30), summed over the Guild rows (the levels as the player sees them).
-func expected_wages(scene: Node) -> int:
+func expected_wages(scene: Node, south_shore := false) -> int:
 	var total := 0
 	for r in await guild_rows(scene):
-		total += 20 + 5 * (level_of(r) - 1)
+		var wage := 20 + 5 * (level_of(r) - 1)
+		# Card "Perk engine B": a guild that holds South Shore (a start there) pays 0.9 of each wage, rounded down per character.
+		total += wage * 9 / 10 if south_shore else wage
 	return total
 
 # Since 2027-01-02 (card "payout by district") only the Docks pay gold for being held (30, owner 2026-12-29); the MOCK table, the default 20 and the
@@ -171,7 +173,7 @@ func _initialize() -> void:
 		if doc_income(d) == 0 and d != "Slums" and d != "Traveller's Hearth" and other_seed < 0: other_seed = seed
 		var g0 := gold(scene)
 		var w_ui := wages(scene)
-		var w_levels: int = await expected_wages(scene)
+		var w_levels: int = await expected_wages(scene, d == "South Shore")
 		run_days(scene, 31)
 		await frames()
 		var cards: Array = await month_cards(scene)

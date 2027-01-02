@@ -139,9 +139,12 @@ func _initialize() -> void:
 		if d == "Docks": expect_gold = g0 + 30 + HQ_INCOME - w
 		var rows: Array = await hire_rows(scene)
 		var t := tags(rows)
-		var expect_rows := 5 if d == "Slums" else 3
+		# Card "Perk engine B" (2027-01-02): a start in Main Gate, Northreach, The Stretch or Basin adds one perk candidate, tagged with the district name.
+		var perk_recruit: bool = d in ["Main Gate", "Northreach", "The Stretch", "Basin"]
+		var expect_rows := (5 if d == "Slums" else 3) + (1 if perk_recruit else 0)
 		var ok: bool = cards.size() == 1 and has_slums == (d == "Slums") and has_docks == (d == "Docks") and has_hq \
-			and gold(scene) == expect_gold and rows.size() == expect_rows and t.count("SLUMS") == (2 if d == "Slums" else 0)
+			and gold(scene) == expect_gold and rows.size() == expect_rows and t.count("SLUMS") == (2 if d == "Slums" else 0) \
+			and t.count("PERK: " + d.to_upper()) == (1 if perk_recruit else 0)
 		if d != "Slums" and d != "Docks":
 			# no Slums or Docks line; at most one income line, for the starting district itself (MOCK income table, card: rival world rules)
 			ok = ok and not texts.any(func(t): return t.begins_with("Slums") or t.begins_with("Docks")) and income_lines.size() <= 1 \

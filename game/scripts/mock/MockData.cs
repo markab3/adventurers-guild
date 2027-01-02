@@ -227,8 +227,8 @@ public static class MockData
         /// <summary>Skill name to level (1..3); skills at level 0 are not listed. Read from <see cref="Progress"/>.</summary>
         public IReadOnlyDictionary<string, int> Skills => Progress.SkillLevels;
         public AbilityScores Scores => Member.Scores;
-        /// <summary>Monthly wage: 20 + 5 per level past 1, computed from the current level (Core WagePolicy).</summary>
-        public int MonthlyWage => Member.MonthlyWage;
+        /// <summary>Monthly wage: 20 + 5 per level past 1, computed from the current level (Core WagePolicy), after the guild's wages perks (South Shore).</summary>
+        public int MonthlyWage => Guild.WageOf(Member);
     }
 
     // ---- Character names and portraits (MOCK) ----

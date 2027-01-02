@@ -30,10 +30,16 @@ public sealed record HireCandidate(
     IReadOnlyDictionary<string, int> Skills,
     int Fee,
     string Source,
-    int PortraitId)
+    int PortraitId,
+    int Level = 1,
+    string? PerkDistrict = null)
 {
-    /// <summary>The monthly wage the hire will cost: a new recruit is level 1, so <see cref="WagePolicy.Default"/> at level 1 (20). Not stored; the hired character's wage follows their level.</summary>
-    public int Wage => WagePolicy.Default.For(1);
+    /// <summary>
+    /// The monthly wage the hire will cost before any wages perk: <see cref="WagePolicy.Default"/> at the candidate's <see cref="Level"/> (a new recruit
+    /// is level 1: 20; a perk candidate at level 2: 25). Not stored; the hired character's wage follows their level. The guild shows and pays it
+    /// after its wages perks (<see cref="GuildState.ScaleWage"/>).
+    /// </summary>
+    public int Wage => WagePolicy.Default.For(Level);
 }
 
 /// <summary>
@@ -91,9 +97,14 @@ public static class HireGenerator
     /// <summary>The base city candidates, then <paramref name="extraCandidates"/> extras labelled <paramref name="extraSource"/>.</summary>
     /// <param name="usedPortraits">Portrait ids already in the roster; candidates avoid them (and each other) while unused portraits remain.</param>
     /// <param name="usedNames">Names already in the roster; candidates avoid them where possible.</param>
+    /// <param name="perkRecruits">
+    /// The extra candidates the guild's held districts add (card "Perk engine B", <see cref="DistrictPerkTable.Recruits"/>), generated AFTER the base and
+    /// extra candidates from the same random stream, so a list without perk candidates is exactly what it was. Each carries its district name in
+    /// <see cref="HireCandidate.PerkDistrict"/> and <see cref="HireCandidate.Source"/>.
+    /// </param>
     public static IReadOnlyList<HireCandidate> Generate(
         int seed, HirePool pool, int extraCandidates = 0, string extraSource = "Territory", string baseSource = "City",
-        IEnumerable<int>? usedPortraits = null, IEnumerable<string>? usedNames = null)
+        IEnumerable<int>? usedPortraits = null, IEnumerable<string>? usedNames = null, IReadOnlyList<PerkRecruit>? perkRecruits = null)
     {
         ArgumentNullException.ThrowIfNull(pool);
         if (extraCandidates < 0) throw new ArgumentOutOfRangeException(nameof(extraCandidates));
@@ -102,7 +113,7 @@ public static class HireGenerator
         var rng = new Random(seed);
         var takenPortraits = usedPortraits == null ? new List<int>() : new List<int>(usedPortraits);
         var takenNames = usedNames == null ? new List<string>() : new List<string>(usedNames);
-        var result = new List<HireCandidate>(BaseCandidateCount + extraCandidates);
+        var result = new List<HireCandidate>(BaseCandidateCount + extraCandidates + (perkRecruits?.Count ?? 0));
         for (int i = 0; i < BaseCandidateCount + extraCandidates; i++)
         {
             var who = CharacterGenerator.Create(rng, pool.Names, pool.PortraitCount, takenPortraits, takenNames);
@@ -110,7 +121,62 @@ public static class HireGenerator
             takenNames.Add(who.Name);
             result.Add(MakeOne(rng, pool, who, i < BaseCandidateCount ? baseSource : extraSource));
         }
+        foreach (var spec in perkRecruits ?? Array.Empty<PerkRecruit>())
+        {
+            var who = CharacterGenerator.Create(rng, pool.Names, pool.PortraitCount, takenPortraits, takenNames);
+            takenPortraits.Add(who.PortraitId);
+            takenNames.Add(who.Name);
+            result.Add(MakePerkOne(rng, pool, who, spec));
+        }
         return result;
+    }
+
+    /// <summary>Attempts at drawing stats that allow what a perk candidate needs before giving up (a pool whose stats never allow it is a setup error).</summary>
+    const int PerkStatAttempts = 200;
+
+    /// <summary>
+    /// A perk candidate (card "Perk engine B"): the stats are drawn as usual, again (bounded) until they allow what the district promises, then the skills
+    /// are drawn among the LEGAL ones (stat at least 10). "any": one random skill at level 1. "combat": one of the Combat skills
+    /// (<see cref="RecruitSkills.CombatPrefix"/>). "second": two different legal skills at level 1 each, which is level 2, so the second skill is a legal
+    /// random skill the stats allow and never one they forbid. Fee as usual from the pool's range; the wage follows the level (25 at level 2).
+    /// </summary>
+    static HireCandidate MakePerkOne(Random rng, HirePool pool, CharacterIdentity who, PerkRecruit spec)
+    {
+        int Stat() => rng.Next(pool.StatMin, pool.StatMax + 1);
+        int wanted = spec.Skills == RecruitSkills.Second ? 2 : 1;
+        bool combatOnly = spec.Skills == RecruitSkills.Combat;
+        IEnumerable<string> Pool() => combatOnly ? pool.Skills.Where(s => s.StartsWith(RecruitSkills.CombatPrefix, StringComparison.Ordinal)) : pool.Skills;
+
+        AbilityScores scores;
+        var skills = new Dictionary<string, int>();
+        if (pool.Catalogue == null)
+        {
+            // A pool without the skill catalogue checks no stats (unit-test pools): the skills are simply drawn from the pool.
+            scores = new AbilityScores(Stat(), Stat(), Stat(), Stat(), Stat(), Stat());
+            var bag = new Bag(Pool().ToList(), rng);
+            for (int i = 0; i < wanted; i++) skills[bag.Take()] = 1;
+        }
+        else
+        {
+            List<string> legal = new();
+            scores = null!;
+            for (int attempt = 0; attempt < PerkStatAttempts; attempt++)
+            {
+                scores = new AbilityScores(Stat(), Stat(), Stat(), Stat(), Stat(), Stat());
+                legal = Pool().Where(s => pool.Catalogue.TryGet(s, out var d) && SkillRules.MaxLevelForStat(scores.Get(d.Stat)) >= 1).ToList();
+                if (legal.Count >= wanted) break;
+            }
+            if (legal.Count < wanted)
+                throw new InvalidOperationException($"The stat range {pool.StatMin} to {pool.StatMax} does not allow a perk candidate with '{spec.Skills}' skills.");
+            for (int i = 0; i < wanted; i++)
+            {
+                string pick = legal[rng.Next(legal.Count)];
+                legal.Remove(pick);
+                skills[pick] = 1;
+            }
+        }
+        int fee = rng.Next(pool.FeeMin, pool.FeeMax + 1);
+        return new HireCandidate(who.Name, scores, skills, fee, spec.Label, who.PortraitId, spec.Level, spec.Label);
     }
 
     static HireCandidate MakeOne(Random rng, HirePool pool, CharacterIdentity who, string source)

@@ -163,6 +163,8 @@ public sealed class WorldState
         foreach (var g in Guilds)
         {
             var guild = g;
+            // The wages perk (card "Perk engine B"): the guild's wage total is scaled by the districts it holds AT THE MOMENT the wage is asked for.
+            if (g.State != null) g.State.WageScale = baseWage => Perks.ScaleWage(this, guild.Id, baseWage);
             if (g.State != null) g.State.CharacterRemoved += _ => Check(guild, EliminationCause.NoCharacters);
         }
     }
@@ -303,6 +305,14 @@ public sealed class WorldState
     public MissionRunner? RunnerOf(string guildId) => _runners.TryGetValue(guildId, out var r) ? r : null;
 
     public CityMap Map { get; }
+
+    /// <summary>
+    /// The district perks that act on the GUILD rather than on one mission: wages, the level-up fee, the monthly hire list and free notices
+    /// (card "Perk engine B"). A mission runner reads its own <see cref="MissionRunner.Perks"/> for mission costs, recovery and chances; the
+    /// shipped table is the default for both. Tests may set <see cref="DistrictPerkTable.None"/>.
+    /// </summary>
+    public DistrictPerkTable Perks { get; set; } = DistrictPerkTable.Default;
+
     public WorldSettings Settings { get; }
     /// <summary>The seed this world was generated from (shown in the DEBUG panel by the UI card).</summary>
     public int Seed { get; }

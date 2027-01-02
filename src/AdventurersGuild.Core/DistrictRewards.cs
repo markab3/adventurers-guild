@@ -123,6 +123,6 @@ public static class MonthlyHires
         ArgumentNullException.ThrowIfNull(guild);
         int seed = unchecked(baseSeed * 31 + month.Year * 12 + month.Month);
         return HireGenerator.Generate(seed, pool, month.ExtraRecruits, month.ExtraRecruitSource ?? "Territory", baseSource,
-            guild.Roster.Select(m => m.PortraitId), guild.Roster.Select(m => m.Name));
+            guild.Roster.Select(m => m.PortraitId), guild.Roster.Select(m => m.Name), month.PerkRecruits);
     }
 }

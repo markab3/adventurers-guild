@@ -115,6 +115,8 @@ public class DistrictPerkTests
     {
         "artisans_district", "smiths", "pearl", "moonstone", "the_heights", "off_market", "docks", "watch_cliffs", "south_gate",
         "ironhold", "mist_view", "marina", "the_brambles", "bridge", "citadel", "big_hill",
+        // card "Perk engine B"
+        "warehouse", "potters_rise", "temple", "commons", "old_guard", "south_shore", "academy", "northreach", "the_stretch", "basin", "main_gate", "north_lighthouse",
     };
 
     [Fact]
@@ -126,8 +128,7 @@ public class DistrictPerkTests
             MissionCatalogue.Default.Missions.Select(m => m.Id), DistrictTypeCatalogue.Default.Types.Select(t => t.Id)));
         Assert.Equal(Perks.Entries.Count, validated.Entries.Count);
         foreach (var e in Perks.Entries) Assert.False(string.IsNullOrWhiteSpace(e.Label));
-        // Academy (unique missions card) and Washer District have no perk on this card.
-        Assert.Null(Perks.For("academy"));
+        // Washer District has no perk until the owner says (its proposed mission Launder the Evidence is not built).
         Assert.Null(Perks.For("washer_district"));
     }
 
@@ -201,6 +202,12 @@ public class DistrictPerkTests
                 case PerkKinds.ControlGainBonus: yield return w => Perks.ControlEffects(w, "player", mission, In(where)).Any(x => x.DistrictId == e.DistrictId); break;
                 case PerkKinds.XpScale: yield return w => Perks.XpEffects(w, "player", where).Any(x => x.DistrictId == e.DistrictId); break;
                 case PerkKinds.SafehouseBonus: yield return w => Perks.SafehouseEffect(w, "player", e.DistrictId) != null; break;
+                // part B (card "Perk engine B"): each kind has its own reader
+                case PerkKinds.CostScale: yield return w => Perks.CostEffects(w, "player", p.Subject!).Any(x => x.DistrictId == e.DistrictId); break;
+                case PerkKinds.RecoveryScale: yield return w => Perks.RecoveryEffects(w, "player", p.Subject!).Any(x => x.DistrictId == e.DistrictId); break;
+                case PerkKinds.ExtraRecruits:
+                case PerkKinds.ExtraCandidates: yield return w => Perks.Recruits(w, "player").Any(x => x.DistrictId == e.DistrictId); break;
+                case PerkKinds.FreeNotices: yield return w => Perks.FreeNoticeLevel(w, "player", p.DistrictTypes.First()) == p.Level; break;
                 default: throw new InvalidOperationException(p.Kind);
             }
         }

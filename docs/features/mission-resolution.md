@@ -246,6 +246,8 @@ The owner named the six outcomes only. The effects are chosen:
 | Character Wounded | ONE random participant becomes Wounded (existing status, MOCK duration, `woundedDays`). |
 | Character Killed | ONE random participant is removed from the roster permanently (they die). They still count toward the mission's attempt. The guild state, the Guild screen and the lose condition (no characters, REQ-019) react exactly as for a dropped character. |
 
+**Recovery perks and Establish costs (card "Perk engine B", 2027-01-02; BUILT; chosen, owner may change; MOCK).** The days of Wounded (`woundedDays`, 30) and Imprisoned (`imprisonedDays`, 50) are scaled when the status is set by the held districts' recovery perks of the acting guild: Temple and Commons x0.5 for wounded, Old Guard x0.5 for imprisoned; several multiply; days round up to whole days, at least 1 (30 becomes 15, and 8 with Temple and Commons together). A character already wounded or imprisoned keeps the date they were given. The result card lists `Perk: Temple x0.5`. The gold cost of Establish Storehouse and Establish Safehouse (`cost`, 50 each, charged when the mission starts) is scaled by the held costScale perks at that moment (Warehouse and Potters' Rise x0.5, rounded down), and the dialog and the mission rows show the scaled price. See [district-rewards.md](district-rewards.md) card 3.
+
 ### Infamy on failure (owner statement 2026-12-30; reading chosen, owner may change)
 
 Owner statement, the cap (2026-12-30, verbatim):

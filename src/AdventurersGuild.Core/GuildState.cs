@@ -111,8 +111,20 @@ public sealed class GuildState
     /// <summary>Everyone on the roster, in the order they joined.</summary>
     public IReadOnlyList<GuildMember> Roster => _roster;
 
-    /// <summary>Sum of every rostered character's monthly wage: what the next month end asks for.</summary>
-    public int TotalMonthlyWages => _roster.Sum(m => m.MonthlyWage);
+    /// <summary>
+    /// Set by the world: scales a character's wage by the guild's held "wages" perks (card "Perk engine B"), rounded down per character, at the
+    /// moment it is asked for. Null (a guild outside a world) pays the plain wage.
+    /// </summary>
+    public Func<int, int>? WageScale { get; set; }
+
+    /// <summary>A wage as this guild pays it now: <paramref name="baseWage"/> after the wages perks.</summary>
+    public int ScaleWage(int baseWage) => WageScale?.Invoke(baseWage) ?? baseWage;
+
+    /// <summary>What this guild pays the character at month end: <see cref="GuildMember.MonthlyWage"/> after the wages perks.</summary>
+    public int WageOf(GuildMember member) => ScaleWage(member.MonthlyWage);
+
+    /// <summary>Sum of every rostered character's monthly wage (after the wages perks): what the next month end asks for.</summary>
+    public int TotalMonthlyWages => _roster.Sum(WageOf);
 
     /// <summary>Raised after gold or the roster changed.</summary>
     public event Action? Changed;
@@ -166,8 +178,12 @@ public sealed class GuildState
         if (candidate.Fee > Gold) return new HireResult(HireOutcome.NotEnoughGold, candidate.Fee - Gold, null);
 
         Gold -= candidate.Fee;
+        // A perk candidate (card "Perk engine B") joins at the level it was offered at (level 2 with a second skill); everyone else at level 1.
+        var progress = candidate.Level == 1
+            ? CharacterProgression.NewHire(candidate.Skills)
+            : new CharacterProgression(candidate.Level, 0, 0, 0, 0, candidate.Skills);
         var member = new GuildMember(id, candidate.Name, candidate.PortraitId, candidate.Scores,
-            CharacterProgression.NewHire(candidate.Skills), HomeDistrictId);   // hires start in the Headquarters district
+            progress, HomeDistrictId);   // hires start in the Headquarters district
         _roster.Add(member);
         Changed?.Invoke();
         return new HireResult(HireOutcome.Hired, 0, member);

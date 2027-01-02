@@ -14,14 +14,27 @@ public sealed record LevelUpSpend(IReadOnlyList<string> SkillsTaken, int GoldPai
 public static class LevelUps
 {
     /// <summary>
+    /// The fee per skill level the guild pays NOW (card "Perk engine B"): <see cref="ProgressionSettings.LevelUpGold"/> scaled by the levelUpFee perks of the
+    /// districts it holds at this moment (the Academy halves it: 20 becomes 10), rounded down. Read at the moment of payment, never stored.
+    /// </summary>
+    public static int FeeFor(WorldState? world, string? guildId, DistrictPerkTable? perks = null, ProgressionSettings? settings = null)
+    {
+        perks ??= world?.Perks ?? DistrictPerkTable.None;
+        return perks.Cost(world, guildId, CostKinds.LevelUpFee, (settings ?? ProgressionSettings.Default).LevelUpGold);
+    }
+
+    /// <summary>
     /// The player's Save: charges the draft's cost from the guild's gold and stores the saved progression on the member, together.
     /// Refused (nothing changes, the draft stays open) when the gold does not cover the draft. Returns the check.
+    /// <paramref name="feePerLevel"/>, when given, is the fee per level at this moment (<see cref="FeeFor"/>): the draft is charged it, so a perk lost while the
+    /// screen was open is not honoured.
     /// </summary>
-    public static SkillCheck Save(GuildState guild, GuildMember member, LevelUpDraft draft)
+    public static SkillCheck Save(GuildState guild, GuildMember member, LevelUpDraft draft, int? feePerLevel = null)
     {
         ArgumentNullException.ThrowIfNull(guild);
         ArgumentNullException.ThrowIfNull(member);
         ArgumentNullException.ThrowIfNull(draft);
+        if (feePerLevel is { } fee) draft.FeePerLevel = fee;
         draft.AvailableGold = guild.Gold;
         var check = draft.CanSave();
         if (!check.Allowed) return check;
