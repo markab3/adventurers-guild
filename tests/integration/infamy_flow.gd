@@ -5,7 +5,7 @@
 # Asserts the owner statements of docs/features/infamy.md (REQ-005 start value, REQ-039 failures raise it, REQ-040 cap 10):
 #   starts at 0; every failed mission except Clean Getaway adds 1, once per mission and not per character; a success and a Clean Getaway add 0;
 #   cap 10, the eleventh failure adds nothing (the card says "Infamy stays at the maximum"); ten status bar pips; a New Game starts at 0 again.
-# What infamy DOES is undefined (REQ-005 effects TBD) and is not tested, except that the chance line has no infamy term (IN-08).
+# What infamy DOES is undefined (REQ-005 effects TBD) and is not tested, except that infamy lowers a stealthy mission's chance by 2 per point (IN-08; owner 2027-01-02).
 # Complements mission_rules_ui.gd MR-16/MR-17 (one failure from 0).
 # Failures are forced with the DEBUG controls (MapScreen.DebugForceChance / DebugForceScore, debug builds only). Pickpocket in the Market (MOCK, 10 days) bands:
 # score 20 = Character Wounded, 40 = Close Call, 90 = Clean Getaway. Missions run one at a time because a forced roll applies to the next mission to resolve.
@@ -221,7 +221,9 @@ func _initialize() -> void:
 	check("IN-07", c != null and label(c, "OutcomeLabel") == "Character Wounded" and label(c, "InfamyLabel") == "Infamy +1" and pip_count() == 1, "team of three, Wounded: '%s', '%s', %d pip(s)" % [card_text(c, "OutcomeLabel"), card_text(c, "InfamyLabel"), pip_count()])
 	await dismiss_all()
 
-	# ---- IN-08: infamy changes no success chance (the formula has no infamy term, mission-resolution.md rule 7; effects of infamy are TBD).
+	# ---- IN-08: infamy makes a STEALTHY mission harder (owner 2027-01-02: "Infamy makes stealthy missions harder. Intel makes them easier."):
+	# -2 per infamy point (MOCK), so three failures take 6 off Pickpocket and the chance line shows "Infamy -6 (infamy 3)". (Before 2027-01-02 this
+	# case asserted that infamy changed no chance; the owner statement changed that.)
 	await new_scene()
 	await settle_start()
 	var line0 := await chance_line()
@@ -230,7 +232,10 @@ func _initialize() -> void:
 		await play(0, 40, ["doran"])
 		await dismiss_all()
 	var line1 := await chance_line()
-	check("IN-08", pip_count() == 3 and line0 == line1, "chance line at infamy 0 '%s' equals at infamy %d '%s'" % [line0, pip_count(), line1])
+	var chance0 := int(line0.split("%")[0].trim_prefix("Success chance "))
+	var chance1 := int(line1.split("%")[0].trim_prefix("Success chance "))
+	check("IN-08", pip_count() == 3 and not line0.contains("Infamy") and line1.contains("Infamy -6 (infamy 3)") and chance1 == chance0 - 6,
+		"Pickpocket is stealthy (owner 2027-01-02): no infamy term at infamy 0 '%s', -6 at infamy %d '%s'" % [line0, pip_count(), line1])
 
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)

@@ -257,7 +257,7 @@ func _initialize() -> void:
 	check("IN-07", c != null and label(c, "OutcomeLabel") == "Character Wounded" and label(c, "InfamyLabel") == "Infamy +1" and pip_count() == 1, "team of three, Wounded: '%s', '%s', %d pip(s)" % [card_text(c, "OutcomeLabel"), card_text(c, "InfamyLabel"), pip_count()])
 	await dismiss_all()
 
-	# ---- IN-08: infamy changes no success chance (the formula has no infamy term, mission-resolution.md rule 7; effects of infamy are TBD).
+	# ---- IN-08 (changed 2027-01-02, owner: "Infamy makes stealthy missions harder."): infamy 3 shows "Infamy -6 (infamy 3)" on the stealthy Heist (the formula has no infamy term, mission-resolution.md rule 7; effects of infamy are TBD).
 	await new_scene()
 	await settle_start()
 	var line0 := await chance_line()
@@ -266,7 +266,8 @@ func _initialize() -> void:
 		await play(0, 70, ["doran", "brakk"])
 		await dismiss_all()
 	var line1 := await chance_line()
-	check("IN-08", pip_count() == 3 and line0 == line1, "chance line at infamy 0 '%s' equals at infamy %d '%s'" % [line0, pip_count(), line1])
+	check("IN-08", pip_count() == 3 and not line0.contains("Infamy") and line1.contains("Infamy -6 (infamy 3)") and line1.begins_with("Success chance 100%"),
+		"Heist is stealthy (owner 2027-01-02): no infamy term at infamy 0 '%s', -6 at infamy %d '%s' (still capped at 100)" % [line0, pip_count(), line1])
 
 	print("RESULT: %s (%d failure(s))" % ["FAIL" if failures else "PASS", failures])
 	quit(1 if failures else 0)

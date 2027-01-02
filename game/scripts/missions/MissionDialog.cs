@@ -363,7 +363,11 @@ public partial class MissionDialog : Control
         foreach (var r in b.Requirements.Where(r => r.Bonus > 0)) parts.Add($"{r.Requirement.Skill} level +{r.Bonus}");
         foreach (var o in b.Optional.Where(o => o.Bonus > 0)) parts.Add($"optional {o.Skill} +{o.Bonus}");
         if (b.ExtrasBonus > 0) parts.Add($"extras +{b.ExtrasBonus}");
-        if (b.Stealthy is { } st) { parts.Add(st.InfamyText); parts.Add(st.IntelText); }   // stealthy missions only: "Infamy -6 (infamy 3)", "Intel +8 (level 2)"
+        if (b.Stealthy is { } st)   // stealthy missions only, and a term only while it is not 0 (like the other terms): "Infamy -6 (infamy 3)", "Intel +8 (level 2)"
+        {
+            if (st.InfamyEffect != 0) parts.Add(st.InfamyText);
+            if (st.IntelEffect != 0) parts.Add(st.IntelText);
+        }
         foreach (var p in b.Perks) parts.Add(p.Text);   // "Perk: Artisans District +10"
         string text = $"Success chance {b.Total}%: {string.Join(", ", parts)}";
         if (b.Raw != b.Total) text += $" -> capped at {b.Total}";

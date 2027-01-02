@@ -392,6 +392,14 @@ public partial class MapScreen : Control
         if (_shownId == districtId) OnDistrictSelected(districtId);
     }
 
+    /// <summary>DEBUG-ONLY (REMOVE): sets the player's infamy (0 to 10) directly; the headless stealthy-mission test reads the chance line at several values.</summary>
+    public void DebugSetInfamy(int infamy)
+    {
+        if (!OS.IsDebugBuild()) return;
+        var guild = MissionPlay.Runner.Guild;
+        guild.ChangeInfamy(Math.Clamp(infamy, 0, GuildState.InfamyMax) - guild.Infamy);
+    }
+
     /// <summary>DEBUG-ONLY (REMOVE): sets the player's intel to 1 in a district (takes the snapshot) and redraws.</summary>
     public void DebugSetIntel(string? districtId)
     {
