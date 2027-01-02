@@ -109,7 +109,7 @@ godot --headless --path game --script "$PWD/tests/integration/experience_spec_fl
 | XPD-07 | Month end spends the gold with the screen open | Gold 45, draft of 2 levels (40), Save enabled; run 35 days (month end, wages) | Gold 20, screen still open: Save disabled with `Not enough gold (need 40)` (character-progression.md "Level-up fee": "Save is disabled with the same reason ... for example a month end spent it while the screen was open") | Save stays **enabled** with no reason shown until the next tap on the screen (XPD-07a) | **Failed, finding F-1** (recorded in the script as an explicit skip naming the finding) |
 | XPD-07b | Same, then press Save | Dismiss the month end card, press Save | Nothing charged (gold stays 20), screen open, Save then disabled with the reason, Cancel keeps both level-ups | Gold 20, Save then disabled, reason `Not enough gold (need 40)`, both level-ups pending | Passed |
 
-Run 3 times: identical output, 29 PASS, 1 SKIP (XPD-07a), exit 0. `dotnet test AdventurersGuildCore.sln`: 1207 passed, 0 failed, 0 skipped. The other integration scripts re-run (`rivals_performance.gd` and `year_stall_repro.gd` left out): all pass except `lose_condition.gd`, which failed in 1 of 9 runs in this pass (finding F-2).
+Run 3 times: identical output, 29 PASS, 1 SKIP (XPD-07a), exit 0. `dotnet test AdventurersGuildCore.sln`: 1207 passed, 0 failed, 0 skipped. The other integration scripts re-run (`rivals_performance.gd` and `year_stall_repro.gd` left out): all pass except `lose_condition.gd`, which failed in 2 of 9 runs in this pass (finding F-2).
 
 ### Finding F-1: level-up screen shows Save enabled after a month end spent the gold (open, owner to decide)
 
@@ -121,7 +121,7 @@ Run 3 times: identical output, 29 PASS, 1 SKIP (XPD-07a), exit 0. `dotnet test A
 
 ### Finding F-2 (not this feature): `lose_condition.gd` LC-03 is flaky
 
-Failed in 1 of 9 sweep and repeat runs, then 2 of 3 runs of a diagnostic copy (kept outside the repo). Cause (confirmed): New Game picks a random start district; when it pays gold at month end (Docks or a gate, +30) the lone character's 20 wage is paid and the guild is not dissolved, so LC-03..LC-05 fail and the script then dereferences a null card and hangs. Classification: outdated test expectation (existing test, since district rewards), not a game defect. Fix card filed, blocked: **t_20c2169c** (test-only: fixed start or seed; I did not touch the script).
+Failed in 2 of 9 sweep and repeat runs, then 2 of 3 runs of a diagnostic copy (kept outside the repo). Cause (confirmed): New Game picks a random start district; when it pays gold at month end (Docks or a gate, +30) the lone character's 20 wage is paid and the guild is not dissolved, so LC-03..LC-05 fail and the script then dereferences a null card and hangs. Classification: outdated test expectation (existing test, since district rewards), not a game defect. Fix card filed, blocked: **t_20c2169c** (test-only: fixed start or seed; I did not touch the script).
 
 ### Not executed
 
