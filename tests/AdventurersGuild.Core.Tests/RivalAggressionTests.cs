@@ -367,10 +367,10 @@ public class DominationTests
     [Fact]
     public void AFixedSeed_ADominationRival_Explores_FindsAHolding_AndAttacksIt()
     {
-        // Seed 6 (hire candidates stopped drawing a random wage, then roles stopped being drawn: each shifted the random stream, so the seed was re-picked; seed 15 was used in between; any seed that reaches an attack is equally valid).
+        // Seed 7 (district perks, card "Perk engine A", changed rival chances and so the random stream: seed 6 no longer reached an attack, seed 7 does; earlier: seed 6; hire candidates stopped drawing a random wage, then roles stopped being drawn: each shifted the random stream, so the seed was re-picked; seed 15 was used in between; any seed that reaches an attack is equally valid).
         var starts = new List<RivalMissionStarted>();
         var seenAtAttack = new List<(string guild, string district, int intel, bool holdingInView, int day)>();
-        var result = RivalSimulation.Run(AggressionFixtures.Content(), new RivalSimOptions(6, 3, 730), setup: (w, planner, clock) =>
+        var result = RivalSimulation.Run(AggressionFixtures.Content(), new RivalSimOptions(7, 3, 730), setup: (w, planner, clock) =>
             planner.MissionStarted += s =>
             {
                 starts.Add(s);

@@ -21,8 +21,15 @@ public sealed record ChanceBreakdown(
     int Extras,
     int ExtrasBonus,
     int Raw,
-    int Total)
+    int Total,
+    IReadOnlyList<PerkEffect>? PerkLines = null)
 {
+    /// <summary>The held-district perks that added to the chance (card "Perk engine A"), in table order; empty when none.</summary>
+    public IReadOnlyList<PerkEffect> Perks => PerkLines ?? Array.Empty<PerkEffect>();
+
+    /// <summary>The points the perks add (summed, before the 0 to 100 clamp).</summary>
+    public int PerksBonus => Perks.Sum(p => (int)p.Value);
+
     public int RequirementsBonus => Requirements.Sum(r => r.Bonus);
     public int OptionalBonusTotal => Optional.Sum(o => o.Bonus);
 }
@@ -32,7 +39,8 @@ public sealed record ChanceBreakdown(
 /// 20% per level of a required skill above the specified level; 20% for each covered optional skill; up to 3 extra characters
 /// whatever their skills, +10% for the first and +5% for the second and third. The sum-of-points reading, the flat optional bonus,
 /// the "best single character per skill" rule, the meaning of "extra" (beyond <see cref="MissionDef.TeamMin"/>) and the 0 to 100
-/// clamp are chosen, owner may change. Control, intel and infamy are NOT terms. Pure and deterministic.
+/// clamp are chosen, owner may change. Control, intel and infamy are NOT terms. The held-district perks (card "Perk engine A") are passed in
+/// as <see cref="PerkEffect"/> lines and added before the clamp. Pure and deterministic.
 /// </summary>
 public static class MissionChance
 {
@@ -59,7 +67,8 @@ public static class MissionChance
     /// <see cref="ArgumentException"/> when more than <see cref="MissionDef.MaxExtras"/> characters are assigned beyond the
     /// team size (the Start validation refuses that team too); fewer than the team size is allowed here (only the UI preview asks).
     /// </summary>
-    public static ChanceBreakdown SuccessChance(MissionDef mission, IReadOnlyList<MissionAgent> assigned, MissionDistrict district)
+    public static ChanceBreakdown SuccessChance(MissionDef mission, IReadOnlyList<MissionAgent> assigned, MissionDistrict district,
+        IReadOnlyList<PerkEffect>? perks = null)
     {
         ArgumentNullException.ThrowIfNull(mission);
         ArgumentNullException.ThrowIfNull(assigned);
@@ -83,7 +92,8 @@ public static class MissionChance
             })
             .ToList();
         int extrasBonus = ExtrasBonus(extras);
-        int raw = mission.BaseChance + reqs.Sum(r => r.Bonus) + optional.Sum(o => o.Bonus) + extrasBonus;
-        return new ChanceBreakdown(mission.BaseChance, reqs, optional, extras, extrasBonus, raw, Math.Clamp(raw, 0, 100));
+        var perkLines = perks ?? Array.Empty<PerkEffect>();
+        int raw = mission.BaseChance + reqs.Sum(r => r.Bonus) + optional.Sum(o => o.Bonus) + extrasBonus + perkLines.Sum(p => (int)p.Value);
+        return new ChanceBreakdown(mission.BaseChance, reqs, optional, extras, extrasBonus, raw, Math.Clamp(raw, 0, 100), perkLines);
     }
 }

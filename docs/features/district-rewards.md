@@ -1,6 +1,6 @@
 # District Rewards, Perks, Items and Contacts
 
-**Status:** Draft. Built so far: card 1 of 7, "Stop paying gold for control: payout by district" (2027-01-02, see "Built so far" below). Everything else here is specified only (docs, 2027-01-02); later cards extend this file.
+**Status:** Draft. Built so far: card 1 of 7, "Stop paying gold for control: payout by district" (2027-01-02), and card 2 of 7, "Perk engine A: chance, failure, payout, control and XP perks" (2027-01-02); see "Built so far" below. Everything else here is specified only (docs, 2027-01-02); later cards extend this file.
 
 ## Chosen readings (owner may change; read this list first)
 
@@ -10,7 +10,7 @@ None of these is an owner statement. Each is a reading chosen by the worker to t
 2. **The monthly gold income table is removed.** `district_income.json` `byType` and `byDistrict` (Market 25, Noble 30, Pearl 40, gates 30 ...) and the default reward of 20 gold are gone. Kept, because the owner stated them as rules: **Headquarters 80 gold a month** and **Docks 30 gold a month**. The Slums' 2 recruits and the Traveller's Hearth's intel stay. (Note: the owner also said on 2026-12-31 "Pearl stays 40" and "all gates are 30". Those two go with the table because the owner asked to replace straight gold rewards and accepted the proposal; this is an open question.)
 3. **Holding** is the existing rule: control at or above the territory threshold and the highest there (a tie holds nobody). Perks apply to the holder, player and rivals alike, and stop the moment control is lost.
 4. **Payout multiplier by district type** for a mission's gold (`rewardGold`), applied where the mission is earned, on top of perk payout scales: Noble x2; Slums x0.5; every other type x1 (Market, BlackMarket, Inns, Docks, Warehouses, Craft, Residential, Gate, Civic, Military, Academy, Temple, Coast, Park). It applies whether or not the district is held.
-5. **Pearl's "pay x2" and Moonstone's "Blackmail pays x2"** are the Noble type multiplier, not an extra perk. Pearl's held perk is the +20 chance.
+5. **Pearl's "pay x2" and Moonstone's "Blackmail pays x2"** are the Noble type multiplier, not an extra perk. Pearl's held perk is the +20 chance. **Changed on card 2 (2027-01-02): the card for the perk engine lists Moonstone as a `payoutScale` 2 perk for Blackmail, so it IS built as a perk, on top of the Noble multiplier.** Blackmail run in Moonstone by the holder of Moonstone therefore pays x2 (Noble) x2 (perk) = x4; elsewhere the holder's Blackmail pays x2. Pearl stays chance only. Open question (item 1r): drop the perk if the Noble multiplier alone was meant.
 6. **Perk scope.** A perk that names missions applies to those missions wherever the holder runs them (Smiths: Root Out Enemy Holding and Call in Hit anywhere). A perk that says "there", "here" or names districts applies only to missions in those districts.
 7. **Infamy is lowered by two new missions: Bribe Officials (here) and Launder the Evidence (8).** Offered only in the administrative districts Citadel and Old Guard, and only to a guild that holds the district (owner: "Need control to do that"). MOCK: costs 40 gold at start, needs Persuasion 1, team 1, 20 days; success lowers the guild's infamy by 1 (floor 0); failure uses the usual outcomes.
 8. **Washer District has Launder the Evidence** (owner, 2027-01-02: "Washer reward lowering infamy is good too"): offered only there, only to a guild that holds the district; 20 gold at start, success lowers infamy by 1 (floor 0). A second way to lower infamy besides Bribe Officials. It has no held perk.
@@ -30,6 +30,50 @@ None of these is an owner statement. Each is a reading chosen by the worker to t
 - **Rivals.** The same month end and payout code. The rival planner ranks control targets by `max(1, district income)` per control still needed, so every known district stays a candidate (the Slums too, which used to be skipped) and the Docks come first; nothing else in its behaviour was changed. Rival item and contact missions are not run (listed in [open-questions.md](../notes/open-questions.md) item 1r).
 - **MOCK mission rewards were not changed** (Pickpocket 40, Burglary 150, Shakedown 90, Fence Items 60, Smuggle 200, Heist 500, Blackmail 120): the simulation (10 seeds x 365 days, [rival-ai.md](rival-ai.md)) showed wages are paid without them (the Headquarters' 80 alone covers the 40 wages of 2 characters). Numbers are in the changelog.
 - **Not built on this card** (later cards of the 7): perks, the district missions, Bribe Officials, Launder the Evidence, items and contacts, stealthy missions.
+
+### Card 2 of 7: the perk engine, part A: modifiers to missions (2027-01-02; Core, mission dialog and result card; xUnit and headless; not tested on a device)
+
+**What is built.** A data-driven perk system for the six kinds that change a mission: `chanceBonus`, `failureScoreBonus`, `payoutScale`, `controlGainBonus`, `xpScale` and `safehouseBonus`. Not built here (next card): costs, recovery times, recruits, notices, duration, items, and the unique district missions.
+
+- **Data file: `game/data/district_perks.json`** (chosen location; embedded into Core like `payout_scale.json`, so the game and the tests read one file). `{ "entries": [ { "districtId", "label", "perks": [ ... ] } ] }`. Every number is MOCK and lives there, never in code.
+- **Perk fields.** `kind`; `missions` (a list of mission ids or the string `"any"`; for chance, payout and control perks); `where`; `districtTypes` and `districts` lists when `where` names them; and the number: `amount` (chance points, failure score points, control points or percent, Safehouse bonus), `factor` (payout) or `percent` (XP).
+- **`where` values allowed per kind** (anything else is refused at load): chanceBonus and payoutScale: `anywhere`, `thisDistrict`, `districtTypes`, `districts`; controlGainBonus: those four plus `neighbours`; failureScoreBonus: `thisDistrict`, `thisAndNeighbours`, `types`, `anywhere`; xpScale: `charactersAtDistrict`, `anywhere`; safehouseBonus: none (it applies to Safehouses in the perk's own district).
+- **Neighbours** come from the map: `CityMap.Neighbours(districtId)` returns the districts that share a border with it (two polygon edges that are collinear and overlap along a stretch of positive length; touching at one corner does not count). File order, never the district itself, computed once per map, symmetric (tested on the shipped map). `thisAndNeighbours` is the district plus those; `neighbours` excludes the district.
+- **Held, not stored.** At mission resolution the runner asks the table for the perks of the districts the ACTING guild holds at that moment (`WorldState.HolderOf`: control at or above the threshold and the highest there, a tie holds nobody). Player and rival go through the same code. A perk is gone the moment control drops below the threshold or another guild takes the lead, even for a mission already running (it is read when the mission finishes, not when it starts). A perk of a district that is not on the map (a custom city) simply never applies.
+- **Chance.** `chanceBonus` points are added to the chance before the 0 to 100 clamp and are lines of `ChanceBreakdown.Perks`, shown in the mission dialog's chance line as `Perk: <district label> +10`, e.g. `Success chance 60%: base 50, Perk: Artisans District +10`. The dialog shows the player's perks at the time it is open; the roll uses them at resolution.
+- **Failure score.** `failureScoreBonus` points are added to the rolled score, after the Safehouse bonus, capped at 100. The result card lists `Perk: Ironhold +10` under the failure score.
+- **Safehouse.** The Safehouse adds +20 (owner). A held `safehouseBonus` perk replaces that 20 with its amount (The Brambles: 30) for the guild's own Safehouses IN the perk's district only (a Safehouse elsewhere stays at +20). With several such perks the largest applies. It is a replacement amount, not the scale of 1.5 that the earlier vocabulary table below says; the result is the same for 20 to 30. The card reads `Safehouse bonus +30`.
+- **Payout.** `gold = floor(rewardGold x district type multiplier x control scale x product of the held payoutScale factors)`; the result card lists `Perk: Moonstone x2`. Only shown when the mission has a reward.
+- **Control gain.** `controlGainBonus` changes the control a successful mission with a `controlGain` gives: `(base + flat perk points) x product of (1 + percent / 100)`, rounded DOWN to whole control (chosen). Citadel: `amount` 5 in points for `bribe_guards` anywhere (10 becomes 15). **Bridge: `amount` 50 with `"unit": "percent"`** for `patrol` with `where` `neighbours`: Patrol's 5 becomes 7 (5 x 1.5 = 7.5, down) in a district next to the Bridge, and stays 5 in the Bridge itself and elsewhere. A perk adds nothing to a mission that gives no control.
+- **XP.** `xpScale` scales the mission's points BEFORE the split, per participant: `share = ceil(points x product of (1 + percent / 100) / participants, to hundredths)`. `charactersAtDistrict` applies to a participant whose location is the perk's district (Big Hill: location Big Hill; chosen reading of "for characters located at Big Hill's district"), `anywhere` to every participant. A character is moved to the mission's district when the mission starts, so in practice Big Hill's +25% applies to missions run in Big Hill. Shares still round up to 0.01 ([character-progression.md](character-progression.md)); the owner's XP rule is unchanged without a perk. `MissionResult.ExperienceValue` stays the mission's own points; the card lists `Perk: Big Hill +25% XP`.
+- **Stacking** is as in the stacking rules below: same kind adds (chance, failure score, flat control), scales multiply (payout, XP, percent control gain).
+- **Validation at load** (`DistrictPerkTable.FromJson`): an unknown kind, a `where` not allowed for the kind, a missing or wrong-typed number, a missing `missions`, an unknown mission id, an unknown district id or district type, an empty `missions` list, a negative amount or a duplicate district entry is refused with a `FormatException` that names the path, for example `entries[3].perks[0].missions[1]: unknown mission 'x'`. The shipped table is checked against the shipped map's district ids, the mission catalogue and the district types in a test.
+- **Rivals** get the same perks through the same code (tested); one existing fixed-seed test (`AFixedSeed_ADominationRival_Explores_FindsAHolding_AndAttacksIt`) moved from seed 6 to seed 7 because perks change rival chances and with them the random stream (the test's own comment says any seed that reaches an attack is valid).
+
+**The table as built** (ids from `tor_caelis.json`; accepted proposal entries; all numbers MOCK):
+
+| District | Kind and scope | Amount |
+|---|---|---|
+| Artisans District (`artisans_district`) | chanceBonus: Burglary, Heist, anywhere | +10 |
+| Smiths (`smiths`) | chanceBonus: Root Out Enemy Holding, Call in Hit, anywhere | +10 |
+| Pearl (`pearl`) | chanceBonus: Burglary, Heist, thisDistrict (missions in Pearl) | +20 (the payout ticket is the Noble type multiplier) |
+| Moonstone (`moonstone`) | payoutScale: Blackmail, anywhere | x2 (on top of the Noble type multiplier, see reading 5) |
+| The Heights (`the_heights`) | payoutScale: Blackmail, Fence Items, anywhere | x1.5 |
+| Off Market (`off_market`) | payoutScale: Fence Items, anywhere | x1.5 |
+| Docks (`docks`) | chanceBonus: Smuggle Contraband, anywhere | +10 |
+| Watch Cliffs (`watch_cliffs`) | chanceBonus: Smuggle Contraband, districts Docks, Marina, Smugglers' Shore | +10 |
+| South Gate (`south_gate`) | chanceBonus: Make Contact with Supplier, anywhere | +10 |
+| Ironhold (`ironhold`) | failureScoreBonus: anywhere | +10 |
+| Mist View (`mist_view`) | failureScoreBonus: thisAndNeighbours | +10 |
+| Marina (`marina`) | failureScoreBonus: types Coast and Docks | +10 |
+| The Brambles (`the_brambles`) | safehouseBonus: Safehouses in The Brambles | 30 (instead of 20) |
+| Bridge (`bridge`) | controlGainBonus: Patrol, neighbours, unit percent | +50% |
+| Citadel (`citadel`) | controlGainBonus: Bribe Guards, anywhere | +5 |
+| Big Hill (`big_hill`) | xpScale: charactersAtDistrict | +25% |
+
+No entry yet for Academy (its bonus XP belongs to the unique missions card), Washer District, or the districts whose perks are costs, recovery, recruits, notices or duration (next card): North Gate, Main Gate, Smugglers' Shore, Warehouse, Potters' Rise, Northreach, The Stretch, Basin, South Shore, Commons, Temple, Old Guard, North Lighthouse. Slums and the Traveller's Hearth keep their existing rows in `district_rewards.json`.
+
+**Tests.** `DistrictPerkTests` (Core xUnit): every perk on at the threshold and off one below (a table-driven test over every entry in the shipped file), ties, each accepted entry's scope, the amounts, stacking, the result values for a failure, Safehouse, payout, control, XP, rivals, control lost before a mission finishes, read at resolution, the neighbours query (synthetic squares and the shipped map), validation errors with paths, determinism (same seed, same result). Headless `tests/integration/perk_ui.gd` (PK-01..PK-05): the Burglary dialog's chance line shows `Perk: Artisans District +10` at control 50 and 60, not at 49. **Not tested on a device.**
 
 ## Owner statements (verbatim)
 
@@ -210,7 +254,7 @@ Type multiplier: Noble x2, Slums x0.5, every other type x1. Status of every row:
 | Commons (`commons`, Park) | 1 | wounded recover in half the time | none |
 | Slums (`slums`, Slums) | 0.5 | +2 recruits a month (owner) | none (Pickpocket allowed) |
 | Pearl (`pearl`, Noble) | 2 | Burglary and Heist +20 chance in Pearl | Rob a Merchant Prince |
-| Moonstone (`moonstone`, Noble) | 2 | none (Blackmail pays x2 through the Noble multiplier) | Learn the Confessional |
+| Moonstone (`moonstone`, Noble) | 2 | Blackmail payout x2 (perk, built on card 2, on top of the Noble multiplier) | Learn the Confessional |
 | Temple (`temple`, Temple) | 1 | wounded recover in half the time | Rob the Collection Plate |
 | Academy (`academy`, Academy) | 1 | level-up fee x0.5 | Steal a Rare Tome |
 | Citadel (`citadel`, Civic) | 1 | Bribe Guards +5 control anywhere | Steal Archive Records; Bribe Officials |

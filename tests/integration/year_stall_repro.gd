@@ -146,7 +146,7 @@ func start_mission(mission: String, district: String, ids: Array, regranted := f
 	return dlg() == null
 
 # Forces the roll, plays one Heist in Pearl with the given characters, advances 30 days, returns the one result card (or null).
-func play(chance: int, score: int, ids: Array) -> Control:
+func play(chance: int, score: int, ids: Array, retried := false) -> Control:
 	mapscreen().DebugForceChance(chance)
 	mapscreen().DebugForceScore(score)
 	var ok := await start_mission("Heist", "pearl", ids)
@@ -167,6 +167,11 @@ func play(chance: int, score: int, ids: Array) -> Control:
 		run_days(10)
 		await process_frame
 		await process_frame
+	# A rival can kill every character on the mission while it runs: the mission then ends with no result (by design, MissionCancelled).
+	# That is a lost run, not a stall; play it again once with the survivors (start_mission substitutes them). Perks (card "Perk engine A")
+	# changed the rivals' random stream and made this happen in the tenth Heist.
+	if cards().size() == 0 and not retried and scene.get_node("%RunningMissions").find_child("RunningToggle", true, false).text.begins_with("Missions in progress (0)"):
+		return await play(chance, score, ids, true)
 	return cards()[0] if cards().size() == 1 else null
 
 func has_infamy_line(c: Control) -> bool:

@@ -363,6 +363,7 @@ public partial class MissionDialog : Control
         foreach (var r in b.Requirements.Where(r => r.Bonus > 0)) parts.Add($"{r.Requirement.Skill} level +{r.Bonus}");
         foreach (var o in b.Optional.Where(o => o.Bonus > 0)) parts.Add($"optional {o.Skill} +{o.Bonus}");
         if (b.ExtrasBonus > 0) parts.Add($"extras +{b.ExtrasBonus}");
+        foreach (var p in b.Perks) parts.Add(p.Text);   // "Perk: Artisans District +10"
         string text = $"Success chance {b.Total}%: {string.Join(", ", parts)}";
         if (b.Raw != b.Total) text += $" -> capped at {b.Total}";
         return text;
@@ -507,7 +508,9 @@ public partial class MissionDialog : Control
         }
         _extrasLabel.Text = ExtrasText(picked.Count, _mission);
         // The chance never throws here: the row toggle keeps the team within the team size plus 3 extras.
-        _chanceLabel.Text = ChanceText(MissionChance.SuccessChance(_mission, picked, new MissionDistrict(_districtId, _districtType)));
+        // The held-district perks of the player's guild join the chance as lines of the breakdown (card "Perk engine A"): "Perk: Artisans District +10".
+        var district = new MissionDistrict(_districtId, _districtType);
+        _chanceLabel.Text = ChanceText(MissionChance.SuccessChance(_mission, picked, district, MissionPlay.Runner.ChancePerks(_mission, district)));
 
         var missing = new List<string>();
         if (!_mission.AllowsDistrict(_districtId, _districtType)) missing.Add($"Not possible in a {_districtType} district");
