@@ -1,5 +1,36 @@
 # Changelog
 
+## Stop paying gold for control: payout by district, Docks and Headquarters only (2027-01-02, card 1 of 7 of the district rewards work)
+
+Owner statements (verbatim in [features/district-rewards.md](features/district-rewards.md)): "Want to generally replace straight gold rewards for district control. ..." (2027-01-01), "These suggestions are accepted." (2027-01-02), and the earlier "If you hold the docks you get 30 gold a month" and the Headquarters 80. Chosen readings are listed in that file and in [notes/open-questions.md](notes/open-questions.md) item 1r.
+
+- **Income table removed.** `Data/district_income.json` keeps only the Docks 30 (by type). The MOCK amounts (Market 25, Noble 30, gates 30, Pearl 40, ...) and the default reward of 20 are gone; a held district pays no gold (the Docks excepted). Headquarters 80 (`holding_income.json`), the Slums' 2 recruits and the Hearth's intel are unchanged; the Hearth no longer pays 15 gold. `DistrictIncomeTable` lost `DefaultGold`, `HasReward`, `TableAmount`, `ValidateFor` and the every-type-needs-an-entry rule, so a custom city file with no rewards loads and pays nothing.
+- **Payout multiplier.** New `game/data/payout_scale.json` and `PayoutScaleTable` (Core): Noble x2, Slums x0.5, every other type x1 (MOCK, chosen), per-district overrides, and Market's Shakedown x(0.5 + control / 100) (x0.5 at 0 control, x1.5 at 100; the lock stays). Applied in `MissionRunner` at resolution to every guild: `floor(rewardGold x scale)`. Held or not.
+- **Month-end card.** Income lines are `Headquarters: +80 gold` and `Docks: +30 gold` when held; no other district line; the 4-line scroll box stays as a limit and the card is compact (two lines).
+- **Rivals.** Same code; the planner ranks control targets by `max(1, district income)` per control needed (it used to skip any district with 0 income), so the Docks come first and every known district stays a candidate. Item and contact missions are not run by rivals (open question).
+- **Mission rewards: unchanged** (Pickpocket 40, Burglary 150, Shakedown 90, Fence Items 60, Smuggle 200, Heist 500, Blackmail 120). The simulation showed wages are paid without raising them.
+- **Simulation** (before is `origin/hermes` c330cdc):
+
+| Run (10 seeds, 365 days, 3 rivals) | Rivals: average final gold | Rivals: dropped for wages | Rivals eliminated (within 35 days) | Player: average final gold |
+|---|---|---|---|---|
+| Before, player bot, 160 gold, rivals 10,000 (MOCK) | 8,302.5 | 0 | 4 (0) | 178.5 |
+| After, same | 8,353.7 | 0 | 2 (0) | 212.3 |
+| Before, player idle, rivals 10,000 | 8,315.2 | 0 | 10 (0) | 10,182 |
+| After, same | 8,414.6 | 0 | 9 (0) | 10,000 |
+| Before, player bot, 10,000, rivals 10,000 | 8,179.5 | 0 | 3 (0) | 8,663.0 |
+| After, same | 8,262.2 | 0 | 2 (0) | 8,976.2 |
+| Before, player idle, **rivals 160** (the New Game gold, `--rival-settings`) | 126.5 | 40 | 3 (0) | 10,172 |
+| After, same | 286.4 | 51 | 1 (0) | 10,000 |
+| Before, player bot, **rivals 160** | 139.5 | 47 | 1 (0) | 8,660 (player starts 10,000) |
+| After, same | 128.7 | 55 | 0 (0) | 8,564 (player starts 10,000) |
+
+Read with care: the shipped rival start gold is 10,000 (MOCK `rivalStartingGold`), so the first six rows mostly show that start. The rows with 160 show the real economy: rivals still pay wages (characters are dropped when gold is short, as before, a few more after the change) and none goes bankrupt at once (no elimination within 35 days in any run). Player numbers of the bot rows come from the planner playing the player's guild, not a human. Scripted with `tools/RivalSim/gold_summary.py` (new) on the output of `dotnet run --project tools/RivalSim -c Release -- --seed-range 1-10 --days 365 --player bot|idle [--player-gold 160] [--rival-settings JSON]` (`--player-gold` is new). The base run used `origin/hermes` c330cdc; the 160-gold rival rows ran with the player at the tool's default 10,000. **No mission reward was changed**: wages were paid in every run, and the Headquarters' 80 alone pays the 40 of two level 1 characters (tested).
+- **Tests.** Core xUnit 1,223 of 1,223 pass (was 1,206): new `PayoutScaleTests` (table driven over all 35 districts for the player and a rival, Market control scaling at 0, 50, 60 and 100, held or not, rounding down, data-file check, validation, a two character guild living on the Headquarters); rewritten to the new rule: `DefaultRewardTests` (only the Docks pays, a held district with no reward pays nothing, custom city tables), `DistrictIncomeTests`, `TravellersHearthTests`, `HeadquartersIncomeTests`, and the rival planner tests that named Pearl or the Market as the best target (the Docks now). `AYearOfPlay...` accepts a no-holdings loss as well as a no-characters loss for the unattended player. Nothing was weakened or removed.
+- **Headless scripts** (45): `monthly_cycle_flow` (MC-01, MC-06, MC-11), `travellers_hearth_flow` (TH-01, 02, 05, 06, 08) and `rivals_flow` RV-09b were rewritten to the new rule (no district gold but the Docks; no Hearth gold; the card shows two lines), `game_clock` GC-13 switches the rivals off (a rival can now end the game inside the simulated year); all pass. `rivals_performance` RP-02 fails the same way on clean `hermes` (known). `characters_flow` crashed once at shutdown (Godot mono finalize) and passed on rerun.
+- **Not built** (later cards): perks, district missions, Bribe Officials, Launder the Evidence, items, contacts, stealthy missions.
+- **Tools.** `tools/RivalSim --player-gold N` and `tools/RivalSim/gold_summary.py` (new).
+- **APK.** Debug APK exported with `godot --headless --path game --export-debug Android` (exit 0, `apksigner verify` passes v1, v2, v3; 110,054,510 bytes, sha256 `6ed0deed5d724c553daab2e1dd358770bb58b31da2570d85407cff9e43d0ad41`), copied to `~/.hermes/kanban/artifacts/` and `ag-share/`. **Not tested on a device.**
+
 ## District rewards, perks, items and contacts recorded in the spec (2027-01-02, docs only)
 
 Owner statements of 2027-01-01 and 2027-01-02 (verbatim in [features/district-rewards.md](features/district-rewards.md)): replace straight gold rewards for district control; "These suggestions are accepted."; "Lowering infamy is done by bribing officials in administrative districts. Need control to do that."; "Go ahead with all, Including items and contacts"; "Infamy makes stealthy missions harder. Intel makes them easier." Nothing is built.

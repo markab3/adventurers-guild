@@ -2,7 +2,7 @@
 
 Feature: [district-rewards.md](../features/district-rewards.md). Requirements: REQ-063 (Bribe Officials lowers infamy, needs control), REQ-064 (stealthy missions, infamy and intel), and the kept REQ-024 (Slums 2 recruits), REQ-025 (Docks 30 gold), REQ-053 (Headquarters 80 gold).
 
-**Status: NOT RUN.** The feature is specified only (docs-only card, 2027-01-02); nothing is built, so there is nothing to test yet. This file lists the checks a tester should run once the build cards land. Nothing here is a result.
+**Status: card 1 of 7 (payout by district) run by the implementer 2027-01-02; the rest NOT RUN (specified only).** DR-01 and DR-03 are built and checked in Core xUnit (`PayoutScaleTests`, `DefaultRewardTests`, `DistrictIncomeTests`: 1,224 tests pass) and, for the month-end card, in the headless scripts `monthly_cycle_flow.gd` (MC-01: 40 seeds, gold change = Headquarters 80 + Docks 30 when the start is the Docks - wages, the card lists no other income line; MC-11 the Hearth pays intel only), `district_rewards.gd` (DR-01..DR-06 of that script) and `district_rewards_flow.gd`, `travellers_hearth_flow.gd` (TH-06: a gate start pays nothing) and `rivals_flow.gd` RV-09 (two income lines, box two lines high, card within 348 x 320). DR-02 (recruits, intel) is unchanged and still passes. Not run on a device. DR-04 to DR-10 are not built: this file lists the checks for those build cards. Only the results named here are results.
 
 ## Planned checks (chosen; every number MOCK)
 

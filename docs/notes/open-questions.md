@@ -323,7 +323,7 @@ Built 2026-12-30 (card "Computer player"), chosen, owner may change (details in 
 Built 2026-12-30 (card "Rival debug view, month-end income card and simulation check"), chosen, owner may change (details in [rival-ai.md](../features/rival-ai.md)):
 
 - A district the player loses shows Unknown at once without intel there, or the current holder (or nobody) with intel; the old "yours" snapshot is not shown.
-- The player now earns the MOCK district incomes (Market 25, Pearl 40, ...) at month end, shown on the month-end card, one line per district in a four line scroll box. **The owner may want to change or zero the table** (`Data/district_income.json`); only Docks 30 is owner-stated.
+- (Superseded 2027-01-02: the MOCK district income table is removed; only the Docks 30 is paid by `Data/district_income.json`, and the card shows Headquarters +80 and Docks +30.)
 - Rival goals are visible only in the DEBUG panel (debug builds, to be removed). Rivals ON/OFF there means no new missions; fast-forward runs the clock at its top speed.
 - Rival planning is spread over frames within 2 ms per frame (headless measurements, not device numbers); the owner has no stated performance target.
 - MOCK control growth is slow (about one extra district per rival per year); see the 5 seed table in rival-ai.md.
@@ -362,7 +362,10 @@ The owner accepted the district reward proposal v2 ("These suggestions are accep
 - **Perk stacking.** Same kind adds, scales multiply, held only, chance clamped 0 to 100 (chosen). Rounding (gold down, days up) is chosen. South Shore's wage cut applied per character.
 - **Perk scope.** Perks that name missions apply wherever the holder runs them (chosen). "Next door" and "neighbouring" mean map-adjacent districts.
 - **Should perks show in the pane?** Whether the district pane, the Holdings screen or the month-end card lists the perks a held district gives, and how.
-- **Market.** "Payout rises with control" needs a formula; not chosen.
+- **Market.** "Payout rises with control": BUILT with a chosen formula, Shakedown pays rewardGold x (0.5 + control / 100) (x0.5 at 0 control, x1.5 at 100), MOCK, in `payout_scale.json`. Right? Should other Market missions scale too?
+- **Mission rewards after the income table (built 2027-01-02).** The MOCK mission rewards (Pickpocket 40, Burglary 150, Shakedown 90, ...) were not changed: wages were paid in every simulated game. Do they need re-tuning once perks, items and the district missions exist?
+- **Rival planner targets without the table.** Chosen: every known district is a target worth max(1, income) per control needed, so the Docks come first and the rest by how near they are to being held (the Slums were skipped before). Should rivals prefer districts for their perks later?
+- **Washer District without its mission.** Until Launder the Evidence is built (a later card) Washer District has no reward at all.
 - **Unknown effects.** Hide Loot in the Kilns (Potters' Rise) and Steal the Armoury Keys (Ironhold) have no stated effect. Amounts of the other district missions are MOCK.
 - **Kinds added to the card's vocabulary** (chosen): mission duration scale, monthly item drop, payout that rises with control, percent control gain as a scale.
 - **Stealthy missions.** Which missions are stealthy; the amounts (-2 per infamy point, +4 per intel level) are MOCK; whether they apply to rivals (chosen: yes). What infamy does otherwise (the authorities) is still open.

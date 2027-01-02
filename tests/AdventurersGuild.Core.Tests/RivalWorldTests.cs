@@ -655,41 +655,28 @@ public class DistrictIncomeTests
     // ---- the table ----
 
     [Fact]
-    public void TheTable_HasTheStatedMockAmounts()
+    public void TheTable_HoldsOnlyTheOwnersDocks30()
     {
-        var expected = new Dictionary<string, int>
-        {
-            ["Market"] = 25, ["BlackMarket"] = 20, ["Docks"] = 30, ["Noble"] = 30, ["Craft"] = 15, ["Warehouses"] = 20, ["Inns"] = 15, ["Gate"] = 30,
-            ["Civic"] = 10, ["Temple"] = 5, ["Academy"] = 5, ["Military"] = 5, ["Residential"] = 5, ["Coast"] = 5, ["Park"] = 0, ["Slums"] = 0,
-        };
-        foreach (var (type, gold) in expected) Assert.Equal(gold, Income.ByType[type]);
-        Assert.Equal(40, Income.For(Map.Find("pearl")!));   // the wealthiest district: an override on a Noble district
+        Assert.Equal(30, Income.ByType["Docks"]);
+        Assert.Single(Income.ByType);
+        Assert.Empty(Income.ByDistrict);
         Assert.Equal(30, Income.For(Map.Find("docks")!));   // owner-stated
-        Assert.Equal(25, Income.For(Map.Find("market")!));
-        Assert.Equal(0, Income.For(Map.Find("slums")!));    // the Slums give recruits, not gold
-        Assert.Equal(30, Income.For(Map.Districts.First(d => d.DistrictType == "Noble" && d.Id != "pearl")));
+        foreach (var id in new[] { "market", "pearl", "slums", "north_gate" }) Assert.Equal(0, Income.For(Map.Find(id)!));
+        Assert.Equal(0, Income.For(Map.Districts.First(d => d.DistrictType == "Noble")));
     }
 
     [Fact]
-    public void TheTable_IsValidatedAtLoad_EveryDistrictTypeHasAnEntryOrZero()
+    public void TheTable_IsValidatedAtLoad_ListedTypesMustBeLegal_AndANegativeIsRefused()
     {
-        // Default is loaded against every legal district type; the shipped map's types are covered too.
-        Income.ValidateFor(Map);
-        foreach (var t in DistrictTypeCatalogue.Default.Types) Assert.True(Income.ByType.ContainsKey(t.Id), t.Id);
+        foreach (var t in Income.ByType.Keys) Assert.Contains(DistrictTypeCatalogue.Default.Types, x => x.Id == t);
         foreach (var d in Map.Districts) Assert.True(Income.For(d) >= 0);
         Assert.All(Income.ByDistrict.Keys, id => Assert.NotNull(Map.Find(id)));
-    }
-
-    [Fact]
-    public void ATableMissingAType_IsRefusedAtLoad()
-    {
-        string json = "{\"byType\":{\"Market\":25}}";
-        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson(json, DistrictTypeCatalogue.Default));
-        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson(json).ValidateFor(Map));
-        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{}"));
+        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"byType\":{\"Mystery\":25}}", DistrictTypeCatalogue.Default));
         Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"byType\":{\"Market\":-1}}"));
         Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"byType\":{\"Market\":\"x\"}}"));
         Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"byType\":{\"Market\":1},\"byDistrict\":{\"pearl\":-4}}"));
+        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("[]"));
+        Assert.Equal(0, DistrictIncomeTable.FromJson("{}", DistrictTypeCatalogue.Default).For(Map.Find("market")!));   // a table with no entries is legal: nothing is paid
     }
 
     [Fact]
@@ -709,7 +696,7 @@ public class DistrictIncomeTests
     }
 
     [Fact]
-    public void AGuildHoldingMarketAndDocks_Earns25Plus30_ThePlayerAndRivalsAlike()
+    public void AGuildHoldingMarketAndDocks_Earns30ForTheDocksOnly_ThePlayerAndRivalsAlike()
     {
         var (w, p, a) = World();
         w.SetControl("player", "market", 60); w.SetControl("player", "docks", 60);
@@ -717,12 +704,12 @@ public class DistrictIncomeTests
         w.SetControl("b", "market", 0);
         // The player pays wages 20 (a level 1 character); the rival's wages are not modelled.
         Me(p.State!, w).PayMonth(1, 1312);
-        Assert.Equal(1000 + 25 + 30 - 20, p.State!.Gold);
+        Assert.Equal(1000 + 30 - 20, p.State!.Gold);   // the Market pays nothing for being held
 
         var (w2, p2, a2) = World();
         w2.SetControl("a", "market", 60); w2.SetControl("a", "docks", 60);
         Me(p2.State!, w2).PayMonth(1, 1312);
-        Assert.Equal(1000 + 25 + 30, a2.State!.Gold);
+        Assert.Equal(1000 + 30, a2.State!.Gold);
         Assert.Equal(1000 - 20, p2.State!.Gold);   // the player holds nothing: wages only
     }
 
@@ -735,18 +722,20 @@ public class DistrictIncomeTests
         var me = Me(p.State!, w);
         var results = me.OnDayAdvanced(new GameDate(59));   // January and February end
         Assert.Equal(2, results.Count);
-        Assert.Equal(1000 + 2 * 55, a.State!.Gold);
+        Assert.Equal(1000 + 2 * 30, a.State!.Gold);
     }
 
     [Fact]
     public void NoIncome_WithoutHolding_BelowTheThreshold_OrOnATie()
     {
         var (w, p, a) = World();
-        w.SetControl("a", "market", Threshold - 1);          // below the threshold
-        w.SetControl("a", "docks", 50); w.SetControl("player", "docks", 50);   // a tie holds nobody
+        w.SetControl("a", "docks", Threshold - 1);          // below the threshold
         Me(p.State!, w).PayMonth(1, 1312);
         Assert.Equal(1000, a.State!.Gold);
-        Assert.Equal(1000 - 20, p.State!.Gold);
+        w.SetControl("a", "docks", 50); w.SetControl("player", "docks", 50);   // a tie holds nobody
+        Me(p.State!, w).PayMonth(2, 1312);
+        Assert.Equal(1000, a.State!.Gold);
+        Assert.Equal(1000 - 40, p.State!.Gold);
     }
 
     const int Threshold = RivalFixtures.Threshold;
@@ -755,27 +744,27 @@ public class DistrictIncomeTests
     public void LosingTheDistrict_BetweenMonths_StopsTheIncome()
     {
         var (w, p, a) = World();
-        w.SetControl("a", "market", 60);
+        w.SetControl("a", "docks", 60);
         var me = Me(p.State!, w);
         me.PayMonth(1, 1312);
-        Assert.Equal(1025, a.State!.Gold);
-        w.ChangeControl("player", "market", 40);   // takes 40 from a: 20 left, below the threshold
+        Assert.Equal(1030, a.State!.Gold);
+        w.ChangeControl("player", "docks", 40);   // takes 40 from a: 20 left, below the threshold
         me.PayMonth(2, 1312);
-        Assert.Equal(1025, a.State!.Gold);
+        Assert.Equal(1030, a.State!.Gold);
     }
 
     [Fact]
-    public void ThePlayersMonthEndCard_ListsItsOwnIncomeByDistrict_AndNeverARivals()
+    public void ThePlayersMonthEndCard_ListsItsOwnIncome_OnlyTheDocks_AndNeverARivals()
     {
         var (w, p, a) = World();
         w.SetControl("player", "market", 60); w.SetControl("player", "docks", 60); w.SetControl("player", "pearl", 60);
         w.SetControl("a", "warehouse", 80);
         var r = Me(p.State!, w).PayMonth(1, 1312);
-        Assert.Equal(new[] { "docks", "market", "pearl" }, r.Rewards.Select(x => x.DistrictId).OrderBy(x => x).ToArray());
-        Assert.Equal(30 + 25 + 40, r.RewardGold);
-        Assert.DoesNotContain(r.Rewards, x => x.DistrictId == "warehouse");   // the rival's 20 never reaches the card
-        Assert.Equal(1000 + 95 - 20, p.State!.Gold);
-        Assert.Equal(1020, a.State!.Gold);
+        Assert.Equal(new[] { "docks" }, r.Rewards.Select(x => x.DistrictId).ToArray());
+        Assert.Equal(30, r.RewardGold);
+        Assert.DoesNotContain(r.Rewards, x => x.DistrictId == "warehouse");
+        Assert.Equal(1000 + 30 - 20, p.State!.Gold);
+        Assert.Equal(1000, a.State!.Gold);   // the rival holds the Warehouse: no gold for it
     }
 
     [Fact]
@@ -807,7 +796,7 @@ public class DistrictIncomeTests
     public void WithoutAnIncomeTable_NothingIsCredited()
     {
         var (w, p, a) = World();
-        w.SetControl("a", "market", 60);
+        w.SetControl("a", "docks", 60);
         new MonthEnd(p.State!, new Random(1), GameDate.Start, null, w, Rewards).PayMonth(1, 1312);
         Assert.Equal(1000, a.State!.Gold);
     }

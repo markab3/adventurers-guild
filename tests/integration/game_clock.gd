@@ -132,6 +132,9 @@ func test_clock() -> void:
 	var debug_input: LineEdit = scene.get_node("%HiresScreen").find_child("DebugGoldInput", true, false)
 	debug_input.text = "1000000"
 	scene.get_node("%HiresScreen").find_child("DebugGoldSet", true, false).emit_signal("pressed")
+	# The rivals are switched off for this date check (DEBUG toggle): since the district income table was removed (2027-01-02) a rival can root out the
+	# player's Headquarters within the year, end the game and freeze the date, which this case is not about.
+	scene.find_child("DebugRivalsToggle", true, false).button_pressed = false
 	scene.SetSpeed(2)
 	run_seconds(scene, 180)   # 360 days
 	run_seconds(scene, 0)

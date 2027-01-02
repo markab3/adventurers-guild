@@ -9,11 +9,13 @@ using AdventurersGuild.Core;
 //   --player idle (default): the player does nothing (10,000 gold, so wages never dissolve the guild: only the rivals can end it).
 //   --player bot: the planner plays the player's guild like a Domination rival, with the rival hiring rule: a stand-in for a human, to
 //                 measure whether the game can be won. It is NOT a measure of a human player.
+//   --player-gold N: the player's starting gold (default 10000; the New Game default is 160: use it with --player bot to see whether the player can pay wages).
 //   --random-goals: the earlier uniform random goal assignment instead of every rival Domination.
 //   --rival-settings JSON: rival settings (the Data/rival_settings.json format) instead of the shipped ones, to try values without editing the data.
 
 var seeds = new List<int> { 1, 2, 3 };
 int days = 730, enemies = 3;
+int playerGold = 10000;
 bool quiet = false, timing = false, bot = false, randomGoals = false;
 string? rivalJson = null;
 for (int i = 0; i < args.Length; i++)
@@ -25,6 +27,7 @@ for (int i = 0; i < args.Length; i++)
         case "--days": days = int.Parse(args[++i]); break;
         case "--enemies": enemies = int.Parse(args[++i]); break;
         case "--player": bot = args[++i] == "bot"; break;
+        case "--player-gold": playerGold = int.Parse(args[++i]); break;
         case "--quiet": quiet = true; break;
         case "--timing": timing = true; break;
         case "--random-goals": randomGoals = true; break;
@@ -56,7 +59,7 @@ var results = new List<RivalSimResult>();
 foreach (int seed in seeds)
 {
     var wall = System.Diagnostics.Stopwatch.StartNew();
-    var r = RivalSimulation.Run(content, new RivalSimOptions(seed, enemies, days, PlayerBot: bot));
+    var r = RivalSimulation.Run(content, new RivalSimOptions(seed, enemies, days, PlayerGold: playerGold, PlayerBot: bot));
     wall.Stop();
     results.Add(r);
     if (!quiet)

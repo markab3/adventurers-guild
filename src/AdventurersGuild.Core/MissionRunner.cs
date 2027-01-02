@@ -111,6 +111,9 @@ public sealed class MissionRunner
         _recovering.Clear();
     }
 
+    /// <summary>The payout multipliers applied to a mission's reward gold at resolution (<c>game/data/payout_scale.json</c>). Tests may set <see cref="PayoutScaleTable.Neutral"/>.</summary>
+    public PayoutScaleTable Payout { get; set; } = PayoutScaleTable.Default;
+
     /// <summary>The guild state that owns the gold; mission rewards are credited to it.</summary>
     public GuildState Guild { get; }
 
@@ -344,7 +347,9 @@ public sealed class MissionRunner
         string? holdingAdded = null, targetEffect = null, destroyedHolding = null, killedCharacter = null;
         if (success)
         {
-            gold = mission.RewardGold;
+            // Payout by district (card "payout by district"): rewardGold x the district type scale x the control scale, rounded down, for every guild.
+            int control = World != null && GuildId is { } payId && World.Map.Find(m.District.Id) != null ? World.ControlOf(payId, m.District.Id) : 0;
+            gold = Payout.Apply(mission.RewardGold, mission.Id, m.District.Id, m.District.Type, control);
             Guild.AddGold(gold);
             // A successful Gather Intel raises the acting guild's own intel in the district (the player's, or a rival's: rivals no
             // longer know the whole map, owner 2026-12-30).

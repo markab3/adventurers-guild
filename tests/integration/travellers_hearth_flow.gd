@@ -3,20 +3,22 @@
 # Run from the repo root:
 #   godot --headless --path game --script "$PWD/tests/integration/travellers_hearth_flow.gd"
 # Exit code 0 = all checks passed, 1 = at least one failed. Prints PASS/FAIL per case.
+# UPDATED 2027-01-02 (card "payout by district"): the MOCK district gold is gone, so the Hearth pays intel ONLY (no "+15 gold" line) and the gates
+# pay nothing (TH-06); everything else is unchanged.
 # Asserts, from docs/features/section-types-and-yields.md (owner 2026-12-31: "Traveler's Hearth grants Intel in a random district every month";
 # "Docks and all gates are 30"); the amount +1, the uniform seeded pick and the card line are chosen readings (owner may change):
 #   TH-01 a start in the Traveller's Hearth: at the first month end the card shows "Traveller's Hearth: +1 intel in <district>" and
-#         "Traveller's Hearth: +15 gold", and the Intel pips of exactly that district (read on the map) went from 0 to 1, all others unchanged
+#         and no gold line (was "+15 gold"), and the Intel pips of exactly that district (read on the map) went from 0 to 1, all others unchanged
 #   TH-02 every month of a year: 12 cards, each with one such line, the total of lit pips over the 35 districts rises by exactly 1 each
 #         month, the named district rises by 1, and the picks are not always the same district (random)
 #   TH-03 the same seed gives the same 12 districts (seeded)
 #   TH-04 a start outside the Hearth gives no intel line and no pip for 3 months
 #   TH-05 all 35 districts at intel 5 except one: the month end names that one district; with all 35 at 5 nothing happens and no line is shown,
-#         the 15 gold line stays
-#   TH-06 a start in each of the three gates pays 30 gold a month (owner), no intel line
+#         and still no gold line
+#   TH-06 a start in each of the three gates pays no gold (the 30 of 2026-12-31 went with the MOCK table), no intel line
 #   TH-07 the Events tab holds no entry for the reward (no notice, the player's or a rival's; rivals are off here, so the list is empty)
 #   TH-08 rivals on: the reward follows control. While the Hearth shows a control number, the intel and gold lines are present exactly at or
-#         above the threshold 50; once the rivals take it (seed 30: month 3) both stop (months with the owner not shown are listed, not asserted)
+#         above the threshold 50 (the gold line is gone); once the rivals take it (seed 30: month 3) both stop (months with the owner not shown are listed, not asserted)
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
@@ -25,6 +27,10 @@ extends SceneTree
 const HEARTH_SKIP := 1
 
 const LINE := "Traveller's Hearth: +1 intel in "
+
+# True when the card has a gold line for the Hearth (there is none since 2027-01-02).
+func has_hearth_gold(texts: Array) -> bool:
+	return texts.any(func(t): return String(t).begins_with("Traveller's Hearth: +") and String(t).ends_with(" gold"))
 const HQ_INCOME := 80
 
 var failures := 0
@@ -207,7 +213,7 @@ func _initialize() -> void:
 	var recs1: Array = await play_months(s1, 1, true)
 	var r1: Dictionary = recs1[0]
 	var named1: String = r1["line"]
-	var gold_line_ok: bool = r1["texts"].has("Traveller's Hearth: +15 gold")
+	var gold_line_ok: bool = not has_hearth_gold(r1["texts"])
 	var ok1: bool = r1["lines"] == 1 and district_names.has(named1) and gold_line_ok and r1["after_total"] - r1["before_total"] == 1 and r1["others_changed"].is_empty()
 	check("TH-01", ok1, "seed %d: card texts %s; pips %d -> %d; pips not as expected: %s" % [hearth_seed, r1["texts"], r1["before_total"], r1["after_total"], r1["others_changed"]])
 
@@ -223,7 +229,7 @@ func _initialize() -> void:
 		names12.append(named)
 		var after := await all_pips(s1)
 		var deltas_ok: bool = district_names.has(named) and total(after) - total(before) == 1 and int(after[district_names.get(named, "")]) - int(before[district_names.get(named, "")]) == 1
-		if line_count(t) != 1 or not deltas_ok or not t.has("Traveller's Hearth: +15 gold"):
+		if line_count(t) != 1 or not deltas_ok or has_hearth_gold(t):
 			bad2.append("month %d: %s (pips %d -> %d)" % [i + 2, t, total(before), total(after)])
 	var distinct := {}
 	for n in names12:
@@ -264,9 +270,9 @@ func _initialize() -> void:
 	ms.DebugSetIntelLevel(spare, 5)
 	await frames()
 	var t5b: Array = await month(s5, 28)
-	check("TH-05b", line_count(t5b) == 0 and t5b.has("Traveller's Hearth: +15 gold") and total(await all_pips(s5)) == 5 * 35, "all 35 at 5: card %s" % [t5b])
+	check("TH-05b", line_count(t5b) == 0 and not has_hearth_gold(t5b) and total(await all_pips(s5)) == 5 * 35, "all 35 at 5: card %s" % [t5b])
 
-	# TH-06: each gate pays 30 gold a month (owner 2026-12-31), no intel line
+	# TH-06: a gate pays no gold any more (the MOCK 30 is gone, 2027-01-02), no intel line
 	var bad6 := []
 	var seen6 := {}
 	for seed in range(0, 300):
@@ -277,7 +283,7 @@ func _initialize() -> void:
 		seen6[d] = seed
 		var g0 := gold(sc)
 		var t: Array = await month(sc, 31)
-		if not t.has(d + ": +30 gold") or line_count(t) != 0 or not t.has("Headquarters: +%d gold" % HQ_INCOME):
+		if t.any(func(x): return String(x).begins_with(d + ": +")) or line_count(t) != 0 or not t.has("Headquarters: +%d gold" % HQ_INCOME):
 			bad6.append("%s (seed %d): %s" % [d, seed, t])
 		if seen6.size() == 3:
 			break
@@ -314,8 +320,8 @@ func _initialize() -> void:
 				ctl = l.text
 				break
 		var t8: Array = await month(s8, 1)
-		var has_line: bool = line_count(t8) == 1 and t8.has("Traveller's Hearth: +15 gold")
-		var none: bool = line_count(t8) == 0 and not t8.has("Traveller's Hearth: +15 gold")
+		var has_line: bool = line_count(t8) == 1 and not has_hearth_gold(t8)
+		var none: bool = line_count(t8) == 0 and not has_hearth_gold(t8)
 		log8.append("m%d '%s' -> %s" % [i + 1, ctl, "paid" if has_line else ("nothing" if none else "MIXED")])
 		if ctl.begins_with("Control "):
 			var n := int(ctl.get_slice(" ", 1))

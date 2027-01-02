@@ -127,7 +127,7 @@ World rules in `src/AdventurersGuild.Core`, tested in `tests/AdventurersGuild.Co
 - **Gold.** Every guild has a `GuildState`; a rival's starts at the New Game starting gold. `GuildRecord.Gold`. Rival wages and hiring are not modelled.
 - **Control.** `WorldState.ChangeControl(guildId, districtId, delta)` and `HolderOf(districtId)`: see [city-map.md](city-map.md) and [data-model.md](../design/data-model.md). Chosen readings added while building: a tie for the highest control holds nobody; equal controls are taken from in guild list order; if the other guilds hold less than the gain, the rest comes from unclaimed control (so a first gain in an empty district works) and the total still never passes 100.
 - **Guild-generic missions.** `MissionRunner` takes an optional guild id (default: the player); one runner per guild. See [mission-resolution.md](mission-resolution.md). `GuildRecord.IsEliminated` is true for a rival with no characters (the player's empty roster stays the GameOver state).
-- **Income.** `DistrictIncomeTable` (`Data/district_income.json`) paid at month end to every holder, the player included; rivals' income is never reported. See [guild-finances.md](guild-finances.md).
+- **Income.** `DistrictIncomeTable` (`Data/district_income.json`: only the Docks 30 since 2027-01-02) paid at month end to every holder, the player included; rivals' income is never reported. The planner ranks districts by their worth, `max(1, income)`, per control still needed (so the Docks first, then the nearest to being held), and mission gold is scaled by district type for every guild (`payout_scale.json`). See [guild-finances.md](guild-finances.md).
 - **Not changed (fixed by the "Rival debug view" card, below):** `WorldState.OwnerOf` and the map's owner display still follow the START territory list, not `HolderOf`; once rivals gain and lose control they can differ. The map and the district snapshot rules are untouched by this card.
 
 ## Built: the computer player (card "Computer player", 2026-12-30)
@@ -199,7 +199,7 @@ Card 4 of 4. Everything here is **chosen, owner may change** except the owner st
 
 ### Month-end card
 
-The card's income lines come from the district income table (built by card 2): one line "District: +amount gold" for every district the player holds, in map order, after the "Gold before, after" line. The lines now sit in a scroll box 4 lines high (MOCK, chosen; one line each at font 15 and 24 px, a long district name is cut with an ellipsis) so the card stays compact on a 360 px phone however many districts the player holds; the test with 12 extra districts shows 13 lines in a 96 px scroll box with content to scroll and a card whose minimum width is 104 px. Real line height on a device is **not verified** (the headless renderer reports 45 px per line).
+The card's income lines come from the district income table (built by card 2; since 2027-01-02 only the Docks pays): a line "Headquarters: +80 gold" and, when held, "Docks: +30 gold", after the "Gold before, after" line. The lines now sit in a scroll box 4 lines high (MOCK, chosen; one line each at font 15 and 24 px, a long district name is cut with an ellipsis) so the card stays compact on a 360 px phone however many districts the player holds; the test with 12 extra districts shows 13 lines in a 96 px scroll box with content to scroll and a card whose minimum width is 104 px. Real line height on a device is **not verified** (the headless renderer reports 45 px per line).
 
 ### Cost of the planner and the frame budget
 
@@ -209,6 +209,23 @@ Measured headless on this host (Release build for `RivalSim`; the Godot scripts 
 - **In the real scene** (`rivals_performance.gd`, 5 rivals, map at maximum zoom 2.5, `Main._process` called 30 times per game day at 2x for a year): mean 19 microseconds per call, median 2, 99th percentile 350, 99.9th percentile 2.8 ms, worst 6.8 ms, 13 of 11,550 calls over 2 ms, 3 over 4 ms (this run includes the map's per-day display model update and the first-game JIT). Per simulated day with the clock step and the map model and no frame wait: about 470 microseconds. (With a frame awaited after each day the headless engine paces every frame at about 7 ms whatever the game does, so that figure says nothing about the game and is not used.)
 - **Frame budget (chosen): 2 ms of rival planning per frame** (an eighth of a 60 Hz frame). The measured worst day of 3 to 5 ms is above it, so the planning IS spread over frames: `RivalPlanner.SpreadPlanning` (set by the game) makes `OnDayAdvanced` bring the rivals' runners up to the day at once (cheap) and only queue each rival's planning for that day; `Main._process` calls `RivalPlanner.Pump(2000 microseconds)` first, which runs queued plans (one rival's plan is never cut in half, so a frame can exceed the budget by one plan) and skips the clock tick while plans are still queued. **Results do not change:** the queue is worked in the same order with the same seeded `Random`; a day's planning always finishes before the next day's runners advance (a second day arriving first drains the queue); planning reads nothing the other handlers change in between (non-Establish missions cost nothing, so month-end gold does not matter). A test plays 364 days with 1 to 5 rivals both ways, harshest case one rival plan per frame, and compares the whole world (control, gold, rosters, running missions) by hash: identical. Decisions stay deterministic by day. In the real-scene run the slowest single run of queued plans was 3.1 ms (one rival's plan on a bad day; the budget cannot cut a plan in half).
 - The clock waiting for the queue loses only that frame's real time (a tick at 2x moves about 0.03 game days per frame), never a game day.
+
+### Gold economy before and after the income table was removed (2027-01-02, card "payout by district")
+
+| Run (10 seeds, 365 days, 3 rivals) | Rivals: average final gold | Rivals: dropped for wages | Rivals eliminated (within 35 days) | Player: average final gold |
+|---|---|---|---|---|
+| Before, player bot, 160 gold, rivals 10,000 (MOCK) | 8,302.5 | 0 | 4 (0) | 178.5 |
+| After, same | 8,353.7 | 0 | 2 (0) | 212.3 |
+| Before, player idle, rivals 10,000 | 8,315.2 | 0 | 10 (0) | 10,182 |
+| After, same | 8,414.6 | 0 | 9 (0) | 10,000 |
+| Before, player bot, 10,000, rivals 10,000 | 8,179.5 | 0 | 3 (0) | 8,663.0 |
+| After, same | 8,262.2 | 0 | 2 (0) | 8,976.2 |
+| Before, player idle, **rivals 160** (the New Game gold, `--rival-settings`) | 126.5 | 40 | 3 (0) | 10,172 |
+| After, same | 286.4 | 51 | 1 (0) | 10,000 |
+| Before, player bot, **rivals 160** | 139.5 | 47 | 1 (0) | 8,660 (player starts 10,000) |
+| After, same | 128.7 | 55 | 0 (0) | 8,564 (player starts 10,000) |
+
+Read with care: the shipped rival start gold is 10,000 (MOCK `rivalStartingGold`), so the first six rows mostly show that start. The rows with 160 show the real economy: rivals still pay wages (characters are dropped when gold is short, as before, a few more after the change) and none goes bankrupt at once (no elimination within 35 days in any run). Player numbers of the bot rows come from the planner playing the player's guild, not a human. Scripted with `tools/RivalSim/gold_summary.py` (new) on the output of `dotnet run --project tools/RivalSim -c Release -- --seed-range 1-10 --days 365 --player bot|idle [--player-gold 160] [--rival-settings JSON]` (`--player-gold` is new). The base run used `origin/hermes` c330cdc; the 160-gold rival rows ran with the player at the tool's default 10,000. **No mission reward was changed**: wages were paid in every run, and the Headquarters' 80 alone pays the 40 of two level 1 characters (tested).
 
 ### What the rivals did in 365 days (`tools/RivalSim`, 5 seeds, 3 rivals, player idle, MOCK data)
 

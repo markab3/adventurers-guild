@@ -219,7 +219,7 @@ public class HeadquartersIncomeTests
         Assert.Equal(new[] { "docks", "player_hq" }, r.Rewards.Select(x => x.DistrictId).OrderBy(x => x).ToArray());
         Assert.Equal(30 + 80, r.RewardGold);
         Assert.Equal(1000 + 110 - 20, p.State!.Gold);
-        Assert.Equal(1000 + 25 + 80, a.State!.Gold);   // the rival: Market 25 plus its Headquarters 80
+        Assert.Equal(1000 + 80, a.State!.Gold);   // the rival: its Headquarters 80 only (holding the Market pays no gold)
     }
 
     [Fact]

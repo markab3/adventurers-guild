@@ -99,19 +99,10 @@ func expected_wages(scene: Node) -> int:
 		total += 20 + 5 * (level_of(r) - 1)
 	return total
 
-# The sentence of docs/features/section-types-and-yields.md: Commons 20 (default); Slums 0 (recruits); Docks 30; Pearl 40; Market 25;
-# Warehouse 20; Off Market 20; Old Guard and Moonstone 30; Craft districts 15; Traveller's Hearth 15; Gates 30; Citadel 10;
-# every Residential, Coast, Temple, Academy and Military district 5.
+# Since 2027-01-02 (card "payout by district") only the Docks pay gold for being held (30, owner 2026-12-29); the MOCK table, the default 20 and the
+# gates 30 are gone (docs/features/district-rewards.md). Every other start district pays 0 (the Slums give recruits, the Hearth intel).
 func doc_income(d: String) -> int:
-	var named := {"Commons": 20, "Slums": 0, "Docks": 30, "Pearl": 40, "Market": 25, "Warehouse": 20, "Off Market": 20, "Old Guard": 30,
-		"Moonstone": 30, "Traveller's Hearth": 15, "Citadel": 10}
-	if named.has(d):
-		return named[d]
-	if ["Washer District", "Potters' Rise", "Artisans District", "Smiths"].has(d):
-		return 15   # Craft
-	if ["North Gate", "Main Gate", "South Gate"].has(d):
-		return 30   # Gates (owner 2026-12-31)
-	return 5   # Residential, Coast, Temple, Academy, Military
+	return 30 if d == "Docks" else 0
 
 func hire_rows(scene: Node) -> Array:
 	await show_tab(scene, "%HiresTab")
@@ -177,7 +168,7 @@ func _initialize() -> void:
 		var d: String = await hq_district(scene)
 		seen[d] = int(seen.get(d, 0)) + 1
 		if d == "Commons" and commons_seed < 0: commons_seed = seed
-		if doc_income(d) == 5 and other_seed < 0: other_seed = seed
+		if doc_income(d) == 0 and d != "Slums" and d != "Traveller's Hearth" and other_seed < 0: other_seed = seed
 		var g0 := gold(scene)
 		var w_ui := wages(scene)
 		var w_levels: int = await expected_wages(scene)
@@ -190,14 +181,14 @@ func _initialize() -> void:
 		var want_inc := doc_income(d)
 		var ok: bool = cards.size() == 1 and w_ui == w_levels and paid[0] == "January 1312" and paid[1] == w_levels and inc == want_inc \
 			and texts.has("Headquarters: +%d gold" % HQ_INCOME) and gold(scene) == g0 + HQ_INCOME + want_inc - w_levels \
-			and (want_inc > 0) == texts.any(func(t): return String(t).begins_with(d + ": +"))
+			and (want_inc > 0) == texts.any(func(t): return String(t).begins_with(d + ": +") and String(t).ends_with(" gold"))
 		if not ok:
 			bad.append("seed %d %s: cards %d, status wages %d, level wages %d, paid %s, income %d (doc %d), gold %d -> %d, texts %s" % [seed, d, cards.size(), w_ui, w_levels, paid, inc, want_inc, g0, gold(scene), texts])
-	check("MC-01", bad.is_empty() and seen.size() >= 10, "40 seeds, %d start districts %s; gold change = 80 + district income (feature document) - wages (20 + 5 per level past 1); mismatches: %s" % [seen.size(), seen, bad])
-	check("MC-08", commons_seed >= 0, "a seed starting in Commons exists (seed %d); its first month end is part of MC-01 (income 20 = the default)" % commons_seed)
+	check("MC-01", bad.is_empty() and seen.size() >= 10, "40 seeds, %d start districts %s; gold change = 80 + district income (Docks 30 only) - wages (20 + 5 per level past 1); mismatches: %s" % [seen.size(), seen, bad])
+	check("MC-08", commons_seed >= 0, "a seed starting in Commons exists (seed %d); its first month end is part of MC-01 (no gold for holding it: the default 20 is gone)" % commons_seed)
 
 	# MC-11: the Traveller's Hearth grants Intel in a random district every month (owner 2026-12-31, chosen +1): a seed that starts there shows
-	# the card line "Traveller's Hearth: +1 intel in <district>" (and its 15 gold line), and the named district's intel is then 1.
+	# the card line "Traveller's Hearth: +1 intel in <district>" (and no gold line (the Hearth pays intel only since 2027-01-02)), and the named district's intel is then 1.
 	var hearth_seed := -1
 	for seed in range(0, 300):
 		var sc := await new_game(seed)
@@ -216,7 +207,7 @@ func _initialize() -> void:
 		for t in ht:
 			if String(t).begins_with("Traveller's Hearth: +1 intel in "):
 				line = String(t)
-		hearth_ok = line != "" and ht.has("Traveller's Hearth: +15 gold")
+		hearth_ok = line != "" and not ht.any(func(t): return String(t).begins_with("Traveller's Hearth: +") and String(t).ends_with(" gold"))   # intel only: no gold line since 2027-01-02
 		hearth_detail = "seed %d, card texts %s" % [hearth_seed, ht]
 	check("MC-11", hearth_ok, hearth_detail)
 

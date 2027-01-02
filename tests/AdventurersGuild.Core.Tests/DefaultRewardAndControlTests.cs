@@ -8,10 +8,9 @@ using Xunit.Abstractions;
 namespace AdventurersGuild.Core.Tests;
 
 /// <summary>
-/// Owner statements: 2026-12-30 "Give districts with no control reward a default 40 gold/ month reward." (historic), replaced 2026-12-31 by
-/// "Make default control reward 20 gold. Pearl stays 40. Docks and all gates are 30. Traveler's Hearth grants Intel in a random district every
-/// month."; and 2026-12-30 "You must have control over a district to be able to establish Storehouse or Safehouse". Data in
-/// <c>Data/district_income.json</c> (<c>defaultReward</c>).
+/// The monthly gold of a held district after the card "payout by district" (owner 2027-01-01: "Want to generally replace straight gold rewards for
+/// district control."): the MOCK table and the default reward of 20 gold (owner 2026-12-30 and 2026-12-31, historic) are gone; only the Docks' 30
+/// (owner 2026-12-29: "If you hold the docks you get 30 gold a month") remains. Data in <c>Data/district_income.json</c>.
 /// </summary>
 public class DefaultRewardTests
 {
@@ -22,90 +21,88 @@ public class DefaultRewardTests
     static DistrictIncomeTable Income => DistrictIncomeTable.Default;
 
     [Fact]
-    public void EveryDistrictsFinalMonthlyGoldAndReward_IsListed_AndOnlyCommonsReceivedTheDefault()
+    public void EveryDistrictsMonthlyGold_IsListed_AndOnlyTheDocksPays()
     {
-        var received = new List<string>();
-        _out.WriteLine($"{"district",-18}{"type",-12}{"table",6}{"final gold",12}  reward");
+        _out.WriteLine($"{"district",-18}{"type",-12}{"gold",6}  other reward");
         foreach (var d in Map.Districts)
         {
-            int table = Income.TableAmount(d), final = Income.For(d);
-            string why = table > 0 ? "table" : Income.HasReward(d) ? "other reward (recruits)" : "DEFAULT";
-            if (why == "DEFAULT") received.Add(d.Id);
             var other = DistrictRewardTable.Default.For(d.Id);
-            string extra = other == null ? "" : other.GrantIntel > 0 ? $" + {other.GrantIntel} intel in a random district each month" : other.ExtraRecruits > 0 ? $" + {other.ExtraRecruits} extra recruits each month" : "";
-            _out.WriteLine($"{d.Id,-18}{d.DistrictType,-12}{table,6}{final,12}  {why}{extra}");
+            string extra = other == null ? "" : other.GrantIntel > 0 ? $"{other.GrantIntel} intel in a random district each month" : other.ExtraRecruits > 0 ? $"{other.ExtraRecruits} extra recruits each month" : "";
+            _out.WriteLine($"{d.Id,-18}{d.DistrictType,-12}{Income.For(d),6}  {extra}");
         }
-        _out.WriteLine($"default received by: {string.Join(", ", received)}; total of all districts: {Map.Districts.Sum(Income.For)}");
-        Assert.Equal(20, Income.DefaultGold);
-        Assert.Equal(new[] { "commons" }, received);
-        Assert.Equal(20, Income.For(Map.Find("commons")!));
-        Assert.Equal(0, Income.For(Map.Find("slums")!));     // the Slums have a reward (2 recruits): no default
-        Assert.Equal(30, Income.For(Map.Find("docks")!));    // owner-stated, unchanged
-        Assert.Equal(40, Income.For(Map.Find("pearl")!));    // "Pearl stays 40" (owner 2026-12-31)
-        Assert.Equal(15, Income.For(Map.Find("travellers_hearth")!));   // keeps its Inns gold (chosen) and has a non-gold reward: no default
-        Assert.All(Map.Districts, d => Assert.True(Income.For(d) > 0 || d.Id == "slums"));
+        Assert.Equal(new[] { "docks" }, Map.Districts.Where(d => Income.For(d) > 0).Select(d => d.Id));
+        Assert.Equal(30, Income.For(Map.Find("docks")!));
+        Assert.Equal(30, Map.Districts.Sum(Income.For));
+        // The values the table used to pay are gone: Market 25, Noble 30, Pearl 40, the gates 30, the Hearth's Inns 15, Commons' default 20.
+        foreach (var id in new[] { "market", "pearl", "north_gate", "main_gate", "south_gate", "travellers_hearth", "commons", "slums", "off_market", "citadel" })
+            Assert.Equal(0, Income.For(Map.Find(id)!));
     }
 
     [Fact]
-    public void TheDefault_AppliesToAnyDistrictWithNoEntry_EvenOneOfAnUnlistedType()
+    public void TheTableHoldsOnlyTheOwnersDocks_NoOtherTypeNoOverrideNoDefault()
     {
-        var table = DistrictIncomeTable.FromJson("{\"defaultReward\":{\"gold\":20},\"byType\":{\"Park\":0}}");
-        var poly = new[] { new MapPoint(0, 0), new MapPoint(1, 0), new MapPoint(0, 1) };
-        Assert.Equal(20, table.For(new District("nowhere", "Nowhere", "Nowhere", "Mystery", poly, new MapPoint(0, 0))));   // no type entry, no override, no reward: the default
+        Assert.Equal(new[] { "Docks" }, Income.ByType.Keys);
+        Assert.Equal(30, Income.ByType["Docks"]);
+        Assert.Empty(Income.ByDistrict);
+        string json = System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "AdventurersGuild.Core", "Data", "district_income.json"));
+        Assert.DoesNotContain("defaultReward", json);
     }
 
     [Fact]
-    public void AllThreeGates_AreThirtyEach_AndNamed()
-    {
-        var gates = new[] { "north_gate", "main_gate", "south_gate" };
-        foreach (var id in gates)
-        {
-            var d = Map.Find(id)!;
-            Assert.Equal("Gate", d.DistrictType);
-            Assert.Equal(30, Income.For(d));
-        }
-        Assert.Equal(gates.OrderBy(x => x), Map.Districts.Where(d => d.DistrictType == "Gate").Select(d => d.Id).OrderBy(x => x));   // no other Gate district
-    }
-
-    [Fact]
-    public void TheDefault_IsPaidToTheHolder_PlayerAndRivalAlike()
+    public void AHeldDistrictWithNoReward_PaysNothing_ForThePlayerAndARival()
     {
         var (w, p, a, _) = PlannerFixtures.Hand();
         w.SetControl("player", "commons", 60);
-        Assert.Contains(Income.EarnedBy(w, "player"), i => i.DistrictId == "commons" && i.Gold == 20);
-        Assert.DoesNotContain(Income.EarnedBy(w, "a"), i => i.DistrictId == "commons");
-        w.SetControl("player", "commons", 0);
-        w.SetControl("a", "commons", 60);
-        Assert.Contains(Income.EarnedBy(w, "a"), i => i.DistrictId == "commons" && i.Gold == 20);
+        w.SetControl("a", "pearl", 60);
+        Assert.Equal("player", w.HolderOf("commons")!.Id);
         Assert.DoesNotContain(Income.EarnedBy(w, "player"), i => i.DistrictId == "commons");
+        Assert.Empty(Income.EarnedBy(w, "a"));
+        var gold = p.State!.Gold;
+        var r = new MonthEnd(p.State!, new Random(1), GameDate.Start, null, w, DistrictRewardTable.Default, Income).PayMonth(1, 1312);
+        Assert.DoesNotContain(r.Rewards, x => x.DistrictId == "commons");
+        Assert.Equal(0, r.RewardGold);
     }
 
     [Fact]
-    public void TheMonthEndCard_ListsTheDefaultLikeAnyDistrictIncome()
+    public void TheDocks_PayThirty_ToThePlayerAndARivalAlike()
+    {
+        var (w, p, a, _) = PlannerFixtures.Hand();
+        w.SetControl("player", "docks", 60);
+        Assert.Contains(Income.EarnedBy(w, "player"), i => i.DistrictId == "docks" && i.Gold == 30);
+        Assert.Empty(Income.EarnedBy(w, "a"));
+        w.SetControl("player", "docks", 0);
+        w.SetControl("a", "docks", 60);
+        Assert.Contains(Income.EarnedBy(w, "a"), i => i.DistrictId == "docks" && i.Gold == 30);
+        Assert.Empty(Income.EarnedBy(w, "player"));
+    }
+
+    [Fact]
+    public void TheMonthEndCard_ListsOnlyTheDocks_WhenHeld()
     {
         var (w, p, _, _) = PlannerFixtures.Hand();
-        w.SetControl("player", "commons", 60);
-        var before = p.State!.Gold;
+        w.SetControl("player", "docks", 60);
+        w.SetControl("player", "market", 60);
+        w.SetControl("player", "pearl", 60);
         var r = new MonthEnd(p.State!, new Random(1), GameDate.Start, null, w, DistrictRewardTable.Default, Income).PayMonth(1, 1312);
-        Assert.Contains(r.Rewards, x => x.DistrictId == "commons" && x.Gold == 20);
+        Assert.Equal(new[] { "docks" }, r.Rewards.Where(x => x.Gold > 0).Select(x => x.DistrictId));
+        Assert.Equal(30, r.RewardGold);
     }
 
     [Fact]
-    public void TheDefault_AppliesToACustomCityFilesDistricts_AndIsDataDriven()
+    public void ACustomCityFilesDistricts_WithNoRewardsListed_LoadAndPayNothing_AndTheTableIsDataDriven()
     {
-        var park = Map.Find("commons")!;    // a Park district
-        var market = Map.Find("market")!;
-        var slums = Map.Find("slums")!;     // given a non-gold reward below
-        var types = new Dictionary<string, int> { [market.DistrictType] = 25, [park.DistrictType] = 0, [slums.DistrictType] = 0 };
-        var table = new DistrictIncomeTable(types, null, null, defaultGold: 20, districtsWithOtherReward: new[] { "slums" });
-        Assert.Equal(20, table.For(park));
-        Assert.Equal(25, table.For(market));
-        Assert.Equal(0, table.For(slums));
-        Assert.Equal(0, new DistrictIncomeTable(types).For(park));   // default 0: switched off
-        var fromJson = DistrictIncomeTable.FromJson("{\"defaultReward\":{\"gold\":7},\"byType\":{\"Park\":0}}");
-        Assert.Equal(7, fromJson.For(park));
-        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"defaultReward\":{\"gold\":-1},\"byType\":{\"Park\":0}}"));
-        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"defaultReward\":5,\"byType\":{\"Park\":0}}"));
+        var park = Map.Find("commons")!;
+        Assert.Equal(0, new DistrictIncomeTable().For(park));
+        Assert.Equal(0, DistrictIncomeTable.FromJson("{}").For(park));
+        Assert.Equal(0, DistrictIncomeTable.FromJson("{\"byType\":{}}").For(park));
+        var poly = new[] { new MapPoint(0, 0), new MapPoint(1, 0), new MapPoint(0, 1) };
+        Assert.Equal(0, Income.For(new District("nowhere", "Nowhere", "Nowhere", "Mystery", poly, new MapPoint(0, 0))));   // an unlisted type: no default
+        var custom = DistrictIncomeTable.FromJson("{\"byType\":{\"Park\":7},\"byDistrict\":{\"market\":9}}");
+        Assert.Equal(7, custom.For(park));
+        Assert.Equal(9, custom.For(Map.Find("market")!));
+        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"defaultReward\":5,\"byType\":{\"Park\":-1}}"));
+        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"byType\":{\"Park\":\"x\"}}"));
+        Assert.Throws<FormatException>(() => DistrictIncomeTable.FromJson("{\"byType\":{\"Mystery\":5}}", DistrictTypeCatalogue.Default));
     }
 }
 
