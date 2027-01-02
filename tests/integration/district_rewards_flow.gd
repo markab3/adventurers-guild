@@ -194,6 +194,12 @@ func _initialize() -> void:
 	# SY-04: Docks, a full year: 12 month ends credit 30 gold each (360) plus the Headquarters 80 each, and 12 wage payments are deducted.
 	scene = await new_game(docks_seed)
 	await set_gold(scene, 100000)   # enough that nobody is dropped over the year (the starting gold runs out by autumn)
+	# Rivals off (the DEBUG switch): a rival that takes the Docks during the year loses the player the 30 gold of those months, which is not what
+	# this check is about. With perks (card "Perk engine A") the rivals' random stream changed and a rival took the Docks for two months.
+	scene.find_child("DebugToggle", true, false).button_pressed = true
+	await frames()
+	scene.find_child("RivalDebug", true, false).SetRivalsOn(false)
+	await frames()
 	g0 = gold(scene)
 	w = wages(scene)
 	run_days(scene, 365)

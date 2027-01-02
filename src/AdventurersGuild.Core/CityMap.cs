@@ -146,6 +146,53 @@ public sealed class CityMap
         return null;
     }
 
+    Dictionary<string, IReadOnlyList<string>>? _neighbours;
+
+    /// <summary>
+    /// The districts that share a border with <paramref name="districtId"/>: some edge of one polygon overlaps an edge of the other along
+    /// a stretch of positive length (touching at a single corner does not count). In file order, never the district itself; empty for an
+    /// unknown id. Used by the perks "neighbours" (docs/features/district-rewards.md). Pure geometry, computed once per map.
+    /// </summary>
+    public IReadOnlyList<string> Neighbours(string districtId)
+    {
+        if (_neighbours == null)
+        {
+            var map = new Dictionary<string, IReadOnlyList<string>>();
+            foreach (var a in Districts)
+                map[a.Id] = Districts.Where(b => b.Id != a.Id && SharesBorder(a, b)).Select(b => b.Id).ToList();
+            _neighbours = map;
+        }
+        return _neighbours.TryGetValue(districtId, out var n) ? n : Array.Empty<string>();
+    }
+
+    static bool SharesBorder(District a, District b)
+    {
+        var pa = a.Polygon;
+        var pb = b.Polygon;
+        for (int i = 0; i < pa.Count; i++)
+            for (int j = 0; j < pb.Count; j++)
+                if (EdgesOverlap(pa[i], pa[(i + 1) % pa.Count], pb[j], pb[(j + 1) % pb.Count])) return true;
+        return false;
+    }
+
+    /// <summary>True when segments a1-a2 and b1-b2 are collinear and overlap along a length greater than a tiny tolerance.</summary>
+    static bool EdgesOverlap(MapPoint a1, MapPoint a2, MapPoint b1, MapPoint b2)
+    {
+        const double eps = 1e-6;
+        double dx = a2.X - a1.X, dy = a2.Y - a1.Y;
+        double len = Math.Sqrt(dx * dx + dy * dy);
+        if (len < eps) return false;
+        // Both ends of b must lie on the line through a.
+        double d1 = Math.Abs(dx * (b1.Y - a1.Y) - dy * (b1.X - a1.X)) / len;
+        double d2 = Math.Abs(dx * (b2.Y - a1.Y) - dy * (b2.X - a1.X)) / len;
+        if (d1 > eps || d2 > eps) return false;
+        // Project onto a's direction: overlap of [0, len] and [t1, t2].
+        double t1 = ((b1.X - a1.X) * dx + (b1.Y - a1.Y) * dy) / len;
+        double t2 = ((b2.X - a1.X) * dx + (b2.Y - a1.Y) * dy) / len;
+        double lo = Math.Max(0, Math.Min(t1, t2)), hi = Math.Min(len, Math.Max(t1, t2));
+        return hi - lo > eps;
+    }
+
     /// <summary>
     /// Parses the district file (format in docs/design/data-model.md). Throws
     /// <see cref="FormatException"/> for missing fields, too few points or duplicate ids.

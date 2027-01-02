@@ -346,7 +346,17 @@ Owner statements (2026-12-30, verbatim in [intel-levels.md](../features/intel-le
 - **The failure message at intel 0.** The owner said "You always get a message if it fails too (who and what)". Chosen: it applies to every other guild, anywhere, and hides the outcome and characters.
 - **Whether a rival that cannot reach a district is told.** Not decided.
 
-## 1r. District rewards, perks, items and contacts (owner statements 2027-01-01 and 2027-01-02, verbatim in [district-rewards.md](../features/district-rewards.md); docs only, not built)
+## 1r. District rewards, perks, items and contacts (owner statements 2027-01-01 and 2027-01-02, verbatim in [district-rewards.md](../features/district-rewards.md); cards 1 and 2 of 7 built, the rest docs only)
+
+Perk engine A (card 2 of 7, 2027-01-02) added these open points; all numbers are MOCK and the readings chosen:
+
+- **Moonstone double counts.** The card lists Moonstone as a Blackmail payout x2 perk, but the Noble multiplier already doubles Blackmail run in Moonstone (reading 5 first said the x2 WAS the Noble multiplier). As built the holder gets x2 (Noble) x2 (perk) = x4 for Blackmail run in Moonstone, and x2 elsewhere. Keep both, or drop the perk?
+- **Big Hill XP.** "Characters located at Big Hill" is read as characters whose location is Big Hill. A character is moved to the mission's district when a mission starts, so the perk in practice applies to missions run in Big Hill. Other readings: all characters of the guild, or characters resting there.
+- **Perk timing.** A perk is read when a mission finishes, not when it starts (so a perk lost while a mission runs is lost for it, and one gained meanwhile counts). The mission dialog shows the chance with the perks held when it is open.
+- **Bridge.** +50% is a percent of the control gained, rounded down (Patrol 5 becomes 7).
+- **Safehouse bonus.** A Safehouse perk replaces the 20 (The Brambles 30) for Safehouses in its own district; the largest applies if several.
+- **Where "anywhere" applies.** The Heights, Moonstone, Off Market, Smiths, Artisans, Docks, South Gate, Citadel: the perk applies wherever the holder runs the named missions (chosen, reading 6).
+- **Still without a perk:** Academy (bonus XP on the unique missions card), Washer District (its mission only), and the districts whose perks are costs, recovery, recruits, notices or duration (next card).
 
 The owner accepted the district reward proposal v2 ("These suggestions are accepted."), said infamy is lowered by bribing officials in administrative districts with control, said "Go ahead with all, Including items and contacts", said "Infamy makes stealthy missions harder. Intel makes them easier." and "Washer reward lowering infamy is good too". The readings are listed at the top of district-rewards.md. Open:
 

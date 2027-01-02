@@ -61,11 +61,11 @@ public sealed class PayoutScaleTable
         return scale;
     }
 
-    /// <summary>The gold a successful mission pays: <paramref name="rewardGold"/> x type scale x control scale, rounded down.</summary>
-    public int Apply(int rewardGold, string missionId, string districtId, string districtType, int control)
+    /// <summary>The gold a successful mission pays: <paramref name="rewardGold"/> x type scale x control scale x <paramref name="perkScale"/> (the held-district payoutScale perks multiplied), rounded down.</summary>
+    public int Apply(int rewardGold, string missionId, string districtId, string districtType, int control, decimal perkScale = 1m)
     {
         if (rewardGold <= 0) return Math.Max(0, rewardGold);
-        decimal gold = rewardGold * TypeScale(districtId, districtType) * ControlScale(missionId, districtId, control);
+        decimal gold = rewardGold * TypeScale(districtId, districtType) * ControlScale(missionId, districtId, control) * perkScale;
         return (int)Math.Floor(gold);
     }
 

@@ -42,7 +42,12 @@ public sealed record MissionResult(
     ParticipantResult? Affected, IReadOnlyList<ParticipantResult> Participants, string Summary,
     string? HoldingAdded = null, int ControlGained = 0,
     string? TargetGuildId = null, string? DestroyedHolding = null, string? KilledCharacter = null, IReadOnlyList<string>? EliminatedGuildIds = null,
-    decimal ExperienceValue = 0m);
+    decimal ExperienceValue = 0m,
+    IReadOnlyList<PerkEffect>? PerkEffects = null, int SafehouseBonus = 0)
+{
+    /// <summary>The held-district perks that changed this result (chance, failure score, payout, control, XP), in that order; empty when none.</summary>
+    public IReadOnlyList<PerkEffect> Perks => PerkEffects ?? Array.Empty<PerkEffect>();
+}
 
 /// <summary>
 /// Runs missions on the game clock. Driven by <see cref="Advance"/> (called on each <see cref="GameClock.DayAdvanced"/>,
@@ -113,6 +118,16 @@ public sealed class MissionRunner
 
     /// <summary>The payout multipliers applied to a mission's reward gold at resolution (<c>game/data/payout_scale.json</c>). Tests may set <see cref="PayoutScaleTable.Neutral"/>.</summary>
     public PayoutScaleTable Payout { get; set; } = PayoutScaleTable.Default;
+
+    /// <summary>
+    /// The district perks (<c>game/data/district_perks.json</c>), evaluated at resolution for THIS guild from its current control, never stored.
+    /// Tests may set <see cref="DistrictPerkTable.None"/>.
+    /// </summary>
+    public DistrictPerkTable Perks { get; set; } = DistrictPerkTable.Default;
+
+    /// <summary>The chance perks this guild has right now for <paramref name="mission"/> in <paramref name="district"/> (the mission dialog shows them before Start).</summary>
+    public IReadOnlyList<PerkEffect> ChancePerks(MissionDef mission, MissionDistrict district) =>
+        Perks.ChanceEffects(World, GuildId, mission.Id, district);
 
     /// <summary>The guild state that owns the gold; mission rewards are credited to it.</summary>
     public GuildState Guild { get; }
@@ -335,13 +350,17 @@ public sealed class MissionRunner
     MissionResult ResolveCore(ActiveMission m, GameDate today)
     {
         var mission = m.Mission;
-        var breakdown = MissionChance.SuccessChance(mission, m.Team, m.District);
+        // Perks of the districts this guild holds NOW (control read at resolution, not stored): they join the chance as lines of the breakdown.
+        var chancePerks = ChancePerks(mission, m.District);
+        var perkEffects = new List<PerkEffect>(chancePerks);
+        var breakdown = MissionChance.SuccessChance(mission, m.Team, m.District, chancePerks);
         int chance = DebugForcedChance is { } fc ? Math.Clamp(fc, 0, 100) : breakdown.Total;   // DEBUG-ONLY override
         double roll = _rng.NextDouble() * 100;
         bool success = roll < chance;
 
         int gold = 0, controlLost = 0, controlGained = 0, score = 0, infamy = 0;
         bool safehouse = false;
+        int safehouseBonus = 0;
         FailureOutcome? outcome = null;
         MissionAgent? victim = null;
         string? holdingAdded = null, targetEffect = null, destroyedHolding = null, killedCharacter = null;
@@ -349,7 +368,9 @@ public sealed class MissionRunner
         {
             // Payout by district (card "payout by district"): rewardGold x the district type scale x the control scale, rounded down, for every guild.
             int control = World != null && GuildId is { } payId && World.Map.Find(m.District.Id) != null ? World.ControlOf(payId, m.District.Id) : 0;
-            gold = Payout.Apply(mission.RewardGold, mission.Id, m.District.Id, m.District.Type, control);
+            var payoutPerks = Perks.PayoutEffects(World, GuildId, mission.Id, m.District);
+            gold = Payout.Apply(mission.RewardGold, mission.Id, m.District.Id, m.District.Type, control, DistrictPerkTable.PayoutFactor(payoutPerks));
+            if (mission.RewardGold > 0) perkEffects.AddRange(payoutPerks);
             Guild.AddGold(gold);
             // A successful Gather Intel raises the acting guild's own intel in the district (the player's, or a rival's: rivals no
             // longer know the whole map, owner 2026-12-30).
@@ -362,7 +383,11 @@ public sealed class MissionRunner
                 holdingAdded = kind;
             }
             if (mission.ControlGain > 0 && World != null && GuildId is { } gid && World.Map.Find(m.District.Id) != null)
-                controlGained = World.ChangeControl(gid, m.District.Id, mission.ControlGain);
+            {
+                var controlPerks = Perks.ControlEffects(World, GuildId, mission.Id, m.District);
+                controlGained = World.ChangeControl(gid, m.District.Id, DistrictPerkTable.ControlGain(mission.ControlGain, controlPerks));
+                perkEffects.AddRange(controlPerks);
+            }
             targetEffect = ApplyTargetEffect(m, today, out destroyedHolding, out killedCharacter);
         }
         else
@@ -370,7 +395,13 @@ public sealed class MissionRunner
             safehouse = OwnHas(Holding.SafehouseKind, m.District.Id);   // only this guild's own Safehouse counts
             score = _rng.Next(101);   // 0 to 100
             if (DebugForcedScore is { } fs) score = Math.Clamp(fs, 0, 100);   // DEBUG-ONLY override
-            if (safehouse) score = Math.Min(100, score + SafehouseScoreBonus);
+            // The Safehouse adds 20 (owner), or the larger amount of a held safehouseBonus perk for this district; failure score perks add on top; capped at 100.
+            var safehousePerk = safehouse ? Perks.SafehouseEffect(World, GuildId, m.District.Id) : null;
+            safehouseBonus = safehouse ? (safehousePerk != null ? Math.Max(SafehouseScoreBonus, (int)safehousePerk.Value) : SafehouseScoreBonus) : 0;
+            if (safehousePerk != null && safehouseBonus > SafehouseScoreBonus) perkEffects.Add(safehousePerk);
+            var failurePerks = Perks.FailureEffects(World, GuildId, m.District);
+            perkEffects.AddRange(failurePerks);
+            score = Math.Min(100, score + safehouseBonus + DistrictPerkTable.Sum(failurePerks));
             outcome = mission.OutcomeFor(score);
             if (outcome == FailureOutcome.FightBrokeOut)
             {
@@ -397,10 +428,24 @@ public sealed class MissionRunner
         // Experience (owner 2027-01-01): on success the mission's points (required items only) are split equally among ALL participants,
         // extras included, each share rounded up to hundredths. A failure gives none.
         int points = ExperienceRules.MissionPoints(mission);
-        decimal share = success ? ExperienceRules.Share(points, m.Team.Count) : 0m;
+        // xpScale perks (card "Perk engine A", chosen): the points are scaled BEFORE the split, per participant: a character the perk applies to
+        // (located in the perk's district, or anywhere) gets points x (1 + percent / 100) split among everyone, rounded up to hundredths.
+        // Every participant's location is the mission's district (Start moves them there), so Big Hill's perk applies to missions run in Big Hill.
+        decimal baseShare = success ? ExperienceRules.Share(points, m.Team.Count) : 0m;
+        var xpSeen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var a in m.Team)
         {
             var before = a.Progress;
+            decimal share = baseShare;
+            if (success)
+            {
+                var xpPerks = Perks.XpEffects(World, GuildId, a.LocationDistrictId);
+                if (xpPerks.Count > 0)
+                {
+                    share = ExperienceRules.Share(points, m.Team.Count, DistrictPerkTable.XpFactor(xpPerks));
+                    foreach (var x in xpPerks) if (xpSeen.Add(x.DistrictId)) perkEffects.Add(x);
+                }
+            }
             a.Progress = before.RecordMission(success, share);
             var result = CharacterOutcome.Unharmed;
             GameDate? until = null;
@@ -436,7 +481,7 @@ public sealed class MissionRunner
         if (targetEffect != null) summary += " " + targetEffect;
         var res = new MissionResult(mission.Id, mission.Name, m.District.Id, today, success, chance, roll,
             gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded, controlGained,
-            m.Target?.GuildId, destroyedHolding, killedCharacter, null, success ? points : 0m);
+            m.Target?.GuildId, destroyedHolding, killedCharacter, null, success ? points : 0m, perkEffects, safehouseBonus);
         // The death is applied last, after every other participant is freed: it may dissolve the guild (no characters left),
         // which drops every running mission and recovery (see Discard).
         if (victim != null && outcome == FailureOutcome.CharacterKilled)

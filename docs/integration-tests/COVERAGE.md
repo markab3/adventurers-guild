@@ -151,4 +151,4 @@ Picked section-types-and-yields again, for a stated reason: PR #75 (`8475bcd`, a
 
 ## Planned, not run
 
-- district-rewards (perks, payout multipliers, Bribe Officials, stealthy missions, items and contacts; REQ-063, REQ-064): checks DR-01..DR-10 listed in [district-rewards.md](district-rewards.md); nothing is built, so NOT RUN.
+- district-rewards (perks, payout multipliers, Bribe Officials, stealthy missions, items and contacts; REQ-063, REQ-064): checks DR-01..DR-10 listed in [district-rewards.md](district-rewards.md); card 2 of 7 (mission perks: chance, failure score, Safehouse, payout, control, XP) built and checked by the implementer 2027-01-02 (DR-04, DR-05 in part, DR-06 in part, DR-09; `perk_ui.gd` PK-01..PK-05); Bribe Officials, stealthy missions, items and contacts not built, so NOT RUN.

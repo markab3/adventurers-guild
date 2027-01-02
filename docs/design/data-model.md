@@ -327,13 +327,28 @@ Owner statements (verbatim in [rival-ai.md](../features/rival-ai.md), [victory-a
 | `RivalSimulation.Run(content, options, catalogue?, setup?)` | A whole headless game: `RivalSimOptions(Seed, Enemies, Days, PlayerGold 10000, PlayerBot, StartingRecruits, MapId)`; returns `RivalSimResult` (outcome, end day, winner, `GuildSimStats` per guild: days alive, holdings destroyed, characters killed, missions by kind, intel reached, hires, wage drops, 90-day samples; `WorldHash`, refused starts) |
 | `mock_missions.json` | `gather_intel` `durationDays` 15 to 10 (MOCK, tuned 2026-12-30) |
 
-### District perks, items and contacts (specified 2027-01-02, docs only, not built; chosen, owner may change; every number MOCK; field names chosen)
+### District perks, items and contacts (perks A BUILT 2027-01-02; the rest specified, not built; chosen, owner may change; every number MOCK; field names chosen)
 
 Behaviour: [district-rewards.md](../features/district-rewards.md). Data files in `src/AdventurersGuild.Core/Data/`, embedded like the others. No number lives in code.
 
+**`game/data/district_perks.json` AS BUILT (card "Perk engine A", 2027-01-02).** In `game/data/` (embedded into Core as `AdventurersGuild.Core.district_perks.json`, like `payout_scale.json`). `{ "mock": true, "note": "...", "entries": [ { "districtId": "<id in tor_caelis.json>", "label": "Display name", "perks": [ ... ] } ] }`, one entry per district (a duplicate is refused). A perk is an object with `kind` and:
+
+| kind | fields | effect |
+|---|---|---|
+| `chanceBonus` | `missions` (ids or `"any"`), `where` (`anywhere`, `thisDistrict`, `districtTypes` with `districtTypes`, `districts` with `districts`), `amount` | points added to the success chance, a line `Perk: <label> +<amount>` |
+| `failureScoreBonus` | `where` (`thisDistrict`, `thisAndNeighbours`, `types` with `districtTypes`, `anywhere`), `amount` | points added to the failure score, capped at 100 |
+| `payoutScale` | `missions`, `where` (as chanceBonus), `factor` (above 0) | multiplies a mission's reward gold |
+| `controlGainBonus` | `missions`, `where` (as chanceBonus plus `neighbours`), `amount`, optional `unit` (`points`, the default, or `percent`) | points added to the control gained, or a percent of it (Bridge: 50 percent); whole control, rounded down |
+| `xpScale` | `where` (`charactersAtDistrict`, `anywhere`), `percent` | raises the mission's XP points before the split |
+| `safehouseBonus` | `amount` | replaces the Safehouse +20 for the guild's Safehouses in this entry's district |
+
+Validated at load with the path of the fault (`entries[i].perks[j].field`): kinds, `where` per kind, numbers, mission ids against `mock_missions.json`, district types against `district_types.json`, district ids against the map when the caller gives them (the shipped table is checked against `tor_caelis.json` in a test). Core types: `DistrictPerkTable`, `PerkDef`, `PerkEntry`, `PerkEffect`, `PerkValidation`; `MissionRunner.Perks`; `ChanceBreakdown.Perks`; `MissionResult.Perks` and `SafehouseBonus`; `CityMap.Neighbours(districtId)`. Nothing is stored in the save: perks are computed from the held districts at each resolution.
+
+Planned layout for the remaining kinds (specified before the build; the schema above replaces it for the six kinds built):
+
 | File | Content |
 |---|---|
-| `district_perks.json` | One row per perk: `districtId` (an id of `game/data/maps/tor_caelis.json`, validated like `district_rewards.json`), `kind` (`missionChanceBonus`, `failureScoreBonus`, `payoutScale`, `controlGainBonus`, `xpBonus`, `costScale`, `recoveryTimeScale`, `extraRecruits`, `intelGrant`, `freeLevel2Notices`, `safehouseBonusScale`, `missionDurationScale`, `monthlyItemDrop`), `amount` (points for bonuses, a multiplier for scales, a count for recruits), and a scope: `missions` (mission ids, empty = all), `districtScope` (`anywhere`, `here`, `hereAndNeighbours`, `neighbours`, or a list of `districtIds` or `districtTypes`), and per kind `target` (`establishStorehouse`, `establishSafehouse`, `levelUpFee`, `wages`, `wounded`, `imprisoned`), `level` and `skillKind` for recruits, `randomDistrict` for intel. The existing rows of `district_rewards.json` (Slums `extraRecruits` 2, Traveller's Hearth `grantIntel` 1 `randomDistrict`) become perk rows and that file is merged into this one (chosen) |
+| `district_perks.json` (original plan) | One row per perk: `districtId` (an id of `game/data/maps/tor_caelis.json`, validated like `district_rewards.json`), `kind` (`missionChanceBonus`, `failureScoreBonus`, `payoutScale`, `controlGainBonus`, `xpBonus`, `costScale`, `recoveryTimeScale`, `extraRecruits`, `intelGrant`, `freeLevel2Notices`, `safehouseBonusScale`, `missionDurationScale`, `monthlyItemDrop`), `amount` (points for bonuses, a multiplier for scales, a count for recruits), and a scope: `missions` (mission ids, empty = all), `districtScope` (`anywhere`, `here`, `hereAndNeighbours`, `neighbours`, or a list of `districtIds` or `districtTypes`), and per kind `target` (`establishStorehouse`, `establishSafehouse`, `levelUpFee`, `wages`, `wounded`, `imprisoned`), `level` and `skillKind` for recruits, `randomDistrict` for intel. The existing rows of `district_rewards.json` (Slums `extraRecruits` 2, Traveller's Hearth `grantIntel` 1 `randomDistrict`) become perk rows and that file is merged into this one (chosen) |
 | `payout_scale.json` (BUILT 2027-01-02, in `game/data/`) | `byType`: payout multiplier of a mission's `rewardGold` by district type (Noble 2, Slums 0.5, every other type 1), `byDistrict`, and `byControl` (Market's Shakedown). Replaces the gold role of `district_income.json` |
 | `district_income.json` (BUILT 2027-01-02) | Reduced to the Docks: `byType` `Docks` 30 (chosen: by type, so a custom city's Docks-type district pays it too). `defaultReward`, the other `byType` amounts and the `byDistrict` row `pearl` 40 are REMOVED. `holding_income.json` (Headquarters 80) is unchanged |
 | `items.json` | Item catalogue: `id`, `name`, `category` (contraband, stolen goods, significant item), `value` (gold, MOCK) |

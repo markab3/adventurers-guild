@@ -1,0 +1,38 @@
+{
+  "mock": true,
+  "note": "MOCK DATA: the district perks (docs/features/district-rewards.md). Every amount is a placeholder; the owner accepted the district reward proposal (2027-01-02) but stated none of these numbers. A perk belongs to the DISTRICT HELD: it applies to the guild that holds the district (control at or above the threshold and the highest there), player or rival, and stops when control is lost. Perk kinds built on this card: chanceBonus (points added to the success chance), failureScoreBonus (points added to the failure score), payoutScale (factor on reward gold), controlGainBonus (points, or unit 'percent' for a percent of the control gained), xpScale (percent on mission XP), safehouseBonus (replaces the Safehouse +20 for Safehouses in the perk's district). 'missions' is a list of mission ids or the string 'any'. 'where' for chanceBonus, payoutScale: anywhere | thisDistrict | districtTypes (with 'districtTypes') | districts (with 'districts'); controlGainBonus adds neighbours (the districts that share a border with the perk's district, not the district itself); failureScoreBonus: thisDistrict | thisAndNeighbours | types (with 'districtTypes') | anywhere; xpScale: charactersAtDistrict (characters whose location is the perk's district) | anywhere. Not here yet (later cards): costs, recovery times, recruits, notices, mission duration, Academy.",
+  "entries": [
+    { "districtId": "artisans_district", "label": "Artisans District", "perks": [
+      { "kind": "chanceBonus", "missions": ["burglary", "heist"], "where": "anywhere", "amount": 10 } ] },
+    { "districtId": "smiths", "label": "Smiths", "perks": [
+      { "kind": "chanceBonus", "missions": ["root_out_enemy_holding", "call_in_hit"], "where": "anywhere", "amount": 10 } ] },
+    { "districtId": "pearl", "label": "Pearl", "perks": [
+      { "kind": "chanceBonus", "missions": ["burglary", "heist"], "where": "thisDistrict", "amount": 20 } ] },
+    { "districtId": "moonstone", "label": "Moonstone", "perks": [
+      { "kind": "payoutScale", "missions": ["blackmail"], "where": "anywhere", "factor": 2 } ] },
+    { "districtId": "the_heights", "label": "The Heights", "perks": [
+      { "kind": "payoutScale", "missions": ["blackmail", "fence_items"], "where": "anywhere", "factor": 1.5 } ] },
+    { "districtId": "off_market", "label": "Off Market", "perks": [
+      { "kind": "payoutScale", "missions": ["fence_items"], "where": "anywhere", "factor": 1.5 } ] },
+    { "districtId": "docks", "label": "Docks", "perks": [
+      { "kind": "chanceBonus", "missions": ["smuggle_contraband"], "where": "anywhere", "amount": 10 } ] },
+    { "districtId": "watch_cliffs", "label": "Watch Cliffs", "perks": [
+      { "kind": "chanceBonus", "missions": ["smuggle_contraband"], "where": "districts", "districts": ["docks", "marina", "smugglers_shore"], "amount": 10 } ] },
+    { "districtId": "south_gate", "label": "South Gate", "perks": [
+      { "kind": "chanceBonus", "missions": ["make_contact_supplier"], "where": "anywhere", "amount": 10 } ] },
+    { "districtId": "ironhold", "label": "Ironhold", "perks": [
+      { "kind": "failureScoreBonus", "where": "anywhere", "amount": 10 } ] },
+    { "districtId": "mist_view", "label": "Mist View", "perks": [
+      { "kind": "failureScoreBonus", "where": "thisAndNeighbours", "amount": 10 } ] },
+    { "districtId": "marina", "label": "Marina", "perks": [
+      { "kind": "failureScoreBonus", "where": "types", "districtTypes": ["Coast", "Docks"], "amount": 10 } ] },
+    { "districtId": "the_brambles", "label": "The Brambles", "perks": [
+      { "kind": "safehouseBonus", "amount": 30 } ] },
+    { "districtId": "bridge", "label": "Bridge", "perks": [
+      { "kind": "controlGainBonus", "missions": ["patrol"], "where": "neighbours", "amount": 50, "unit": "percent" } ] },
+    { "districtId": "citadel", "label": "Citadel", "perks": [
+      { "kind": "controlGainBonus", "missions": ["bribe_guards"], "where": "anywhere", "amount": 5 } ] },
+    { "districtId": "big_hill", "label": "Big Hill", "perks": [
+      { "kind": "xpScale", "where": "charactersAtDistrict", "percent": 25 } ] }
+  ]
+}

@@ -250,6 +250,8 @@ public partial class ResultToasts : Control
         if (r.Success)
         {
             lines.Add(r.GoldGained > 0 ? $"Reward: {r.GoldGained} gold" : "Reward: none");
+            foreach (var perk in r.Perks.Where(p => p.Kind is PerkKinds.PayoutScale or PerkKinds.ControlGainBonus or PerkKinds.XpScale))
+                lines.Add(perk.Text);   // "Perk: Moonstone x2", "Perk: Citadel +5", "Perk: Big Hill +25% XP"
             if (r.MissionId == MissionRunner.GatherIntelMissionId)
                 lines.Add($"Intel +{MissionRunner.GatherIntelAmount} in {where}");
             // Each participant's share of the mission's experience points (owner 2027-01-01), extras included.
@@ -261,7 +263,10 @@ public partial class ResultToasts : Control
             lines.Add(OutcomeName(outcome));
             lines.Add($"Failure score: {r.Score}");
             if (r.SafehouseApplied)
-                lines.Add($"Safehouse bonus +{MissionRunner.SafehouseScoreBonus}");
+                lines.Add($"Safehouse bonus +{(r.SafehouseBonus > 0 ? r.SafehouseBonus : MissionRunner.SafehouseScoreBonus)}");
+            // Failure score perks of held districts, like the Safehouse line (card "Perk engine A").
+            foreach (var perk in r.Perks.Where(p => p.Kind == PerkKinds.FailureScoreBonus))
+                lines.Add(perk.Text);
             if (outcome != FailureOutcome.CleanGetaway)
                 lines.Add(r.InfamyChange > 0 ? $"Infamy +{r.InfamyChange}" : "Infamy stays at the maximum");
         }

@@ -53,6 +53,12 @@ public static class ExperienceRules
         return Math.Ceiling(points / participants * 100m) / 100m;
     }
 
+    /// <summary>
+    /// One participant's share when the points are scaled by an xpScale perk BEFORE the split (card "Perk engine A", chosen):
+    /// points x <paramref name="factor"/> divided by the participants, rounded up to hundredths.
+    /// </summary>
+    public static decimal Share(decimal points, int participants, decimal factor) => Share(points * factor, participants);
+
     /// <summary>Up to two decimals, trailing zeros trimmed: 1.25, 0.5, 3, 0.34.</summary>
     public static string Format(decimal value) =>
         Math.Round(value, 2, MidpointRounding.AwayFromZero).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);

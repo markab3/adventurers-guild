@@ -380,6 +380,18 @@ public partial class MapScreen : Control
         GetTree().ChangeSceneToFile(Title.TitleScreen.MainScene);
     }
 
+    /// <summary>DEBUG-ONLY (REMOVE): sets the player's control in a district (0 to the maximum, zero-sum) and redraws; the headless perk test holds a district with it.</summary>
+    public void DebugSetControl(string? districtId, int control)
+    {
+        if (districtId == null || !OS.IsDebugBuild()) return;
+        var world = MissionPlay.World;
+        int own = world.ControlOf(world.Player.Id, districtId);
+        world.ChangeControl(world.Player.Id, districtId, Math.Clamp(control, 0, world.Settings.ControlMax) - own);   // zero-sum: a rival's control there drops when the player's rises
+        if (_view.Map == null) return;
+        _view.UpdateDisplay(BuildDisplay(_view.Map));
+        if (_shownId == districtId) OnDistrictSelected(districtId);
+    }
+
     /// <summary>DEBUG-ONLY (REMOVE): sets the player's intel to 1 in a district (takes the snapshot) and redraws.</summary>
     public void DebugSetIntel(string? districtId)
     {

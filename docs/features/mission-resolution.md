@@ -303,6 +303,20 @@ The mission code works for ANY guild, the player's or a rival's, through a guild
 
 **Control effects.** A mission with `controlGain` in `mock_missions.json` (MOCK: Bribe Guards 10, Patrol 5, Blackmail 10, Assassinate Official 10; the owner said these missions increase control and gave no amounts) adds that much control for the mission's guild in the mission's district on SUCCESS, through `WorldState.ChangeControl` (zero-sum, taken from the other guilds highest first, floor 0, never above 100 in total; see [city-map.md](city-map.md)). The result carries `ControlGained` and the summary says "The guild gains N control in the district." (not shown on the card in the UI; the action pane and the map read the control from the world). A Fight Broke Out lowers that guild's control through the same call.
 
-## Perks, type multipliers and the stealthy modifier (2027-01-02, docs only, not built; chosen, owner may change)
+## Perks in the chance, failure score, payout, control gain and XP (BUILT 2027-01-02, card "Perk engine A"; chosen, owner may change; MOCK numbers)
+
+New terms, all from the perks of the districts the ACTING guild holds when the mission finishes (`game/data/district_perks.json`; full table and rules in [district-rewards.md](district-rewards.md) "Card 2 of 7"). Not stored; read at resolution; player and rival alike.
+
+- **Chance:** `chance = clamp(base + requirement levels + optional skills + extras + perk chance bonuses, 0, 100)`. Each perk is a line of the breakdown: `Perk: <district label> +10`. The roll is unchanged (`NextDouble` times 100 below the chance).
+- **Failure score:** `score = min(100, rolled score + Safehouse bonus + perk failure score bonuses)`. The Safehouse bonus is 20, or the larger amount of a held Safehouse perk for Safehouses in that perk's district (The Brambles 30). The result card lists the Safehouse line and each perk line. The number of rolls is unchanged, so a seed gives the same rolls.
+- **Payout:** `floor(rewardGold x district type multiplier x control scale x payout scale perks)`; scales multiply.
+- **Control gain:** `floor((controlGain + flat perk points) x product of (1 + percent / 100))`, for a successful mission that has a `controlGain` (Bribe Guards +5 with the Citadel, Patrol +50% in the Bridge's neighbours).
+- **XP:** each participant's share is `points x product of (1 + percent / 100)` divided by the participants, rounded up to hundredths; a perk for characters at a district applies to participants located there.
+- **Neighbours** are the districts that share a border segment on the map (`CityMap.Neighbours`).
+- **Held** is the existing rule (control at or above the threshold and the highest; a tie holds nobody). A perk stops the moment control is lost, even for a mission already running.
+
+The original specification of these terms follows (2027-01-02, written before the build).
+
+## Perks, type multipliers and the stealthy modifier (2027-01-02, specified before the build; the stealthy modifier is still not built; chosen, owner may change)
 
 Owner statements: "Infamy makes stealthy missions harder. Intel makes them easier." and the accepted district reward proposal ([district-rewards.md](district-rewards.md)). This adds terms to the success chance and the failure score without changing the tables above: the chance is the owner's formula plus the held-district **mission chance bonuses**, plus the **stealthy modifier** (mission flag `stealthy`: MOCK -2 per infamy point, +4 per intel level in the district), clamped 0 to 100 last. The failure score gets the held-district **failure score bonuses** (and a Safehouse bonus scale), still capped at 100. A mission's gold is `rewardGold` x the district type multiplier x held-district payout scales, rounded down. The sentence above that the owner's formula has no infamy term is therefore out of date for stealthy missions once built. Which missions are stealthy is open. Infamy is lowered by the missions Bribe Officials and Launder the Evidence ([infamy.md](infamy.md)).
