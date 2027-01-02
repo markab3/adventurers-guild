@@ -42,7 +42,7 @@ public static class ExperienceRules
         int skills = required.Count;
         int levelsAbove1 = required.Sum(l => Math.Max(0, l - 1));
         int warmBodies = Math.Max(0, mission.TeamMin - skills);
-        return skills + levelsAbove1 + warmBodies;
+        return skills + levelsAbove1 + warmBodies + MissionEffectRules.BonusXp(mission);   // a bonusXp effect adds its points (Steal a Rare Tome +2)
     }
 
     /// <summary>One participant's share: points divided by the number of participants, rounded up to hundredths.</summary>

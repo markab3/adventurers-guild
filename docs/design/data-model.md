@@ -333,6 +333,15 @@ Owner statements (verbatim in [rival-ai.md](../features/rival-ai.md), [victory-a
 
 Behaviour: [district-rewards.md](../features/district-rewards.md). Data files in `src/AdventurersGuild.Core/Data/`, embedded like the others. No number lives in code.
 
+**`mock_missions.json` additions AS BUILT (card 4 of 7, "Unique district missions and Bribe Officials", 2027-01-02).** Two optional fields on a mission row and 14 rows (33 missions now):
+
+| field | type | meaning |
+|---|---|---|
+| `requiresHold` | true or false, default false | the mission is offered only to a guild that holds the district (Bribe Officials, Launder the Evidence); otherwise listed locked "Need control of this district" and refused at Start |
+| `effects` | list of `{ "kind", "amount", "count" }` | success effects: `intelHere` (amount), `intelNeighbours` (count, amount), `intelChosen` (amount; the district is chosen at Start), `freePrisoner`, `infamyDelta` (amount, negative lowers), `bonusXp` (amount, XP points added to the mission's). Each kind at most once; the loader refuses an unknown kind, a missing number and a duplicate. Gold and control stay `rewardGold` and `controlGain` |
+
+A mission listed by `districtIds` with no `districtTypes` is offered only in those districts (Core `MissionDef.AllowsDistrict`, unchanged). `rival_settings.json` gains `lowerInfamyAt` (MOCK 3): the infamy at which a rival plays Bribe Officials or Launder the Evidence. Runtime: `ActiveMission.ChosenDistrictId` (the district of `intelChosen`), `MissionResult.Intel` (`IntelGrant`: district and levels added) and `MissionResult.FreedCharacter`; `MissionRunner.Start(..., chosenDistrictId)`. Behaviour: [missions.md](../features/missions.md), [mission-resolution.md](../features/mission-resolution.md).
+
 **`game/data/district_perks.json` AS BUILT (card "Perk engine A", 2027-01-02).** In `game/data/` (embedded into Core as `AdventurersGuild.Core.district_perks.json`, like `payout_scale.json`). `{ "mock": true, "note": "...", "entries": [ { "districtId": "<id in tor_caelis.json>", "label": "Display name", "perks": [ ... ] } ] }`, one entry per district (a duplicate is refused). A perk is an object with `kind` and:
 
 | kind | fields | effect |

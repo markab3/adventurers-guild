@@ -88,6 +88,16 @@ public sealed record MissionDef(
     /// </summary>
     public bool Stealthy { get; init; }
 
+    /// <summary>
+    /// True when the mission is offered only to a guild that HOLDS the district (control at or above the threshold and the highest there):
+    /// Bribe Officials (owner: "Need control to do that") and Launder the Evidence (chosen, by analogy). Otherwise it is listed locked
+    /// "Need control of this district" (<see cref="MissionAvailability.NeedControlHere"/>) and Start refuses it.
+    /// </summary>
+    public bool RequiresHold { get; init; }
+
+    /// <summary>The success effects beyond <see cref="RewardGold"/> and <see cref="ControlGain"/> (intel, freeing a prisoner, infamy, bonus XP); see <see cref="MissionEffectKinds"/>.</summary>
+    public IReadOnlyList<MissionEffect> Effects { get; init; } = Array.Empty<MissionEffect>();
+
     /// <summary>MOCK: when set, the mission is listed but always locked with this reason (its real requirement is undecided).</summary>
     public string? LockedReason { get; init; }
 
@@ -160,6 +170,8 @@ public sealed class MissionCatalogue
             throw new FormatException($"Mission '{m.Id}' produces unknown holding '{m.ProducesHolding}'.");
         if (m.NeedsTarget is not (null or MissionDef.TargetHolding or MissionDef.TargetCharacter))
             throw new FormatException($"Mission '{m.Id}' needs unknown target kind '{m.NeedsTarget}'.");
+        foreach (var e in m.Effects) MissionEffectRules.Validate(m.Id, e);
+        if (m.Effects.Select(e => e.Kind).Distinct().Count() != m.Effects.Count) throw new FormatException($"Mission '{m.Id}' lists an effect twice.");
         foreach (var r in m.Requirements)
             if (r.MinLevel < 1 || r.MinLevel > SkillRules.MaxSkillLevel)
                 throw new FormatException($"Mission '{m.Id}' requirement '{r.Skill}' level must be 1..{SkillRules.MaxSkillLevel}.");
@@ -254,9 +266,22 @@ public sealed class MissionCatalogue
                 NeedsTarget = e.TryGetProperty("needsTarget", out _) ? Str(e, "needsTarget") : null,
                 NeedsIntel = e.TryGetProperty("needsIntel", out var ni) && ni.ValueKind == JsonValueKind.True,
                 Stealthy = Flag(e, "stealthy"),
+                RequiresHold = e.TryGetProperty("requiresHold", out var rh) && rh.ValueKind == JsonValueKind.True,
+                Effects = Effects(e),
             });
         }
         return new MissionCatalogue(list, settings);
+    }
+
+    /// <summary>The optional <c>effects</c> list: <c>{ "kind", "amount", "count" }</c> entries; amount and count default to 0 and the loader validates them by kind.</summary>
+    static List<MissionEffect> Effects(JsonElement e)
+    {
+        var list = new List<MissionEffect>();
+        if (!e.TryGetProperty("effects", out var arr)) return list;
+        if (arr.ValueKind != JsonValueKind.Array) throw new FormatException("'effects' must be an array.");
+        foreach (var x in arr.EnumerateArray())
+            list.Add(new MissionEffect(Str(x, "kind"), x.TryGetProperty("amount", out _) ? Int(x, "amount") : 0, x.TryGetProperty("count", out _) ? Int(x, "count") : 0));
+        return list;
     }
 
     static List<string> Strings(JsonElement e, string key) =>

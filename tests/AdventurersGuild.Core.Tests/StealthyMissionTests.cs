@@ -18,6 +18,9 @@ public class StealthyMissionTests
     {
         "pickpocket", "burglary", "heist", "blackmail", "make_contact_supplier", "smuggle_contraband", "purchase_contraband",
         "tail_agent", "call_in_hit", "assassinate_official", "gather_intel",
+        // the district missions that are stealthy (2027-01-02); Bribe Officials, Launder the Evidence, Broker a Stolen-Goods Auction are not
+        "loosen_tongues", "raid_a_shipment", "hide_loot_in_the_kilns", "rob_a_merchant_prince", "learn_the_confessional", "rob_the_collection_plate",
+        "steal_a_rare_tome", "steal_archive_records", "jailbreak", "steal_the_armoury_keys", "explore_the_tunnels",
     };
 
     static CityMap Map => CityMapDataTests.Map.Value;
@@ -58,13 +61,13 @@ public class StealthyMissionTests
     // ---- the data ----
 
     [Fact]
-    public void TheMockData_HasTheAmounts_AndTheStealthySetIsExactlyTheChosenEleven()
+    public void TheMockData_HasTheAmounts_AndTheStealthySetIsExactlyTheChosenEleven_PlusTheStealthyDistrictMissions()
     {
         Assert.Equal(2, Settings.InfamyPerPoint);
         Assert.Equal(4, Settings.IntelPerLevel);
         var stealthy = MissionCatalogue.Default.Missions.Where(m => m.Stealthy).Select(m => m.Id).OrderBy(x => x).ToList();
         Assert.Equal(StealthyIds.OrderBy(x => x).ToList(), stealthy);
-        foreach (var id in new[] { "root_out_enemy_holding", "patrol", "shakedown", "bribe_guards", "fence_items", "establish_storehouse", "establish_safehouse", "scry" })
+        foreach (var id in new[] { "root_out_enemy_holding", "patrol", "shakedown", "bribe_guards", "fence_items", "establish_storehouse", "establish_safehouse", "scry", "bribe_officials", "launder_the_evidence", "broker_stolen_goods_auction" })
             Assert.False(MissionCatalogue.Default.Get(id).Stealthy, id);
     }
 

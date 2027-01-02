@@ -122,6 +122,7 @@ public partial class MissionDialog : Control
         scroll.AddChild(scrollBody);
         // Root Out Enemy Holding and Call in Hit choose a target first: the one known through intel (preselected when only one).
         if (_mission.NeedsTarget != null) scrollBody.AddChild(BuildTargetPicker());
+        if (MissionEffectRules.NeedsChosenDistrict(_mission)) scrollBody.AddChild(BuildDistrictPicker());
         if (_mission.OptionalSkills.Count > 0) scrollBody.AddChild(BuildOptionalChecklist());
         var list = new VBoxContainer { Name = "CharacterList", SizeFlagsHorizontal = SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 6);
@@ -136,6 +137,9 @@ public partial class MissionDialog : Control
         vbox.AddChild(_chanceLabel);
         // Experience (owner 2027-01-01): the mission's points from its REQUIRED items only, split among everyone sent, extras included.
         vbox.AddChild(new Label { Name = "XpValueLabel", Text = XpValueText(_mission), ThemeTypeVariation = "HintLabel" });
+        // What a success does (card "Unique district missions and Bribe Officials"): "On success: infamy -1". Only the district missions have such a line.
+        if (MissionEffectRules.DialogLine(_mission) is { } effectLine)
+            vbox.AddChild(new Label { Name = "EffectLabel", Text = effectLine, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         _contributions = MissionCoverage.Contributions(_mission, MockData.Characters.Select(c => c.Agent));
         foreach (var c in MockData.Characters)
             list.AddChild(MakeRow(c));
@@ -233,6 +237,54 @@ public partial class MissionDialog : Control
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
         });
         return panel;
+    }
+
+    // ---- the chosen district (Steal Archive Records: "+2 intel in a district you choose") ----
+    OptionButton? _districtPick;
+    IReadOnlyList<District> _pickable = Array.Empty<District>();
+    string? _chosenDistrict;
+
+    /// <summary>The district id chosen in the picker, or null (also null for a mission with no chosen district).</summary>
+    public string? SelectedDistrict => _chosenDistrict;
+
+    /// <summary>The district id chosen, or "" (callable from the GDScript tests).</summary>
+    public string SelectedDistrictId() => _chosenDistrict ?? "";
+
+    /// <summary>Chooses the district with this id in the picker (for tests; the same as picking it from the list). False when it is not listed.</summary>
+    public bool SelectDistrict(string districtId)
+    {
+        if (_districtPick == null) return false;
+        for (int i = 0; i < _pickable.Count; i++)
+            if (_pickable[i].Id == districtId) { _districtPick.Select(i + 1); OnDistrictPicked(i + 1); return true; }
+        return false;
+    }
+
+    /// <summary>
+    /// The district picker for a mission that gives intel in a district the player chooses. One drop-down: a first line "Choose a district", then every district
+    /// of the map with the player's intel there ("Market (intel 2)"). Start stays disabled, saying "Choose a district", until one is picked (layout chosen, owner may change).
+    /// </summary>
+    Control BuildDistrictPicker()
+    {
+        var world = MissionPlay.World;
+        _pickable = world.Districts.ToList();
+        var panel = new PanelContainer { Name = "DistrictPicker" };
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 4);
+        panel.AddChild(box);
+        box.AddChild(new Label { Name = "DistrictPickerHeading", Text = "District to learn about", ThemeTypeVariation = "HintLabel" });
+        _districtPick = new OptionButton { Name = "DistrictOptions", CustomMinimumSize = new Vector2(0, StoneTheme.MinTouchHeight), SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _districtPick.AddItem("Choose a district");
+        foreach (var d in _pickable) _districtPick.AddItem($"{d.Name} (intel {world.IntelOf(world.Player.Id, d.Id)})");
+        _districtPick.Select(0);
+        _districtPick.ItemSelected += idx => OnDistrictPicked((int)idx);
+        box.AddChild(_districtPick);
+        return panel;
+    }
+
+    void OnDistrictPicked(int index)
+    {
+        _chosenDistrict = index >= 1 && index <= _pickable.Count ? _pickable[index - 1].Id : null;
+        UpdateSelection();
     }
 
     public const string TargetGroup = "target_row";
@@ -532,6 +584,7 @@ public partial class MissionDialog : Control
                 : $"Takes at most {_mission.TeamMax} agents");
         if (Cost > MissionPlay.Gold) missing.Add($"Not enough gold (need {Cost})");
         if (_mission.NeedsTarget != null && _target == null) missing.Add("Choose a target");
+        if (MissionEffectRules.NeedsChosenDistrict(_mission) && _chosenDistrict == null) missing.Add(MissionEffectRules.ChooseADistrict);
         var uncovered = report.Requirements.Where(r => !r.IsCovered).Select(r => Skill(r.Requirement)).ToList();
         if (uncovered.Count > 0) missing.Add("Missing " + string.Join(", ", uncovered));
 
@@ -545,7 +598,7 @@ public partial class MissionDialog : Control
     void OnStart()
     {
         var team = Selected;
-        var result = MissionPlay.Start(_mission, team, _districtId, _district, _districtType, _target);
+        var result = MissionPlay.Start(_mission, team, _districtId, _district, _districtType, _target, _chosenDistrict);
         if (!result.Started)
         {
             // The runner refused (it re-checks everything); keep the dialog open and say why.

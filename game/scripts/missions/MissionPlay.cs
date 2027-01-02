@@ -203,7 +203,7 @@ public static class MissionPlay
     /// The characters become Busy; <see cref="Changed"/> is raised. Returns the runner's result (a refusal carries the reason).
     /// </summary>
     public static StartResult Start(MissionDef mission, IReadOnlyList<MockData.Character> team,
-        string districtId, string districtName, string districtType, MissionTarget? target = null)
+        string districtId, string districtName, string districtType, MissionTarget? target = null, string? chosenDistrictId = null)
     {
         _districtNames[districtId] = districtName;
         var district = new MissionDistrict(districtId, districtType);
@@ -215,7 +215,7 @@ public static class MissionPlay
             var valid = MissionTargets.Valid(World, World.Player.Id, mission, districtId);
             return new StartResult(false, valid.Count == 0 ? MissionTargets.NoTargetReason(World, World.Player.Id, districtId) : "Choose a target", null);
         }
-        var result = _runner.Start(mission, team.Select(c => c.Agent).ToList(), district, _clock.Date, target);
+        var result = _runner.Start(mission, team.Select(c => c.Agent).ToList(), district, _clock.Date, target, chosenDistrictId);
         if (result.Started) Changed?.Invoke();
         return result;
     }

@@ -889,7 +889,7 @@ public class DistrictOfferTableTests
     [Fact]
     public void EveryOtherMission_KeepsItsEarlierTypeRule_InEveryDistrict()
     {
-        var byId = new[] { "scry", "establish_storehouse", "establish_safehouse" };
+        var byId = new[] { "scry", "establish_storehouse", "establish_safehouse" }.Concat(UniqueMissions.ByDistrict.Keys).ToArray();
         foreach (var m in MissionCatalogue.Default.Missions.Where(m => !byId.Contains(m.Id)))
         {
             Assert.Empty(m.DistrictIds);

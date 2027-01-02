@@ -10,7 +10,7 @@ public sealed record MissionDistrict(string Id, string Type);
 /// <summary>A mission in progress. <see cref="FinishDate"/> is start plus the duration in game days.</summary>
 public sealed record ActiveMission(
     MissionDef Mission, MissionDistrict District, IReadOnlyList<MissionAgent> Team, GameDate StartDate, GameDate FinishDate,
-    MissionTarget? Target = null);
+    MissionTarget? Target = null, string? ChosenDistrictId = null);
 
 /// <summary>Result of <see cref="MissionRunner.Start"/>. <see cref="Reason"/> is set exactly when not started.</summary>
 public sealed record StartResult(bool Started, string? Reason, ActiveMission? Active);
@@ -43,10 +43,14 @@ public sealed record MissionResult(
     string? HoldingAdded = null, int ControlGained = 0,
     string? TargetGuildId = null, string? DestroyedHolding = null, string? KilledCharacter = null, IReadOnlyList<string>? EliminatedGuildIds = null,
     decimal ExperienceValue = 0m,
-    IReadOnlyList<PerkEffect>? PerkEffects = null, int SafehouseBonus = 0)
+    IReadOnlyList<PerkEffect>? PerkEffects = null, int SafehouseBonus = 0,
+    IReadOnlyList<IntelGrant>? IntelGrants = null, string? FreedCharacter = null)
 {
     /// <summary>The held-district perks that changed this result (chance, failure score, payout, control, XP), in that order; empty when none.</summary>
     public IReadOnlyList<PerkEffect> Perks => PerkEffects ?? Array.Empty<PerkEffect>();
+
+    /// <summary>The intel the mission's effects gave (district and levels actually added), in order; empty when none. Gather Intel's own +1 is not listed here.</summary>
+    public IReadOnlyList<IntelGrant> Intel => IntelGrants ?? Array.Empty<IntelGrant>();
 }
 
 /// <summary>
@@ -233,7 +237,7 @@ public sealed class MissionRunner
     /// characters become Busy with the mission id and are in the mission's district from that moment (<see cref="MissionAgent.LocationDistrictId"/>).
     /// </summary>
     public StartResult Start(MissionDef mission, IReadOnlyList<MissionAgent> team, MissionDistrict district, GameDate today,
-        MissionTarget? target = null)
+        MissionTarget? target = null, string? chosenDistrictId = null)
     {
         ArgumentNullException.ThrowIfNull(mission);
         ArgumentNullException.ThrowIfNull(team);
@@ -260,6 +264,18 @@ public sealed class MissionRunner
             return Refuse(MissionAvailability.AlreadyEstablished);
         if (mission.ProducesHolding != null && World != null && GuildId != null && World.HolderOf(district.Id)?.Id != GuildId)
             return Refuse(MissionAvailability.NeedControlHere);   // owner 2026-12-30: control of the district is needed to establish a holding
+        // Bribe Officials and Launder the Evidence: only the guild that holds the district (owner: "Need control to do that").
+        if (mission.RequiresHold && World != null && GuildId != null && World.HolderOf(district.Id)?.Id != GuildId)
+            return Refuse(MissionAvailability.NeedControlHere);
+        // Jailbreak: somebody must be imprisoned.
+        if (MissionEffectRules.NeedsPrisoner(mission) && !MissionEffectRules.HasPrisoner(Guild))
+            return Refuse(MissionEffectRules.NobodyToFree);
+        // Steal Archive Records: the district to give intel in is chosen now (the dialog's picker; the rival planner draws one at random).
+        if (MissionEffectRules.NeedsChosenDistrict(mission))
+        {
+            if (World != null && (chosenDistrictId == null || World.Map.Find(chosenDistrictId) == null)) return Refuse(MissionEffectRules.ChooseADistrict);
+        }
+        else if (chosenDistrictId != null) return Refuse($"{mission.Name} takes no chosen district");
         if (team.Select(t => t.Id).Distinct(StringComparer.Ordinal).Count() != team.Count)
             return Refuse("A character is assigned twice");
         var report = MissionCoverage.Evaluate(mission, team);
@@ -268,7 +284,7 @@ public sealed class MissionRunner
         if (cost > Guild.Gold) return Refuse($"Not enough gold (need {cost})");
 
         Guild.Pay(cost);   // charged at the start, not refunded on failure (chosen, owner may change)
-        var active = new ActiveMission(mission, district, team.ToList(), today, today.AddDays(mission.DurationDays), target);
+        var active = new ActiveMission(mission, district, team.ToList(), today, today.AddDays(mission.DurationDays), target, chosenDistrictId);
         foreach (var a in team)
         {
             a.Status = CharacterStatus.Busy(mission.Id);
@@ -390,7 +406,8 @@ public sealed class MissionRunner
         int safehouseBonus = 0;
         FailureOutcome? outcome = null;
         MissionAgent? victim = null;
-        string? holdingAdded = null, targetEffect = null, destroyedHolding = null, killedCharacter = null;
+        string? holdingAdded = null, targetEffect = null, destroyedHolding = null, killedCharacter = null, freedCharacter = null;
+        var intelGrants = new List<IntelGrant>();
         if (success)
         {
             // Payout by district (card "payout by district"): rewardGold x the district type scale x the control scale, rounded down, for every guild.
@@ -416,6 +433,7 @@ public sealed class MissionRunner
                 perkEffects.AddRange(controlPerks);
             }
             targetEffect = ApplyTargetEffect(m, today, out destroyedHolding, out killedCharacter);
+            infamy = ApplyEffects(m, today, intelGrants, out freedCharacter);   // the mission's effects list (card "Unique district missions"): the one place each effect is implemented
         }
         else
         {
@@ -511,9 +529,11 @@ public sealed class MissionRunner
 
         var summary = Describe(mission, success, gold, outcome, controlLost, affected, holdingAdded, controlGained);
         if (targetEffect != null) summary += " " + targetEffect;
+        if (success) summary += EffectSummary(intelGrants, freedCharacter, infamy);
         var res = new MissionResult(mission.Id, mission.Name, m.District.Id, today, success, chance, roll,
             gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded, controlGained,
-            m.Target?.GuildId, destroyedHolding, killedCharacter, null, success ? points : 0m, perkEffects, safehouseBonus);
+            m.Target?.GuildId, destroyedHolding, killedCharacter, null, success ? points : 0m, perkEffects, safehouseBonus,
+            intelGrants.Count > 0 ? intelGrants : null, freedCharacter);
         // The death is applied last, after every other participant is freed: it may dissolve the guild (no characters left),
         // which drops every running mission and recovery (see Discard).
         if (victim != null && outcome == FailureOutcome.CharacterKilled)
@@ -522,6 +542,75 @@ public sealed class MissionRunner
             Guild.RemoveCharacter(victim.Id);
         }
         return res;
+    }
+
+    /// <summary>
+    /// The mission's <see cref="MissionDef.Effects"/> on a success, in list order (card "Unique district missions and Bribe Officials"; every kind is
+    /// implemented here and nowhere else; the amounts are MOCK data). Gold and control are the mission's own fields, paid above. Returns the infamy
+    /// actually changed (negative when lowered). <c>bonusXp</c> is part of <see cref="ExperienceRules.MissionPoints"/>, not applied here.
+    /// </summary>
+    int ApplyEffects(ActiveMission m, GameDate today, List<IntelGrant> intelGrants, out string? freed)
+    {
+        freed = null;
+        int infamyChange = 0;
+        foreach (var e in m.Mission.Effects)
+        {
+            switch (e.Kind)
+            {
+                case MissionEffectKinds.IntelHere:
+                    GrantIntel(m.District.Id, e.Amount, today, intelGrants);
+                    break;
+                case MissionEffectKinds.IntelNeighbours:
+                    if (World != null && GuildId is { } me)
+                    {
+                        // Chosen, owner may change: the neighbours still below the intel maximum, drawn at random without repeats (fewer if fewer exist).
+                        var pool = World.Map.Neighbours(m.District.Id).Where(n => World.IntelOf(me, n) < World.Settings.IntelMax).ToList();
+                        for (int i = 0; i < e.Count && pool.Count > 0; i++)
+                        {
+                            int k = _rng.Next(pool.Count);
+                            GrantIntel(pool[k], e.Amount, today, intelGrants);
+                            pool.RemoveAt(k);
+                        }
+                    }
+                    break;
+                case MissionEffectKinds.IntelChosen:
+                    if (m.ChosenDistrictId != null) GrantIntel(m.ChosenDistrictId, e.Amount, today, intelGrants);
+                    break;
+                case MissionEffectKinds.FreePrisoner:
+                    if (MissionEffectRules.PrisonerToFree(Guild) is { } prisoner)
+                    {
+                        prisoner.Agent.Status = CharacterStatus.Available;
+                        _recovering.Remove(prisoner.Agent);
+                        freed = prisoner.Name;
+                    }
+                    break;
+                case MissionEffectKinds.InfamyDelta:
+                    {
+                        int before = Guild.Infamy;
+                        infamyChange += Guild.ChangeInfamy(e.Amount) - before;   // stays within 0 and the maximum
+                        break;
+                    }
+            }
+        }
+        return infamyChange;
+    }
+
+    void GrantIntel(string districtId, int amount, GameDate today, List<IntelGrant> grants)
+    {
+        if (World == null || GuildId is not { } me || World.Map.Find(districtId) == null) return;
+        int before = World.IntelOf(me, districtId);
+        int after = World.RaiseIntel(me, districtId, amount, today);
+        grants.Add(new IntelGrant(districtId, after - before));
+    }
+
+    /// <summary>The sentences the effects add to the summary: intel, a freed prisoner, infamy lowered.</summary>
+    string EffectSummary(IReadOnlyList<IntelGrant> intel, string? freed, int infamy)
+    {
+        var s = new System.Text.StringBuilder();
+        foreach (var g in intel.Where(g => g.Amount > 0)) s.Append($" Intel +{g.Amount} in {DistrictName(g.DistrictId)}.");
+        if (freed != null) s.Append($" {freed} is freed.");
+        if (infamy < 0) s.Append($" Infamy {infamy}.");
+        return s.ToString();
     }
 
     string DistrictName(string districtId) => World?.Map.Find(districtId)?.Name ?? districtId;

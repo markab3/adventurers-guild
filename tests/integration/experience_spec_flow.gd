@@ -227,7 +227,7 @@ func _initialize() -> void:
 
 	# XPD-01: the XP value of every mission in the documented table equals what the mission dialog shows (REQ-060: required items only).
 	var table := doc_table()
-	check("XPD-01", table.size() == 19, "the document table has %d missions (19 expected)" % table.size())
+	check("XPD-01", table.size() == 33, "the document table has %d missions (33 expected)" % table.size())
 	var bad := []
 	for m in table:
 		mapscreen().OpenMissionDialog(m, "pearl")

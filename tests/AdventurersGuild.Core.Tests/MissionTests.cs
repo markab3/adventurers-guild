@@ -49,8 +49,8 @@ public class MissionCatalogueTests
     public void Default_HasTheTwoEstablishMissionsAfterTheSeventeen()
     {
         var all = MissionCatalogue.Default.Missions;
-        Assert.Equal(19, all.Count);
-        Assert.Equal(new[] { "Establish Storehouse", "Establish Safehouse" }, all.Skip(17).Select(m => m.Name));
+        Assert.Equal(19 + UniqueMissions.ByDistrict.Count, all.Count);   // the 17, the two Establish missions, then the district missions (2027-01-02)
+        Assert.Equal(new[] { "Establish Storehouse", "Establish Safehouse" }, all.Skip(17).Take(2).Select(m => m.Name));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class MissionCatalogueTests
             Assert.True(m.DurationDays >= 1);
             Assert.Equal(m.Id == "gather_intel" ? 80 : 50, m.BaseChance);
             Assert.NotEmpty(m.OptionalSkills);
-            Assert.Equal(m.Id.StartsWith("establish_") ? 50 : 0, m.Cost);
+            Assert.Equal(m.Id.StartsWith("establish_") ? 50 : m.Id switch { "bribe_officials" => 40, "launder_the_evidence" => 20, _ => 0 }, m.Cost);
             Assert.Equal(m.Id switch { "establish_storehouse" => "Storehouse", "establish_safehouse" => "Safehouse", _ => null }, m.ProducesHolding);
         }
     }
