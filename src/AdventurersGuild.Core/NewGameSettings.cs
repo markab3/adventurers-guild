@@ -43,14 +43,14 @@ public sealed record NewGameSettings(int EnemyGuildCount, string MapId, int Star
     public const int DefaultEnemyGuildCount = 3;
     public const int MinEnemyGuilds = 1;
     public const int MaxEnemyGuilds = 5;
-    public const int DefaultStartingGold = 1240;
+    public const int DefaultStartingGold = 160;
     public const int MinStartingGold = 0;
     public const int MaxStartingGold = 10000;
-    public const int DefaultStartingRecruits = 4;
+    public const int DefaultStartingRecruits = 2;
     public const int MinStartingRecruits = 1;
     public const int MaxStartingRecruits = 8;
 
-    /// <summary>The defaults (3 enemies, the catalogue's default map, 1,240 gold, 4 recruits) with the given seed.</summary>
+    /// <summary>The defaults (3 enemies, the catalogue's default map, 160 gold, 2 recruits) with the given seed.</summary>
     public static NewGameSettings Default(NewGameContent content, int seed) =>
         new(DefaultEnemyGuildCount, content.Maps.DefaultMapId, DefaultStartingGold, DefaultStartingRecruits, seed);
 

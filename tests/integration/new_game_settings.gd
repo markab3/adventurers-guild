@@ -96,7 +96,7 @@ func _initialize() -> void:
 	check("NGS-01", s.name == "NewGameSettings" and s.scene_file_path == "res://scenes/new_game_settings.tscn" and s.find_child("StartButton", true, false) != null and s.find_child("MapScreen", true, false) == null,
 		"New Game leads to '%s' (%s)" % [s.name, s.scene_file_path])
 
-	# NGS-02: defaults 3 / Tor-Caelis / 1,240 / 4, a seed shown, exactly the five owner-listed sections, no reset button.
+	# NGS-02: defaults 3 / Tor-Caelis / 160 / 2 (owner 2027-01-01), a seed shown, exactly the five owner-listed sections, no reset button.
 	var texts := []
 	for l in s.find_children("*", "Label", true, false):
 		texts.append(l.text)
@@ -104,7 +104,7 @@ func _initialize() -> void:
 	var map_names := []
 	for b in s.find_child("MapList", true, false).get_children():
 		map_names.append(b.text)
-	check("NGS-02", s.find_child("EnemiesValue", true, false).text == "3" and s.find_child("RecruitsValue", true, false).text == "4" and s.find_child("GoldEdit", true, false).text == "1240"
+	check("NGS-02", s.find_child("EnemiesValue", true, false).text == "3" and s.find_child("RecruitsValue", true, false).text == "2" and s.find_child("GoldEdit", true, false).text == "160"
 		and map_btn != null and map_btn.button_pressed and map_names == ["Tor-Caelis"],
 		"enemies %s, maps %s (Tor-Caelis selected %s), gold '%s', recruits %s" % [s.find_child("EnemiesValue", true, false).text, map_names, map_btn.button_pressed, s.find_child("GoldEdit", true, false).text, s.find_child("RecruitsValue", true, false).text])
 	var headings := []
@@ -163,7 +163,7 @@ func _initialize() -> void:
 	var broke_label: String = broke.get_node("%GoldLabel").text
 	check("NGS-07", rich_label == "GOLD 5,000" and broke_label == "GOLD 0", "status bar '%s' and '%s'" % [rich_label, broke_label])
 	var dg := await start_game(func(sc): pass)
-	check("NGS-07", dg.get_node("%GoldLabel").text == "GOLD 1,240", "defaults: '%s'" % dg.get_node("%GoldLabel").text)
+	check("NGS-07", dg.get_node("%GoldLabel").text == "GOLD 160", "defaults: '%s'" % dg.get_node("%GoldLabel").text)
 
 	# NGS-08: a typed word is hashed to the same number every time; digits are that number; blank uses the random seed shown.
 	var a1 := await open_settings()
@@ -243,7 +243,7 @@ func _initialize() -> void:
 	await press(st, "EnemiesMinus")
 	await press(st, "RecruitsPlus")
 	await press(st, "RecruitsPlus")
-	check("NGS-11", st.find_child("EnemiesValue", true, false).text == "2" and st.find_child("RecruitsValue", true, false).text == "6", "enemies %s, recruits %s" % [st.find_child("EnemiesValue", true, false).text, st.find_child("RecruitsValue", true, false).text])
+	check("NGS-11", st.find_child("EnemiesValue", true, false).text == "2" and st.find_child("RecruitsValue", true, false).text == "4", "enemies %s, recruits %s" % [st.find_child("EnemiesValue", true, false).text, st.find_child("RecruitsValue", true, false).text])
 
 	# NGS-12: the portrait check lowers the recruits (6 guilds x 8 + 3 > 54 is not reached: 51; the ranges keep it true) and Start enters the map.
 	var big := await start_game(func(sc): sc.SetEnemies(5); sc.SetRecruits(8))

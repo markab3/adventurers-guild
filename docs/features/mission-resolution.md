@@ -38,6 +38,12 @@ Quoted exactly as written, typos included ("impoves", and the double space after
 
 The first statement changes the Establish missions (section "Establish Storehouse and Establish Safehouse" below, REQ-055). The second is an income rule ([guild-finances.md](guild-finances.md) interpretation 15, [section-types-and-yields.md](section-types-and-yields.md), REQ-056), recorded here because the same card made both.
 
+### Owner statement of 2027-01-01: experience for successful missions (verbatim; recorded, not built)
+
+> "Split experience for successful missions across all characters that took part. If a mission requires 2 skills, it now rewards 2 successes. If it requires skills above level 1, each level rewards an additional point. Each "warm body" extra character required adds a point as well. This is all for just the required items not the optional ones. If a mission requires thievery level 3 and intimidation level 1, it would be 4 points. If a single character covered both skills, they could possibly earn 4 points worth on their own. If you put 4 characters on a patrol, they would each only get 0.25 though."
+
+Not built by this change and not part of the formula below. Worked reading, for the next card (chosen, owner may change): points for a mission = the sum of the levels of its REQUIRED skills (two skills at level 1 = 2; thievery 3 plus intimidation 1 = 4) plus one per extra character the mission requires beyond the first; optional requirements add nothing; the points are split across the characters that took part. See [character-progression.md](character-progression.md).
+
 ## What is owner-stated and what is chosen
 
 | Point | Marking |

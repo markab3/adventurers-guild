@@ -117,6 +117,31 @@ A copy of the data file (update both together). Provenance per row: the owner's 
 | 53 | portrait_53.png | M | ChatGPT: owner statement (male) |
 | 54 | portrait_54.png | M | ChatGPT: owner statement (male) |
 
+## Owner Statement: remove the character roles (2027-01-01, verbatim)
+
+> "They have roles assigned to them like Fence or Strong-Arm looks like. Remove those. They don't seem to line up with skills or stats."
+
+Reading (chosen, owner may change): characters no longer have a role at all (the MOCK Pickpocket, Burglar, Strong-arm, Lookout and Fence values are gone), and nothing replaces it. The skill chips under the name already say what a character can do.
+
+**Roles removed (2027-01-01).**
+- The model: `GuildMember` and `HireCandidate` have no `Role`; `HirePool` has no role list; the Core `VisibleCharacter` (the intel 5 view of a rival character) is `GuildId`, `CharacterId`, `Name`, `PortraitId`. Generators draw no role, so a seed now gives different stats, skills and fees than before (one random draw fewer per character).
+- The UI shows nothing in its place: Guild rows show the status only (`StatusLabel`, "Idle", "Busy: ...", "Wounded, N days left"); Hire cards, the level-up screen header, the mission dialog character rows (the second line shows only the skills that count, and is hidden when none do), the target picker rows (the guild name) and the action pane rival list at intel 5 (the guild name) carry no role.
+- Nothing was saved yet, so there is no save data to migrate.
+- Historic owner quotes and `docs/mockups/` keep the old roles on purpose: they record what the owner approved at the time.
+- A later class or archetype is an open question ([open-questions.md](../notes/open-questions.md) item on character classes).
+
+## Owner Statement: the New Game starts with 2 characters and 160 gold (2027-01-01, verbatim)
+
+> "Default to 2 starting characters - one still has gather info and 160 starting gold."
+
+See [new-game.md](new-game.md) for how it is built.
+
+## Owner Statement: experience for successful missions (2027-01-01, verbatim; recorded, not built)
+
+> "Split experience for successful missions across all characters that took part. If a mission requires 2 skills, it now rewards 2 successes. If it requires skills above level 1, each level rewards an additional point. Each "warm body" extra character required adds a point as well. This is all for just the required items not the optional ones. If a mission requires thievery level 3 and intimidation level 1, it would be 4 points. If a single character covered both skills, they could possibly earn 4 points worth on their own. If you put 4 characters on a patrol, they would each only get 0.25 though."
+
+This statement is recorded here and in [character-progression.md](character-progression.md) and [mission-resolution.md](mission-resolution.md); it is not built by this change (separate work).
+
 ## Requirements Satisfied
 
 REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md)) REQ-051, REQ-052 (location, [intel-levels.md](intel-levels.md)), REQ-054 (wage by level)
@@ -130,7 +155,7 @@ Implemented with MOCK data (2026-12-28); everything marked chosen may be changed
 - **Creation.** A new character gets a random name and a random portrait. The generator is plain logic in `src/AdventurersGuild.Core` (`CharacterGenerator`): given a seeded `Random` it returns a portrait id, a name matching that portrait's gender and the gender used; the same seed and inputs give the same result (2027-01-01: see "Owner Statement: names match portrait gender" above).
 - **Names (MOCK).** A name is a first name plus a surname or epithet ("Pip" + "the Quiet"), drawn from three MOCK lists in `game/data/mock_character_names.json` (male first names, female first names, shared surnames and epithets). The owner has not supplied names; replace the file freely.
 - **Portrait choice (chosen).** Random from the 54, with no repeats among the characters currently in the roster or the hire list while unused portraits remain. Once all 54 are in use, repeats are allowed. Names are also kept different where possible.
-- **Where it is used.** The starting MOCK roster and the monthly hire candidates. Hiring keeps the candidate's name and portrait. The starting roster's names changed from the mockup names to random ones; roles, stats and skills are unchanged.
+- **Where it is used.** The starting MOCK roster and the monthly hire candidates. Hiring keeps the candidate's name and portrait. The starting roster's names changed from the mockup names to random ones; the roles were removed on 2027-01-01 (see "Roles removed" below); stats and skills are unchanged.
 - **Identity is data (chosen).** A character carries `Name` and `PortraitId` (1 to 54), so a later save can store them. Nothing is saved yet.
 
 ### Wage (2026-12-30; REQ-054; BUILT in Core)

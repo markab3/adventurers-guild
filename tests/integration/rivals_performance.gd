@@ -26,6 +26,7 @@ func start_game(enemies: int, seed: int) -> Node:
 	var s := current_scene
 	s.TypeSeed(str(seed))
 	s.SetEnemies(enemies)
+	s.SetRecruits(4)   # written for four starting characters per guild; the New Game default is 2 since 2027-01-01
 	s.TypeGold("10000", true)
 	await frames()
 	s.find_child("StartButton", true, false).emit_signal("pressed")

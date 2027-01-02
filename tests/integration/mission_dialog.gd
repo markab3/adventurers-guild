@@ -87,12 +87,12 @@ func _initialize() -> void:
 	check("MD-03", team == "1 to 4 agents. Extra agents may improve success or yield.", "team line (MOCK): '%s'" % team)
 	check("MD-03", dlg.find_child("CharacterScroll", true, false) is ScrollContainer, "character list is scrollable")
 
-	# MD-04: one row per mock character; each has portrait, name, role and skill line.
+	# MD-04: one row per mock character; each has portrait, name and skill line.
 	var crow := dlg.find_children("*", "Button", true, false).filter(func(b): return b.is_in_group("character_row"))
 	check("MD-04", crow.size() == 6, "%d character rows" % crow.size())
 	var mira: Button = dlg.find_child("Row_mira", true, false)
 	check("MD-04", mira.find_child("Portrait", true, false) != null and mira.find_child("NameLabel", true, false).text.strip_edges() != "" and mira.find_child("Portrait", true, false).PortraitId >= 1, "portrait and name (random MOCK name)")
-	check("MD-04", mira.find_child("DetailLabel", true, false).text == "Pickpocket \u00b7 Thievery 3", "detail '%s'" % mira.find_child("DetailLabel", true, false).text)
+	check("MD-04", mira.find_child("DetailLabel", true, false).text == "Thievery 3", "detail '%s'" % mira.find_child("DetailLabel", true, false).text)
 
 	# MD-05: unavailable rows: Sela is Busy (MOCK starting mission), Jory Wounded (MOCK 24 days). Reason laid over, row disabled.
 	# Brakk has no Thievery but is still selectable (an extra pair of hands; only the checklist cares about skills).
@@ -107,7 +107,7 @@ func _initialize() -> void:
 	for id in ["mira", "doran", "pim", "brakk"]:
 		var r: Button = dlg.find_child("Row_" + id, true, false)
 		check("MD-05 " + id, not r.disabled and r.find_child("ReasonLabel", true, false) == null, "available, enabled, no reason")
-	check("MD-05", dlg.find_child("Row_brakk", true, false).find_child("DetailLabel", true, false).text == "Strong-arm", "a character without the skill shows no contributing skill")
+	check("MD-05", dlg.find_child("Row_brakk", true, false).find_child("DetailLabel", true, false).text == "", "a character without the skill shows no contributing skill")
 
 	# MD-06: the checklist has one line (Thievery 1), not covered; Start is disabled and says what is missing.
 	var send: Button = dlg.find_child("StartButton", true, false)

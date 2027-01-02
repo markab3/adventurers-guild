@@ -141,7 +141,7 @@ func guild_status(name_part: String) -> String:
 	var out := "<not on the roster>"
 	for r in scene.get_node("%GuildScreen").find_children("Row_*", "PanelContainer", true, false):
 		if String(r.find_child("NameLabel", true, false).text).begins_with(name_part) or String(r.name) == "Row_" + name_part:
-			out = String(r.find_child("RoleStatusLabel", true, false).text).split(" \u00b7 ", true, 1)[1]
+			out = String(r.find_child("StatusLabel", true, false).text)
 	scene.get_node("%MapTab").button_pressed = true
 	await process_frame
 	return out

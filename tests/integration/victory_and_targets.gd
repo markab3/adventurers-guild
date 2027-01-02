@@ -40,6 +40,7 @@ func start_game(enemies: int, gold: int, seed: int) -> Node:
 	var s := current_scene
 	s.TypeSeed(str(seed))
 	s.SetEnemies(enemies)
+	s.SetRecruits(4)   # written for four starting characters per guild; the New Game default is 2 since 2027-01-01
 	s.TypeGold(str(gold), true)
 	await frames()
 	s.find_child("StartButton", true, false).emit_signal("pressed")
@@ -255,7 +256,7 @@ func _initialize() -> void:
 	rows = target_rows(dlg)
 	send = dlg.find_child("StartButton", true, false)
 	check("VT-05", dlg != null and rows.size() == 4 and rows.all(func(r): return not r.button_pressed) and send.disabled, "%d agent rows, none preselected, Start disabled" % rows.size())
-	check("VT-05", rows[0].find_child("TargetDetail", true, false).text.ends_with(NAMES[rid]) and rows[0].find_child("Portrait", true, false) != null, "row shows portrait, name and '%s'" % rows[0].find_child("TargetDetail", true, false).text)
+	check("VT-05", rows[0].find_child("TargetDetail", true, false).text == NAMES[rid] and rows[0].find_child("Portrait", true, false) != null, "row shows portrait, name and '%s'" % rows[0].find_child("TargetDetail", true, false).text)
 	rows[2].button_pressed = true
 	await pick_team(dlg, 1)
 	check("VT-05", not send.disabled and dlg.SelectedTargetGuild() == rid, "agent picked and one character chosen: Start enabled")

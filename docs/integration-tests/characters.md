@@ -64,3 +64,21 @@ Not part of pass 2026-12-29 #1. `tests/integration/character_gender.gd` (headles
 | CG-03 | The hire candidates | Same check | Passed (headless) |
 
 The per-seed checks (many seeds, every portrait, determinism, no repeats) are Core xUnit: `CharacterGeneratorTests` and `CharacterDataFileTests`. Portrait genders other than the ChatGPT sets are unverified image-model readings; a check against the pictures themselves is the owner's.
+
+## Added by the implementer, 2027-01-01 (roles removed; 2 characters and 160 gold by default)
+
+Owner statements of 2027-01-01 (verbatim in [`../features/characters.md`](../features/characters.md) and [`../features/new-game.md`](../features/new-game.md)). `tests/integration/no_roles.gd` (headless, nothing drawn; run with `godot --headless --path game --script "$PWD/tests/integration/no_roles.gd"`). The scan looks at every label under a character for the old MOCK role pool (Pickpocket, Burglar, Strong-arm, Lookout, Fence) plus Enforcer, as whole words; status lines that name a mission ("Busy: Pickpocket in Market") and the reason band are skipped, because a mission name is not a role.
+
+| ID | Purpose | Expected (source) | Status |
+|---|---|---|---|
+| NR-00 | The scan works | It reports "Burglar · Idle", "Fence" and "strong-arm" but not "Pickpocketing 2" or "Thievery 3" | Passed (headless) |
+| NR-01 | Guild rows | No role word in any label; every row has a `StatusLabel` holding the status alone (no "role · status", no `RoleStatusLabel`) (owner, 2027-01-01) | Passed (headless) |
+| NR-02 | Level-up screen header and the whole screen | No role word | Passed (headless) |
+| NR-03 | Hires cards | No role word, no `RoleLabel` | Passed (headless) |
+| NR-04 | Mission dialog character rows | No role word; the detail line is only the counting skills ("Thievery 3"); a character with none has no detail line (hidden) | Passed (headless) |
+
+The target picker rows (Call in Hit) and the intel 5 rival characters list are checked in `victory_and_targets.gd` VT-05 (the detail is exactly the guild name) and `events_and_intel_ui.gd` EI-02 (`CharacterGuild` is exactly the guild name). The Core side (no `Role` member on `GuildMember`, `HireCandidate`, `HirePool`, `VisibleCharacter`, `CharacterIdentity`; defaults 2 and 160 for the player and every rival; Gather Information for 1, 2 and 3 recruits over 300 seeds) is xUnit `NoRolesAndStartDefaultsTests`.
+
+Changes to existing scripts in the same pass, all following the owner statements and not weakening a check: `lists_screens.gd` LS-02, `level_up_flow.gd` LU-03, `mission_dialog.gd` MD-04 and MD-05, `mission_play.gd`, `mission_resolution_flow.gd`, `guild_roster_flow.gd` (`RoleStatusLabel` became `StatusLabel`, the role part of the expected text is gone); `new_game_settings.gd` NGS-02, NGS-07 and NGS-11, `new_game_ui.gd` NGU-03 and `lose_condition.gd` LC-01, LC-11 and LC-14 (defaults 2 characters, 160 gold). Scripts written for four starting characters or 1,240 gold now ask for them explicitly: the start helpers of `rivals_flow.gd`, `notice_tap.gd`, `events_and_intel_ui.gd`, `victory_and_targets.gd` and `rivals_performance.gd` call `SetRecruits(4)`, and `district_rewards_flow.gd` uses the new DEBUG `DebugNewGameWith(seed, 1240, 4)`. The legacy MOCK start (six MOCK characters, no New Game) keeps its rivals at 4 characters and 1,240 gold (`MockData.LegacySettings`), so every screen script built on it is unchanged. `travellers_hearth_flow.gd` uses the second Hearth-start seed (37), see TH-08 in [section-types-and-yields.md](section-types-and-yields.md).
+
+Known, not caused by this change: `rivals_performance.gd` RP-02 ("planner handled the days") fails on `hermes` before this change as well (`PlannerStats` reports days=31 after 365 days); not fixed here.

@@ -21,7 +21,7 @@ The script uses the real scene flow (`change_scene_to_file` to the title, New Ga
 
 | ID | Purpose | Steps | Expected | Status |
 |---|---|---|---|---|
-| LC-01 | A normal game has no popover | Title, New Game | Main scene, no popover, `1 January 1312`, 4 characters (generated start), `GOLD 1,240` | Passed |
+| LC-01 | A normal game has no popover | Title, New Game | Main scene, no popover, `1 January 1312`, 2 characters (generated start, the defaults since 2027-01-01), `GOLD 160` | Passed |
 | LC-02 | One character left is not a loss | DEBUG `Keep one`, set Play | 1 character, no popover, game not over, speed still Play | Passed |
 | LC-03 | Last character dropped at month end: month-end card first | DEBUG gold 0, run 31 days | `1 February 1312`, game over, gold 0; no mission card; one month-end card saying `The guild has no characters left.`; popover not shown yet | Passed |
 | LC-04 | Clock paused, time buttons inert | Press Play and 2x, `SetSpeed(2)`, advance the clock | Speed 0, date unchanged, Pause shown selected | Passed |
@@ -31,10 +31,10 @@ The script uses the real scene flow (`change_scene_to_file` to the title, New Ga
 | LC-08 | Android back does nothing | Read `SceneTree.quit_on_go_back` | False while the popover shows (this checks the setting, not a device back press) | Passed |
 | LC-09 | OK returns to the title | Press OK | Current scene is the title: `Underhanded Empire`, New Game, Continue Game; back-button setting restored | Passed |
 | LC-10 | Continue Game stays a no-op | Press Continue Game | Still on the title | Passed |
-| LC-11 | New Game is fresh | Press New Game | No popover; gold 1,240; 4 characters; `1 January 1312`; 3 candidates; clock paused with no cards; Play works again | Passed |
+| LC-11 | New Game is fresh | Press New Game | No popover; gold 160; 2 characters; `1 January 1312`; 3 candidates; clock paused with no cards; Play works again | Passed |
 | LC-12 | DEBUG `Empty roster`: popover at once | Hires, `Empty roster` | Popover with the exact text immediately (no month-end card), speed 0 | Passed |
 | LC-13 | No hiring after dissolution | Force-press a Hire button | Roster stays 0, gold unchanged | Passed |
-| LC-14 | OK again, third game fresh | OK, New Game | Title, then 4 characters, 1,240 gold, 1 January 1312 | Passed |
+| LC-14 | OK again, third game fresh | OK, New Game | Title, then 2 characters, 160 gold, 1 January 1312 | Passed |
 | LC-15 | Real touches under the scrim (SubViewport 390 x 844) | Tap Play before and after game over; tap 2x and the Guild tab under the popover | Play works normally (control); under the popover speed stays 0 and the tab does not change; OK button 250 x 76; popover covers 390 x 844 | Passed |
 | LC-16 | Look and fit on a phone (360 and 390 px), real Android back button, a real month end on a device | Phone or emulator | Readable, nothing clipped, back does nothing | Not executed: no device, emulator or renderer on this host. iOS impossible here |
 
@@ -79,7 +79,7 @@ Real flow: title, New Game, settings, Start; the DEBUG panel (debug builds, mark
 | VT-02 | Picker, 1 target | Dialog opens at intel 5 beside a rival Headquarters; one row, preselected, guild name, colour (the guild's) and kind "Headquarters"; chance line and requirement checklist as before; Start waits for the team; no goal word in any UI text | Passed |
 | VT-03 | Picker, 2 targets | A second rival holding: two rows, none preselected, Start says "Choose a target"; picking the second enables Start | Passed |
 | VT-04 | Root Out result card | Safehouse destroyed: card line "Safehouse of the Crimson Hand destroyed"; the rival keeps 1 holding and stands; no "has fallen" | Passed |
-| VT-05 | Call in Hit | Four agent rows (portrait, name, "role · guild"), none preselected; card "A Crimson Hand agent was eliminated"; the rival has 3 characters | Passed |
+| VT-05 | Call in Hit | Four agent rows (portrait, name, the guild name), none preselected; card "A Crimson Hand agent was eliminated"; the rival has 3 characters | Passed |
 | VT-06 | Guild falls | Last holding rooted out: "Headquarters of the Crimson Hand destroyed" and "The Crimson Hand has fallen"; two rivals still stand; no game over | Passed |
 | VT-07 | Victory after the player's own last mission | One rival; the mission eliminates it: game over, result card shows, popover waits; after Dismiss `VictoryPopover` with "Every rival guild has fallen. Tor-Caelis is yours." and one OK; clock locked; scrim covers the scene; OK to the title; New Game fresh | Passed |
 | VT-08 | Scripted run to the win | Three rivals eliminated one by one with the DEBUG button: no popover before the last, then the victory popover; every DEBUG block says ELIMINATED | Passed |

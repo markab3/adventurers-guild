@@ -39,8 +39,8 @@ public enum NoticeDetail
 /// <summary>A holding of another guild that a guild with intel 5 can see.</summary>
 public sealed record VisibleHolding(string GuildId, Holding Holding);
 
-/// <summary>A character of another guild, located in the district, that a guild with intel 5 can see (name, guild, portrait, role).</summary>
-public sealed record VisibleCharacter(string GuildId, string CharacterId, string Name, string Role, int PortraitId);
+/// <summary>A character of another guild, located in the district, that a guild with intel 5 can see (name, guild, portrait).</summary>
+public sealed record VisibleCharacter(string GuildId, string CharacterId, string Name, int PortraitId);
 
 /// <summary>A mission of another guild currently running in the district, visible at intel 5.</summary>
 public sealed record VisibleMission(string GuildId, string MissionId, string MissionName, GameDate StartDate, GameDate FinishDate);

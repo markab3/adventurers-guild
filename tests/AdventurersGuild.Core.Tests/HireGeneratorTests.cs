@@ -10,7 +10,6 @@ public class HireGeneratorTests
     // Test-only pool; values are arbitrary and not game data.
     static readonly HirePool Pool = new(
         Names: new CharacterNamePool(new[] { "A", "B", "C", "D" }, new[] { "E", "F", "G" }, new[] { "x", "y", "z" }, TestGenders.Alternating),
-        Roles: new[] { "R1", "R2" },
         Skills: new[] { "S1", "S2", "S3", "S4" },
         StatMin: 5, StatMax: 9,
         SkillCountMin: 1, SkillCountMax: 3,
@@ -27,7 +26,6 @@ public class HireGeneratorTests
         for (int i = 0; i < a.Count; i++)
         {
             Assert.Equal(a[i].Name, b[i].Name);
-            Assert.Equal(a[i].Role, b[i].Role);
             Assert.Equal(a[i].Scores, b[i].Scores);
             Assert.Equal(a[i].Wage, b[i].Wage);
             Assert.Equal(a[i].Fee, b[i].Fee);
@@ -88,7 +86,6 @@ public class HireGeneratorTests
                 Assert.All(c.Skills.Values, v => Assert.InRange(v, 1, 3));
                 Assert.Contains(c.Name.Split(' ')[0], Pool.Names.MaleFirstNames.Concat(Pool.Names.FemaleFirstNames));
                 Assert.Contains(c.Name.Split(' ')[1], Pool.Names.Surnames);
-                Assert.Contains(c.Role, Pool.Roles);
                 Assert.InRange(c.PortraitId, 1, 6);
             }
         }

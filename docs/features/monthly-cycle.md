@@ -63,7 +63,7 @@ See [guild-finances.md](guild-finances.md): exact gold pays everyone, zero gold 
 Not decided by the owner; do not invent answers:
 
 - How a month passes (real time or turn based): calendar months on the game clock were chosen, month length in game days is open
-- Pay amounts: the owner formula since 2026-12-30 (20 + 5 per level past 1); starting gold (MOCK 1,240); whether other holdings earn income or cost upkeep; whether the Headquarters income changes if it is relocated
+- Pay amounts: the owner formula since 2026-12-30 (20 + 5 per level past 1); starting gold (160, owner 2027-01-01); whether other holdings earn income or cost upkeep; whether the Headquarters income changes if it is relocated
 - Whether the player gets a warning before month end
 - What happens at zero characters beyond the built popover and return to the title (see [victory-and-rivals.md](victory-and-rivals.md))
 - Whether pay applies to imprisoned and wounded characters (chosen: yes)

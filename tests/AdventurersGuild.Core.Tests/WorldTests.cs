@@ -27,7 +27,6 @@ static class WorldFixtures
     public static readonly HirePool Pool = new(
         Names: new CharacterNamePool(
             Enumerable.Range(0, 10).Select(i => "M" + i).ToArray(), Enumerable.Range(0, 10).Select(i => "F" + i).ToArray(), Enumerable.Range(0, 10).Select(i => "S" + i).ToArray(), TestGenders.Alternating),
-        Roles: new[] { "Pickpocket", "Burglar" },
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17,
         SkillCountMin: 1, SkillCountMax: 3, SkillLevelMin: 1, SkillLevelMax: 3,
@@ -69,7 +68,7 @@ static class WorldFixtures
         Rivals = RivalSettings.Default with { StartingGold = null },
     };
 
-    /// <summary>Defaults (3 enemies, 1,240 gold, 4 recruits) on the "test" map with the given seed.</summary>
+    /// <summary>3 enemies, 1,240 gold, 4 recruits (explicit values, not the New Game defaults) on the "test" map with the given seed.</summary>
     public static NewGameSettings Settings(int seed = 1) => new(3, "test", 1240, 4, seed);
 
     public static NewGame Generate(int seed) => Generate(Settings(seed));
@@ -88,7 +87,7 @@ public class NewGameGeneratorTests
         {
             parts.Add($"{guild.Id}|{guild.Name}|{guild.ColorId}|{string.Join(",", guild.Territories)}|{string.Join(",", guild.Holdings.Select(h => h.Name + "@" + h.DistrictId))}");
             foreach (var c in guild.Characters)
-                parts.Add($"{c.Id}|{c.Name}|{c.Role}|{c.PortraitId}|{c.Scores}|{c.MonthlyWage}|{string.Join(",", c.Agent.Progress.SkillLevels.OrderBy(k => k.Key))}");
+                parts.Add($"{c.Id}|{c.Name}|{c.PortraitId}|{c.Scores}|{c.MonthlyWage}|{string.Join(",", c.Agent.Progress.SkillLevels.OrderBy(k => k.Key))}");
         }
         foreach (var d in w.Districts)
             parts.Add($"{d.Id}:{string.Join(",", w.Guilds.Select(x => w.ControlOf(x.Id, d.Id)))}:{w.IntelOf(d.Id)}");

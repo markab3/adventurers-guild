@@ -84,8 +84,8 @@ func read_guild(scene: Control) -> Dictionary:
 	var out := {}
 	for r in scene.get_node("%GuildScreen").find_children("Row_*", "PanelContainer", true, false):
 		var nm: String = r.find_child("NameLabel", true, false).text
-		var st: String = r.find_child("RoleStatusLabel", true, false).text
-		out[nm] = {"id": String(r.name).trim_prefix("Row_"), "status": st.split(" \u00b7 ", true, 1)[1], "arrow": r.find_child("LevelUpButton", true, false) != null}
+		var st: String = r.find_child("StatusLabel", true, false).text
+		out[nm] = {"id": String(r.name).trim_prefix("Row_"), "status": st, "arrow": r.find_child("LevelUpButton", true, false) != null}
 	scene.get_node("%MapTab").button_pressed = true
 	await process_frame
 	return out

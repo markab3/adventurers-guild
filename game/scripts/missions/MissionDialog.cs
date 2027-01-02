@@ -247,7 +247,7 @@ public partial class MissionDialog : Control
     /// <summary>
     /// The target picker (cards "Mission dialog target picker"; layout chosen, owner may change). Lists ONLY what the player's intel in this
     /// district shows (Core <see cref="MissionTargets.Valid"/>): for Root Out Enemy Holding one row per enemy holding (guild colour and name, holding kind),
-    /// for Call in Hit one row per enemy character located here (portrait, name, role, guild colour and name). One row is preselected when it is the only one.
+    /// for Call in Hit one row per enemy character located here (portrait, name, guild colour and name). One row is preselected when it is the only one.
     /// </summary>
     Control BuildTargetPicker()
     {
@@ -292,7 +292,7 @@ public partial class MissionDialog : Control
                 var c = guild?.Characters.FirstOrDefault(x => x.Id == t.CharacterId);
                 content.AddChild(new PortraitView { Name = "Portrait", PortraitId = c?.PortraitId ?? 1 });
                 line1 = c?.Name ?? "Agent";
-                line2 = $"{c?.Role ?? ""} \u00b7 {guild?.Name ?? t.GuildId}";
+                line2 = guild?.Name ?? t.GuildId;
             }
             var swatch = new ColorRect { Name = "GuildColour", Color = new Color(guild?.ColorId ?? "888888"), CustomMinimumSize = new Vector2(14, 14), SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore };
             content.AddChild(swatch);
@@ -417,10 +417,10 @@ public partial class MissionDialog : Control
         info.AddChild(nameLabel);
         // The skills of this character that count for the mission, at the character's own level.
         var counts = _contributions.TryGetValue(c.Id, out var reqs) ? reqs : Array.Empty<SkillRequirement>();
-        string detail = c.Role;
+        string detail = "";
         if (counts.Count > 0)
-            detail += " \u00b7 " + string.Join(", ", counts.Select(r => $"{r.Skill} {c.Agent.SkillLevel(r.Skill)}"));
-        info.AddChild(new Label { Name = "DetailLabel", Text = detail, ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
+            detail = string.Join(", ", counts.Select(r => $"{r.Skill} {c.Agent.SkillLevel(r.Skill)}"));
+        info.AddChild(new Label { Name = "DetailLabel", Text = detail, Visible = detail.Length > 0, ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
         // Where the character is now (owner 2026-12-30: characters are always in a district).
         info.AddChild(new Label { Name = "LocationLabel", Text = MissionPlay.LocationOf(c) is { } where ? $"In {where}" : "Location unknown", ThemeTypeVariation = "HintLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
         content.AddChild(info);

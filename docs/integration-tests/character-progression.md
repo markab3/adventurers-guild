@@ -24,7 +24,7 @@ All run in a 390 x 844 viewport; results below are from the run on the commit ab
 |---|---|---|---|---|
 | LU-01 | Rows show level and mission counts | Open Guild tab; read `ProgressLabel` | `Level 3 · Missions: 6 attempted, 4 succeeded` for Mira (MOCK); every row has a level line (owner statement; wording chosen) | Passed |
 | LU-02 | Arrow button only with pending level-ups | Read rows; measure button | Arrow on Mira and Pim (the two MOCK characters starting with a pending level-up), none elsewhere; button 48 x 48 px (touch minimum 44); arrow is a drawn control, no image | Passed |
-| LU-03 | Button opens the level-up screen in place of the list | Tap Mira's arrow | Screen open, Guild list hidden, info card has Mira's name, role, level line and six stats like her row, `Level-ups to spend: 1` (owner: info at the top) | Passed |
+| LU-03 | Button opens the level-up screen in place of the list | Tap Mira's arrow | Screen open, Guild list hidden, info card has Mira's name, status, level line and six stats like her row, `Level-ups to spend: 1` (owner: info at the top) | Passed |
 | LU-04 | All 24 skills with stat and three circles | Count skill rows | 24 rows, each with three circles and a stat label (`(Str)`..`(Cha)`, since 2027-01-01); Melee shows (Str), Alchemy (Int) (owner: skill list) | Passed |
 | LU-05 | Circles show held levels | Read circle states for Thievery 3, Stealth 2, Alchemy 0 | held x3; held, held, empty; empty x3 (owner: filled for held levels) | Passed |
 | LU-06 | Save and Cancel pinned | Scroll the skill list to the end | Buttons not inside the scroll area, do not move, bottom edge 8 px above the bottom of the screen area, at least 44 px high (owner: pinned to the bottom) | Passed |

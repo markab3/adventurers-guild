@@ -84,7 +84,7 @@ func start_new_game() -> Node:
 func _initialize() -> void:
 	var cfg_quit_before: bool = quit_on_go_back
 
-	# LC-01: a normal game: no popover, 1 January 1312, six characters, 1,240 gold.
+	# LC-01: a normal game: no popover, 1 January 1312, two characters (the default), 160 gold.
 	root.size = Vector2i(390, 844)   # the headless window starts with size 0: give the UI a phone-sized screen so touches have somewhere to land
 	var scene := await start_new_game()
 	await frames()
@@ -92,7 +92,7 @@ func _initialize() -> void:
 	var hires: Control = scene.get_node("%HiresScreen")
 	scene.ShowScreen(1)
 	await frames()
-	check("LC-01", scene.name == "Main" and popover(scene) == null and not scene.GameOver and scene.DateText == "1 January 1312" and guild_count(scene) == 4 and gold_status(scene) == 1240,
+	check("LC-01", scene.name == "Main" and popover(scene) == null and not scene.GameOver and scene.DateText == "1 January 1312" and guild_count(scene) == 2 and gold_status(scene) == 160,
 		"%s, popover absent, date '%s', %d characters, status '%s'" % [scene.name, scene.DateText, guild_count(scene), scene.get_node("%GoldLabel").text])
 
 	# LC-02: one character is left (debug 'Keep one'): not dissolved, no popover, the clock still runs.
@@ -188,7 +188,7 @@ func _initialize() -> void:
 	await frames()
 	tc = scene.get_node("%TimeControls")
 	check("LC-11", scene.name == "Main" and popover(scene) == null and not scene.GameOver, "%s, popover absent, game not over" % scene.name)
-	check("LC-11", gold_status(scene) == 1240 and guild_count(scene) == 4 and scene.DateText == "1 January 1312",
+	check("LC-11", gold_status(scene) == 160 and guild_count(scene) == 2 and scene.DateText == "1 January 1312",
 		"gold %d, %d characters, date '%s'" % [gold_status(scene), guild_count(scene), scene.DateText])
 	scene.ShowScreen(2)
 	await frames()
@@ -228,7 +228,7 @@ func _initialize() -> void:
 	scene = current_scene
 	scene.ShowScreen(1)
 	await frames()
-	check("LC-14", scene.name == "Main" and popover(scene) == null and guild_count(scene) == 4 and gold_status(scene) == 1240 and scene.DateText == "1 January 1312",
+	check("LC-14", scene.name == "Main" and popover(scene) == null and guild_count(scene) == 2 and gold_status(scene) == 160 and scene.DateText == "1 January 1312",
 		"third game: %d characters, gold %d, date '%s'" % [guild_count(scene), gold_status(scene), scene.DateText])
 
 	# LC-15: real touches. The same Main in a phone-sized SubViewport: a tap on the Play glyph works in a normal game and is

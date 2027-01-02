@@ -56,7 +56,7 @@ public partial class LevelUpScreen : Control
         head.AddChild(_pending);
         frame.AddChild(head);
 
-        // Same information as the Guild row (portrait, name, role, level, counts, stats), without the row's buttons.
+        // Same information as the Guild row (portrait, name, level, counts, stats), without the row's buttons.
         var (card, _, _) = GuildScreen.BuildCard(_character, "InfoCard");
         frame.AddChild(card);
 

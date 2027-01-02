@@ -52,7 +52,7 @@ public class WorldStallTests
         Assert.Equal(plain.World.Rivals.Select(r => r.Id), withMine.World.Rivals.Select(r => r.Id));
         foreach (var (a, b) in plain.World.Rivals.Zip(withMine.World.Rivals))
         {
-            Assert.Equal(a.Characters.Select(c => (c.Id, c.Name, c.Role)), b.Characters.Select(c => (c.Id, c.Name, c.Role)));
+            Assert.Equal(a.Characters.Select(c => (c.Id, c.Name)), b.Characters.Select(c => (c.Id, c.Name)));
             Assert.Equal(a.Headquarters!.DistrictId, b.Headquarters!.DistrictId);
             Assert.Equal(a.Goal, b.Goal);
         }

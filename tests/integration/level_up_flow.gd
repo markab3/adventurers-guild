@@ -103,7 +103,7 @@ func _initialize() -> void:
 	check("LU-03", not list_visible, "guild list hidden while the level-up screen is open")
 	var info := lu.find_child("InfoCard", true, false)
 	check("LU-03", info != null and info.find_child("NameLabel", true, false).text == mira.find_child("NameLabel", true, false).text, "top shows the character: '%s'" % info.find_child("NameLabel", true, false).text)
-	check("LU-03", info.find_child("ProgressLabel", true, false).text == mira_text and info.find_child("Stats", true, false).get_child_count() == 6 and info.find_child("RoleStatusLabel", true, false).text == mira.find_child("RoleStatusLabel", true, false).text, "info card has role, level, counts and 6 stats like the row")
+	check("LU-03", info.find_child("ProgressLabel", true, false).text == mira_text and info.find_child("Stats", true, false).get_child_count() == 6 and info.find_child("StatusLabel", true, false).text == mira.find_child("StatusLabel", true, false).text, "info card has status, level, counts and 6 stats like the row")
 	check("LU-03", pending_text(lu) == "Level-ups to spend: 1", "pending: '%s'" % pending_text(lu))
 
 	# LU-04: all 24 skills, each with name, stat and three circles.

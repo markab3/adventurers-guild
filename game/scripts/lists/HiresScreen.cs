@@ -152,7 +152,6 @@ public partial class HiresScreen : ListScreen
         top.AddChild(ListWidgets.Tag(c.Source));
         col.AddChild(top);
 
-        col.AddChild(new Label { Name = "RoleLabel", Text = c.Role, ThemeTypeVariation = "HintLabel", MouseFilter = MouseFilterEnum.Ignore });
         col.AddChild(ListWidgets.StatGrid(c.Scores));
         col.AddChild(ListWidgets.SkillChips(c.Skills));
 

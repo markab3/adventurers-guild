@@ -8,7 +8,7 @@ namespace AdventurersGuild.Lists;
 
 /// <summary>
 /// Guild tab: a plain scrolling list of all characters (owner: "a screen that just lists out all your characters").
-/// Each row shows portrait, name, role, status, monthly wage, level, missions attempted and succeeded, the six ability
+/// Each row shows portrait, name, status, monthly wage, level, missions attempted and succeeded, the six ability
 /// scores and skills as chips. A character with pending level-ups also gets a stone button with a green upward arrow
 /// that opens the <see cref="LevelUpScreen"/> in place of the list (owner statement 2026-12-28). Data is the MOCK
 /// roster; the list is rebuilt whenever the tab is shown, so hired and sent characters appear.
@@ -62,7 +62,7 @@ public partial class GuildScreen : ListScreen
 
     /// <summary>
     /// The character information shown on a Guild row and again at the top of the level-up screen: portrait, name,
-    /// wage, role and status, level and mission counts, stats, skill chips. Returns the card, its text column (for
+    /// wage and status, level and mission counts, stats, skill chips. Returns the card, its text column (for
     /// extra lines) and the row (for extra controls on the right).
     /// </summary>
     public static (PanelContainer Card, VBoxContainer Column, HBoxContainer Row) BuildCard(MockData.Character c, string cardName)
@@ -88,7 +88,7 @@ public partial class GuildScreen : ListScreen
         top.AddChild(new Label { Name = "WageLabel", Text = $"{c.MonthlyWage}g/mo", ThemeTypeVariation = "StatusLabel", MouseFilter = MouseFilterEnum.Ignore });
         col.AddChild(top);
 
-        col.AddChild(new Label { Name = "RoleStatusLabel", Text = $"{c.Role} \u00b7 {StatusOf(c)}", ThemeTypeVariation = "HintLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore });
+        col.AddChild(new Label { Name = "StatusLabel", Text = StatusOf(c), ThemeTypeVariation = "HintLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore });
         // Where the character is (owner 2026-12-30: "Characters have to be in a district"), and the mission while on one.
         col.AddChild(new Label { Name = "LocationLabel", Text = LocationText(c), ThemeTypeVariation = "StatusLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore });
         var p = c.Progress;

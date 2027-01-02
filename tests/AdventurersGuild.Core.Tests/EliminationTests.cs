@@ -167,7 +167,7 @@ public class MissionTargetListTests
         var (w, _, a, _) = Arena.World();
         var gather = Arena.Catalogue.Get("gather_intel");
         var scout = RivalFixtures.Member("scout", ("Gather Information", 1));
-        a.State!.TryHire(new HireCandidate("Scout", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 7), "scout");
+        a.State!.TryHire(new HireCandidate("Scout", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 7), "scout");
         var runner = Arena.RunnerFor(w, a, Arena.Wins());
         var res = Arena.Finish(runner, gather, new List<MissionAgent> { a.Characters.Last().Agent }, Arena.In(w, Arena.PlayerDistrict), null);
         Assert.True(res.Success);
@@ -451,7 +451,7 @@ public class EliminationTests
     {
         var (w, _, a, _) = Arena.World();
         w.Eliminate(a, EliminationCause.NoCharacters);
-        var hire = a.State!.TryHire(new HireCandidate("X", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int>(), 1, "City", 3), "x");
+        var hire = a.State!.TryHire(new HireCandidate("X", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int>(), 1, "City", 3), "x");
         Assert.Equal(HireOutcome.GameOver, hire.Outcome);
         Assert.Empty(a.Characters);
         var runner = Arena.RunnerFor(w, a, Arena.Wins());
@@ -704,7 +704,7 @@ public class GeneratedWorldEliminationTests
     static void Recruit(GuildRecord g, int n)
     {
         for (int i = 0; i < n; i++)
-            g.State!.TryHire(new HireCandidate($"Fighter {i}", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10),
+            g.State!.TryHire(new HireCandidate($"Fighter {i}", new AbilityScores(10, 10, 10, 10, 10, 10),
                 new Dictionary<string, int> { ["Combat: Melee Weapons"] = 1 }, 0, "Test", 5), $"fighter_{i}");
     }
 
