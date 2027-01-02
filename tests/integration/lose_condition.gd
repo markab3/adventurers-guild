@@ -13,6 +13,7 @@
 # Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
 extends SceneTree
 
+const LC_SEED := 7
 const MESSAGE := "You no longer have any more characters and your guild is dissolved."
 var failures := 0
 
@@ -87,6 +88,10 @@ func _initialize() -> void:
 	# LC-01: a normal game: no popover, 1 January 1312, two characters (the default), 160 gold.
 	root.size = Vector2i(390, 844)   # the headless window starts with size 0: give the UI a phone-sized screen so touches have somewhere to land
 	var scene := await start_new_game()
+	# A fixed seed keeps the start district the same every run: a random start district that pays gold at month end (Docks) would pay the lone character's wage and LC-03 would not see a dissolved guild.
+	current_scene.get_node("%MapScreen").DebugNewGame(LC_SEED)
+	await frames()
+	scene = current_scene
 	await frames()
 	var guild: Control = scene.get_node("%GuildScreen")
 	var hires: Control = scene.get_node("%HiresScreen")
@@ -121,6 +126,10 @@ func _initialize() -> void:
 	var shown := cards_now(scene, "result_toast")
 	check("LC-03", shown.is_empty() and cards_now(scene, "month_end_toast").size() == 1 and popover(scene) == null,
 		"%d mission cards, one month-end card showing, popover waits (absent)" % shown.size())
+	if cards_now(scene, "month_end_toast").is_empty():
+		print("RESULT: FAIL (no month-end card after the month end, cannot continue)")
+		quit(1)
+		return
 	var card: Control = cards_now(scene, "month_end_toast")[0]
 	check("LC-03", card.find_child("EmptyLine", true, false) != null and card.find_child("EmptyLine", true, false).text == "The guild has no characters left.", "the card says the guild has no characters left")
 
