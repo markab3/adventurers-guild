@@ -94,8 +94,10 @@ Whatever else a character becomes (stats, skills: TBD), its identity is plain da
 
 | Field | Meaning |
 |---|---|
-| `name` | Display name, "First Surname" built from the first name and surname lists (MOCK: `game/data/mock_character_names.json`, format `{"mock": true, "note": "...", "firstNames": [...], "surnames": [...]}`) |
+| `name` | Display name, "First Surname" built from a first name and a surname (MOCK: `game/data/mock_character_names.json`, format `{"mock": true, "note": "...", "maleFirstNames": [...], "femaleFirstNames": [...], "surnames": [...]}`; the first name comes from the list matching the portrait's gender, the surnames are one shared list; a missing or empty list is an error) |
 | `portraitId` | Integer 1 to 54. 1 is `game/assets/portraits/portrait_01.png`; the id stays valid if files are added at the end |
+
+**Portrait gender (chosen, owner may change; owner statement 2027-01-01 in [characters.md](../features/characters.md)).** Not a character field: the gender is **derived from the portrait** and is not stored on the character, so a corrected data file re-genders future characters only. `game/data/portrait_gender.json` has the shape `{"note": "...", "gender": {"1": "F", ..., "54": "M"}}`: each portrait id 1 to 54 maps to `M` or `F` (ids 1-27 female, 28-54 male, owner statement 2027-01-01; a portrait with no entry or another value is an error). Code: `PortraitGenderTable` and the enum `CharacterGender` (`Male`, `Female`) in `src/AdventurersGuild.Core/CharacterGenerator.cs`; `CharacterIdentity.Gender` is the gender the generator used.
 
 Code: `CharacterIdentity`, `CharacterNamePool` and `CharacterGenerator` in `src/AdventurersGuild.Core/CharacterGenerator.cs`; `HireCandidate.PortraitId` and the MOCK `Character.PortraitId`. The earlier MOCK field `PortraitIndex` (0 to 5, picked a colour) was replaced.
 

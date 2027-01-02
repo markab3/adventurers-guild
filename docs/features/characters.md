@@ -37,6 +37,86 @@ Facts (a summary of the quote): a character costs 20 gold a month, plus 5 gold a
 
 Readings (chosen, owner may change; full list in [intel-levels.md](intel-levels.md) interpretations 12 and 13): every character, the player's and the rivals', has a location (a district id); new characters, hires included, start in their guild's Headquarters district; a character moves to the mission's district when the mission STARTS (immediate, no travel time) and stays after it ends until its next mission; wounded and imprisoned characters keep their location; killed characters are removed. **Built as Core logic 2026-12-30** (`GuildMember.LocationDistrictId`, [intel-levels.md](intel-levels.md) "Built: Core logic") **and in the UI 2026-12-30** ([intel-levels.md](intel-levels.md) "Built: the UI"): the player's Guild screen shows "In <district>" per character (and "In <district> · <mission>" while on a mission), the mission dialog shows each character's district; a rival's characters are visible only at intel 5 in that district (the action pane's "Rivals here"). Headless tested, not tested on a device. Open: [open-questions.md](../notes/open-questions.md) item 1q.
 
+## Owner Statement: names match portrait gender (2027-01-01, verbatim)
+
+> "Make sure first names are separated out to male and female and that any generated characters match names to portrait gender."
+
+**Built 2027-01-01 (Core logic, data files; nothing on the Hires and Guild screens changed).** Everything below that is not a quote is **chosen, owner may change**, or stated as a fact about the data.
+
+## Owner Statement: which portraits are male or female (2027-01-01, verbatim)
+
+> "All sets of 9 were either male or female entirely. None were mixed. All chatgpt sets were male. All Gemini sets without a dagger are female. One set with a dagger was male while the other was female."
+
+Result (what the data file holds): **ids 1-27 are female (sets 1, 2, 3) and ids 28-54 are male (sets 4, 5, 6).** The owner did not say which of the two Gemini dagger sets is female. **The concierge matched them from the images: set 3 (ids 19-27) is female and set 5 (ids 37-45) is male, and the image reading agreed on all nine portraits of each set.** That match is not an owner statement; it is an open question for the owner to confirm ([open-questions.md](../notes/open-questions.md) item 1e). If it is the other way round, swap the two sets in `game/data/portrait_gender.json` and the table below. This replaces the earlier per-portrait image-model proposal (mixed `M?`, `F?` and `?` values); no portrait is unspecified any more.
+
+- **Two first-name lists.** `game/data/mock_character_names.json` (MOCK) has `maleFirstNames` and `femaleFirstNames` (40 each, no name in both lists or twice in one) instead of one `firstNames` list. Surnames and epithets stay one shared list (`surnames`). The loader stays strict: a missing or empty list is an error, and the old `firstNames` key is no longer read.
+- **A gender for every portrait.** `game/data/portrait_gender.json` maps portrait id 1 to 54 to `M` or `F`, plus a `note`. The loader accepts only those two values, and a portrait with no entry is an error.
+- **How a character's name is chosen.** The generator ([`CharacterGenerator`](../../src/AdventurersGuild.Core/CharacterGenerator.cs)) picks the **portrait first** (the existing rule: random among the portraits no roster or hire-list character uses, repeating only once all 54 are in use), then the first name from the list that matches the portrait's gender (male portrait, male list; female portrait, female list), then the surname. The same seed and inputs give the same result. Starting characters of every guild, recruits, hire candidates (monthly and New Game) and the MOCK roster all go through it.
+- **Gender is not stored on the character (chosen).** A character keeps its name and portrait id and nothing else new. The gender is **derived from the portrait** (`PortraitGenderTable.Of(portraitId)`) and the generator's result carries the gender it used (`Male` or `Female`, `CharacterIdentity.Gender`). The portrait is the source of truth: a corrected data file re-genders **future** characters only; characters already generated keep their names.
+- **Balance.** 27 portraits are female and 27 male, so a game that uses every portrait has equal numbers.
+- **Not decided (open, [open-questions.md](../notes/open-questions.md) item 1e):** the set 3 and set 5 match above, non-binary or non-human characters, and whether names should also depend on race.
+
+### Portrait gender table
+
+A copy of the data file (update both together). Provenance per row: the owner's statement fixes sets 1, 2, 4 and 6 (ids 1-18, 28-36, 46-54) and the split of the dagger sets into one male and one female; which dagger set is which is the concierge's match.
+
+| Portrait id | File | Value in the file | Provenance |
+|---|---|---|---|
+| 1 | portrait_01.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 2 | portrait_02.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 3 | portrait_03.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 4 | portrait_04.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 5 | portrait_05.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 6 | portrait_06.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 7 | portrait_07.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 8 | portrait_08.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 9 | portrait_09.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 10 | portrait_10.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 11 | portrait_11.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 12 | portrait_12.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 13 | portrait_13.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 14 | portrait_14.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 15 | portrait_15.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 16 | portrait_16.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 17 | portrait_17.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 18 | portrait_18.png | F | Gemini, no dagger: owner statement 2027-01-01 (female) |
+| 19 | portrait_19.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 20 | portrait_20.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 21 | portrait_21.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 22 | portrait_22.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 23 | portrait_23.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 24 | portrait_24.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 25 | portrait_25.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 26 | portrait_26.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 27 | portrait_27.png | F | Gemini dagger set 3: owner said one dagger set is female, the concierge matched it to set 3 from the images; owner to confirm |
+| 28 | portrait_28.png | M | ChatGPT: owner statement (male) |
+| 29 | portrait_29.png | M | ChatGPT: owner statement (male) |
+| 30 | portrait_30.png | M | ChatGPT: owner statement (male) |
+| 31 | portrait_31.png | M | ChatGPT: owner statement (male) |
+| 32 | portrait_32.png | M | ChatGPT: owner statement (male) |
+| 33 | portrait_33.png | M | ChatGPT: owner statement (male) |
+| 34 | portrait_34.png | M | ChatGPT: owner statement (male) |
+| 35 | portrait_35.png | M | ChatGPT: owner statement (male) |
+| 36 | portrait_36.png | M | ChatGPT: owner statement (male) |
+| 37 | portrait_37.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 38 | portrait_38.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 39 | portrait_39.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 40 | portrait_40.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 41 | portrait_41.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 42 | portrait_42.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 43 | portrait_43.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 44 | portrait_44.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 45 | portrait_45.png | M | Gemini dagger set 5: owner said one dagger set is male, the concierge matched it to set 5 from the images; owner to confirm |
+| 46 | portrait_46.png | M | ChatGPT: owner statement (male) |
+| 47 | portrait_47.png | M | ChatGPT: owner statement (male) |
+| 48 | portrait_48.png | M | ChatGPT: owner statement (male) |
+| 49 | portrait_49.png | M | ChatGPT: owner statement (male) |
+| 50 | portrait_50.png | M | ChatGPT: owner statement (male) |
+| 51 | portrait_51.png | M | ChatGPT: owner statement (male) |
+| 52 | portrait_52.png | M | ChatGPT: owner statement (male) |
+| 53 | portrait_53.png | M | ChatGPT: owner statement (male) |
+| 54 | portrait_54.png | M | ChatGPT: owner statement (male) |
+
 ## Requirements Satisfied
 
 REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md)) REQ-051, REQ-052 (location, [intel-levels.md](intel-levels.md)), REQ-054 (wage by level)
@@ -47,8 +127,8 @@ Implemented with MOCK data (2026-12-28); everything marked chosen may be changed
 
 - **Portraits.** The owner's six sheets of 3x3 portraits were sliced into 54 square PNGs, `game/assets/portraits/portrait_01.png` to `portrait_54.png` (mapping in `SOURCE.md` there). The owner expected 512 px portraits; the sheets were 1024 or 1254 px wide, so the portraits are 322 to 400 px. They are kept at native size, not upscaled, and the engine scales them when drawn (linear filtering with mipmaps).
 - **Display (chosen).** Wherever a character is shown (Guild rows, hire cards, mission dialog rows) the portrait fills a square 56 px frame with a thin gold border. The frame is square because the art is square (the mockups used 6:7); nothing is cropped. The greyed-out look of ineligible rows in the mission dialog is unchanged.
-- **Creation.** A new character gets a random name and a random portrait. The generator is plain logic in `src/AdventurersGuild.Core` (`CharacterGenerator`): given a seeded `Random` it returns a name and a portrait id; the same seed and inputs give the same result.
-- **Names (MOCK).** A name is a first name plus a surname or epithet ("Pip" + "the Quiet"), drawn from two MOCK lists in `game/data/mock_character_names.json`. The owner has not supplied names; replace the file freely.
+- **Creation.** A new character gets a random name and a random portrait. The generator is plain logic in `src/AdventurersGuild.Core` (`CharacterGenerator`): given a seeded `Random` it returns a portrait id, a name matching that portrait's gender and the gender used; the same seed and inputs give the same result (2027-01-01: see "Owner Statement: names match portrait gender" above).
+- **Names (MOCK).** A name is a first name plus a surname or epithet ("Pip" + "the Quiet"), drawn from three MOCK lists in `game/data/mock_character_names.json` (male first names, female first names, shared surnames and epithets). The owner has not supplied names; replace the file freely.
 - **Portrait choice (chosen).** Random from the 54, with no repeats among the characters currently in the roster or the hire list while unused portraits remain. Once all 54 are in use, repeats are allowed. Names are also kept different where possible.
 - **Where it is used.** The starting MOCK roster and the monthly hire candidates. Hiring keeps the candidate's name and portrait. The starting roster's names changed from the mockup names to random ones; roles, stats and skills are unchanged.
 - **Identity is data (chosen).** A character carries `Name` and `PortraitId` (1 to 54), so a later save can store them. Nothing is saved yet.
@@ -138,3 +218,4 @@ Not decided by the owner; do not invent answers:
 - Resolved by the owner (2026-12-28): the skill list (24 skills) and the skill level range (0 to 3). Resolved by the owner (2026-12-28): stats do not change after generation; recruits start at level 1 with one random allowed skill. Still open: level 2 district recruits with an extra skill, how many skill levels a character level gives (see [open-questions.md](../notes/open-questions.md) item 1f)
 - Final art, licence and store disclosure for the AI-generated portraits (open-questions.md item 1e)
 - Final name lists (the current ones are MOCK)
+- Portrait genders: the owner confirming that the Gemini dagger set 3 (ids 19-27) is female and set 5 (ids 37-45) male (matched by the concierge from the images); non-binary or non-human characters; whether names need race too (open-questions.md item 1e)

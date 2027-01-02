@@ -96,6 +96,7 @@ The owner supplied 54 portraits in six 3x3 sheets on 2026-12-28 (see [characters
   - Whether the repository stays public with these images, or the art should move out of it
 - Confirm the concierge's mapping of set numbers to tools (the owner described the sets, not their numbers)
 - Final portrait set: whether 54 is the intended number, and replacing the MOCK name lists (`game/data/mock_character_names.json`)
+- **Portrait genders (owner statements 2027-01-01, verbatim in [characters.md](../features/characters.md) and [SOURCE.md](../../game/assets/portraits/SOURCE.md)).** Every set of 9 is entirely male or female; all ChatGPT sets are male; all Gemini sets without a dagger are female; of the two Gemini dagger sets one is male and one female. Built: ids 1-27 female, 28-54 male. **The owner is asked to confirm the match the concierge made from the images: set 3 (ids 19-27) female and set 5 (ids 37-45) male** (the image reading agreed on all nine of each); if wrong, swap them in `game/data/portrait_gender.json`. Also open: non-binary or non-human characters (the file allows only male and female), and whether names should also depend on race.
 - Frame shape (chosen square because the art is square, mockups used 6:7) and portrait reuse rules (chosen: no repeats while unused portraits remain)
 - The sheets were 1024 or 1254 px wide, so each portrait is 322 to 400 px, not the 512 px the owner expected; they are used at native size. Whether the owner has larger originals is not stated.
 

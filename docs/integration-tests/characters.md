@@ -52,3 +52,15 @@ Notes on CH-05: the outcome of Mira's mission depends on the MOCK seed (`MockDat
 ## Findings
 
 None.
+
+## Added by the implementer, 2027-01-01 (names match portrait gender)
+
+Not part of pass 2026-12-29 #1. `tests/integration/character_gender.gd` (headless, nothing drawn; run with `godot --headless --path game --script "$PWD/tests/integration/character_gender.gd"`):
+
+| ID | Purpose | Expected (source) | Status |
+|---|---|---|---|
+| CG-01 | The data files are valid | At least 40 male and 40 female first names, none in both lists; `portrait_gender.json` has ids 1..54 with a value M or F; ids 1-27 F and 28-54 M (owner, 2027-01-01) | Passed (headless) |
+| CG-02 | The six starting roster characters | Each first name is from the list matching its portrait (owner, 2027-01-01) | Passed (headless) |
+| CG-03 | The hire candidates | Same check | Passed (headless) |
+
+The per-seed checks (many seeds, every portrait, determinism, no repeats) are Core xUnit: `CharacterGeneratorTests` and `CharacterDataFileTests`. Portrait genders other than the ChatGPT sets are unverified image-model readings; a check against the pictures themselves is the owner's.

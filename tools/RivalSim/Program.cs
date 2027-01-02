@@ -43,7 +43,7 @@ var content = new NewGameContent(
         new("syndic", "Iron Syndicate", "3d78b8"), new("lantern", "Ashen Lanterns", "e0a030"), new("knives", "Gilded Knives", "2aa3a3"),
     },
     new HirePool(
-        Names: CharacterNamePool.FromJson(File.ReadAllText(Path.Combine(root, "game", "data", "mock_character_names.json"))),
+        Names: CharacterNamePool.FromJson(File.ReadAllText(Path.Combine(root, "game", "data", "mock_character_names.json")), File.ReadAllText(Path.Combine(root, "game", "data", "portrait_gender.json"))),
         Roles: new[] { "Pickpocket", "Burglar", "Strong-arm", "Lookout", "Fence" },
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17, SkillCountMin: 1, SkillCountMax: 3, SkillLevelMin: 1, SkillLevelMax: 3,

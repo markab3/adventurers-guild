@@ -56,7 +56,7 @@ public class WageFormulaTests
     public void AHireCandidate_ShowsTheLevel1Wage_AndTheHiredCharacterPaysIt()
     {
         var pool = new HirePool(
-            Names: new CharacterNamePool(new[] { "A", "B", "C", "D" }, new[] { "x", "y", "z" }), Roles: new[] { "R" }, Skills: new[] { "S1" },
+            Names: new CharacterNamePool(new[] { "A", "B" }, new[] { "C", "D" }, new[] { "x", "y", "z" }, TestGenders.Alternating), Roles: new[] { "R" }, Skills: new[] { "S1" },
             StatMin: 5, StatMax: 9, SkillCountMin: 1, SkillCountMax: 1, SkillLevelMin: 1, SkillLevelMax: 1, FeeMin: 30, FeeMax: 40, PortraitCount: 6);
         var list = HireGenerator.Generate(5, pool, 2);
         Assert.Equal(5, list.Count);
