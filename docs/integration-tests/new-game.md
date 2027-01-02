@@ -110,3 +110,30 @@ Owner statements: "Infamy starts at 0 for a new game." and "At least one of the 
 | NG-12 | The status bar shows 10 pips with 0 lit at a New Game (`main_ui_layout.gd` MUI-16) | Pass (headless) |
 
 Not executed: the Guild screen on a device; iOS.
+
+## Pass 2027-01-02 #1: default New Game (2 characters, 160 gold) played through its first month and first mission
+
+Picked again although new-game is covered, for a stated reason: every feature now has a record, and the owner statements of 2027-01-01 ("Default to 2 starting characters - one still has gather info and 160 starting gold", the shared experience points, the 20 gold level-up fee; REQ-059 to REQ-062) were only exercised by the implementer on the legacy MOCK roster (six characters, 1,240 gold, fixed ids) or by Core xUnit. No script played the generated world a player actually gets from New Game through its first month and first level-up. Spec: [new-game.md](../features/new-game.md) "Owner Statement: 2 starting characters and 160 starting gold", [guild-finances.md](../features/guild-finances.md) items 7 and 16, [character-progression.md](../features/character-progression.md), [mission-resolution.md](../features/mission-resolution.md). Run on `hermes` at `6bbd97c`, Linux Mint, Godot 4.3.stable.mono.official.77dcf97d8, .NET SDK 8, headless (dummy renderer: nodes, text and state are real, nothing is drawn).
+
+```bash
+dotnet build game && godot --headless --path game --import
+godot --headless --path game --script "$PWD/tests/integration/new_game_defaults_flow.gd"   # NDF-01..NDF-07, about 1 minute
+```
+
+Script notes: it plays a generated world (`MapScreen.DebugNewGame(seed)`), rivals switched off (so a rival move cannot change a district reward), the mission roll forced to a success with the DEBUG control (debug builds only). The headless window is not phone sized, so taps are sent as button signals (`button_pressed` on the toggle rows, `pressed` on the others), not as touch events.
+
+| ID | Purpose | Preconditions | Steps | Expected (source) | Observed | Status |
+|---|---|---|---|---|---|---|
+| NDF-01 | Defaults of a New Game | seeds 1..10 | New Game with default settings; read status bar, Guild, Hires, Holdings | `GOLD 160`, wage bracket 40; Guild header `2 agents, 40 gold per month`, two rows, no old role word; three hire cards; one Headquarters row (owner 2027-01-01; guild-finances 7; characters: roles removed) | all ten seeds as expected | Passed |
+| NDF-02 | "One still has gather info" | same 10 seeds | Open Gather Intel in the Headquarters district; read the character rows | at least one row lists Gather Information | all ten seeds have one | Passed |
+| NDF-03 | First month end economy | seed 1, rivals off | run 31 days; read the month-end card and the status bar | nobody dropped; gold after = 160 - 40 wages + the reward lines of the card (Headquarters +80 plus the district line) = status bar; card `Gold before: 160` | card: wages 40, `Potters' Rise: +15 gold`, `Headquarters: +80 gold`, `Gold before: 160, after: 215`; status bar 215 | Passed |
+| NDF-04 | One character alone on Gather Intel (1 point, 1 character) | seed 1, capable character Edric Crane | Start the mission, roll forced to success, run to the result card | card line `Edric Crane +1 XP` (REQ-059, REQ-060) | `Edric Crane +1 XP`, `can level up`, `Intel +1 in Potters' Rise` | Passed |
+| NDF-05 | The level shows on the Guild row | after NDF-04 | Open Guild | level 2, counts 1 attempted and 1 succeeded, XP `0 of 2`, a level-up arrow | `Level 2 · Missions: 1 attempted, 1 succeeded`, `XP 0 of 2`, arrow present | Passed |
+| NDF-06 | The level-up fee from the starting 160 gold | after NDF-05 | Tap the arrow, take the first takable skill, Save | screen says `Cost: 20 gold per level`; Save takes exactly 20 gold (160 to 140); the arrow goes (REQ-062) | `Cost: 20 gold per level`, gold 160 to 140, arrow gone | Passed |
+| NDF-07 | Two characters on a 1 point mission | fresh game, both characters | Send both on Gather Intel, roll forced to success | each `+0.5 XP` (REQ-059: equal split) | `Edric Crane +0.5 XP`, `Odette Thorn +0.5 XP` | Passed |
+
+Run 3 times: identical, 0 failures each. Re-run on the same commit: `dotnet test AdventurersGuildCore.sln --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none`: 1207 passed, 0 failed, 0 skipped. The 42 other integration scripts (all but `rivals_performance.gd`, `year_stall_repro.gd` and `long_soak.gd`, left out as measurement, skipped by default and a 75 s soak): 0 FAIL lines in each.
+
+Findings: none. No fix card filed. Test errors in my first drafts, fixed in the test: the mission dialog lets every character be picked (non capable ones as extras), so "enabled row" does not mean capable (the capable one lists Gather Information); a taken skill row is freed by Save, so the check remembers it before saving; the headless window is not 390 px wide, so screen taps miss the Start button (signals used instead).
+
+Not executed, blocked by environment: how the New Game start looks on a phone, touch, real taps on the dialog and level-up screen (no device, no emulator, no renderer); iOS (impossible on this host). Not executed, spec undefined or not observable: rival side of the fee (Core xUnit `ARival_PaysTwentyPerLevel_...`), a month end with the guild unable to pay wages from a 160 gold start (covered by `lose_condition.gd` and Core).
