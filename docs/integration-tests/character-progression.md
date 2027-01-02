@@ -87,3 +87,43 @@ Observations: the scripts that read `ProgressLabel` (`level_up_flow.gd`, `charac
 - Behaviour in a release export (the DEBUG buttons must be absent): not run; `OS.IsDebugBuild()` gates the control. Tested only in a debug (editor binary) run.
 - Undo of one staged choice, Cancel confirmation: not built, undecided.
 - iOS: impossible on this host.
+
+## Pass 2027-01-02 #2: experience points and the level-up fee, against the spec text (`experience_spec_flow.gd`, XPD-01..XPD-07)
+
+Why this feature again: PR #82 (`agxpshare`, 2027-01-01) built REQ-059 to REQ-062 and only the implementer's own script `experience_flow.gd` (XP-01..XP-10) covered it; no independent pass had run the spec's own "Testable when" lines. This pass adds what XP-01..XP-10 do not do: the documented XP table for every mission, the split for 2, 3 and 4 on a real Heist, carry-over, the sum bound, a failed Heist, the fee for 2 and 3 levels, the 30 gold case and a month end that spends the gold while the level-up screen is open. `experience_flow.gd` was not changed.
+
+Spec: REQ-059 to REQ-062 (`docs/spec/requirements.md`), [`character-progression.md`](../features/character-progression.md) "Experience points" and "Level-up fee", [`mission-resolution.md`](../features/mission-resolution.md) "Experience points of each mission". Legacy MOCK start (Brakk level 1, Doran level 2 with Lockpicking 3, Mira level 3, Pim level 2), 390 x 844, headless Godot 4.3 mono with the dummy renderer, missions forced with the DEBUG roll controls, 5000 gold unless stated.
+
+```bash
+godot --headless --path game --script "$PWD/tests/integration/experience_spec_flow.gd"   # XPD-01..XPD-07, about 35 s
+```
+
+| ID | Purpose | Steps | Expected (source) | Observed | Status |
+|---|---|---|---|---|---|
+| XPD-01 | The XP value of every mission | Parse the table "Experience points of each mission" from `mission-resolution.md` (19 rows); open each mission's dialog | `XP value: N (shared among the team)` with N from the document (REQ-060) | 19 of 19 equal | Passed |
+| XPD-02 | Heist (3 points) split | Heist in Pearl, forced success, with Doran and Brakk (2), plus Mira (3), plus Pim (4) | Each share 1.5, 1, 0.75 on the result card (REQ-059, document worked example) | 1.5, 1, 0.75 for every participant | Passed |
+| XPD-03 | Carry-over of the excess | After the two person Heist: Guild rows | Brakk level 1 (threshold 1) got 1.5: level 2, `XP 0.5 of 2`, arrow; Doran level 2: `XP 1.5 of 2`, no level yet (character-progression.md "Progression data") | as expected | Passed |
+| XPD-04 | Sum bound and failure | Patrol with 1, 2, 3, 4 participants; a failed two person Heist | Shares sum to at least 1 and at most 1 + 0.01 per participant (REQ-059): 1, 0.5, 0.34, 0.25. Failure: no XP line, XP unchanged, attempts + 1, successes unchanged | sums 1.00, 1.00, 1.02, 1.00; failure as expected | Passed |
+| XPD-05 | Fee for 2 and 3 levels | 3 (then 6) DEBUG success presses on Brakk give 2 (then 3) pending; take each level; Save | `Draft cost: 40 gold` (60); gold unchanged until Save, then 5000 - 40 (60); arrow gone (REQ-062 "Testable when") | 4960 and 4940, costs 40 and 60, no arrow | Passed |
+| XPD-06 | Gold 30, two levels pending | Set gold 30; take the first level; try a second | Second row refused with `Not enough gold (need 40)`, nothing staged, draft stays 20; Save leaves gold 10; one level-up stays pending (REQ-062) | as expected | Passed |
+| XPD-07 | Month end spends the gold with the screen open | Gold 45, draft of 2 levels (40), Save enabled; run 35 days (month end, wages) | Gold 20, screen still open: Save disabled with `Not enough gold (need 40)` (character-progression.md "Level-up fee": "Save is disabled with the same reason ... for example a month end spent it while the screen was open") | Save stays **enabled** with no reason shown until the next tap on the screen (XPD-07a) | **Failed, finding F-1** (recorded in the script as an explicit skip naming the finding) |
+| XPD-07b | Same, then press Save | Dismiss the month end card, press Save | Nothing charged (gold stays 20), screen open, Save then disabled with the reason, Cancel keeps both level-ups | Gold 20, Save then disabled, reason `Not enough gold (need 40)`, both level-ups pending | Passed |
+
+Run 3 times: identical output, 29 PASS, 1 SKIP (XPD-07a), exit 0. `dotnet test AdventurersGuildCore.sln`: 1207 passed, 0 failed, 0 skipped. The other integration scripts re-run (`rivals_performance.gd` and `year_stall_repro.gd` left out): all pass except `lose_condition.gd`, which failed in 1 of 9 runs in this pass (finding F-2).
+
+### Finding F-1: level-up screen shows Save enabled after a month end spent the gold (open, owner to decide)
+
+- **Expected:** character-progression.md "Level-up fee": Save is disabled with `Not enough gold (need N)` shown above the footer when the draft costs more than the gold, "for example a month end spent it while the screen was open".
+- **Actual:** with gold 45 and a draft of 40, after a month end left 20 gold the screen still shows Save enabled and `SaveReasonLabel` hidden. The state is corrected only by the next tap (pressing Save is refused safely, nothing is charged, then Save shows disabled with the reason; XPD-07b passes).
+- **Steps:** new game, give Brakk 3 DEBUG successes, set gold 45, open Brakk's level-up screen, take two skills (draft 40), run 35 days, read Save. `godot --headless --path game --script "$PWD/tests/integration/experience_spec_flow.gd"` prints `SKIP XPD-07a`.
+- **Likely cause (confirmed by reading the code, `game/scripts/lists/LevelUpScreen.cs`):** `Refresh()` re-reads the gold (`_draft.AvailableGold = MockData.Guild.Gold`) but is called only from the constructor and the row taps, not when the gold changes. Core is right (`LevelUps.Save` re-reads the gold and refuses).
+- **Fix:** refresh the screen when the gold changes. Not filed as a card: it needs a gold-changed hook on the screen (wiring, not a one-line null guard), so the owner decides. Safe meanwhile: no gold is lost.
+
+### Finding F-2 (not this feature): `lose_condition.gd` LC-03 is flaky
+
+Failed in 1 of 9 sweep and repeat runs, then 2 of 3 runs of a diagnostic copy (kept outside the repo). Cause (confirmed): New Game picks a random start district; when it pays gold at month end (Docks or a gate, +30) the lone character's 20 wage is paid and the guild is not dissolved, so LC-03..LC-05 fail and the script then dereferences a null card and hangs. Classification: outdated test expectation (existing test, since district rewards), not a game defect. Fix card filed, blocked: **t_20c2169c** (test-only: fixed start or seed; I did not touch the script).
+
+### Not executed
+
+- Rival level-ups and rivals paying the fee from their own gold (not visible to the player; Core xUnit covers it). Mission values from the document for Thievery 3 + Intimidation 1 (REQ-061, no such mission in the catalogue; Core tests `OwnerExample_...` cover it).
+- Look of the XP line and the cost labels on a phone, touch: no device, emulator or renderer. iOS: impossible on this host.
