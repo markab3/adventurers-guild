@@ -286,6 +286,30 @@ Built 2026-12-29 (chosen, owner may change; see [new-game.md](new-game.md)):
 
 Numbers, thresholds, durations, costs, risk and outcomes: TBD.
 
+### New missions from the accepted district reward proposal (2027-01-02, docs only, not built; chosen, owner may change; all numbers MOCK)
+
+The owner accepted the proposal of district missions ([district-rewards.md](district-rewards.md), verbatim statements there). Each is offered **only in its district (by district id)** unless noted, and is listed locked when requirements are not met, like every mission above. Effects are those of the proposal; gold, durations, skills and costs are MOCK data chosen by the build card.
+
+| Mission | Offered in | Effect |
+|---|---|---|
+| **Bribe Officials** (owner: "Lowering infamy is done by bribing officials in administrative districts. Need control to do that.") | Citadel, Old Guard; only to a guild that HOLDS the district (else locked "Need control of this district") | Success lowers the guild's infamy by 1 (floor 0). MOCK: 40 gold charged at start, Persuasion 1, team 1, 20 days. Failure: the usual outcomes |
+| **Launder the Evidence** (owner, 2027-01-02: "Washer reward lowering infamy is good too") | Washer District; only to a guild that HOLDS the district (else locked "Need control of this district") | Success lowers the guild's infamy by 1 (floor 0). MOCK: 20 gold charged at start (the proposal's cost), skill, team and days chosen by the build card. The second way to lower infamy |
+| Loosen Tongues | Traveller's Hearth | +1 intel |
+| Broker a Stolen-Goods Auction | Off Market | sells items |
+| Raid a Shipment | Warehouse | items and gold |
+| Hide Loot in the Kilns | Potters' Rise | effect not stated |
+| Explore the Tunnels | Oerwall | +1 intel in two neighbouring districts |
+| Rob a Merchant Prince | Pearl | gold and an item |
+| Learn the Confessional | Moonstone | a Blackmail-style yield |
+| Rob the Collection Plate | Temple | gold |
+| Steal a Rare Tome | Academy | an item and bonus XP |
+| Steal Archive Records | Citadel | +2 intel in one district |
+| Jailbreak | Old Guard | frees one imprisoned character |
+| Steal the Armoury Keys | Ironhold | effect not stated |
+| Make Contact with Supplier, Smuggle Contraband | North Gate, Main Gate, South Gate, Docks (docks-like) | as in the table above; the item comes from a contact ([guild-assets.md](guild-assets.md)) |
+
+Other facts: **Washer District** offers Launder the Evidence (owner, 2027-01-02: "Washer reward lowering infamy is good too"). Gold earned by a mission is its `rewardGold` x the district type multiplier (Noble x2, Slums x0.5, others x1) x held-district payout perks. Perks can change a mission's chance, failure score, control gain, XP, duration and recovery times ([district-rewards.md](district-rewards.md) vocabulary). **Stealthy missions** (owner, 2027-01-02: "Infamy makes stealthy missions harder. Intel makes them easier."): a mission flag, chosen -2 chance per infamy point and +4 per intel level in the district, MOCK; which missions are stealthy is not decided. The rival planner does not run item, contact, district or Bribe Officials missions in this work (open).
+
 Built in the UI (playable missions card, 2026-12-28): the assignment dialog (requirement checklist, character rows, Start that shows what is missing), Start through the Core `MissionRunner` on the game clock, Busy characters on the Guild screen, a running-missions row in the map's action pane with progress and game days left, result cards on finish (success or failure, reward, wounded or imprisoned characters, control lost, pending level-ups), wounded and imprisoned status with days left, and district control reflected in the district panel and on the map. UI details are chosen, owner may change: [main-ui.md](main-ui.md) "Mission dialog", [frontend.md](../design/frontend.md) "Mission Dialog". Every number (duration, chance, reward, team size, recovery days, control lost, extra-character bonus) stays MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json`; which missions a district lists and whether they are locked stays MOCK in `game/scripts/mock/MockData.cs`; no rule was added. The pickpocket-only `MissionEligibility` check in Core is no longer used by the UI (the skill requirement on the mission replaced it; the Core class and its tests remain until the owner or a cleanup card removes them).
 
 Built (mission logic card, 2026-12-28): the mission model, coverage, character status and runner as pure Core logic with xUnit tests; ALL numbers are MOCK in `src/AdventurersGuild.Core/Data/mock_missions.json` (durations in game days, chances, rewards, team sizes, failure weights, recovery days, control loss, extra-character bonus: none owner-stated). The UI is wired to it by the playable missions card (see above). See [data-model.md](../design/data-model.md) "Built as Core logic".

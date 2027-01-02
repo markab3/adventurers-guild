@@ -68,6 +68,19 @@ Facts (a summary of the quote, not extra rules): the Headquarters grants 80 gold
 - The amount is data (`Data/holding_income.json`, holding kind to gold per month): only the Headquarters has an entry. Storehouses and Safehouses earn nothing and cost nothing (no statement; open question).
 - Whether the income changes if the Headquarters is relocated is not decided (nothing relocates it).
 
+## Items, contacts and Storehouse inventory (owner 2027-01-02: "Go ahead with all, Including items and contacts"; docs only, not built; design chosen, owner may change; high level)
+
+Owner statements that apply: Storehouses hold items (2026-12-25, above); the Docks run Contact Supplier (a supplier contact for certain types of items) then Smuggle (on completion you get an item from a contact; contact first); Fence Items sells items discreetly; Purchase Contraband exchanges money for contraband items; Burglary gives a larger amount of money AND items; Heist gives a significant item (2026-12-25 and 2026-12-29, [missions.md](missions.md), [district-rewards.md](district-rewards.md)).
+
+- **Items.** A catalogue (`Data/items.json`, MOCK): id, name, category (contraband, stolen goods, significant item), MOCK gold value. A guild owns item instances.
+- **Storehouse inventory.** Items are held in the guild's Storehouses. The Storehouse drill-down, which shows "No inventory system yet" today, will list the items in that Storehouse. Capacity, and where an item goes when the guild has no Storehouse, are open.
+- **Item sources:** Smuggle Contraband (from a contact), Burglary, Heist, Purchase Contraband, the district missions Raid a Shipment, Rob a Merchant Prince and Steal a Rare Tome, and the monthly drop held at Smugglers' Shore. **Sinks:** Fence Items and Broker a Stolen-Goods Auction turn an item into gold (its value, MOCK).
+- **Contacts.** A guild-level record (`Data/contacts.json` for the contact kinds, MOCK): a supplier contact covers certain item categories. Make Contact with Supplier creates one; Smuggle Contraband is locked "Needs a supplier contact" until the guild has one and then gives an item from a category a contact covers.
+- **Rivals** hold the same data but the rival planner does not run item or contact missions in this work; they become available to rivals later.
+- **Perks** that touch assets: Warehouse halves the Establish Storehouse cost; Potters' Rise halves the Establish Safehouse cost; The Brambles make a Safehouse there give +30 instead of +20 ([district-rewards.md](district-rewards.md)). The Safehouse text "+20" above is the base value.
+
+Not decided: the item catalogue and values, capacity, item uses, which district holds which contact, whether items can be stolen from a rival's Storehouse (Root Out Enemy Holding destroys the holding; what happens to its items is open).
+
 ## Requirements Satisfied
 
 REQ-021, REQ-037, REQ-038, REQ-053 (see [requirements.md](../spec/requirements.md))

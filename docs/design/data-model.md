@@ -326,6 +326,21 @@ Owner statements (verbatim in [rival-ai.md](../features/rival-ai.md), [victory-a
 | `RivalSimulation.Run(content, options, catalogue?, setup?)` | A whole headless game: `RivalSimOptions(Seed, Enemies, Days, PlayerGold 10000, PlayerBot, StartingRecruits, MapId)`; returns `RivalSimResult` (outcome, end day, winner, `GuildSimStats` per guild: days alive, holdings destroyed, characters killed, missions by kind, intel reached, hires, wage drops, 90-day samples; `WorldHash`, refused starts) |
 | `mock_missions.json` | `gather_intel` `durationDays` 15 to 10 (MOCK, tuned 2026-12-30) |
 
+### District perks, items and contacts (specified 2027-01-02, docs only, not built; chosen, owner may change; every number MOCK; field names chosen)
+
+Behaviour: [district-rewards.md](../features/district-rewards.md). Data files in `src/AdventurersGuild.Core/Data/`, embedded like the others. No number lives in code.
+
+| File | Content |
+|---|---|
+| `district_perks.json` | One row per perk: `districtId` (an id of `game/data/maps/tor_caelis.json`, validated like `district_rewards.json`), `kind` (`missionChanceBonus`, `failureScoreBonus`, `payoutScale`, `controlGainBonus`, `xpBonus`, `costScale`, `recoveryTimeScale`, `extraRecruits`, `intelGrant`, `freeLevel2Notices`, `safehouseBonusScale`, `missionDurationScale`, `monthlyItemDrop`), `amount` (points for bonuses, a multiplier for scales, a count for recruits), and a scope: `missions` (mission ids, empty = all), `districtScope` (`anywhere`, `here`, `hereAndNeighbours`, `neighbours`, or a list of `districtIds` or `districtTypes`), and per kind `target` (`establishStorehouse`, `establishSafehouse`, `levelUpFee`, `wages`, `wounded`, `imprisoned`), `level` and `skillKind` for recruits, `randomDistrict` for intel. The existing rows of `district_rewards.json` (Slums `extraRecruits` 2, Traveller's Hearth `grantIntel` 1 `randomDistrict`) become perk rows and that file is merged into this one (chosen) |
+| `district_payout.json` | `byType`: payout multiplier of a mission's `rewardGold` by district type (Noble 2, Slums 0.5, every other type 1). Replaces the gold role of `district_income.json` |
+| `district_income.json` | Reduced (chosen) to `byDistrict`: `docks` 30. `defaultReward`, `byType` and the other `byDistrict` rows (`pearl` 40) are REMOVED. `holding_income.json` (Headquarters 80) is unchanged |
+| `items.json` | Item catalogue: `id`, `name`, `category` (contraband, stolen goods, significant item), `value` (gold, MOCK) |
+| `contacts.json` | Contact kinds: `id`, `name`, `itemCategories` it supplies, and which district ids can make it |
+| `mock_missions.json` | New missions (Launder the Evidence: `districtIds` washer_district, `requiresHold` true, `costGold` 20, `infamyChange` -1; Bribe Officials: `districtIds` citadel and old_guard, `requiresHold` true, `costGold` 40, `infamyChange` -1, Persuasion 1, team 1, 20 days; the district missions of [missions.md](../features/missions.md)); new fields: `stealthy` (bool), `grantsItem`, `grantsIntel`. The stealthy modifier numbers (`-2` per infamy point, `+4` per intel level) live in the mission settings data |
+
+State: a guild's items (each with the Storehouse holding it), a guild's contacts, and `GuildState.Infamy` (existing). Holdings of kind Storehouse carry their items. Perks are not stored: they are computed from the held districts (`WorldState.HolderOf`) each time they are asked for, so they stop when control is lost. Unit tests will cover: stacking (adds, multiplies, clamp 0 to 100), held only, each district row against the shipped map, type multipliers, Bribe Officials (needs control, floor 0), the stealthy modifier, and that rivals get the same perks.
+
 ## Persistence and Save Format
 
 TBD

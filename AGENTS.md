@@ -73,6 +73,7 @@ docs/
 │   ├── intel-levels.md                 # Intel levels 1 to 5, notices of rival operations, character location (docs only)
 │   ├── districts.md                    # The 35 districts: owner descriptions, flavor text
 │   ├── section-types-and-yields.md
+│   ├── district-rewards.md             # Accepted district rewards: perks, district missions, Bribe Officials, items and contacts, stealthy missions (docs only)
 │   ├── missions.md                     # Requirements, assignment, timer, outcomes
 │   ├── mission-resolution.md           # Success chance, failure outcomes and bands, Establish missions
 │   ├── game-clock.md                   # Game days, date, clock speed
@@ -115,6 +116,7 @@ docs/
 | What is and isn't required | `docs/spec/requirements.md` |
 | What the owner has not decided | `docs/notes/open-questions.md` |
 | Suggested districts, rewards and missions (a proposal, not decided) | `docs/notes/district-proposals.md` |
+| District rewards, perks, payout multipliers, Bribe Officials, items and contacts (owner accepted 2027-01-02, docs only) | `docs/features/district-rewards.md` |
 | What the AI image terms and store rules say (quotes with sources, not legal advice) | `docs/notes/terms-and-store-rules.md` |
 | How missions and the game clock work | `docs/features/missions.md`, `docs/features/mission-resolution.md`, `docs/features/game-clock.md` |
 | How rivals choose goals and play (Income built; Domination default, rival wages, infamy, knowledge, elimination and the win condition specified, docs only) | `docs/features/rival-ai.md`, `docs/features/victory-and-rivals.md` |

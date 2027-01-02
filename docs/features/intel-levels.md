@@ -14,6 +14,12 @@ The owner defined five intel levels per district and said that characters are al
 > 4: notifications of rival missions what and who
 > 5: all rival missions plus rival holdings and characters in the district"
 
+## Owner Statement: intel makes stealthy missions easier (2027-01-02, verbatim)
+
+> "Infamy makes stealthy missions harder. Intel makes them easier."
+
+Intel therefore also has an effect on missions, not only on what the guild sees. Reading, **chosen, owner may change**, for a separate build card, MOCK: on a mission flagged `stealthy` the success chance rises by 4 per intel level the guild has in the mission's district (0 to 5, at most +20); infamy lowers it by 2 per point ([infamy.md](infamy.md), [district-rewards.md](district-rewards.md)). Which missions are stealthy is not stated. REQ-064. Not built.
+
 ## Owner Statement: character location (2026-12-30, verbatim)
 
 > "Characters have to be in a district. They start in your HQ district. They move to a district when sent on a mission there and stay until the next mission."

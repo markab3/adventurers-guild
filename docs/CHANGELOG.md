@@ -1,5 +1,14 @@
 # Changelog
 
+## District rewards, perks, items and contacts recorded in the spec (2027-01-02, docs only)
+
+Owner statements of 2027-01-01 and 2027-01-02 (verbatim in [features/district-rewards.md](features/district-rewards.md)): replace straight gold rewards for district control; "These suggestions are accepted."; "Lowering infamy is done by bribing officials in administrative districts. Need control to do that."; "Go ahead with all, Including items and contacts"; "Infamy makes stealthy missions harder. Intel makes them easier." Nothing is built.
+
+- **New file** [features/district-rewards.md](features/district-rewards.md): the chosen readings (one list at the top), the owner statements, the accepted 35-district proposal, the perk vocabulary, stacking rules (same kind adds, scales multiply, held districts only, chance clamped 0 to 100), the mission modifiers list (stealthy: infamy -2, intel +4 per level, MOCK), Bribe Officials, district missions, a table per district, items and contacts at a high level.
+- **Gold:** the MOCK district income table and the default 20 are removed; Headquarters 80 and Docks 30 stay; mission gold is multiplied by a district type multiplier (Noble x2, Slums x0.5, others x1). Updated: section-types-and-yields, guild-finances, missions, infamy, intel-levels, victory-and-rivals, guild-assets, mission-resolution, data-model, requirements (REQ-063, REQ-064; notes on REQ-024, 025, 053, 056, 057), open-questions (new item 1r; item 1a marked partly answered), AGENTS.md, features README, status, district-proposals note.
+- **Washer District** offers Launder the Evidence (owner: "Washer reward lowering infamy is good too"; 20 gold, must hold it, infamy -1), the second way to lower infamy. Gates 30 and Pearl 40 (owner, 2026-12-31) go with the table: flagged as a question.
+- **No APK exported:** docs only, nothing the app shows changed. No test run other than link and CI checks.
+
 ## Experience points shared among mission participants; level-up fee (2027-01-01)
 
 Owner statements of 2027-01-01 (verbatim in [features/character-progression.md](features/character-progression.md), [features/mission-resolution.md](features/mission-resolution.md), [features/characters.md](features/characters.md), [features/new-game.md](features/new-game.md)): split experience among all characters that took part; "Round up instead of down so that if I send 3 characters on patrol 3 times, they all level up."; "The idea was to dilute the split ..."; "Add a gold charge for leveling up - 20 gold". REQ-059 to REQ-062.

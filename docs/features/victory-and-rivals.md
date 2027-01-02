@@ -24,6 +24,8 @@ Owner statement (2026-12-29), the no-characters half, verbatim:
 
 ## Rival Guilds
 
+**Rivals use district perks (2027-01-02, docs only, not built; chosen, owner may change).** The owner accepted the district reward proposal ([district-rewards.md](district-rewards.md)). A rival that holds a district gets its perks, and the type payout multipliers apply to rival missions, through the same code as for the player (holding: control at or above the threshold and the highest there; perks stop when control is lost). Rivals have infamy and intel, so the stealthy-mission modifier applies to them too. The rival planner does not run item or contact missions, district missions or Bribe Officials in this work; they become available to rivals later (open, [open-questions.md](../notes/open-questions.md) item 1r). Rival income is now the Headquarters 80 and the Docks 30 when held, plus mission payouts; the MOCK district income table rivals used is removed ([rival-ai.md](rival-ai.md) Income strategy values districts by this, to be re-based by a later card).
+
 - Other guilds exist and compete with the player's guild for control of the whole city.
 - The other guilds are played by the computer.
 - Start (owner, 2026-12-29, statement below; built): the player plus the three existing MOCK rival guilds (Crimson Hand, Silver Serpents, Iron Syndicate; "The number of enemy guilds is fine"). Every guild starts the same way: four level 1 characters, one territory (a random district, never shared) and one holding, its headquarters in that territory. Rival gold is not modelled yet (specified 2026-12-30, [rival-ai.md](rival-ai.md)). See [new-game.md](new-game.md).
