@@ -29,8 +29,8 @@ public class IntelViewTests
     {
         var (w, p, a, _) = Arena.World();
         var gather = Arena.Catalogue.Get("gather_intel");
-        a.State!.TryHire(new HireCandidate("Scout", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 7), "scout");
-        p.State!.TryHire(new HireCandidate("Scout", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 8), "pscout");
+        a.State!.TryHire(new HireCandidate("Scout", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 7), "scout");
+        p.State!.TryHire(new HireCandidate("Scout", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Gather Information"] = 1 }, 0, "City", 8), "pscout");
         var pr = Arena.RunnerFor(w, p, ConstRandom.Win);
         var ar = Arena.RunnerFor(w, a, ConstRandom.Win);
         for (int i = 1; i <= 6; i++)
@@ -133,7 +133,7 @@ public class IntelViewTests
         Assert.Equal(new[] { "a1", "a2", "a3", "b1" }, v.Characters.Select(c => c.CharacterId));
         Assert.All(v.Characters, c => Assert.NotEqual("player", c.GuildId));
         var first = v.Characters[0];
-        Assert.Equal(("a", a.Characters[0].Name, a.Characters[0].Role, a.Characters[0].PortraitId), (first.GuildId, first.Name, first.Role, first.PortraitId));
+        Assert.Equal(("a", a.Characters[0].Name, a.Characters[0].PortraitId), (first.GuildId, first.Name, first.PortraitId));
         Assert.Equal(new[] { ("a", "Patrol"), ("b", "Patrol") }, v.Missions.Select(m => (m.GuildId, m.MissionName)));
     }
 
@@ -232,7 +232,7 @@ public class IntelViewTests
 public class CharacterLocationTests
 {
     static readonly HireCandidate Candidate =
-        new("Hire", "Thief", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Stealth"] = 1 }, 0, "City", 9);
+        new("Hire", new AbilityScores(10, 10, 10, 10, 10, 10), new Dictionary<string, int> { ["Stealth"] = 1 }, 0, "City", 9);
 
     [Fact]
     public void ANewGame_PutsEveryCharacterOfEveryGuild_InThatGuildsHeadquartersDistrict()

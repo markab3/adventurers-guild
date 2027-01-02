@@ -116,6 +116,8 @@ Raised by the owner statement of 2026-12-28 ([character-progression.md](../featu
 - Whether the level-up screen is full screen or a modal (chosen and built: it replaces the Guild list, tab bar stays; owner may change)
 - Whether a character with several pending level-ups should see the arrow with a count, and whether Save should be disabled with no changes (chosen: no count, Save always enabled)
 
+- **Whether characters should have a class or archetype later.** The owner removed the character roles on 2027-01-01 ('They don't seem to line up with skills or stats', verbatim in [characters.md](../features/characters.md)); nothing replaces them and the skill chips say what a character can do. Whether a class or archetype that does line up with skills and stats should come back later, and what it would be, is open.
+- **How the 2027-01-01 experience statement meets the mission counts.** The owner statement ("split experience for successful missions ...", verbatim in [character-progression.md](../features/character-progression.md) and [mission-resolution.md](../features/mission-resolution.md)) gives fractional points (for example 0.25 each for 4 characters on a patrol), while the level sequence 1, 2, 3, 5, 8 ... counts whole successes. Whether counts become fractional, and how a level is reached, is not decided. Not built.
 ## 1g. Mission assignment, the game clock and outcomes
 
 Raised by the owner statement of 2026-12-28 ([missions.md](../features/missions.md), [game-clock.md](../features/game-clock.md)). Recorded as owner-stated: requirements are (skill, minimum level) pairs, not cumulative across characters; busy characters; a timer on the game clock; a random success roll; rewards on success; random negative consequences on failure. Not stated by the owner, kept TBD or MOCK:
@@ -139,7 +141,7 @@ Raised by the owner statement of 2026-12-29 ([guild-finances.md](../features/gui
 
 - **Default district reward (owner 2026-12-30: "Give districts with no control reward a default 40 gold/ month reward."; changed 2026-12-31: "Make default control reward 20 gold.").** Chosen reading: the default fills only districts that have no reward (no table amount above 0, no other reward such as the Slums' recruits or the Traveller's Hearth's intel), so only Commons earns 20 now and the MOCK table stays. **Alternative reading:** the default replaces the whole MOCK table, so every district without an owner-stated reward (everything except the Docks 30, the gates 30, Pearl 40 and the non-gold rewards) earns 20; a one-line data change. Also open: whether a Museum-type district (none in the shipped map) and custom city files should get the default (chosen: yes).
 - **Traveller's Hearth grants intel (owner 2026-12-31: "Traveler's Hearth grants Intel in a random district every month.", [section-types-and-yields.md](../features/section-types-and-yields.md), REQ-058).** Chosen, owner may change: (a) **the amount** is +1 intel a month (the owner said "Intel" without a number; `grantIntel` in `Data/district_rewards.json`); (b) **the choice rule** is uniform among the districts where the holder's intel is below 5, seeded, any district including the Hearth's own and ones the holder already knows, nothing when all are 5 (alternatives: only districts the holder has no intel in; only neighbours; a fixed set); (c) **the gold stays**: the Hearth keeps its Inns 15 gold in addition (the owner may want the intel to replace it: set the Inns 15 to 0 for it); (d) **announcement**: a rival that holds the Hearth gets the intel silently and the player is never told, and nobody is told about the player's either (the owner may want rivals to notice the player's intel, or the player to learn that a rival holds the Hearth); (e) rivals' intel gain is not shown to the player and the intel does not decay; (f) the player's month-end card names the district (`Traveller's Hearth: +1 intel in <district>`).
-- Starting gold (MOCK 1,240) and the real wage and hire fee values (MOCK)
+- Starting gold (160, owner 2027-01-01) and the real wage and hire fee values (MOCK)
 - Dropped-character rules: which characters (chosen: uniformly random over the whole roster), whether the player may avoid or influence it, whether dropped characters can be rehired (chosen: gone for good), what a dropped character on an active mission does (chosen: leaves the mission; it continues, or ends with no outcome and no reward when nobody remains)
 - Whether the player gets a warning before month end
 - What happens at zero characters: the owner stated it (REQ-019) and it is built as a popover and a return to the title; summary or score screen and save data are open (item 1b)
@@ -159,7 +161,7 @@ Owner statement of 2026-12-29 (verbatim in [new-game.md](../features/new-game.md
 - Whether the neighbours of a known district are visible
 - How the computer plays the rivals (today rivals do not act and never change)
 - How many starting skills a character has (chosen: one random legal level 1 skill; "random skills" read as one each)
-- The player's starting gold (chosen: unchanged MOCK 1,240); whether rivals have gold
+- The player's starting gold (owner-stated 160 since 2027-01-01; was a chosen MOCK 1,240); whether rivals have gold
 - Whether rivals have holdings other than a headquarters (chosen: no)
 - Whether the map shape is randomised or fixed (chosen: fixed city, random start districts)
 - The meaning of the owner's last sentence "For every guild every other guild should start the same way" (taken: every guild starts the same way, the player's and every rival's)
@@ -174,7 +176,7 @@ Approved by the owner: the intel interpretations (level 1 reveals the owner, +1 
 - Enemy behaviour in general: how the rivals play, whether they get gold, holdings or recruits beyond the start
 - How many maps there will be, who authors them, and whether a map carries more than geometry and district names and types (chosen: a static list, one data file each in `game/data/maps/`)
 - The map selection data format (chosen: file name without `.json` = map id, optional top-level `"name"` = display name; the first id in alphabetical order is the default)
-- The ranges (chosen MOCK: enemy guilds 1 to 5, starting gold 0 to 10,000, starting recruits 1 to 8, all guilds the same), defaults (3, the only map, 1,240, 4, random seed), and whether rivals get the starting gold too
+- The ranges (chosen MOCK: enemy guilds 1 to 5, starting gold 0 to 10,000, starting recruits 1 to 8, all guilds the same), defaults (3, the only map, 160, 2 (owner 2027-01-01; were 1,240 and 4), random seed), and whether rivals get the starting gold too
 - The reading of "a seed for a particular mission" as "a seed for a particular game", and the seed text rule (chosen: digits are the number, other text is hashed with FNV-1a to a non-negative number)
 - The settings screen's layout and controls, and whether the settings are remembered ([main-ui.md](../features/main-ui.md))
 
@@ -331,7 +333,7 @@ Owner statements (2026-12-30, verbatim in [intel-levels.md](../features/intel-le
 - **The cap of 5 and the MOCK pips.** The cap was 6 (MOCK pip count); chosen 5. The pip drawing and the saved values change with it.
 - **The constabulary's operations.** Whether a constabulary operation counts as a rival operation and notifies (chosen: it would, same levels; not built, [constabulary.md](../features/constabulary.md)).
 - **How intel lowering works.** The owner said enemy guilds can lower intel with certain missions; which, by how much, and whether the player is told (chosen: not defined, not built).
-- **How the level 5 pane is shown.** Built as chosen (2026-12-30): a "Rivals here" section with holdings (owner colour, kind, owner), characters (portrait, name, guild, role) and running missions (mission, guild, finish date); a hint under the intel pips says what the next level reveals; whether characters in transit or hidden ones exist is open.
+- **How the level 5 pane is shown.** Built as chosen (2026-12-30): a "Rivals here" section with holdings (owner colour, kind, owner), characters (portrait, name, guild) and running missions (mission, guild, finish date); a hint under the intel pips says what the next level reveals; whether characters in transit or hidden ones exist is open.
 - **Notification spam.** With several rivals and many districts at intel 2 or more, completions can be frequent. Chosen: one entry per completion, nothing merged; whether to merge, mute, or only toast the first is not decided.
 - **Own mission completion.** Chosen: the player's own results are not in the Events log (result cards stay).
 - **The failure message at intel 0.** The owner said "You always get a message if it fails too (who and what)". Chosen: it applies to every other guild, anywhere, and hides the outcome and characters.

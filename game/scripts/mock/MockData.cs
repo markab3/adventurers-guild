@@ -14,7 +14,7 @@ public static class MockData
 {
     public const string Label = "MOCK";
 
-    /// <summary>MOCK starting gold of the guild (owner has not stated one). The live value is <see cref="Guild"/>.Gold.</summary>
+    /// <summary>MOCK starting gold of the legacy MOCK guild (the New Game default is 160, owner 2027-01-01, <see cref="NewGameSettings.DefaultStartingGold"/>). The live value is <see cref="Guild"/>.Gold.</summary>
     public const int Gold = 1240;
     /// <summary>Infamy pips drawn in the status bar: the infamy cap of the Core guild state (owner: 10). The lit count is <see cref="Guild"/>.Infamy (0 at New Game).</summary>
     public const int InfamyPipCount = GuildState.InfamyMax;
@@ -198,7 +198,7 @@ public static class MockData
     public static CityMap City => Maps.Load(Maps.DefaultMapId);
 
     // ---- Characters (MOCK) ----
-    // Names, roles and skill levels below are placeholders from the mockups. A character's mission status is
+    // Names and skill levels below are placeholders from the mockups. A character's mission status is
     // held by Character.Agent (Core MissionAgent) and changed by the mission runner.
 
     /// <summary>
@@ -211,7 +211,6 @@ public static class MockData
         public GuildMember Member { get; }
         public string Id => Member.Id;
         public string Name => Member.Name;
-        public string Role => Member.Role;
         /// <summary>Portrait id, 1..PortraitCount (game/assets/portraits/portrait_NN.png). Identity data, saved with the character.</summary>
         public int PortraitId => Member.PortraitId;
         /// <summary>
@@ -257,26 +256,26 @@ public static class MockData
         var rng = new Random(RosterSeed);
         var takenPortraits = new List<int>();
         var takenNames = new List<string>();
-        GuildMember Mk(string id, string role, AbilityScores scores, CharacterProgression progress)
+        GuildMember Mk(string id, AbilityScores scores, CharacterProgression progress)
         {
             var who = CharacterGenerator.Create(rng, NamePool, PortraitCount, takenPortraits, takenNames);
             takenPortraits.Add(who.PortraitId);
             takenNames.Add(who.Name);
-            return new GuildMember(id, who.Name, role, who.PortraitId, scores, progress);
+            return new GuildMember(id, who.Name, who.PortraitId, scores, progress);
         }
         var roster = new List<GuildMember>
         {
-            Mk("mira", "Pickpocket", new(8, 17, 10, 11, 13, 14),
+            Mk("mira", new(8, 17, 10, 11, 13, 14),
                 new(3, 6, 4, 1, 1, new Dictionary<string, int> { ["Thievery"] = 3, ["Stealth"] = 2 })),
-            Mk("doran", "Burglar", new(11, 16, 11, 12, 11, 9),
+            Mk("doran", new(11, 16, 11, 12, 11, 9),
                 new(2, 2, 1, 0, 0, new Dictionary<string, int> { ["Thievery"] = 1, ["Lockpicking"] = 3, ["Stealth"] = 2 })),
-            Mk("brakk", "Strong-arm", new(17, 10, 16, 10, 9, 7),
+            Mk("brakk", new(17, 10, 16, 10, 9, 7),
                 new(1, 0, 0, 0, 0, new Dictionary<string, int> { ["Intimidation"] = 3, ["Combat: Melee Weapons"] = 2 })),
-            Mk("sela", "Burglar", new(9, 15, 10, 12, 11, 11),
+            Mk("sela", new(9, 15, 10, 12, 11, 11),
                 new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Lockpicking"] = 2, ["Stealth"] = 2 })),
-            Mk("pim", "Fence", new(7, 10, 12, 15, 13, 16),
+            Mk("pim", new(7, 10, 12, 15, 13, 16),
                 new(2, 3, 2, 1, 1, new Dictionary<string, int> { ["Thievery"] = 1, ["Magic Items"] = 2, ["Persuasion"] = 3 })),
-            Mk("jory", "Pickpocket", new(9, 15, 8, 10, 12, 11),
+            Mk("jory", new(9, 15, 8, 10, 12, 11),
                 new(1, 1, 0, 0, 0, new Dictionary<string, int> { ["Thievery"] = 2 })),
         };
         return new GuildState(Gold, roster);
@@ -376,10 +375,9 @@ public static class MockData
     /// <summary>MOCK label for the base candidates.</summary>
     public const string BaseHireSource = "City";
 
-    /// <summary>MOCK names, roles, skills and ranges the generator draws from.</summary>
+    /// <summary>MOCK names, skills and ranges the generator draws from.</summary>
     public static readonly HirePool HirePool = new(
         Names: NamePool,
-        Roles: new[] { "Pickpocket", "Burglar", "Strong-arm", "Lookout", "Fence" },
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: 7, StatMax: 17,
         SkillCountMin: 1, SkillCountMax: 3,
@@ -426,7 +424,7 @@ public static class MockData
 
     /// <summary>
     /// The non-player-chosen inputs of <see cref="NewGameGenerator"/>: the maps, the MOCK guilds (the player, then up to five rivals),
-    /// the MOCK name, role, stat and skill pools and MOCK starting control. The player's choices (enemy count, map, gold, recruits,
+    /// the MOCK name, stat and skill pools and MOCK starting control. The player's choices (enemy count, map, gold, recruits,
     /// seed) are <see cref="NewGameSettings"/>. Holdings: the player's only holding is the headquarters (no storehouses; the owner
     /// said they can come later).
     /// </summary>
@@ -434,7 +432,7 @@ public static class MockData
         Maps, WorldSettings, Guilds, HirePool, StartingControl,
         NewGameExtraHireCount, ExtraHireSource, BaseHireSource);
 
-    /// <summary>The default New Game choices (3 enemies, the default map, 1,240 gold, 4 recruits) with this seed.</summary>
+    /// <summary>The default New Game choices (3 enemies, the default map, 160 gold, 2 recruits) with this seed.</summary>
     public static NewGameSettings DefaultSettings(int seed) => NewGameSettings.Default(NewGameContent, seed);
 
     /// <summary>
@@ -450,5 +448,11 @@ public static class MockData
     public static NewGame GenerateWorld(NewGameSettings settings) => new NewGameGenerator(settings, NewGameContent).Generate();
 
     /// <summary>Generates the world for a seed around a live player guild (the legacy MOCK start: its six MOCK characters are the player's guild in the world).</summary>
-    public static NewGame GenerateWorld(int seed, GuildState playerGuild) => new NewGameGenerator(DefaultSettings(seed), NewGameContent).Generate(playerGuild);
+    public static NewGame GenerateWorld(int seed, GuildState playerGuild) => new NewGameGenerator(LegacySettings(seed), NewGameContent).Generate(playerGuild);
+
+    /// <summary>
+    /// The settings of the legacy MOCK start (no New Game chosen: tests and a scene run from the editor): 4 recruits and 1,240 gold, what the New Game defaults were before 2027-01-01, so the
+    /// rivals of the legacy world and the screens built on it are unchanged by the new New Game defaults (2 recruits, 160 gold).
+    /// </summary>
+    public static NewGameSettings LegacySettings(int seed) => DefaultSettings(seed) with { StartingGold = Gold, StartingRecruits = 4 };
 }

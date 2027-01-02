@@ -4,7 +4,7 @@
 
 ## Summary
 
-New Game creates random starting conditions. Every guild, the player's and each rival's, starts the same way: level 1 characters (four by default), one territory and one holding (its headquarters). Who controls a district is hidden from the player until they have a level of intel there. Before the game starts the player is to be able to customise a short list of settings (see "New Game settings" below).
+New Game creates random starting conditions. Every guild, the player's and each rival's, starts the same way: level 1 characters (two by default since 2027-01-01), one territory and one holding (its headquarters). Who controls a district is hidden from the player until they have a level of intel there. Before the game starts the player is to be able to customise a short list of settings (see "New Game settings" below).
 
 ## Owner Statements
 
@@ -56,22 +56,34 @@ The Map list of the settings screen is where imported cities appear and where th
 **Consequences (built 2026-12-30; details chosen, owner may change).**
 
 - **Infamy starts at 0** in the New Game: `GuildState.Infamy` is 0 and the status bar lights no pip. See [infamy.md](infamy.md).
-- **Gather Information on every guild.** After a guild's starting characters are generated, if none of them has Gather Information, the character with the highest Cha gets it at level 1 as their one starting skill (it replaces their random skill; the first such character on a tie). Level 1 needs Cha 10 ([characters.md](characters.md)); if even the highest Cha is below 10, that one character's six stats are re-rolled from the same seeded stream until Cha is 10 or more. Stats never change after this ("stats are static after generation", owner 2026-12-28), characters stay level 1 with every count 0 and one skill. The owner wrote "you" (the player); applying the same rule to every guild keeps all guilds starting the same way (chosen). It also holds for any starting recruits setting from 1 to 8. The same settings and seed give the same characters. Code: `NewGameGenerator.EnsureGatherInformation`; tests `StartingGatherInformationTests`.
+- **Gather Information on every guild.** After a guild's starting characters are generated, if none of them has Gather Information (with the 2 starting characters of the 2027-01-01 default, as with any other count, at least one of them ends up with it), the character with the highest Cha gets it at level 1 as their one starting skill (it replaces their random skill; the first such character on a tie). Level 1 needs Cha 10 ([characters.md](characters.md)); if even the highest Cha is below 10, that one character's six stats are re-rolled from the same seeded stream until Cha is 10 or more. Stats never change after this ("stats are static after generation", owner 2026-12-28), characters stay level 1 with every count 0 and one skill. The owner wrote "you" (the player); applying the same rule to every guild keeps all guilds starting the same way (chosen). It also holds for any starting recruits setting from 1 to 8. The same settings and seed give the same characters. Code: `NewGameGenerator.EnsureGatherInformation`; tests `StartingGatherInformationTests`.
 - **Mission lists per district** follow the district type (owner 2026-12-30, [missions.md](missions.md)); a New Game works on every legal district type, including the new `BlackMarket` (Off Market).
+
+## Owner Statement: 2 starting characters and 160 starting gold (2027-01-01, verbatim)
+
+> "Default to 2 starting characters - one still has gather info and 160 starting gold."
+
+Reading (chosen, owner may change):
+- The New Game defaults are 2 starting recruits (`NewGameSettings.DefaultStartingRecruits`) and 160 starting gold (`DefaultStartingGold`). The ranges stay: recruits 1 to 8, gold 0 to 10,000.
+- The recruits setting applies to every guild, so the player and every rival start with 2 characters and 160 gold (all guilds start the same way, as before).
+- "One still has gather info" is the existing Gather Information rule (above): at least one of the player's starting characters has Gather Information, for any recruit count including 1, 2 and 3. It is tested over many seeds.
+- Observation, not a rule: two level 1 characters cost 40 a month in wages (20 each, [characters.md](characters.md)) and the headquarters pays 80 a month ([guild-finances.md](guild-finances.md)), so the guild starts in surplus; 160 gold buys about three Establish missions.
+- The rival simulation tool keeps its own `StartingRecruits` option (4) that the rival tuning tables were made with; it is not the New Game default.
+- Characters have no role (see [characters.md](characters.md), "remove the character roles", 2027-01-01).
 
 ## Requirements Satisfied
 
-REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md)). REQ-020's "four characters" is the default of the recruits setting; with another setting every guild gets that many (REQ-023). REQ-020 itself is unchanged.
+REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md)). REQ-020's "four characters" was the default of the recruits setting until 2027-01-01 (now 2); with another setting every guild gets that many (REQ-023). REQ-020 itself is unchanged.
 
 ## Behaviour
 
 Interpretations (all chosen, owner may change; the PR lists the same):
 
 1. **Guilds.** The player plus the three existing MOCK rival guilds (the owner: "The number of enemy guilds is fine"). Names and colours stay the existing MOCK ones (Crimson Hand, Silver Serpents, Iron Syndicate).
-2. **Every guild starts with:** four characters at level 1 with random stats and ONE random level 1 skill their stats allow ("random skills" is read as each character having a random skill, not several); one territory, a district chosen at random, a different one for each guild, so no two guilds share a district; one holding, its headquarters, located in that territory (implied by "single holding" and "same way"). Nothing else: no storehouses, no extra territory, no extra characters.
+2. **Every guild starts with:** the starting recruits (2 by default since 2027-01-01, 1 to 8) characters at level 1 with random stats and ONE random level 1 skill their stats allow ("random skills" is read as each character having a random skill, not several); one territory, a district chosen at random, a different one for each guild, so no two guilds share a district; one holding, its headquarters, located in that territory (implied by "single holding" and "same way"). Nothing else: no storehouses, no extra territory, no extra characters.
 3. **Portraits and names** come from the existing generators. No portrait is repeated across all 16 starting characters (and the hire candidates avoid them too) while unused portraits remain.
 4. **Starting control** in a guild's own district is a MOCK value (60) above the territory threshold (MOCK 50), so it counts as territory. In every other district every guild has control 0.
-5. **Starting gold** is unchanged MOCK 1,240 for the player (the owner stated no value). Rival gold is not modelled.
+5. **Starting gold** is 160 (owner statement 2027-01-01; it was a MOCK 1,240). Rival gold is not modelled.
 6. **Headquarters.** The player's holding is called "Headquarters". The district formerly named "Thieves' Warren" became an ordinary district "The Warrens" and then went away with the 28-district MOCK map (2026-12-29: the 35-district Tor-Caelis map has no such district; the player starts in a random district), because the headquarters is a holding placed in a random district. The Holdings screen shows only the Headquarters; the MOCK storehouses and their inventories are removed (the owner can ask for storehouses later; not built).
 7. **Seed.** A world is generated from an integer seed; the same seed gives the identical world. The settings screen shows a random seed that the player can replace or reroll (see "Settings screen"); the world keeps the seed in use (`WorldState.Seed`) and the DEBUG panel shows it so a start can be reproduced. Tests use fixed seeds.
 8. **Hires.** The candidates on offer are generated fresh at New Game from the same random stream, avoiding every starting character's portrait and name: the three base candidates (the MOCK extra candidate "from a controlled area" is not offered at a New Game, chosen, because the one random starting district is not the old MOCK Slums).
@@ -80,7 +92,7 @@ Interpretations (all chosen, owner may change; the PR lists the same):
 11. **Last known information.** Per district the world keeps a snapshot of the owner, the control and the game date it was taken. The snapshot is taken the moment intel first reaches the revealing level and refreshed on every game day while intel in that district is 1 or more. With intel 0 no snapshot is shown (the district is unknown). A snapshot older than the current day is shown as "last known: <date>". Because intel never decays in this version, a known district is always fresh; the information only diverges from reality once rivals act and intel can fall, both future features.
 12. **Rivals do not act yet** (the owner said the computer plays them but has not defined how). Rival territories do not change in this version.
 13. **Mission availability.** The missions a district lists are derived from the mission catalogue for any district: every mission whose district types allow the district's type, locked by MOCK minimums of the player's control and intel there where the old MOCK lists stated one (Bribe Guards Control 10+, Make Contact with Supplier Control 20+, Tail Agent Intel 2+, Root Out Enemy Holding Intel 3+); Shakedown, Blackmail, Smuggle Contraband and Fence Items are listed but always locked with their old MOCK reason (their real requirement is undecided). Gather Intel has no minimum, so every district, however unknown, can be investigated.
-14. **The running game is the generated world.** The Guild screen shows the world's four player characters (all idle at the start: the MOCK "Sela on a mission" and "Jory wounded" situations belong to the old MOCK roster and are not applied), Hires the generated candidates, the status bar the MOCK 1,240 gold. A main scene started without New Game (the integration tests and a scene run from the editor) still gets the legacy MOCK start (six MOCK characters on world seed 1, `MockData.PendingSeed` unset); this is a test fixture, not a game mode, and goes away when those tests are moved to generated games.
+14. **The running game is the generated world.** The Guild screen shows the world's player characters (two by default) (all idle at the start: the MOCK "Sela on a mission" and "Jory wounded" situations belong to the old MOCK roster and are not applied), Hires the generated candidates, the status bar the MOCK 1,240 gold. A main scene started without New Game (the integration tests and a scene run from the editor) still gets the legacy MOCK start (six MOCK characters on world seed 1, `MockData.PendingSeed` unset); this is a test fixture, not a game mode, and goes away when those tests are moved to generated games.
 
 ## New Game settings (owner statement 2026-12-29, later; Core and screen built)
 
@@ -90,8 +102,8 @@ All interpretations below are chosen, owner may change; every number is MOCK.
 |---|---|---|---|
 | Enemy guilds (`EnemyGuildCount`) | 3 | 1 to 5, and at most (districts of the map - 1) | MOCK rivals in order: Crimson Hand, Silver Serpents, Iron Syndicate, Ashen Lanterns, Gilded Knives (the last two added for this; names and colours MOCK). N enemies use the first N |
 | Map (`MapId`) | the only map, `tor_caelis` ("Tor-Caelis") | an id in the map catalogue | Maps are static and listed by id and display name. Selecting a map changes only the geometry and districts. See "Maps" below |
-| Starting gold (`StartingGold`) | 1,240 | 0 to 10,000 | The player's gold. Rival gold is not modelled |
-| Starting recruits (`StartingRecruits`) | 4 | 1 to 8 | Applies to EVERY guild (the player's and each rival's), so all guilds still start the same way (the owner's earlier "every guild ... same way") |
+| Starting gold (`StartingGold`) | 160 (owner, 2027-01-01) | 0 to 10,000 | The player's gold. Rival gold is not modelled |
+| Starting recruits (`StartingRecruits`) | 2 (owner, 2027-01-01) | 1 to 8 | Applies to EVERY guild (the player's and each rival's), so all guilds still start the same way (the owner's earlier "every guild ... same way") |
 | Seed (`Seed`) | random | any non-negative number | See "Seed" below |
 
 **Validation.** `NewGameSettings.Problems(content)` lists the reasons a set of values is refused (unknown map, a value out of range, more enemies than the map has districts for or than rival guilds exist); `NewGameGenerator` refuses invalid settings with those reasons (`ArgumentException`); `NewGameSettings.Clamped(content)` moves every value to the nearest legal one (an unknown map becomes the default map) for the settings screen to use. Portrait check: every starting character needs its own portrait, and so do the hire candidates, so (enemy guilds + 1) x recruits + candidates (3 base + extras) must not exceed the 54 portraits. The ranges keep this true (6 x 8 + 3 = 51); the check is still made in case a range or the portrait set changes, and `Clamped` lowers the recruits until it holds.
@@ -110,8 +122,8 @@ Exactly the owner-listed settings, nothing else (no Reset to defaults, no other 
 |---|---|---|
 | Enemy guilds | stepper: minus, the value, plus (44 px high) | default 3; 1 to the most the map allows (5 on Tor-Caelis). Pressing plus at the limit keeps the value and says why |
 | Map | a list of buttons, one per map of the catalogue, one selected; under it the path of the custom maps folder and a small **Export maps** button | default the first map; the built-in map is shown as "Tor-Caelis"; a custom city as "<name> (Custom)"; a custom file that failed validation as a greyed button "<file name> (Custom)" with a wrapped hint under it holding the file name and the first problem (not selectable). Selecting a map with fewer districts lowers the enemy count if needed. Export maps writes `exports/<id>.json` in the custom maps folder and shows the full path in the message line |
-| Starting gold | number entry (number keyboard) | default 1240; 0 to 10,000; commas are accepted; the status bar shows it with a thousands separator ("GOLD 5,000") |
-| Starting recruits | stepper | default 4; 1 to 8; the hint says it applies to every guild |
+| Starting gold | number entry (number keyboard) | default 160; 0 to 10,000; commas are accepted; the status bar shows it with a thousands separator ("GOLD 5,000") |
+| Starting recruits | stepper | default 2; 1 to 8; the hint says it applies to every guild |
 | Seed | text box (placeholder "Type a seed, or leave blank"), the line "Seed that will be used: <number>", a Reroll button | a random seed is drawn and shown when the screen opens; typing updates the number at once (digits are that number, other text is hashed, `SeedText.ToSeed`); blank uses the random seed shown; Reroll draws a new random seed, clears the typed text and shows the new number |
 
 **Validation.** An out-of-range value is clamped to the nearest legal one and a message in the stone warning style (`StatusWarnLabel`, under the Seed panel) says why, for example "Starting gold: at most 10,000.", "Enemy guilds: at most 5 fit this map.", "Starting recruits: at least 1.". Gold text that is not a number is refused with "Starting gold: numbers only, from 0 to 10,000." and the box returns to the value in use; a negative number becomes 0. The gold box is rewritten to the value in use when it loses focus, on submit and on Start; while typing it is only rewritten when the typed number is over the limit. The portrait check lowers the recruits with a message when guilds x recruits would exceed the portraits (unreachable with the MOCK ranges: 6 x 8 + 3 = 51 of 54). The message clears when the next change is in range.
@@ -127,7 +139,7 @@ Built 2026-12-29 (looks are chosen, owner may change):
 - **Map.** Starts at zoom 1 centred on the player's starting territory, so the player sees where they are; the rest of the city is mostly unknown. Per district: your territory in your colour (saturation by control, border, star on the headquarters district); an Unknown district dark and hatched with "no information"; a district with a known rival owner in that guild's colour, hatched with "last known: <date>" (date format "20 January 1312") only when the snapshot is older than today; a known neutral district plain. A rival's colour is never drawn for a district without intel (the render model has `Unknown` there; `MapView.DisplayOwnerOf`).
 - **Action pane.** An Unknown district shows the name and type, "Unknown: need intel" for the control line, the note "Unknown: you need intel here to see who controls it", no control bar, no owner and no rival name; the intel pips still show and Gather Intel stays open. Known districts as before. The headquarters district shows "★ Headquarters".
 - **Holdings.** One row: "Headquarters" with its district. No storehouses, no drill-down.
-- **Guild and Hires.** The four starting characters; three fresh candidates.
+- **Guild and Hires.** The two starting characters (by default); three fresh candidates.
 - **DEBUG panel** (debug builds only, marked `DEBUG-ONLY` in `MapScreen.cs`, to be removed): a collapsed "DEBUG" toggle under the action pane; opened it shows the seed of the running game, a field and a "New game" button (typed seed), a "Seed 1" button (fixed seed) and "Set intel to 1 in the selected district".
 
 ## Data
@@ -155,7 +167,7 @@ Not decided by the owner; do not invent answers (also listed in [open-questions.
 - How the computer plays the rival guilds
 - How many starting skills a character has (chosen: one)
 - Whether the Gather Information rule applies to rival guilds too (chosen: yes, all guilds start the same way; the owner wrote "you")
-- The player's starting gold (chosen: unchanged MOCK 1,240) and whether rivals have gold
+- The player's starting gold (the default 160 is owner-stated since 2027-01-01) and whether rivals have gold
 - Whether rivals have holdings other than a headquarters
 - The settings screen's look and controls (chosen: steppers for guilds and recruits, a number box for gold, a button list for the map, see "Settings screen"), and whether settings are remembered between games (chosen: not remembered)
 - Whether the map shape (districts) is randomised or stays fixed (chosen: fixed city, random start positions)

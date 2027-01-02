@@ -8,13 +8,13 @@ public class NewGameSettingsTests
     static readonly NewGameContent Content = WorldFixtures.Content();
 
     [Fact]
-    public void Defaults_AreThreeEnemies_TheDefaultMap_1240Gold_FourRecruits()
+    public void Defaults_AreThreeEnemies_TheDefaultMap_160Gold_TwoRecruits()
     {
         var s = NewGameSettings.Default(Content, 99);
         Assert.Equal(3, s.EnemyGuildCount);
         Assert.Equal("other", s.MapId);   // first map in id order
-        Assert.Equal(1240, s.StartingGold);
-        Assert.Equal(4, s.StartingRecruits);
+        Assert.Equal(160, s.StartingGold);
+        Assert.Equal(2, s.StartingRecruits);
         Assert.Equal(99, s.Seed);
         Assert.Empty(s.Problems(Content));
     }

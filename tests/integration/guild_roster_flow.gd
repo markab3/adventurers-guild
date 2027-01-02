@@ -42,7 +42,7 @@ func tap_node(vpc: SubViewport, n: Control) -> void:
 func rows(screen: Node, prefix: String) -> Array:
 	return screen.find_child("List", true, false).get_children().filter(func(c): return c.name.begins_with(prefix) and not c.is_queued_for_deletion())
 
-# Reads a row's displayed data: name, role, stats array, skills dict.
+# Reads a row's displayed data: name, stats array, skills dict.
 func read_row(r: Node) -> Dictionary:
 	var stats := []
 	for s in r.find_child("Stats", true, false).get_children():
@@ -195,7 +195,7 @@ func _initialize() -> void:
 		var st := ""
 		for r in rows(guild, "Row_"):
 			if r.find_child("NameLabel", true, false).text == sendable:
-				st = r.find_child("RoleStatusLabel", true, false).text
+				st = r.find_child("StatusLabel", true, false).text
 		check("GR-09", "Busy: Pickpocket in Market" in st, "%s shows '%s'" % [sendable, st])
 		check("GR-09", rows(guild, "Row_").size() == 10, "roster still %d agents after sending" % rows(guild, "Row_").size())
 

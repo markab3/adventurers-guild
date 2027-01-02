@@ -221,7 +221,7 @@ public partial class ActionPaneView : VBoxContainer
     };
 
     /// <summary>
-    /// The "Rivals here" section of intel 5: the rival holdings (kind, owner colour and name), the rival characters present (portrait, name, guild, role)
+    /// The "Rivals here" section of intel 5: the rival holdings (kind, owner colour and name), the rival characters present (portrait, name, guild)
     /// and the rival missions running in the district. Layout chosen, owner may change. Shows no goal and no gold: only what the owner's level 5 names.
     /// </summary>
     static Control BuildRivalsHere(IntelView know, WorldState world)
@@ -257,7 +257,7 @@ public partial class ActionPaneView : VBoxContainer
             var line = new HBoxContainer();
             line.AddThemeConstantOverride("separation", 4);
             line.AddChild(Swatch(guild?.ColorId));
-            line.AddChild(new Label { Name = "CharacterGuildRole", Text = $"{guild?.Name ?? c.GuildId} \u00b7 {c.Role}", ThemeTypeVariation = "HintLabel", ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill });
+            line.AddChild(new Label { Name = "CharacterGuild", Text = guild?.Name ?? c.GuildId, ThemeTypeVariation = "HintLabel", ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill });
             col.AddChild(line);
             row.AddChild(col);
             section.AddChild(row);

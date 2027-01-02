@@ -10,12 +10,11 @@ namespace AdventurersGuild.Core;
 /// </summary>
 public sealed class GuildMember
 {
-    public GuildMember(string id, string name, string role, int portraitId, AbilityScores scores, CharacterProgression progress,
+    public GuildMember(string id, string name, int portraitId, AbilityScores scores, CharacterProgression progress,
         string? locationDistrictId = null)
     {
         Id = id ?? throw new ArgumentNullException(nameof(id));
         Name = name ?? throw new ArgumentNullException(nameof(name));
-        Role = role ?? throw new ArgumentNullException(nameof(role));
         PortraitId = portraitId;
         Scores = scores ?? throw new ArgumentNullException(nameof(scores));
         Agent = new MissionAgent(id, name, progress) { LocationDistrictId = locationDistrictId };
@@ -30,7 +29,6 @@ public sealed class GuildMember
 
     public string Id { get; }
     public string Name { get; }
-    public string Role { get; }
     /// <summary>Portrait id, kept from the hire candidate.</summary>
     public int PortraitId { get; }
     public AbilityScores Scores { get; }
@@ -156,7 +154,7 @@ public sealed class GuildState
 
     /// <summary>
     /// Hires <paramref name="candidate"/> under <paramref name="id"/> when gold covers the fee: the fee is deducted once and the
-    /// character joins with the candidate's name, role, portrait, scores, wage and skills. Otherwise nothing changes and the
+    /// character joins with the candidate's name, portrait, scores, wage and skills. Otherwise nothing changes and the
     /// result carries the exact shortfall.
     /// </summary>
     public HireResult TryHire(HireCandidate candidate, string id)
@@ -168,7 +166,7 @@ public sealed class GuildState
         if (candidate.Fee > Gold) return new HireResult(HireOutcome.NotEnoughGold, candidate.Fee - Gold, null);
 
         Gold -= candidate.Fee;
-        var member = new GuildMember(id, candidate.Name, candidate.Role, candidate.PortraitId, candidate.Scores,
+        var member = new GuildMember(id, candidate.Name, candidate.PortraitId, candidate.Scores,
             CharacterProgression.NewHire(candidate.Skills), HomeDistrictId);   // hires start in the Headquarters district
         _roster.Add(member);
         Changed?.Invoke();

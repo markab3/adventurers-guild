@@ -287,7 +287,7 @@ public static class MissionPlay
     /// The world of the running game: districts, guilds, control, intel and snapshots (Core <see cref="WorldState"/>).
     /// Generated from the MOCK seed until the New Game wiring card draws a fresh seed; <see cref="Begin"/> regenerates it.
     /// </summary>
-    public static WorldState World => _world ??= MockData.GenerateWorld(MockData.WorldSeed).World;
+    public static WorldState World => _world ??= MockData.GenerateWorld(MockData.LegacySettings(MockData.WorldSeed)).World;
 
     /// <summary>The gold shown in the status bar: the Core guild state's gold (MOCK start, hire fees, rewards, month-end wages).</summary>
     public static int Gold => MockData.Guild.Gold;

@@ -20,6 +20,18 @@ The skill list with stat basis is in [characters.md](characters.md).
 
 **Wage follows the level (2026-12-30, owner, [characters.md](characters.md)):** a character's monthly wage is 20 + 5 per level past 1, read from the current level, so a level-up raises the next month-end payment (built, `WagePolicy`; the level-up screen and the Guild row show the current wage).
 
+### Owner statement: experience for successful missions (2027-01-01, verbatim; recorded, not built)
+
+> "Split experience for successful missions across all characters that took part. If a mission requires 2 skills, it now rewards 2 successes. If it requires skills above level 1, each level rewards an additional point. Each "warm body" extra character required adds a point as well. This is all for just the required items not the optional ones. If a mission requires thievery level 3 and intimidation level 1, it would be 4 points. If a single character covered both skills, they could possibly earn 4 points worth on their own. If you put 4 characters on a patrol, they would each only get 0.25 though."
+
+This is a change to how missions count as successes for a character (the "successes" of [characters.md](characters.md) "Levels and mission counts"). It is recorded only; the rule as built is unchanged until a separate card builds it. How it meets the integer mission counts and the level thresholds (0.25 is not a whole success) is not decided: see [open-questions.md](../notes/open-questions.md).
+
+### Owner statement: characters have no role (2027-01-01, verbatim)
+
+> "They have roles assigned to them like Fence or Strong-Arm looks like. Remove those. They don't seem to line up with skills or stats."
+
+The Guild row, and the level-up screen card that repeats it, therefore show the status line alone where they showed "role · status" (details in [characters.md](characters.md)).
+
 ## Requirements Satisfied
 
 REQ-008, REQ-009, REQ-010, REQ-011
@@ -42,7 +54,7 @@ Owner-stated: tapping the button opens a screen that shows the information from 
 
 Chosen, owner may change:
 
-- Top: the same content as the Guild listing row (portrait, name, role, status, wage, six stat scores), plus the number of pending level-ups.
+- Top: the same content as the Guild listing row (portrait, name, status, wage, six stat scores), plus the number of pending level-ups.
 - Skills: one row per skill of the 24-skill list, with its stat basis. Three circles per row, outline only for levels not held, dark blue fill for held levels.
 - A click on a skill name takes its next level if all hold: the character has a pending level-up not yet used on this screen; the lower skill levels are held; the stat is at least 10 / 13 / 16 for skill level 1 / 2 / 3; the skill is below level 3. The circle fills at once, as a pending change.
 - A skill that fails a rule is greyed and shows the reason (for example "Needs Dex 13 (has 11)"), **but the skill name and its stat are always shown and never covered** (owner report 2027-01-01 below; the reason used to be laid over the name in the mission dialog's style, which hid which skill the row was).
@@ -62,9 +74,9 @@ Built (chosen layout): on every Guild row, a line `DEBUG` with two small buttons
 
 Code in `game/scripts/lists/`: `GuildScreen.cs` (row, arrow button, DEBUG control), `LevelUpScreen.cs`, `LevelUpWidgets.cs` (`GreenUpArrow`, `SkillCircle`). All character values are MOCK. **Not tested on a device**; checked only with headless Godot and pushed input events (`tests/integration/level_up_flow.gd`, LU-01..LU-15, see [`../integration-tests/character-progression.md`](../integration-tests/character-progression.md)).
 
-- **Guild row.** Under the role and status line, one line `Level 3 · Missions: 6 attempted, 4 succeeded` (`ProgressLabel`). When the character has one or more pending level-ups, a stone button (`LevelUpButton`, 56 px wide like the portrait and 48 px high, above the 44 px touch minimum) sits directly under the portrait in the left column of the row (moved there 2026-12-29 by owner request, so the right side is never squeezed). Its green upward arrow is drawn in code (`GreenUpArrow`: triangle head and shaft with a dark outline, no image file). The button disappears when no level-up is pending.
+- **Guild row.** Under the status line, one line `Level 3 · Missions: 6 attempted, 4 succeeded` (`ProgressLabel`). When the character has one or more pending level-ups, a stone button (`LevelUpButton`, 56 px wide like the portrait and 48 px high, above the 44 px touch minimum) sits directly under the portrait in the left column of the row (moved there 2026-12-29 by owner request, so the right side is never squeezed). Its green upward arrow is drawn in code (`GreenUpArrow`: triangle head and shaft with a dark outline, no image file). The button disappears when no level-up is pending.
 - **Opening.** The button replaces the whole Guild list with the level-up screen (full replacement, not a modal; chosen). The status bar and tab bar stay. Pressing the button twice opens one screen. Leaving the Guild tab with the screen open drops the unsaved choices, like Cancel.
-- **Top of the screen.** Heading "Level up", `Level-ups to spend: N` (the pending level-ups minus the ones used in the draft), then the same card as the Guild row (portrait, name, wage, role and status, level and counts, six stats, skill chips; the chips show saved skills only).
+- **Top of the screen.** Heading "Level up", `Level-ups to spend: N` (the pending level-ups minus the ones used in the draft), then the same card as the Guild row (portrait, name, wage, status, level and counts, six stats, skill chips; the chips show saved skills only).
 - **Skill list.** All 24 skills in the order of `skills.json`, one row (a button, 68 px high since 2027-01-01, was 60; never below the 44 px touch height) each: first line the skill name and its stat (`Acrobatics (Dex)`), second line (only when the row cannot be taken) the reason, and three circles on the right. Empty ring = level not held; filled dark blue (`SkillCircle.DarkBlue`) = held and saved; filled dark blue with a gold ring and the stat reading `(Dex) · unsaved` = taken on this screen, not saved. The whole row is the tap target (the name is part of it); the owner said to click the skill name.
 - **Taking a level.** A tap on an allowed row stages the next skill level in a `LevelUpDraft` (Core) and uses up one pending level-up. A row that `CanTake` refuses is disabled and greyed: the name and stat (`NameLabel`, `StatLabel`) stay on the first line in the dimmed colour `StoneTheme.DimText` (`b3a98f`, about 5:1 on the greyed row), and the reason (`ReasonLabel`, warning colour, 12 px) sits on a second line under them; nothing is laid over the name (2027-01-01 change, owner report above; the earlier dark `ReasonBand` over the left 64 % of the row is gone). The circles on the right stay visible. Reasons are the Core ones: `Needs Dex 13 (has 11)`, `Already at level 3`, `No pending level-up`. When nothing is left to spend every row is greyed.
 - **Save and Cancel.** In a footer outside the scroll area, so they never scroll away. The footer is the bottom of the screen area inside the safe area margin (8 px from the bottom edge of the content area, above the tab bar), both at least 44 px high. Save (gold) writes the draft to the MOCK character (`Commit`) and returns to the Guild list; Cancel (`Cancel`) discards and returns. The list is rebuilt, so the arrow is gone when no level-up is pending.

@@ -19,12 +19,12 @@ public class GuildStateTests
         if (wage < policy.BaseWage || (wage - policy.BaseWage) % policy.PerLevel != 0)
             throw new ArgumentOutOfRangeException(nameof(wage), $"{wage} is not a wage the formula gives (20, 25, 30, ...).");
         int level = (wage - policy.BaseWage) / policy.PerLevel + 1;
-        return new(id, id.ToUpperInvariant(), "Pickpocket", 7, Scores,
+        return new(id, id.ToUpperInvariant(), 7, Scores,
             new CharacterProgression(level, 0, 0, 0, 0, new Dictionary<string, int> { [skill] = 1 }));
     }
 
     static HireCandidate Candidate(int fee) =>
-        new("Ada Vane", "Burglar", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, fee, "City", 12);
+        new("Ada Vane", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, fee, "City", 12);
 
     [Fact]
     public void Starting_gold_cannot_be_negative()

@@ -36,6 +36,7 @@ func start_game(enemies: int, gold: int, seed: int) -> Node:
 	var s := current_scene
 	s.TypeSeed(str(seed))
 	s.SetEnemies(enemies)
+	s.SetRecruits(4)   # written for four starting characters per guild; the New Game default is 2 since 2027-01-01
 	s.TypeGold(str(gold), true)
 	await frames()
 	s.find_child("StartButton", true, false).emit_signal("pressed")
@@ -195,8 +196,8 @@ func _initialize() -> void:
 		"rival holdings: %d row, '%s' of '%s', with the owner colour" % [hold_rows.size(), label_text(rh, "HoldingKind"), label_text(rh, "HoldingOwner")])
 	var first_char: Node = char_rows[0] if char_rows.size() > 0 else null
 	check("EI-02", char_rows.size() == 4 and first_char != null and first_char.find_child("Portrait", true, false) != null and first_char.find_child("CharacterName", true, false).text != ""
-		and first_char.find_child("CharacterGuildRole", true, false).text.begins_with(rname + " · "),
-		"rival characters: %d rows, first '%s' / '%s' with a portrait" % [char_rows.size(), label_text(first_char, "CharacterName") if first_char else "?", label_text(first_char, "CharacterGuildRole") if first_char else "?"])
+		and first_char.find_child("CharacterGuild", true, false).text == rname,
+		"rival characters: %d rows, first '%s' / '%s' with a portrait" % [char_rows.size(), label_text(first_char, "CharacterName") if first_char else "?", label_text(first_char, "CharacterGuild") if first_char else "?"])
 	check("EI-02", rh.find_child("NoRivalMissions", true, false) != null, "no rival mission running: '%s'" % label_text(rh, "NoRivalMissions"))
 	check("EI-02", rp.DebugRivalRuns(rid, "patrol", hq, true), "the rival starts Patrol in its own district")
 	await frames(2)

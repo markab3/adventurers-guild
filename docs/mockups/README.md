@@ -4,6 +4,8 @@ Static HTML/PNG mockups of the main UI screens of Underhanded Empire (title sinc
 
 **All names, numbers, colours of districts, bonuses, missions, characters and items shown are placeholders.** They are not game rules or content. Anything not stated by the owner is listed as "chosen, owner may change" in `main-ui.md`.
 
+**Roles (2027-01-01):** the Guild and Hires mockups show a role under each name (Pickpocket, Burglar, Strong-arm, Lookout, Fence). The owner removed character roles from the game on 2027-01-01 (verbatim in [`../features/characters.md`](../features/characters.md)), so the game shows none; the mockups are kept as approved and are not edited.
+
 Owner remark on the approved mockups: the city map should look like a medieval fantasy city map. How that art is produced is an open question (see [open-questions.md](../notes/open-questions.md)).
 
 ## Opening the mockups

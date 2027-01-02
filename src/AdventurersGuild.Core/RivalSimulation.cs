@@ -7,7 +7,7 @@ using System.Text;
 namespace AdventurersGuild.Core;
 
 /// <summary>What one headless game plays: the New Game choices that matter, how long, and how the player's guild behaves.</summary>
-/// <param name="PlayerGold">The player's gold (the rivals start with the New Game default, 1,240). The idle player never earns or hires, so the default is high enough that wages cannot dissolve the guild within a game: only the rivals can end it.</param>
+/// <param name="PlayerGold">The player's gold (the rivals start with the New Game default, 160). The idle player never earns or hires, so the default is high enough that wages cannot dissolve the guild within a game: only the rivals can end it.</param>
 /// <param name="PlayerBot">SIMULATION ONLY: the planner plays the player's guild too (Domination), and it hires with the rival rule, standing in for a human to measure whether the game can be won.</param>
 public sealed record RivalSimOptions(int Seed, int Enemies, int Days, int PlayerGold = 10000, bool PlayerBot = false, int StartingRecruits = 4, string MapId = "tor_caelis");
 

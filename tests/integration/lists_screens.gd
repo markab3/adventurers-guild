@@ -68,7 +68,7 @@ func _initialize() -> void:
 	var guild_buttons: Array = guild.find_children("*", "Button", true, false).filter(func(b): return not (b.name in ["LevelUpButton", "DebugAttemptButton", "DebugSuccessButton"]))
 	check("LS-01", guild_buttons.is_empty(), "no buttons except the level-up arrow and DEBUG ones: a list only, no detail screen")
 
-	# LS-02: a row has portrait, name, role and status, wage, six stats in order, skill chips.
+	# LS-02: a row has portrait, name, status, wage, six stats in order, skill chips.
 	var mira: Control = guild.find_child("Row_mira", true, false)
 	check("LS-02", mira.find_child("Portrait", true, false) != null, "portrait")
 	check("LS-02", mira.find_child("NameLabel", true, false).text.strip_edges() != "", "name '%s' (random MOCK name, not fixed)" % mira.find_child("NameLabel", true, false).text)
@@ -82,17 +82,17 @@ func _initialize() -> void:
 	for p in roster_ids: uniq[p] = true
 	check("LS-09", uniq.size() == roster_ids.size(), "%d roster portraits all different" % roster_ids.size())
 	check("LS-02", mira.find_child("WageLabel", true, false).text == "30g/mo", "wage '%s' (MOCK)" % mira.find_child("WageLabel", true, false).text)
-	var rs: String = mira.find_child("RoleStatusLabel", true, false).text
-	check("LS-02", rs.begins_with("Pickpocket") and rs.ends_with("Idle"), "role and status '%s'" % rs)
+	var rs: String = mira.find_child("StatusLabel", true, false).text
+	check("LS-02", rs == "Idle", "status only (no role) '%s'" % rs)
 	var order := []
 	for s in mira.find_child("Stats", true, false).get_children():
 		order.append(String(s.name))
 	check("LS-02", order == ["Stat_STR", "Stat_DEX", "Stat_CON", "Stat_INT", "Stat_WIS", "Stat_CHA"], "six stats in order %s" % [order])
 	var chips := mira.find_child("Skills", true, false).get_children().map(func(c): return c.name)
 	check("LS-02", chips.has("Chip_Thievery") and chips.has("Chip_Stealth"), "skill chips %s" % [chips])
-	var sela_status: String = guild.find_child("Row_sela", true, false).find_child("RoleStatusLabel", true, false).text
+	var sela_status: String = guild.find_child("Row_sela", true, false).find_child("StatusLabel", true, false).text
 	check("LS-02", sela_status.ends_with("Busy: Burglary in Pearl"), "busy status shown '%s'" % sela_status)
-	var jory_status: String = guild.find_child("Row_jory", true, false).find_child("RoleStatusLabel", true, false).text
+	var jory_status: String = guild.find_child("Row_jory", true, false).find_child("StatusLabel", true, false).text
 	check("LS-02", jory_status.ends_with("Wounded, 24 days left"), "wounded status shown '%s'" % jory_status)
 
 	# LS-03: Hires shows 3 city candidates plus 1 from the controlled slums (MOCK), each with fee, wage and Hire.

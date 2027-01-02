@@ -27,7 +27,7 @@ func frames() -> void:
 		await process_frame
 
 func new_game(seed: int) -> Node:
-	current_scene.get_node("%MapScreen").DebugNewGame(seed)
+	current_scene.get_node("%MapScreen").DebugNewGameWith(seed, 1240, 4)   # written for 1,240 gold and four starting characters; the New Game defaults are 160 and 2 since 2027-01-01
 	await frames()
 	current_scene.SetAutoPause(false)   # this script runs a year with month-end cards left up; auto pause has its own script (auto_pause.gd)
 	return current_scene

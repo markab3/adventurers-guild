@@ -597,7 +597,7 @@ public sealed class WorldState
                 foreach (var h in g.Holdings)
                     if (h.DistrictId == districtId) holdings.Add(new VisibleHolding(g.Id, h));
                 foreach (var c in g.Characters)
-                    if (c.LocationDistrictId == districtId) characters.Add(new VisibleCharacter(g.Id, c.Id, c.Name, c.Role, c.PortraitId));
+                    if (c.LocationDistrictId == districtId) characters.Add(new VisibleCharacter(g.Id, c.Id, c.Name, c.PortraitId));
                 if (_runners.TryGetValue(g.Id, out var runner))
                     foreach (var a in runner.Active)
                         if (a.District.Id == districtId) missions.Add(new VisibleMission(g.Id, a.Mission.Id, a.Mission.Name, a.StartDate, a.FinishDate));

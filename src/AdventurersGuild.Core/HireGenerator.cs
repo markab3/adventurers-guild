@@ -26,7 +26,6 @@ public sealed record AbilityScores(int Str, int Dex, int Con, int Int, int Wis, 
 /// </summary>
 public sealed record HireCandidate(
     string Name,
-    string Role,
     AbilityScores Scores,
     IReadOnlyDictionary<string, int> Skills,
     int Fee,
@@ -38,13 +37,12 @@ public sealed record HireCandidate(
 }
 
 /// <summary>
-/// The pools and ranges the generator draws from. The owner has not decided any of these (names, roles,
+/// The pools and ranges the generator draws from. The owner has not decided any of these (names,
 /// skills, stat ranges, fees; wages follow the level, WagePolicy), so Core holds no defaults: the caller supplies them (MOCK for now).
 /// Names and portraits come from <see cref="CharacterGenerator"/>; <see cref="PortraitCount"/> is how many portraits exist.
 /// </summary>
 public sealed record HirePool(
     CharacterNamePool Names,
-    IReadOnlyList<string> Roles,
     IReadOnlyList<string> Skills,
     int StatMin, int StatMax,
     int SkillCountMin, int SkillCountMax,
@@ -65,7 +63,6 @@ public sealed record HirePool(
     {
         if (Names == null) throw new ArgumentException("Names must not be null.");
         Names.Validate();
-        if (Roles == null || Roles.Count == 0) throw new ArgumentException("Roles must not be empty.");
         if (Skills == null || Skills.Count == 0) throw new ArgumentException("Skills must not be empty.");
         if (PortraitCount < 1) throw new ArgumentException("PortraitCount must be at least 1.");
         Range(StatMin, StatMax, "Stat");
@@ -119,7 +116,6 @@ public static class HireGenerator
     static HireCandidate MakeOne(Random rng, HirePool pool, CharacterIdentity who, string source)
     {
         int Stat() => rng.Next(pool.StatMin, pool.StatMax + 1);
-        string role = pool.Roles[rng.Next(pool.Roles.Count)];
         var scores = new AbilityScores(Stat(), Stat(), Stat(), Stat(), Stat(), Stat());
 
         var skills = new Dictionary<string, int>();
@@ -139,7 +135,7 @@ public static class HireGenerator
         }
 
         int fee = rng.Next(pool.FeeMin, pool.FeeMax + 1);
-        return new HireCandidate(who.Name, role, scores, skills, fee, source, who.PortraitId);
+        return new HireCandidate(who.Name, scores, skills, fee, source, who.PortraitId);
     }
 
     /// <summary>Draws items without repeats until the list runs out, then starts over.</summary>

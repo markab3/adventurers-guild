@@ -34,7 +34,7 @@ Script: `tests/integration/new_game_ui.gd` (run like `new_game.gd`; exit 0 = pas
 |---|---|---|
 | NGU-01 | New Game twice from the title draws two different clock seeds, and the DEBUG label shows the seed | Pass |
 | NGU-02 | Seed 1 starts in the Slums, seed 4 in Customs Quay (different starting districts); the map is at zoom 1 with the starting district in view | Pass |
-| NGU-03 | Guild screen: four characters, each "Level 1" with exactly one skill chip; status bar `GOLD 1,240` | Pass |
+| NGU-03 | Guild screen: two characters (the default since 2027-01-01), each "Level 1" with exactly one skill chip; status bar `GOLD 160` | Pass |
 | NGU-04 | Hires screen: three candidates (three Hire buttons) | Pass |
 | NGU-05 | One district drawn as yours, with the star; one star in all; Holdings has one row, "Headquarters", in Customs Quay | Pass |
 | NGU-06 | No intel: 27 districts Unknown, none Rival, none Neutral, no last-known date | Pass |
@@ -60,12 +60,12 @@ Real flow: title scene, New Game button, the settings screen (the screen's own m
 | ID | Check | Result (implementer, 2026-12-29) |
 |---|---|---|
 | NGS-01 | New Game opens the settings screen, not the map | Pass |
-| NGS-02 | Defaults 3 enemies, "Tor-Caelis" selected (the only map), gold 1240, recruits 4, a seed shown and the box empty; exactly the five owner-listed panels; no reset button | Pass |
+| NGS-02 | Defaults 3 enemies, "Tor-Caelis" selected (the only map), gold 160, recruits 2 (defaults changed 2027-01-01), a seed shown and the box empty; exactly the five owner-listed panels; no reset button | Pass |
 | NGS-03 | Back returns to the title | Pass |
 | NGS-04 | The same typed seed (77) and settings twice give the same headquarters district and the same five characters; seed 78 gives other characters | Pass |
 | NGS-05 | Enemy guilds 5 / 1 / default give 5 / 1 / 3 rival districts (intel raised everywhere through DEBUG) | Pass |
 | NGS-06 | Starting recruits 2 / 8 give 2 / 8 characters on the Guild screen (every guild's count is unit tested in Core) | Pass |
-| NGS-07 | Starting gold 5000 and 0 show "GOLD 5,000" and "GOLD 0" in the status bar; the default shows "GOLD 1,240" | Pass |
+| NGS-07 | Starting gold 5000 and 0 show "GOLD 5,000" and "GOLD 0" in the status bar; the default shows "GOLD 160" | Pass |
 | NGS-08 | Seed text "alpha" gives the same number on two screens, trimmed gives the same, "Alpha" differs, "12345" is 12345, typing updates the line at once, blank returns to the random seed | Pass |
 | NGS-09 | Reroll changes the seed each time and clears typed text; Start uses the seed shown (DEBUG panel on the map shows it); the settings seed line is not on the map | Pass |
 | NGS-10 | Out of range clamps with a message: gold 99999, -50, "abc"; enemies 9 and 0; recruits 0 and 20; plus at the limit; an in-range value clears the message | Pass |

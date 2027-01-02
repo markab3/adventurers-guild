@@ -373,6 +373,13 @@ public partial class MapScreen : Control
         GetTree().ChangeSceneToFile(Title.TitleScreen.MainScene);
     }
 
+    /// <summary>DEBUG-ONLY (REMOVE): like <see cref="DebugNewGame"/> with this starting gold and this many starting characters per guild, for scripts written for a larger start.</summary>
+    public void DebugNewGameWith(int seed, int gold, int recruits)
+    {
+        MockData.PendingSettings = MockData.DefaultSettings(seed) with { StartingGold = gold, StartingRecruits = recruits };
+        GetTree().ChangeSceneToFile(Title.TitleScreen.MainScene);
+    }
+
     /// <summary>DEBUG-ONLY (REMOVE): sets the player's intel to 1 in a district (takes the snapshot) and redraws.</summary>
     public void DebugSetIntel(string? districtId)
     {

@@ -7,7 +7,7 @@
 # the Slums; 62 starts in Docks and gives one starting character the Gather Information skill (found by probing seeds 1..6000 on the Tor-Caelis map).
 # Rival ownership is checked in the render model (MapView.DisplayOwnerOf), which is what the renderer draws from: a district
 # whose owner is not Rival has no rival colour. Headless uses the dummy renderer: nodes, text and state are real, nothing is drawn.
-# Owner statement asserted (docs/features/new-game.md): single territory and holding called the headquarters, four level 1 characters
+# Owner statement asserted (docs/features/new-game.md): single territory and holding called the headquarters, level 1 characters (two by default since 2027-01-01)
 # with random skills, a level of intel needed to know whether a rival controls a district.
 extends SceneTree
 
@@ -121,12 +121,12 @@ func _initialize() -> void:
 	var local_label: Vector2 = map0.MapToLocal(Vector2(cd["label"][0], cd["label"][1]))
 	check("NGU-02", abs(map0.ZoomScale - 1.0) < 0.01 and Rect2(Vector2.ZERO, map0.size).has_point(local_label), "zoom %.2f, Docks label at %s inside the %s view" % [map0.ZoomScale, local_label, map0.size])
 
-	# NGU-03: four characters, level 1, each with exactly one skill chip (a legal one: the generator is unit tested per stats).
+	# NGU-03: two characters (the default since 2027-01-01), level 1, each with exactly one skill chip (a legal one: the generator is unit tested per stats).
 	scene = holder
 	scene.get_node("%GuildTab").button_pressed = true
 	await frames()
 	var rows: Array = scene.get_node("%GuildScreen").find_children("Row_*", "PanelContainer", true, false)
-	var levels_ok := rows.size() == 4
+	var levels_ok := rows.size() == 2
 	var skills_ok := true
 	var names := []
 	for r in rows:
@@ -134,8 +134,8 @@ func _initialize() -> void:
 		var chips: Array = r.find_children("Chip_*", "PanelContainer", true, false)
 		skills_ok = skills_ok and chips.size() == 1
 		names.append(r.find_child("NameLabel", true, false).text)
-	check("NGU-03", rows.size() == 4 and levels_ok and skills_ok, "%d characters %s, all Level 1: %s, one skill each: %s" % [rows.size(), names, levels_ok, skills_ok])
-	check("NGU-03", scene.get_node("%GoldLabel").text == "GOLD 1,240", "status bar gold '%s'" % scene.get_node("%GoldLabel").text)
+	check("NGU-03", rows.size() == 2 and levels_ok and skills_ok, "%d characters %s, all Level 1: %s, one skill each: %s" % [rows.size(), names, levels_ok, skills_ok])
+	check("NGU-03", scene.get_node("%GoldLabel").text == "GOLD 160", "status bar gold '%s'" % scene.get_node("%GoldLabel").text)
 
 	# NGU-04: three fresh candidates on the Hires screen.
 	scene.get_node("%HiresTab").button_pressed = true

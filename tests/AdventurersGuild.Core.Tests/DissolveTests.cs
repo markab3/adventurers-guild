@@ -11,7 +11,7 @@ public class DissolveTests
     static readonly AbilityScores Scores = new(10, 10, 10, 10, 10, 10);
 
     static HireCandidate Candidate(int fee = 10) =>
-        new("Ada Vane", "Burglar", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, fee, "City", 12);
+        new("Ada Vane", Scores, new Dictionary<string, int> { ["Lockpicking"] = 1 }, fee, "City", 12);
 
     [Fact]
     public void Dissolved_after_the_last_character_is_dropped_at_month_end()
