@@ -20,6 +20,12 @@ public sealed record MonthEndResult(
     /// <summary>Source tag of the extra candidates (the label of the first reward that gives recruits), or null when there are none.</summary>
     public string? ExtraRecruitSource => Rewards.FirstOrDefault(r => r.ExtraRecruits > 0)?.Label;
 
+    /// <summary>
+    /// The extra candidates the held districts' perks add to the next hire list (card "Perk engine B": Northreach, The Stretch, Basin, Main Gate),
+    /// read from the control at this month end; empty when none applies. Tagged with their district names.
+    /// </summary>
+    public IReadOnlyList<PerkRecruit> PerkRecruits { get; init; } = Array.Empty<PerkRecruit>();
+
     /// <summary>True when the roster is empty after paying (the guild is then dissolved: GuildState.IsDissolved, docs/features/victory-and-rivals.md).</summary>
     public bool RosterEmpty { get; init; }
 }
@@ -152,6 +158,7 @@ public sealed class MonthEnd
         {
             RosterEmpty = _guild.Roster.Count == 0,
             Rewards = earned,
+            PerkRecruits = _world != null ? _world.Perks.Recruits(_world, _world.Player.Id) : Array.Empty<PerkRecruit>(),
         };
         // The rivals pay their wages and hire after the player (owner 2026-12-30), from their own random stream.
         if (_world?.IsOver != true) _rivals?.Pay(month, year);

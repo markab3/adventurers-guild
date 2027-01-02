@@ -61,12 +61,16 @@ public sealed class RivalOperationNotifier
         {
             if (g.Id == actorGuildId || !g.IsStanding) continue;
             int level = _world.IntelOf(g.Id, result.DistrictId);
+            // freeNotices perks (North Lighthouse, card "Perk engine B"): a held perk gives the notice detail of its level for operations in districts of
+            // its types even when the guild's own intel there is lower. Never less than the guild's own intel gives; failures notify everyone anyway.
+            string? districtType = _world.Map.Find(result.DistrictId)?.DistrictType;
+            int noticeLevel = districtType == null ? level : Math.Max(level, _world.Perks.FreeNoticeLevel(_world, g.Id, districtType));
             RivalOperationEvent? e = null;
             if (!result.Success)
                 e = new RivalOperationEvent(g.Id, result.DistrictId, level, result.MissionName, actor.Id, actor.Name, true, result.FinishedOn,
                     $"The {actor.Name} failed {result.MissionName} in {district}.");
             else
-                switch (IntelView.DetailFor(level))
+                switch (IntelView.DetailFor(noticeLevel))
                 {
                     case NoticeDetail.DistrictOnly:
                         e = new RivalOperationEvent(g.Id, result.DistrictId, level, null, null, null, false, result.FinishedOn,

@@ -267,6 +267,9 @@ public partial class ResultToasts : Control
             // Failure score perks of held districts, like the Safehouse line (card "Perk engine A").
             foreach (var perk in r.Perks.Where(p => p.Kind == PerkKinds.FailureScoreBonus))
                 lines.Add(perk.Text);
+            // Recovery perks of held districts (card "Perk engine B"): "Perk: Temple x0.5" with the date the character is back.
+            foreach (var perk in r.Perks.Where(p => p.Kind == PerkKinds.RecoveryScale))
+                lines.Add(perk.Text);
             if (outcome != FailureOutcome.CleanGetaway)
                 lines.Add(r.InfamyChange > 0 ? $"Infamy +{r.InfamyChange}" : "Infamy stays at the maximum");
         }

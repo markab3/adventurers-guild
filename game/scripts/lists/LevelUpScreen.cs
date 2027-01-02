@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using AdventurersGuild.Core;
 using AdventurersGuild.Mock;
+using AdventurersGuild.Missions;
 using AdventurersGuild.Ui;
 using Godot;
 
@@ -28,6 +30,18 @@ public partial class LevelUpScreen : Control
     readonly List<Row> _rows = new();
     Label _pending = null!;
     Label _draftCost = null!;
+    Label _feeLabel = null!;
+
+    /// <summary>The level-up fee per skill level the player's guild pays now (Core <see cref="LevelUps.FeeFor"/>: the Academy halves it).</summary>
+    public static int CurrentFee() => LevelUps.FeeFor(MissionPlay.World, MissionPlay.World.Player.Id);
+
+    /// <summary>"Cost: 10 gold per level" and, while a held district discounts it, the perk line and the normal price.</summary>
+    public static string FeeText()
+    {
+        var perks = MissionPlay.World.Perks.CostEffects(MissionPlay.World, MissionPlay.World.Player.Id, CostKinds.LevelUpFee);
+        string text = $"Cost: {CurrentFee()} gold per level";
+        return perks.Count == 0 ? text : $"{text} \u00b7 {string.Join(", ", perks.Select(p => p.Text))} (normally {ProgressionSettings.Default.LevelUpGold})";
+    }
     Label _saveReason = null!;
     Button _save = null!;
 
@@ -39,7 +53,8 @@ public partial class LevelUpScreen : Control
 
     public override void _Ready()
     {
-        _draft = new LevelUpDraft(_character.Scores, _character.Progress, _catalogue, MockData.Guild.Gold, ProgressionSettings.Default.LevelUpGold);
+        // The fee is the guild's fee NOW: 20 gold, or 10 while the guild holds the Academy (card "Perk engine B"); read again on every refresh and at Save.
+        _draft = new LevelUpDraft(_character.Scores, _character.Progress, _catalogue, MockData.Guild.Gold, CurrentFee());
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         var margin = new MarginContainer { Name = "Margin", MouseFilter = MouseFilterEnum.Ignore };
@@ -65,7 +80,8 @@ public partial class LevelUpScreen : Control
 
         // The fee (owner 2027-01-01: "Add a gold charge for leveling up - 20 gold"): per skill level taken, charged on Save only.
         var fee = new HBoxContainer { Name = "FeeRow", MouseFilter = MouseFilterEnum.Ignore };
-        fee.AddChild(new Label { Name = "CostLabel", Text = $"Cost: {_draft.FeePerLevel} gold per level", ThemeTypeVariation = "StatusLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        _feeLabel = new Label { Name = "CostLabel", Text = FeeText(), ThemeTypeVariation = "StatusLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
+        fee.AddChild(_feeLabel);
         _draftCost = new Label { Name = "DraftCostLabel", ThemeTypeVariation = "StatusLabel", MouseFilter = MouseFilterEnum.Ignore };
         fee.AddChild(_draftCost);
         frame.AddChild(fee);
@@ -204,6 +220,8 @@ public partial class LevelUpScreen : Control
     {
         _pending.Text = $"Level-ups to spend: {_draft.PendingRemaining}";
         _draft.AvailableGold = MockData.Guild.Gold;   // gold can change while the screen is open (month end)
+        _draft.FeePerLevel = CurrentFee();            // and so can the Academy's discount (control changes)
+        _feeLabel.Text = FeeText();
         _draftCost.Text = $"Draft cost: {_draft.Cost} gold";
         var saveCheck = _draft.CanSave();
         _save.Disabled = !saveCheck.Allowed;
@@ -243,7 +261,7 @@ public partial class LevelUpScreen : Control
     void OnSave()
     {
         // The fee is charged here, once per skill level taken (not per tap; Cancel charges nothing). Refused when the gold does not cover it.
-        var saved = LevelUps.Save(MockData.Guild, _character.Member, _draft);
+        var saved = LevelUps.Save(MockData.Guild, _character.Member, _draft, CurrentFee());   // the fee at this moment
         if (!saved.Allowed) { Refresh(); return; }
         Closed?.Invoke();
     }

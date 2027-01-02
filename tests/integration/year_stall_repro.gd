@@ -228,6 +228,11 @@ func _initialize() -> void:
 	await dismiss_all()
 
 	# ---- IN-05: the cap. Continue to ten, then the eleventh and twelfth add nothing.
+	# The rivals are switched off for the rest of this scene: what is checked here is the infamy cap, and a rival that destroys the guild's
+	# Headquarters during the fourteenth month ends the game (every character gone) whatever the test does. The random stream of the rivals
+	# changes with every card that touches their hiring, costs or wages (card "Perk engine B" moved that end to the eleventh Heist); the
+	# rivals' year of play is still covered by the Heists before this point, by long_soak.gd and by the later scenes of this script.
+	scene.find_child("RivalDebug", true, false).SetRivalsOn(false)
 	while lit < 10:
 		c = await play(0, 70, ["doran", "brakk"])
 		lit += 1

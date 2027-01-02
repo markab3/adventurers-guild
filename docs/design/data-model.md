@@ -344,6 +344,18 @@ Behaviour: [district-rewards.md](../features/district-rewards.md). Data files in
 | `xpScale` | `where` (`charactersAtDistrict`, `anywhere`), `percent` | raises the mission's XP points before the split |
 | `safehouseBonus` | `amount` | replaces the Safehouse +20 for the guild's Safehouses in this entry's district |
 
+**Part B kinds (card "Perk engine B", BUILT 2027-01-02; same file, same loader):**
+
+| kind | fields | effect |
+|---|---|---|
+| `costScale` | `what` (`establishStorehouse`, `establishSafehouse`, `levelUpFee`, `wages`), `factor` (above 0) | multiplies the holder's cost at the moment of payment, rounded down (wages per character); several multiply; line `Perk: <label> x<factor>` |
+| `recoveryScale` | `status` (`wounded`, `imprisoned`), `factor` (above 0) | multiplies the days when the status is set, rounded up to whole days, at least 1 |
+| `extraRecruits` | `count` (1 or more), `level` (1, or 2 with `second`), `skills` (`any`, `combat`, `second`) | adds `count` perk candidates to the monthly hire list; `combat` = a skill whose name starts `Combat:`; `second` = two different legal skills at level 1 each, a level 2 character |
+| `extraCandidates` | `count` | adds `count` plain extra candidates (level 1, one random skill) |
+| `freeNotices` | `level` (2 to 5), `where` (`districtTypes` with `districtTypes`, or `anywhere`) | the holder gets a notice of that intel level for rival operations completed there, even with less intel |
+
+`costScale`, `recoveryScale`, `extraRecruits` and `extraCandidates` take no `where` (they act for the holder wherever it is). Core: `PerkDef` gained `Subject`, `Level`, `Skills`; `DistrictPerkTable.CostEffects`, `RecoveryEffects`, `Recruits`, `FreeNoticeLevel`, `ScaleCost`, `ScaleDays`, `ScaleWage`, `Cost`; `PerkRecruit(DistrictId, Label, Level, Skills)`; `WorldState.Perks` (guild-level perks) and `MissionRunner.Perks` (missions); `GuildState.WageScale`, `ScaleWage`, `WageOf`; `MissionRunner.CostOf`, `CostPerks`; `LevelUps.FeeFor`; `LevelUpDraft.FeePerLevel` is settable; `HireCandidate` gained `Level` (default 1; `Wage` follows it) and `PerkDistrict`; `HireGenerator.Generate(..., perkRecruits)`; `MonthEndResult.PerkRecruits`.
+
 Validated at load with the path of the fault (`entries[i].perks[j].field`): kinds, `where` per kind, numbers, mission ids against `mock_missions.json`, district types against `district_types.json`, district ids against the map when the caller gives them (the shipped table is checked against `tor_caelis.json` in a test). Core types: `DistrictPerkTable`, `PerkDef`, `PerkEntry`, `PerkEffect`, `PerkValidation`; `MissionRunner.Perks`; `ChanceBreakdown.Perks`; `MissionResult.Perks` and `SafehouseBonus`; `CityMap.Neighbours(districtId)`. Nothing is stored in the save: perks are computed from the held districts at each resolution.
 
 Planned layout for the remaining kinds (specified before the build; the schema above replaces it for the six kinds built):

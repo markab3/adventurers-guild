@@ -15,17 +15,66 @@ public static class PerkKinds
     public const string ControlGainBonus = "controlGainBonus";
     public const string XpScale = "xpScale";
     public const string SafehouseBonus = "safehouseBonus";
+    // Part B (card "Perk engine B"): costs, recovery, recruits and notices.
+    public const string CostScale = "costScale";
+    public const string RecoveryScale = "recoveryScale";
+    public const string ExtraRecruits = "extraRecruits";
+    public const string ExtraCandidates = "extraCandidates";
+    public const string FreeNotices = "freeNotices";
 
-    public static readonly IReadOnlyList<string> All = new[] { ChanceBonus, FailureScoreBonus, PayoutScale, ControlGainBonus, XpScale, SafehouseBonus };
+    public static readonly IReadOnlyList<string> All = new[]
+    {
+        ChanceBonus, FailureScoreBonus, PayoutScale, ControlGainBonus, XpScale, SafehouseBonus,
+        CostScale, RecoveryScale, ExtraRecruits, ExtraCandidates, FreeNotices,
+    };
+}
+
+/// <summary>What a costScale perk scales (<c>"what"</c> in the file).</summary>
+public static class CostKinds
+{
+    public const string EstablishStorehouse = "establishStorehouse";
+    public const string EstablishSafehouse = "establishSafehouse";
+    public const string LevelUpFee = "levelUpFee";
+    public const string Wages = "wages";
+    public static readonly IReadOnlyList<string> All = new[] { EstablishStorehouse, EstablishSafehouse, LevelUpFee, Wages };
+}
+
+/// <summary>The recovery statuses a recoveryScale perk scales (<c>"status"</c> in the file).</summary>
+public static class RecoveryStatuses
+{
+    public const string Wounded = "wounded";
+    public const string Imprisoned = "imprisoned";
+    public static readonly IReadOnlyList<string> All = new[] { Wounded, Imprisoned };
+}
+
+/// <summary>The skill rule of an extraRecruits perk (<c>"skills"</c> in the file): one random legal skill, one random legal Combat skill, or two legal skills (the second skill at level 2).</summary>
+public static class RecruitSkills
+{
+    public const string Any = "any";
+    public const string Combat = "combat";
+    public const string Second = "second";
+    public static readonly IReadOnlyList<string> All = new[] { Any, Combat, Second };
+
+    /// <summary>The skills the "combat" rule draws from: the catalogue names that start with this (owner: Combat: Melee Weapons or Combat: Ranged Weapons).</summary>
+    public const string CombatPrefix = "Combat:";
 }
 
 /// <summary>
+/// One extra candidate a held district adds to the monthly hire list: <see cref="Level"/> 1 (one skill) or 2 (with a second skill),
+/// <see cref="Skills"/> one of <see cref="RecruitSkills"/>. <see cref="Label"/> is the district name the Hires screen marks it with.
+/// </summary>
+public sealed record PerkRecruit(string DistrictId, string Label, int Level, string Skills);
+
+/// <summary>
 /// One typed perk. <see cref="Value"/> is the amount of chanceBonus, failureScoreBonus, controlGainBonus and safehouseBonus, the factor of
-/// payoutScale and the percent of xpScale. <see cref="Missions"/> null means any mission. <see cref="Percent"/> (controlGainBonus only) reads
+/// payoutScale and the percent of xpScale; in part B the factor of costScale and recoveryScale (<see cref="Subject"/> is what is scaled: a cost kind or a
+/// status) and the count of extraRecruits and extraCandidates (<see cref="Level"/> and <see cref="Skills"/> describe a recruit; freeNotices uses
+/// <see cref="Level"/> and the district types). <see cref="Missions"/> null means any mission. <see cref="Percent"/> (controlGainBonus only) reads
 /// <see cref="Value"/> as a percent of the control gained instead of points. <see cref="Path"/> locates the perk in the file for error messages.
 /// </summary>
 public sealed record PerkDef(string Kind, IReadOnlyList<string>? Missions, string Where, IReadOnlyList<string> DistrictTypes,
-    IReadOnlyList<string> Districts, decimal Value, bool Percent = false, string Path = "");
+    IReadOnlyList<string> Districts, decimal Value, bool Percent = false, string Path = "",
+    string? Subject = null, int Level = 0, string? Skills = null);
 
 /// <summary>The perks of one district: they belong to whoever HOLDS it.</summary>
 public sealed record PerkEntry(string DistrictId, string Label, IReadOnlyList<PerkDef> Perks);
@@ -50,6 +99,7 @@ public sealed class DistrictPerkTable
     static readonly string[] ControlWheres = { "anywhere", "thisDistrict", "neighbours", "districtTypes", "districts" };
     static readonly string[] FailureWheres = { "thisDistrict", "thisAndNeighbours", "types", "anywhere" };
     static readonly string[] XpWheres = { "charactersAtDistrict", "anywhere" };
+    static readonly string[] NoticeWheres = { "anywhere", "districtTypes" };
 
     public DistrictPerkTable(IEnumerable<PerkEntry> entries)
     {
@@ -125,9 +175,12 @@ public sealed class DistrictPerkTable
             PerkKinds.ControlGainBonus => ControlWheres,
             PerkKinds.FailureScoreBonus => FailureWheres,
             PerkKinds.XpScale => XpWheres,
+            PerkKinds.FreeNotices => NoticeWheres,
             _ => new[] { "thisDistrict" },
         };
-        string where = kind == PerkKinds.SafehouseBonus ? "thisDistrict" : Str(p, "where", path);
+        // These kinds have no "where": they apply to the holder wherever it acts.
+        bool noWhere = kind is PerkKinds.SafehouseBonus or PerkKinds.CostScale or PerkKinds.RecoveryScale or PerkKinds.ExtraRecruits or PerkKinds.ExtraCandidates;
+        string where = noWhere ? "thisDistrict" : Str(p, "where", path);
         if (!wheres.Contains(where))
         {
             string allowed = string.Join(", ", wheres);
@@ -167,6 +220,9 @@ public sealed class DistrictPerkTable
         for (int k = 0; k < districtList.Count; k++)
             if (districts != null && !districts.Contains(districtList[k])) throw new FormatException($"{path}.districts[{k}]: unknown district '{districtList[k]}'.");
 
+        if (kind is PerkKinds.CostScale or PerkKinds.RecoveryScale or PerkKinds.ExtraRecruits or PerkKinds.ExtraCandidates or PerkKinds.FreeNotices)
+            return ReadPartB(p, kind, where, path, typeList, districtList);
+
         string field = kind switch { PerkKinds.PayoutScale => "factor", PerkKinds.XpScale => "percent", _ => "amount" };
         decimal value = Num(p, field, path);
         bool percent = false;
@@ -179,6 +235,56 @@ public sealed class DistrictPerkTable
         if (kind == PerkKinds.PayoutScale && value <= 0) throw new FormatException($"{path}.factor: must be above 0.");
         if (kind != PerkKinds.PayoutScale && value < 0) throw new FormatException($"{path}.{field}: must not be negative.");
         return new PerkDef(kind, missionIds, where, typeList, districtList, value, percent, path);
+    }
+
+    /// <summary>The part B kinds: costScale {what, factor}, recoveryScale {status, factor}, extraRecruits {count, level, skills}, extraCandidates {count}, freeNotices {level, where, districtTypes}.</summary>
+    static PerkDef ReadPartB(JsonElement p, string kind, string where, string path, IReadOnlyList<string> typeList, IReadOnlyList<string> districtList)
+    {
+        static int Whole(JsonElement e, string name, string path, int min)
+        {
+            decimal n = Num(e, name, path);
+            if (n != decimal.Truncate(n)) throw new FormatException($"{path}.{name}: must be a whole number.");
+            if (n < min) throw new FormatException($"{path}.{name}: must be at least {min}.");
+            return (int)n;
+        }
+        switch (kind)
+        {
+            case PerkKinds.CostScale:
+            {
+                string what = Str(p, "what", path);
+                if (!CostKinds.All.Contains(what)) throw new FormatException($"{path}.what: unknown cost '{what}' (use {string.Join(", ", CostKinds.All)}).");
+                decimal factor = Num(p, "factor", path);
+                if (factor <= 0) throw new FormatException($"{path}.factor: must be above 0.");
+                return new PerkDef(kind, null, where, typeList, districtList, factor, false, path, what);
+            }
+            case PerkKinds.RecoveryScale:
+            {
+                string status = Str(p, "status", path);
+                if (!RecoveryStatuses.All.Contains(status)) throw new FormatException($"{path}.status: unknown status '{status}' (use {string.Join(", ", RecoveryStatuses.All)}).");
+                decimal factor = Num(p, "factor", path);
+                if (factor <= 0) throw new FormatException($"{path}.factor: must be above 0.");
+                return new PerkDef(kind, null, where, typeList, districtList, factor, false, path, status);
+            }
+            case PerkKinds.ExtraRecruits:
+            {
+                int count = Whole(p, "count", path, 1);
+                int level = Whole(p, "level", path, 1);
+                string skills = Str(p, "skills", path);
+                if (!RecruitSkills.All.Contains(skills)) throw new FormatException($"{path}.skills: unknown rule '{skills}' (use {string.Join(", ", RecruitSkills.All)}).");
+                // One skill level per character level (character-progression.md): one skill is level 1, a second skill makes level 2.
+                int expected = skills == RecruitSkills.Second ? 2 : 1;
+                if (level != expected) throw new FormatException($"{path}.level: skills '{skills}' gives a level {expected} recruit (one skill level per level).");
+                return new PerkDef(kind, null, where, typeList, districtList, count, false, path, null, level, skills);
+            }
+            case PerkKinds.ExtraCandidates:
+                return new PerkDef(kind, null, where, typeList, districtList, Whole(p, "count", path, 1), false, path, null, 1, RecruitSkills.Any);
+            default:   // freeNotices
+            {
+                int level = Whole(p, "level", path, IntelLevel.Notices);
+                if (level > 5) throw new FormatException($"{path}.level: must be 2 to 5.");
+                return new PerkDef(kind, null, where, typeList, districtList, 0, false, path, null, level);
+            }
+        }
     }
 
     static string Str(JsonElement e, string name, string path)
@@ -289,6 +395,89 @@ public sealed class DistrictPerkTable
                 foreach (var p in e.Perks.Where(p => p.Kind == PerkKinds.SafehouseBonus))
                     if (best == null || p.Value > best.Value)
                         best = new PerkEffect(p.Kind, e.DistrictId, e.Label, p.Value, $"Perk: {e.Label} Safehouse +{Fmt(p.Value)}");
+        return best;
+    }
+
+    // ---- part B: costs, recovery, recruits, notices (card "Perk engine B"); read from the CURRENT control, never stored ----
+
+    /// <summary>
+    /// The costScale perks the guild holds for <paramref name="what"/> (a <see cref="CostKinds"/> value), in table order. They apply to the holder's
+    /// costs wherever it acts, at the moment of payment. Text: "Perk: Warehouse x0.5".
+    /// </summary>
+    public IReadOnlyList<PerkEffect> CostEffects(WorldState? world, string? guildId, string what)
+    {
+        var list = new List<PerkEffect>();
+        foreach (var e in Held(world, guildId))
+            foreach (var p in e.Perks)
+                if (p.Kind == PerkKinds.CostScale && p.Subject == what)
+                    list.Add(new PerkEffect(p.Kind, e.DistrictId, e.Label, p.Value, $"Perk: {e.Label} x{Fmt(p.Value)}"));
+        return list;
+    }
+
+    /// <summary>The recoveryScale perks the guild holds for a status (a <see cref="RecoveryStatuses"/> value), in table order. Text: "Perk: Temple x0.5".</summary>
+    public IReadOnlyList<PerkEffect> RecoveryEffects(WorldState? world, string? guildId, string status)
+    {
+        var list = new List<PerkEffect>();
+        foreach (var e in Held(world, guildId))
+            foreach (var p in e.Perks)
+                if (p.Kind == PerkKinds.RecoveryScale && p.Subject == status)
+                    list.Add(new PerkEffect(p.Kind, e.DistrictId, e.Label, p.Value, $"Perk: {e.Label} x{Fmt(p.Value)}"));
+        return list;
+    }
+
+    /// <summary>
+    /// A cost after the scales: <paramref name="baseCost"/> times the product of the factors, rounded DOWN (chosen; owner: wages -10% is "rounded down per
+    /// character"). Several perks multiply. With no perk the cost is unchanged.
+    /// </summary>
+    public static int ScaleCost(int baseCost, IEnumerable<PerkEffect> effects)
+    {
+        if (baseCost <= 0) return Math.Max(0, baseCost);
+        return (int)Math.Floor(baseCost * PayoutFactor(effects));
+    }
+
+    /// <summary>
+    /// A number of recovery days after the scales: days times the product of the factors, rounded UP to whole days (chosen, district-rewards.md
+    /// "Rounding": gold rounds down, days round up), at least 1 day. Applied when the status is set.
+    /// </summary>
+    public static int ScaleDays(int days, IEnumerable<PerkEffect> effects)
+    {
+        var list = effects.ToList();
+        if (list.Count == 0) return days;
+        return Math.Max(1, (int)Math.Ceiling(days * PayoutFactor(list)));
+    }
+
+    /// <summary>The cost of one of the guild's costs now: <paramref name="baseCost"/> scaled by its held costScale perks of <paramref name="what"/>.</summary>
+    public int Cost(WorldState? world, string? guildId, string what, int baseCost) => ScaleCost(baseCost, CostEffects(world, guildId, what));
+
+    /// <summary>One character's monthly wage for the guild now: the base wage scaled by its held "wages" perks, rounded down per character.</summary>
+    public int ScaleWage(WorldState? world, string? guildId, int baseWage) => ScaleCost(baseWage, CostEffects(world, guildId, CostKinds.Wages));
+
+    /// <summary>
+    /// The extra candidates the guild's held districts add to the monthly hire list (extraRecruits and extraCandidates), in table order, one entry per
+    /// candidate. An extraCandidates perk is a plain extra candidate: level 1, one random skill.
+    /// </summary>
+    public IReadOnlyList<PerkRecruit> Recruits(WorldState? world, string? guildId)
+    {
+        var list = new List<PerkRecruit>();
+        foreach (var e in Held(world, guildId))
+            foreach (var p in e.Perks)
+                if (p.Kind is PerkKinds.ExtraRecruits or PerkKinds.ExtraCandidates)
+                    for (int i = 0; i < (int)p.Value; i++)
+                        list.Add(new PerkRecruit(e.DistrictId, e.Label, p.Level, p.Skills ?? RecruitSkills.Any));
+        return list;
+    }
+
+    /// <summary>
+    /// The intel level at which a notice of an operation completed in a district of type <paramref name="districtType"/> is given to the guild
+    /// regardless of its own intel (freeNotices), the highest among the held perks; 0 when none applies.
+    /// </summary>
+    public int FreeNoticeLevel(WorldState? world, string? guildId, string districtType)
+    {
+        int best = 0;
+        foreach (var e in Held(world, guildId))
+            foreach (var p in e.Perks)
+                if (p.Kind == PerkKinds.FreeNotices && (p.Where == "anywhere" || p.DistrictTypes.Contains(districtType, StringComparer.Ordinal)))
+                    best = Math.Max(best, p.Level);
         return best;
     }
 

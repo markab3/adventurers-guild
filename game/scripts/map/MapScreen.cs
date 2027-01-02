@@ -387,6 +387,7 @@ public partial class MapScreen : Control
         var world = MissionPlay.World;
         int own = world.ControlOf(world.Player.Id, districtId);
         world.ChangeControl(world.Player.Id, districtId, Math.Clamp(control, 0, world.Settings.ControlMax) - own);   // zero-sum: a rival's control there drops when the player's rises
+        MissionPlay.NotifyChanged();   // the screens that show a perk's price (wages, fees) re-read it, as a finished mission would make them
         if (_view.Map == null) return;
         _view.UpdateDisplay(BuildDisplay(_view.Map));
         if (_shownId == districtId) OnDistrictSelected(districtId);

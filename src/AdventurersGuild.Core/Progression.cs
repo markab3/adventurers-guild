@@ -290,8 +290,20 @@ public sealed class LevelUpDraft
         Current = character;
     }
 
-    /// <summary>Gold per skill level taken.</summary>
-    public int FeePerLevel { get; }
+    /// <summary>
+    /// Gold per skill level taken. The screen updates it while open, since the guild's perks can change (the Academy's levelUpFee is read from the
+    /// control at the moment of payment, card "Perk engine B"); the cost is always the fee now times the levels staged.
+    /// </summary>
+    public int FeePerLevel
+    {
+        get => _feePerLevel;
+        set
+        {
+            if (value < 0) throw new ArgumentOutOfRangeException(nameof(value));
+            _feePerLevel = value;
+        }
+    }
+    int _feePerLevel;
 
     /// <summary>The guild's gold as last told to the draft. The screen updates it while open, since gold can change (month end).</summary>
     public int AvailableGold { get; set; }

@@ -1,3 +1,4 @@
+using AdventurersGuild.Core;
 using AdventurersGuild.Mock;
 using AdventurersGuild.Missions;
 using AdventurersGuild.Ui;
@@ -132,6 +133,16 @@ public partial class HiresScreen : ListScreen
     }
     // ---- END DEBUG-ONLY ----
 
+    /// <summary>The tag of a candidate: "Perk: Northreach" for a perk candidate, else its source (City, Slums, ...).</summary>
+    public static string PerkTagText(HireCandidate c) => c.PerkDistrict != null ? $"Perk: {c.PerkDistrict}" : c.Source;
+
+    /// <summary>
+    /// The price line: the fee, and the monthly wage AFTER the guild's wages perks (South Shore), the value the month end charges; a candidate above
+    /// level 1 (a perk candidate at level 2) says its level.
+    /// </summary>
+    public static string CostText(HireCandidate c) =>
+        $"Fee {c.Fee}g \u00b7 {MockData.Guild.ScaleWage(c.Wage)}g/month" + (c.Level > 1 ? $" \u00b7 level {c.Level}" : "");
+
     Control MakeRow(MockData.MockHire h)
     {
         var c = h.Candidate;
@@ -149,7 +160,8 @@ public partial class HiresScreen : ListScreen
         var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         top.AddThemeConstantOverride("separation", 6);
         top.AddChild(new Label { Name = "NameLabel", Text = c.Name, ThemeTypeVariation = "HeadingLabel", ClipText = true, SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        top.AddChild(ListWidgets.Tag(c.Source));
+        // A candidate a held district adds (card "Perk engine B") is marked with the district name; the other tags are the source as before.
+        top.AddChild(ListWidgets.Tag(PerkTagText(c)));
         col.AddChild(top);
 
         col.AddChild(ListWidgets.StatGrid(c.Scores));
@@ -169,7 +181,7 @@ public partial class HiresScreen : ListScreen
             });
 
         var bottom = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        bottom.AddChild(new Label { Name = "CostLabel", Text = $"Fee {c.Fee}g \u00b7 {c.Wage}g/month", ThemeTypeVariation = "StatusLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+        bottom.AddChild(new Label { Name = "CostLabel", Text = CostText(c), ThemeTypeVariation = "StatusLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
         var hire = new Button { Name = "HireButton", Text = "Hire", CustomMinimumSize = new Vector2(96, StoneTheme.MinTouchHeight) };
         ListWidgets.StyleGold(hire);
         hire.Disabled = !affordable;

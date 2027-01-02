@@ -23,6 +23,9 @@ public partial class MissionDialog : Control
     public const string RowGroup = "character_row";
 
     MissionDef _mission = null!;
+
+    /// <summary>The gold the mission costs the player now, after the held districts' cost perks (Core <see cref="MissionRunner.CostOf"/>).</summary>
+    int Cost => MissionPlay.Runner.CostOf(_mission);
     string _districtId = "";
     string _district = "";
     string _districtType = "";
@@ -90,7 +93,10 @@ public partial class MissionDialog : Control
         var head = new PanelContainer { Name = "Header" };
         var headBox = new VBoxContainer();
         headBox.AddChild(new Label { Name = "MissionTitle", Text = _mission.Name, ThemeTypeVariation = "HeadingLabel" });
-        headBox.AddChild(new Label { Name = "DistrictLabel", Text = $"{_district} \u00b7 takes {MissionProgress.Days(_mission.DurationDays)} (MOCK)" + (_mission.Cost > 0 ? $" \u00b7 costs {_mission.Cost} gold" : ""), ThemeTypeVariation = "HintLabel" });
+        headBox.AddChild(new Label { Name = "DistrictLabel", Text = $"{_district} \u00b7 takes {MissionProgress.Days(_mission.DurationDays)} (MOCK)" + (_mission.Cost > 0 ? $" \u00b7 costs {Cost} gold" : ""), ThemeTypeVariation = "HintLabel" });
+        // The price after the held districts' cost perks (card "Perk engine B"): "Perk: Warehouse x0.5". The discounted value is the one charged.
+        foreach (var perk in MissionPlay.Runner.CostPerks(_mission))
+            headBox.AddChild(new Label { Name = "CostPerkLabel", Text = $"{perk.Text} (normally {_mission.Cost})", ThemeTypeVariation = "HintLabel" });
         head.AddChild(headBox);
         vbox.AddChild(head);
 
@@ -524,7 +530,7 @@ public partial class MissionDialog : Control
             missing.Add(picked.Count < _mission.TeamMin
                 ? (_mission.TeamMin == 1 ? "Needs at least 1 agent" : $"Needs at least {_mission.TeamMin} agents")
                 : $"Takes at most {_mission.TeamMax} agents");
-        if (_mission.Cost > MissionPlay.Gold) missing.Add($"Not enough gold (need {_mission.Cost})");
+        if (Cost > MissionPlay.Gold) missing.Add($"Not enough gold (need {Cost})");
         if (_mission.NeedsTarget != null && _target == null) missing.Add("Choose a target");
         var uncovered = report.Requirements.Where(r => !r.IsCovered).Select(r => Skill(r.Requirement)).ToList();
         if (uncovered.Count > 0) missing.Add("Missing " + string.Join(", ", uncovered));

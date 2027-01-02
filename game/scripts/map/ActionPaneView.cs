@@ -340,10 +340,11 @@ public partial class ActionPaneView : VBoxContainer
     }
 
     /// <summary>The right-hand text of a mission row: the lock reason, then the cost in gold when the mission has one ("Already established" stands alone).</summary>
-    public static string RowReason(MissionOffer m)
+    public static string RowReason(MissionOffer m, int? price = null)
     {
         if (m.Mission.Cost <= 0 || m.Requirement == MissionAvailability.AlreadyEstablished) return m.Requirement;
-        string cost = $"{m.Mission.Cost} gold";
+        // The price shown is the one charged: the data cost after the held districts' cost perks (card "Perk engine B"), passed by the caller.
+        string cost = $"{price ?? m.Mission.Cost} gold";
         // "No minimum" says nothing a cost does not; a real lock reason keeps the cost after it.
         return string.IsNullOrEmpty(m.Requirement) || (!m.Locked && m.Requirement == "No minimum") ? cost : $"{m.Requirement} \u00b7 {cost}";
     }
@@ -397,7 +398,7 @@ public partial class ActionPaneView : VBoxContainer
         var req = new Label
         {
             Name = "MissionReason",
-            Text = RowReason(m),
+            Text = RowReason(m, MissionPlay.Runner.CostOf(m.Mission)),
             MouseFilter = MouseFilterEnum.Ignore,
             HorizontalAlignment = HorizontalAlignment.Right,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,

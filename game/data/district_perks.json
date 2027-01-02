@@ -1,6 +1,6 @@
 {
   "mock": true,
-  "note": "MOCK DATA: the district perks (docs/features/district-rewards.md). Every amount is a placeholder; the owner accepted the district reward proposal (2027-01-02) but stated none of these numbers. A perk belongs to the DISTRICT HELD: it applies to the guild that holds the district (control at or above the threshold and the highest there), player or rival, and stops when control is lost. Perk kinds built on this card: chanceBonus (points added to the success chance), failureScoreBonus (points added to the failure score), payoutScale (factor on reward gold), controlGainBonus (points, or unit 'percent' for a percent of the control gained), xpScale (percent on mission XP), safehouseBonus (replaces the Safehouse +20 for Safehouses in the perk's district). 'missions' is a list of mission ids or the string 'any'. 'where' for chanceBonus, payoutScale: anywhere | thisDistrict | districtTypes (with 'districtTypes') | districts (with 'districts'); controlGainBonus adds neighbours (the districts that share a border with the perk's district, not the district itself); failureScoreBonus: thisDistrict | thisAndNeighbours | types (with 'districtTypes') | anywhere; xpScale: charactersAtDistrict (characters whose location is the perk's district) | anywhere. Not here yet (later cards): costs, recovery times, recruits, notices, mission duration, Academy.",
+  "note": "MOCK DATA: the district perks (docs/features/district-rewards.md). Every amount is a placeholder; the owner accepted the district reward proposal (2027-01-02) but stated none of these numbers. A perk belongs to the DISTRICT HELD: it applies to the guild that holds the district (control at or above the threshold and the highest there), player or rival, and stops when control is lost. Perk kinds built on this card: chanceBonus (points added to the success chance), failureScoreBonus (points added to the failure score), payoutScale (factor on reward gold), controlGainBonus (points, or unit 'percent' for a percent of the control gained), xpScale (percent on mission XP), safehouseBonus (replaces the Safehouse +20 for Safehouses in the perk's district). 'missions' is a list of mission ids or the string 'any'. 'where' for chanceBonus, payoutScale: anywhere | thisDistrict | districtTypes (with 'districtTypes') | districts (with 'districts'); controlGainBonus adds neighbours (the districts that share a border with the perk's district, not the district itself); failureScoreBonus: thisDistrict | thisAndNeighbours | types (with 'districtTypes') | anywhere; xpScale: charactersAtDistrict (characters whose location is the perk's district) | anywhere. Part B kinds (card 'Perk engine B'): costScale {what: establishStorehouse | establishSafehouse | levelUpFee | wages, factor} scales the holder's cost at the moment of payment, rounded down (wages per character); recoveryScale {status: wounded | imprisoned, factor} scales the recovery days when the status is set, rounded UP to whole days, at least 1 day; extraRecruits {count, level, skills: any | combat | second} adds perk candidates to the monthly hire list (level 1 with one skill, or level 2 with a second skill); extraCandidates {count} adds plain extra candidates; freeNotices {level, where: districtTypes with districtTypes, or anywhere} gives a notice of that intel level for rival operations in those districts even with less intel. Not here yet (later cards): mission duration, district missions, items and contacts.",
   "entries": [
     { "districtId": "artisans_district", "label": "Artisans District", "perks": [
       { "kind": "chanceBonus", "missions": ["burglary", "heist"], "where": "anywhere", "amount": 10 } ] },
@@ -32,6 +32,30 @@
       { "kind": "controlGainBonus", "missions": ["patrol"], "where": "neighbours", "amount": 50, "unit": "percent" } ] },
     { "districtId": "citadel", "label": "Citadel", "perks": [
       { "kind": "controlGainBonus", "missions": ["bribe_guards"], "where": "anywhere", "amount": 5 } ] },
+    { "districtId": "warehouse", "label": "Warehouse", "perks": [
+      { "kind": "costScale", "what": "establishStorehouse", "factor": 0.5 } ] },
+    { "districtId": "potters_rise", "label": "Potters' Rise", "perks": [
+      { "kind": "costScale", "what": "establishSafehouse", "factor": 0.5 } ] },
+    { "districtId": "temple", "label": "Temple", "perks": [
+      { "kind": "recoveryScale", "status": "wounded", "factor": 0.5 } ] },
+    { "districtId": "commons", "label": "Commons", "perks": [
+      { "kind": "recoveryScale", "status": "wounded", "factor": 0.5 } ] },
+    { "districtId": "old_guard", "label": "Old Guard", "perks": [
+      { "kind": "recoveryScale", "status": "imprisoned", "factor": 0.5 } ] },
+    { "districtId": "south_shore", "label": "South Shore", "perks": [
+      { "kind": "costScale", "what": "wages", "factor": 0.9 } ] },
+    { "districtId": "academy", "label": "Academy", "perks": [
+      { "kind": "costScale", "what": "levelUpFee", "factor": 0.5 } ] },
+    { "districtId": "northreach", "label": "Northreach", "perks": [
+      { "kind": "extraRecruits", "count": 1, "level": 1, "skills": "any" } ] },
+    { "districtId": "the_stretch", "label": "The Stretch", "perks": [
+      { "kind": "extraRecruits", "count": 1, "level": 2, "skills": "second" } ] },
+    { "districtId": "basin", "label": "Basin", "perks": [
+      { "kind": "extraRecruits", "count": 1, "level": 1, "skills": "combat" } ] },
+    { "districtId": "main_gate", "label": "Main Gate", "perks": [
+      { "kind": "extraCandidates", "count": 1 } ] },
+    { "districtId": "north_lighthouse", "label": "North Lighthouse", "perks": [
+      { "kind": "freeNotices", "level": 2, "where": "districtTypes", "districtTypes": ["Coast", "Docks"] } ] },
     { "districtId": "big_hill", "label": "Big Hill", "perks": [
       { "kind": "xpScale", "where": "charactersAtDistrict", "percent": 25 } ] }
   ]

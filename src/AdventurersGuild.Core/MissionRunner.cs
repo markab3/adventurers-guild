@@ -141,6 +141,20 @@ public sealed class MissionRunner
         return MissionChance.TermsFor(mission, _settings, Guild.Infamy, intel);
     }
 
+    /// <summary>
+    /// The costScale perks this guild has right now for the gold cost of <paramref name="mission"/> (card "Perk engine B"): Establish Storehouse and
+    /// Establish Safehouse only; other missions cost what their data says. The mission dialog and the mission list show the scaled price.
+    /// </summary>
+    public IReadOnlyList<PerkEffect> CostPerks(MissionDef mission) => mission.ProducesHolding switch
+    {
+        Holding.StorehouseKind => Perks.CostEffects(World, GuildId, CostKinds.EstablishStorehouse),
+        Holding.SafehouseKind => Perks.CostEffects(World, GuildId, CostKinds.EstablishSafehouse),
+        _ => Array.Empty<PerkEffect>(),
+    };
+
+    /// <summary>The gold <see cref="Start"/> charges for <paramref name="mission"/> now: its data cost after the held costScale perks, rounded down.</summary>
+    public int CostOf(MissionDef mission) => DistrictPerkTable.ScaleCost(mission.Cost, CostPerks(mission));
+
     /// <summary>The guild state that owns the gold; mission rewards are credited to it.</summary>
     public GuildState Guild { get; }
 
@@ -250,9 +264,10 @@ public sealed class MissionRunner
             return Refuse("A character is assigned twice");
         var report = MissionCoverage.Evaluate(mission, team);
         if (!report.CanStart) return Refuse(string.Join("; ", report.Problems));
-        if (mission.Cost > Guild.Gold) return Refuse($"Not enough gold (need {mission.Cost})");
+        int cost = CostOf(mission);   // the data cost after the costScale perks held at this moment (Warehouse and Potters' Rise halve the Establish costs)
+        if (cost > Guild.Gold) return Refuse($"Not enough gold (need {cost})");
 
-        Guild.Pay(mission.Cost);   // charged at the start, not refunded on failure (chosen, owner may change)
+        Guild.Pay(cost);   // charged at the start, not refunded on failure (chosen, owner may change)
         var active = new ActiveMission(mission, district, team.ToList(), today, today.AddDays(mission.DurationDays), target);
         foreach (var a in team)
         {
@@ -467,14 +482,19 @@ public sealed class MissionRunner
                 if (outcome == FailureOutcome.CharacterCaptured)
                 {
                     result = CharacterOutcome.Imprisoned;
-                    until = today.AddDays(_settings.ImprisonedDays);
+                    // recoveryScale perks (card "Perk engine B", chosen): the days are scaled WHEN THE STATUS IS SET, by the perks held at that moment.
+                    var jail = Perks.RecoveryEffects(World, GuildId, RecoveryStatuses.Imprisoned);
+                    perkEffects.AddRange(jail);
+                    until = today.AddDays(DistrictPerkTable.ScaleDays(_settings.ImprisonedDays, jail));
                     a.Status = CharacterStatus.Imprisoned(until.Value);
                     _recovering.Add(a);
                 }
                 else if (outcome == FailureOutcome.CharacterWounded)
                 {
                     result = CharacterOutcome.Wounded;
-                    until = today.AddDays(_settings.WoundedDays);
+                    var healing = Perks.RecoveryEffects(World, GuildId, RecoveryStatuses.Wounded);
+                    perkEffects.AddRange(healing);
+                    until = today.AddDays(DistrictPerkTable.ScaleDays(_settings.WoundedDays, healing));
                     a.Status = CharacterStatus.Wounded(until.Value);
                     _recovering.Add(a);
                 }

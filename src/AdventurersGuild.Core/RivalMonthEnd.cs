@@ -91,7 +91,8 @@ public sealed class RivalMonthEnd
             // A Random seeded per rival and month (as CandidatesFor is), so the drops above and the player's month end are unaffected.
             int index = _world.Guilds.ToList().IndexOf(rival);
             var rng = new Random(unchecked(_world.Seed * 131 + index * 104729 + year * 12 + month));
-            levelUps = LevelUps.SpendForRival(state, SkillCatalogue.Default, rng, ProgressionSettings.Default.LevelUpGold);
+            // The fee is the guild's own: the Academy's levelUpFee perk halves it for a rival that holds the Academy, through the same code as the player's.
+            levelUps = LevelUps.SpendForRival(state, SkillCatalogue.Default, rng, LevelUps.FeeFor(_world, rival.Id, _world.Perks));
         }
         return new RivalMonthResult(rival.Id, due, dropped, paid, hired, levelUps);
     }
@@ -104,7 +105,9 @@ public sealed class RivalMonthEnd
         int index = _world.Guilds.ToList().IndexOf(rival);
         int seed = unchecked(_world.Seed * 31 + index * 7919 + year * 12 + month);
         var roster = rival.Characters;
-        return HireGenerator.Generate(seed, _pool, extra, extraSource, "City", roster.Select(m => m.PortraitId), roster.Select(m => m.Name));
+        // The rival's held districts add the same perk candidates as the player's (Northreach, The Stretch, Basin, Main Gate), through the same code.
+        return HireGenerator.Generate(seed, _pool, extra, extraSource, "City", roster.Select(m => m.PortraitId), roster.Select(m => m.Name),
+            _world.Perks.Recruits(_world, rival.Id));
     }
 
     /// <summary>
@@ -124,7 +127,7 @@ public sealed class RivalMonthEnd
         {
             if (hired.Count >= _settings.MaxHiresPerMonth || state.Roster.Count >= _settings.MaxRoster) break;
             // Never end the month unable to pay the wages of the months ahead: gold after the fee covers HireReserveMonths months of wages (at least next month) including the new character's.
-            if (c.Fee > state.Gold || state.Gold - c.Fee < (state.TotalMonthlyWages + c.Wage) * _settings.HireReserveMonths) continue;
+            if (c.Fee > state.Gold || state.Gold - c.Fee < (state.TotalMonthlyWages + state.ScaleWage(c.Wage)) * _settings.HireReserveMonths) continue;
             var result = state.TryHire(c, $"{guild.Id}_h{year}{month:00}_{i}");
             if (result.Hired) hired.Add(result.Member!);
         }
