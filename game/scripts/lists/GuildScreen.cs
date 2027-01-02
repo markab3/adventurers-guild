@@ -1,4 +1,5 @@
 using System.Linq;
+using AdventurersGuild.Core;
 using AdventurersGuild.Mock;
 using AdventurersGuild.Missions;
 using AdventurersGuild.Ui;
@@ -100,10 +101,20 @@ public partial class GuildScreen : ListScreen
             AutowrapMode = TextServer.AutowrapMode.WordSmart,
             MouseFilter = MouseFilterEnum.Ignore,
         });
+        // Experience towards the next level (owner 2027-01-01): "XP 1.25 of 3", a separate line so the level and counts line keeps its text.
+        col.AddChild(new Label
+        {
+            Name = "XpLabel", Text = XpText(p), ThemeTypeVariation = "StatusLabel",
+            AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore,
+        });
         col.AddChild(ListWidgets.StatGrid(c.Scores));
         col.AddChild(ListWidgets.SkillChips(c.Skills));
         return (card, col, hbox);
     }
+
+    /// <summary>"XP 1.25 of 3": experience since the last level-up against the threshold, up to 2 decimals with trailing zeros trimmed.</summary>
+    public static string XpText(CharacterProgression p) =>
+        $"XP {ExperienceRules.Format(p.ExperienceSinceLevelUp)} of {LevelThresholds.ExperienceNeeded(p.Level)}";
 
     /// <summary>"In Noble Quarter", plus " · Burglary" while the character is on a mission (chosen layout, owner may change).</summary>
     public static string LocationText(MockData.Character c)
@@ -148,7 +159,7 @@ public partial class GuildScreen : ListScreen
         box.AddThemeConstantOverride("separation", 4);
         box.AddChild(new Label { Name = "DebugLabel", Text = "DEBUG", ThemeTypeVariation = "StatusWarnLabel", MouseFilter = MouseFilterEnum.Ignore });
         box.AddChild(DebugButton("DebugAttemptButton", "+1 attempt", () => RecordDebug(c, false)));
-        box.AddChild(DebugButton("DebugSuccessButton", "+1 attempt, success", () => RecordDebug(c, true)));
+        box.AddChild(DebugButton("DebugSuccessButton", "+1 attempt, success (1 XP)", () => RecordDebug(c, true)));   // awards 1 point (chosen, owner 2027-01-01)
         return box;
     }
 
@@ -162,7 +173,7 @@ public partial class GuildScreen : ListScreen
 
     void RecordDebug(MockData.Character c, bool success)
     {
-        c.Progress = c.Progress.RecordMission(success);
+        c.Progress = c.Progress.RecordMission(success, 1m);   // 1 experience point on a success
         Rebuild();
     }
     // ---- END DEBUG-ONLY ----

@@ -27,6 +27,9 @@ public partial class LevelUpScreen : Control
     readonly SkillCatalogue _catalogue = SkillCatalogue.Default;
     readonly List<Row> _rows = new();
     Label _pending = null!;
+    Label _draftCost = null!;
+    Label _saveReason = null!;
+    Button _save = null!;
 
     /// <summary>Raised after Save or Cancel, once the draft is closed. The owner of the screen removes it.</summary>
     public event Action? Closed;
@@ -36,7 +39,7 @@ public partial class LevelUpScreen : Control
 
     public override void _Ready()
     {
-        _draft = new LevelUpDraft(_character.Scores, _character.Progress, _catalogue);
+        _draft = new LevelUpDraft(_character.Scores, _character.Progress, _catalogue, MockData.Guild.Gold, ProgressionSettings.Default.LevelUpGold);
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
         var margin = new MarginContainer { Name = "Margin", MouseFilter = MouseFilterEnum.Ignore };
@@ -59,6 +62,13 @@ public partial class LevelUpScreen : Control
         // Same information as the Guild row (portrait, name, level, counts, stats), without the row's buttons.
         var (card, _, _) = GuildScreen.BuildCard(_character, "InfoCard");
         frame.AddChild(card);
+
+        // The fee (owner 2027-01-01: "Add a gold charge for leveling up - 20 gold"): per skill level taken, charged on Save only.
+        var fee = new HBoxContainer { Name = "FeeRow", MouseFilter = MouseFilterEnum.Ignore };
+        fee.AddChild(new Label { Name = "CostLabel", Text = $"Cost: {_draft.FeePerLevel} gold per level", ThemeTypeVariation = "StatusLabel", SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        _draftCost = new Label { Name = "DraftCostLabel", ThemeTypeVariation = "StatusLabel", MouseFilter = MouseFilterEnum.Ignore };
+        fee.AddChild(_draftCost);
+        frame.AddChild(fee);
 
         frame.AddChild(new Label
         {
@@ -100,8 +110,12 @@ public partial class LevelUpScreen : Control
         };
         ListWidgets.StyleGold(save);
         save.Pressed += OnSave;
+        _save = save;
         foot.AddChild(cancel);
         foot.AddChild(save);
+        _saveReason = new Label { Name = "SaveReasonLabel", Visible = false, ThemeTypeVariation = "HintLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
+        _saveReason.AddThemeColorOverride("font_color", StoneTheme.Warn);
+        frame.AddChild(_saveReason);
         frame.AddChild(foot);
 
         Refresh();
@@ -189,6 +203,12 @@ public partial class LevelUpScreen : Control
     void Refresh()
     {
         _pending.Text = $"Level-ups to spend: {_draft.PendingRemaining}";
+        _draft.AvailableGold = MockData.Guild.Gold;   // gold can change while the screen is open (month end)
+        _draftCost.Text = $"Draft cost: {_draft.Cost} gold";
+        var saveCheck = _draft.CanSave();
+        _save.Disabled = !saveCheck.Allowed;
+        _saveReason.Visible = !saveCheck.Allowed;
+        _saveReason.Text = saveCheck.Reason ?? "";
         foreach (var row in _rows)
         {
             int held = _character.Progress.SkillLevel(row.Skill);
@@ -222,7 +242,9 @@ public partial class LevelUpScreen : Control
 
     void OnSave()
     {
-        _character.Progress = _draft.Commit();
+        // The fee is charged here, once per skill level taken (not per tap; Cancel charges nothing). Refused when the gold does not cover it.
+        var saved = LevelUps.Save(MockData.Guild, _character.Member, _draft);
+        if (!saved.Allowed) { Refresh(); return; }
         Closed?.Invoke();
     }
 
