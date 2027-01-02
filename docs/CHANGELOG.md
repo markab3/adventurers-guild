@@ -1,5 +1,15 @@
 # Changelog
 
+## Level-up screen always shows the skill name (2027-01-01)
+
+Owner report of 2027-01-01 (verbatim in [features/character-progression.md](features/character-progression.md) and [features/main-ui.md](features/main-ui.md)): "In the level up screen, you can't read the skill name if there is a stat problem keeping you from taking that skill. I still want to be able to see what skill it is. See screenshot."
+
+- **Cause.** A row that cannot be taken had a dark band with the reason laid over the left 64 % of the row, and its name column was faded to 35 %, so neither the name nor the stat could be read.
+- **Built (layout chosen, owner may change).** Every row shows `Name (Stat)` on its first line. A row that cannot be taken shows it dimmed (new `StoneTheme.DimText`, about 5:1 on the greyed row) and the reason on a second line in the warning colour; circles stay on the right; rows are 68 px high (was 60); tapping a blocked row does nothing. The stat text is now `(Dex)` (was `Dex`), `(Dex) · unsaved` for a draft. Rules, held circles, the gold draft ring and the counter are unchanged.
+- **Same pattern, mission dialog (found in a real render).** The ineligible character rows had the banner across the middle, covering the name, which was also faded. The banner is kept (owner 2026-12-26) but now sits directly under the name, replacing that row's detail and location lines; the name is in `DimText` and only the portrait is faded.
+- **Tests.** New `tests/integration/name_visibility.gd` (NV-01..NV-08, 360x740 and 390x844). `level_up_flow.gd` LU-04, LU-07 and LU-08 follow the new node names and the `(Stat)` text (no rule or expected behaviour changed otherwise). Everything else still passes; `dotnet test` 1116 passed.
+- **Render.** Real render of both screens checked with the vision tool; not tested on a device.
+
 ## Tapping a rival operation notice pauses and selects its district (2027-01-01)
 
 Owner statement of 2027-01-01 (verbatim in [features/game-clock.md](features/game-clock.md) and [features/main-ui.md](features/main-ui.md)): "Don't pause for rivals but when you tap a notification about a rival operation it should pause and select the district".

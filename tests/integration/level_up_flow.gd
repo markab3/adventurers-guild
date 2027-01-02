@@ -109,9 +109,9 @@ func _initialize() -> void:
 	# LU-04: all 24 skills, each with name, stat and three circles.
 	var srows := skill_rows(lu)
 	check("LU-04", srows.size() == 24, "%d skill rows" % srows.size())
-	var circles_ok := srows.all(func(b): return b.find_child("Circles", true, false).get_child_count() == 3 and b.find_child("StatLabel", true, false).text in ["Str", "Dex", "Con", "Int", "Wis", "Cha"])
+	var circles_ok := srows.all(func(b): return b.find_child("Circles", true, false).get_child_count() == 3 and b.find_child("StatLabel", true, false).text in ["(Str)", "(Dex)", "(Con)", "(Int)", "(Wis)", "(Cha)"])
 	check("LU-04", circles_ok, "every row has three circles and a stat label")
-	check("LU-04", skill_row(lu, "Combat: Melee Weapons").find_child("StatLabel", true, false).text == "Str" and skill_row(lu, "Alchemy").find_child("StatLabel", true, false).text == "Int", "stat basis shown (Melee Str, Alchemy Int)")
+	check("LU-04", skill_row(lu, "Combat: Melee Weapons").find_child("StatLabel", true, false).text == "(Str)" and skill_row(lu, "Alchemy").find_child("StatLabel", true, false).text == "(Int)", "stat basis shown (Melee (Str), Alchemy (Int))")
 
 	# LU-05: circles show held levels (Mira: Thievery 3, Stealth 2).
 	check("LU-05", states(skill_row(lu, "Thievery")) == ["held", "held", "held"], "Thievery %s" % [states(skill_row(lu, "Thievery"))])
@@ -137,11 +137,11 @@ func _initialize() -> void:
 
 	# LU-07: greyed rows show the reason (MOCK stats: Mira Str 8, Dex 17, Int 11).
 	var melee := skill_row(lu, "Combat: Melee Weapons")
-	check("LU-07", melee.disabled and melee.find_child("ReasonBand", true, false).visible and melee.find_child("ReasonLabel", true, false).text == "Needs Str 10 (has 8)", "Melee: '%s'" % melee.find_child("ReasonLabel", true, false).text)
+	check("LU-07", melee.disabled and melee.find_child("ReasonLabel", true, false).visible and melee.find_child("ReasonLabel", true, false).text == "Needs Str 10 (has 8)", "Melee: '%s'" % melee.find_child("ReasonLabel", true, false).text)
 	var thiev := skill_row(lu, "Thievery")
 	check("LU-07", thiev.disabled and thiev.find_child("ReasonLabel", true, false).text == "Already at level 3", "Thievery: '%s'" % thiev.find_child("ReasonLabel", true, false).text)
 	var acro := skill_row(lu, "Acrobatics")
-	check("LU-07", not acro.disabled and not acro.find_child("ReasonBand", true, false).visible, "Acrobatics (Dex 17) can be taken, no reason shown")
+	check("LU-07", not acro.disabled and not acro.find_child("ReasonLabel", true, false).visible, "Acrobatics (Dex 17) can be taken, no reason shown")
 	var arc := skill_row(lu, "Arcane Spellcasting")
 	check("LU-07", not arc.disabled, "Arcane Spellcasting (Int 11) can be taken for level 1")
 

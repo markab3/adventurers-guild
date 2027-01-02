@@ -400,9 +400,10 @@ public partial class MissionDialog : Control
         content.OffsetTop = 7;
         content.OffsetBottom = -7;
         content.AddThemeConstantOverride("separation", 10);
-        if (!available) content.Modulate = new Color(1, 1, 1, 0.35f);
-
-        content.AddChild(new PortraitView { Name = "Portrait", PortraitId = c.PortraitId });
+        var portrait = new PortraitView { Name = "Portrait", PortraitId = c.PortraitId };
+        // The portrait is faded on an ineligible row; the name stays fully legible (owner report 2027-01-01).
+        if (!available) portrait.Modulate = new Color(1, 1, 1, 0.35f);
+        content.AddChild(portrait);
 
         var info = new VBoxContainer
         {
@@ -411,7 +412,9 @@ public partial class MissionDialog : Control
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
-        info.AddChild(new Label { Name = "NameLabel", Text = c.Name, ThemeTypeVariation = "HeadingLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
+        var nameLabel = new Label { Name = "NameLabel", Text = c.Name, ThemeTypeVariation = "HeadingLabel", ClipText = true, MouseFilter = MouseFilterEnum.Ignore };
+        if (!available) nameLabel.AddThemeColorOverride("font_color", StoneTheme.DimText);
+        info.AddChild(nameLabel);
         // The skills of this character that count for the mission, at the character's own level.
         var counts = _contributions.TryGetValue(c.Id, out var reqs) ? reqs : Array.Empty<SkillRequirement>();
         string detail = c.Role;
@@ -428,16 +431,9 @@ public partial class MissionDialog : Control
 
         if (!available)
         {
-            // Reason laid over the row, as a dark band across its middle.
-            var band = new PanelContainer { Name = "ReasonBand", MouseFilter = MouseFilterEnum.Ignore };
-            band.AnchorLeft = 0;
-            band.AnchorRight = 1;
-            band.OffsetLeft = 0;
-            band.OffsetRight = 0;
-            band.AnchorTop = 0.5f;
-            band.AnchorBottom = 0.5f;
-            band.OffsetTop = -18;
-            band.OffsetBottom = 18;
+            // Reason shown as a dark band across the row (owner 2026-12-26), directly under the name in the same column:
+            // it takes the place of the detail and location lines and can never cover the name, whatever the font metrics.
+            var band = new PanelContainer { Name = "ReasonBand", MouseFilter = MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(0, 30) };
             band.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.07f, 0.06f, 0.05f, 0.9f) });
             var label = new Label
             {
@@ -450,7 +446,9 @@ public partial class MissionDialog : Control
             };
             label.AddThemeColorOverride("font_color", StoneTheme.Warn);
             band.AddChild(label);
-            row.AddChild(band);
+            info.AddChild(band);
+            info.GetNode<Label>("DetailLabel").Visible = false;
+            info.GetNode<Label>("LocationLabel").Visible = false;
         }
 
         row.Toggled += on => OnRowToggled(row, tick, on);
