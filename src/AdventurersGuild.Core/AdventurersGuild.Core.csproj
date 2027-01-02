@@ -16,6 +16,8 @@
     <EmbeddedResource Include="Data\district_income.json" LogicalName="AdventurersGuild.Core.district_income.json" />
     <!-- Character wage formula (owner 2026-12-30: 20 + 5 per level past 1) and holding income (Headquarters 80). -->
     <EmbeddedResource Include="Data\wages.json" LogicalName="AdventurersGuild.Core.wages.json" />
+    <!-- Level-up fee (owner 2027-01-01: 20 gold). -->
+    <EmbeddedResource Include="Data\progression.json" LogicalName="AdventurersGuild.Core.progression.json" />
     <EmbeddedResource Include="Data\holding_income.json" LogicalName="AdventurersGuild.Core.holding_income.json" />
     <!-- Rival settings: goal assignment, hiring flag and limits (MOCK numbers). -->
     <EmbeddedResource Include="Data\rival_settings.json" LogicalName="AdventurersGuild.Core.rival_settings.json" />

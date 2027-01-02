@@ -252,6 +252,9 @@ public partial class ResultToasts : Control
             lines.Add(r.GoldGained > 0 ? $"Reward: {r.GoldGained} gold" : "Reward: none");
             if (r.MissionId == MissionRunner.GatherIntelMissionId)
                 lines.Add($"Intel +{MissionRunner.GatherIntelAmount} in {where}");
+            // Each participant's share of the mission's experience points (owner 2027-01-01), extras included.
+            foreach (var p in r.Participants)
+                lines.Add($"{p.Name} +{ExperienceRules.Format(p.Experience)} XP");
         }
         else if (r.Outcome is { } outcome)
         {
@@ -270,7 +273,7 @@ public partial class ResultToasts : Control
         if (AffectedLine(r) is { } hit)
             lines.Add(hit);
         foreach (var p in r.Participants.Where(p => p.GainedLevelUp))
-            lines.Add($"{p.Name} can level up (Guild screen)");
+            lines.Add(p.LevelUps > 1 ? $"{p.Name} can level up {p.LevelUps} times (Guild screen)" : $"{p.Name} can level up (Guild screen)");
         return lines;
     }
 

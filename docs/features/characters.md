@@ -140,7 +140,15 @@ See [new-game.md](new-game.md) for how it is built.
 
 > "Split experience for successful missions across all characters that took part. If a mission requires 2 skills, it now rewards 2 successes. If it requires skills above level 1, each level rewards an additional point. Each "warm body" extra character required adds a point as well. This is all for just the required items not the optional ones. If a mission requires thievery level 3 and intimidation level 1, it would be 4 points. If a single character covered both skills, they could possibly earn 4 points worth on their own. If you put 4 characters on a patrol, they would each only get 0.25 though."
 
-This statement is recorded here and in [character-progression.md](character-progression.md) and [mission-resolution.md](mission-resolution.md); it is not built by this change (separate work).
+This statement is built (2027-01-01): see [character-progression.md](character-progression.md) "Experience points" and [mission-resolution.md](mission-resolution.md). The later owner statements of the same day (verbatim):
+
+> "Round up instead of down so that if I send 3 characters on patrol 3 times, they all level up."
+
+> "The idea was to dilute the split - otherwise it was way too easy to level people up by throwing them on missions as extra characters."
+
+> "Add a gold charge for leveling up - 20 gold"
+
+Readings: shares are rounded up to hundredths; extras dilute the split and add no points; a level-up (taking a skill level) costs 20 gold on Save (data `Data/progression.json`). The level thresholds of "Levels and mission counts" below now count experience points since the last level-up, not successful missions; `missionsSucceeded` stays a whole-number count.
 
 ## Requirements Satisfied
 
@@ -171,7 +179,8 @@ Chosen, owner may change (interpretations, not owner statements):
 - The sequence numbers are the successful missions needed for **each next level, counted since the previous level-up**, not cumulative totals. After 55 the requirement stays 55 ("repeat at 55").
 - Characters start at level 1 (implied by the owner's example "at level 1, successfully complete 1 mission").
 - No maximum level (the owner did not state one).
-- The two counts have no source yet: mission resolution is undecided by the owner, so nothing records an attempt or a success. A DEBUG control exists for testing only (see [character-progression.md](character-progression.md)).
+- **Since 2027-01-01 the sequence counts experience points since the previous level-up, not successful missions** (a mission's points are split among its participants, rounded up to hundredths; the excess over a threshold carries over; several levels can come from one success). Details: [character-progression.md](character-progression.md). The attempts and successes counts are still whole missions.
+- The counts are recorded by the mission runner when a mission resolves (attempt always, success on success). A DEBUG control exists for testing only (see [character-progression.md](character-progression.md)); its success button gives 1 experience point.
 
 | Level change | Successful missions needed (since the previous level-up) | Running total of successes at that level-up |
 |---|---|---|

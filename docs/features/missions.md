@@ -236,9 +236,13 @@ Later the same day:
 
 All readings are chosen, owner may change, and are in [intel-levels.md](intel-levels.md): a rival operation notice is raised when the mission COMPLETES, for each other guild with intel 2 or more in the district at that moment (level 2 the district only, 3 adds the mission, 4 adds the guild, 5 adds the pane with holdings, characters and running missions); a FAILED rival mission notifies every other guild with who, what and where whatever its intel (even 0), without naming the outcome; nothing is raised at the start; a character moves to the mission's district when the mission starts (no travel time) and stays after it ends. **Built as Core logic 2026-12-30** (see "Built: Core logic" in [intel-levels.md](intel-levels.md)): the notices, the Events log, character locations, and the level 5 targets (Root Out lists holdings, Call in Hit one enemy character located in the district; locked "Need intel 5 here" below 5, "No target here" when none is seen). The UI for them is not built. Open: [open-questions.md](../notes/open-questions.md) item 1q.
 
+## Experience from missions (2027-01-01, built)
+
+A successful mission gives experience points to the characters that took part: the mission's points (from its REQUIRED skills and required team size only) divided equally among everyone sent, extras included, rounded up to hundredths. Failure gives none. The mission dialog shows the value as `XP value: N (shared among the team)` (`XpValueLabel`); the result card lists each share. Owner statements verbatim, the formula, the table of every mission's value and the worked examples: [mission-resolution.md](mission-resolution.md) "Experience points of each mission", [character-progression.md](character-progression.md). Extra characters (up to 3 beyond the team size) still raise the success chance but add no points, so they dilute the split (owner's intent).
+
 ## Requirements Satisfied
 
-REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel), REQ-050 to REQ-052 (intel levels, character location; [intel-levels.md](intel-levels.md)), REQ-027 to REQ-039 (success chance, infamy on failure, failure outcomes, Scry and Establish districts; [mission-resolution.md](mission-resolution.md))
+REQ-059 to REQ-062 (experience points, level-up fee), REQ-001, REQ-002, REQ-003, REQ-012, REQ-013, REQ-014, REQ-022 (Gather Intel raises intel), REQ-050 to REQ-052 (intel levels, character location; [intel-levels.md](intel-levels.md)), REQ-027 to REQ-039 (success chance, infamy on failure, failure outcomes, Scry and Establish districts; [mission-resolution.md](mission-resolution.md))
 
 ## Behaviour
 

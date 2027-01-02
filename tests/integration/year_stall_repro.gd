@@ -97,15 +97,51 @@ func pip_count() -> int:
 	return scene.get_node("%Pips").get_children().filter(func(p): return p.get_meta("on", false)).size()
 
 # Opens a mission the way the list would, picks the characters, presses Start. Returns true when the dialog closed.
-func start_mission(mission: String, district: String, ids: Array) -> bool:
+func start_mission(mission: String, district: String, ids: Array, regranted := false) -> bool:
 	mapscreen().OpenMissionDialog(mission, district)
 	await process_frame
 	await process_frame
+	# Rivals now level up and may kill a player character over the year, so a requested character can be gone: substitute a surviving
+	# one (any other row the dialog lists) and keep the team size. Every started Heist must still resolve with a card.
+	var chosen := []
 	for id in ids:
-		await tap_node(dlg().find_child("Row_" + id, true, false))
+		var row: Node = dlg().find_child("Row_" + id, true, false)
+		if row != null:
+			chosen.append(id)
+			await tap_node(row)
+	# Add survivors one at a time until the mission's requirements are covered (Start enabled).
+	var start0: Button = dlg().find_child("StartButton", true, false)
+	if chosen.size() < ids.size() or start0.disabled:
+		for r in dlg().find_children("Row_*", "Control", true, false):
+			if not start0.disabled and chosen.size() >= ids.size():
+				break
+			var rid: String = r.name.substr(4)
+			if not chosen.has(rid):
+				chosen.append(rid)
+				await tap_node(r)
 	var start: Button = dlg().find_child("StartButton", true, false)
 	if start.disabled:
-		return false
+		await tap_node(dlg().find_child("CancelButton", true, false))
+		if regranted:
+			return false
+		# Nobody alive covers the Heist's skills (the killed character held Intimidation): the DEBUG panel gives the survivors the
+		# Heist requirements (Lockpicking 2, Intimidation 1) so the run can go on (and new hires are added if fewer than two survive). The Heist is still started and must still resolve.
+		# If too few survive (the guild can shrink to one), hire the month's candidates first (gold topped up through the DEBUG control).
+		await set_gold(5000)
+		scene.ShowScreen(2)
+		await process_frame
+		await process_frame
+		for hb in scene.get_node("%HiresScreen").find_children("HireButton", "Button", true, false):
+			if not hb.disabled:
+				hb.emit_signal("pressed")
+		scene.ShowScreen(0)
+		await process_frame
+		await process_frame
+		var rp: Node = scene.find_child("RivalDebug", true, false)
+		rp.DebugGrantSkill("player", "Lockpicking", 2)
+		rp.DebugGrantSkill("player", "Intimidation", 1)
+		await process_frame
+		return await start_mission(mission, district, ids, true)
 	await tap_node(start)
 	return dlg() == null
 

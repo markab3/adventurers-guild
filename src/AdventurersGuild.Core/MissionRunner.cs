@@ -18,9 +18,14 @@ public sealed record StartResult(bool Started, string? Reason, ActiveMission? Ac
 /// <summary>What happened to one participant. Killed appears only on <see cref="MissionResult.Affected"/>.</summary>
 public enum CharacterOutcome { Unharmed, Wounded, Imprisoned, Killed }
 
-/// <summary>One participant's result: outcome, whether a level-up became pending, and the day they are available again (wounded or imprisoned).</summary>
+/// <summary>
+/// One participant's result: outcome, whether a level-up became pending, and the day they are available again (wounded or imprisoned).
+/// <see cref="Experience"/> is the participant's share of the mission's points (0 on failure) and <see cref="LevelUps"/> how many levels it gave
+/// (one success can give several).
+/// </summary>
 public sealed record ParticipantResult(
-    string CharacterId, string Name, CharacterOutcome Outcome, bool GainedLevelUp, GameDate? AvailableOn);
+    string CharacterId, string Name, CharacterOutcome Outcome, bool GainedLevelUp, GameDate? AvailableOn,
+    decimal Experience = 0m, int LevelUps = 0);
 
 /// <summary>
 /// What a finished mission did, for the UI. <see cref="Chance"/> is the success percentage used (0 to 100) and <see cref="Roll"/>
@@ -36,7 +41,8 @@ public sealed record MissionResult(
     int GoldGained, FailureOutcome? Outcome, int Score, bool SafehouseApplied, int ControlLost, int InfamyChange,
     ParticipantResult? Affected, IReadOnlyList<ParticipantResult> Participants, string Summary,
     string? HoldingAdded = null, int ControlGained = 0,
-    string? TargetGuildId = null, string? DestroyedHolding = null, string? KilledCharacter = null, IReadOnlyList<string>? EliminatedGuildIds = null);
+    string? TargetGuildId = null, string? DestroyedHolding = null, string? KilledCharacter = null, IReadOnlyList<string>? EliminatedGuildIds = null,
+    decimal ExperienceValue = 0m);
 
 /// <summary>
 /// Runs missions on the game clock. Driven by <see cref="Advance"/> (called on each <see cref="GameClock.DayAdvanced"/>,
@@ -48,7 +54,8 @@ public sealed record MissionResult(
 /// resolve in the order they were started.</para>
 /// <para>EVERY number that is not owner-stated comes from MOCK data (<see cref="MissionCatalogue"/>). Chosen, owner may
 /// change: a failure applies exactly ONE outcome, and a Captured, Wounded or Killed outcome hits ONE random participant.
-/// Extra characters beyond the team size raise only the success CHANCE; they do not change the reward.</para>
+/// Extra characters beyond the team size raise only the success CHANCE; they do not change the reward (or the mission's experience points:
+/// they share them, so they dilute each share, owner 2027-01-01).</para>
 /// </summary>
 public sealed class MissionRunner
 {
@@ -382,10 +389,14 @@ public sealed class MissionRunner
         DebugForcedScore = null;
         var participants = new List<ParticipantResult>();
         ParticipantResult? affected = null;
+        // Experience (owner 2027-01-01): on success the mission's points (required items only) are split equally among ALL participants,
+        // extras included, each share rounded up to hundredths. A failure gives none.
+        int points = ExperienceRules.MissionPoints(mission);
+        decimal share = success ? ExperienceRules.Share(points, m.Team.Count) : 0m;
         foreach (var a in m.Team)
         {
             var before = a.Progress;
-            a.Progress = before.RecordMission(success);
+            a.Progress = before.RecordMission(success, share);
             var result = CharacterOutcome.Unharmed;
             GameDate? until = null;
             a.Status = CharacterStatus.Available;
@@ -410,7 +421,8 @@ public sealed class MissionRunner
                     result = CharacterOutcome.Killed;
                 }
             }
-            var pr = new ParticipantResult(a.Id, a.Name, result, a.Progress.PendingLevelUps > before.PendingLevelUps, until);
+            var pr = new ParticipantResult(a.Id, a.Name, result, a.Progress.PendingLevelUps > before.PendingLevelUps, until,
+                share, a.Progress.Level - before.Level);
             if (ReferenceEquals(a, victim)) affected = pr;
             if (result != CharacterOutcome.Killed) participants.Add(pr);
         }
@@ -419,7 +431,7 @@ public sealed class MissionRunner
         if (targetEffect != null) summary += " " + targetEffect;
         var res = new MissionResult(mission.Id, mission.Name, m.District.Id, today, success, chance, roll,
             gold, outcome, score, safehouse, controlLost, infamy, affected, participants, summary, holdingAdded, controlGained,
-            m.Target?.GuildId, destroyedHolding, killedCharacter);
+            m.Target?.GuildId, destroyedHolding, killedCharacter, null, success ? points : 0m);
         // The death is applied last, after every other participant is freed: it may dissolve the guild (no characters left),
         // which drops every running mission and recovery (see Discard).
         if (victim != null && outcome == FailureOutcome.CharacterKilled)

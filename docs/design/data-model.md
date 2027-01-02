@@ -109,12 +109,20 @@ Owner-stated: a character has a level, running counts of missions attempted and 
 |---|---|
 | `level` | Integer, at least 1. Characters start at 1 (chosen). No maximum (chosen) |
 | `missionsAttempted` | Running count, integer, 0 or more. No source until mission resolution exists |
-| `successesSinceLevelUp` | Successful missions counted towards the next level, restarts at 0 on each level-up (chosen) |
-| `missionsSucceeded` | Running count of missions successfully completed, integer, 0 or more. Level-ups follow the thresholds in `docs/features/characters.md` (counted since the previous level-up, chosen) |
+| `experienceSinceLevelUp` | Decimal (`System.Decimal`, never floating point), 0 or more and below the threshold of the current level. Experience points counted towards the next level; the excess over a threshold carries over, so 1.5 points at a threshold of 1 gives a level and keeps 0.5 (chosen; replaces `successesSinceLevelUp`, 2027-01-01). Shares are rounded up to two decimals |
+| `missionsSucceeded` | Running count of missions successfully completed, integer, 0 or more; a character who took part in a successful mission counts it once whatever their share. Level-ups follow the thresholds in `docs/features/characters.md` (1, 2, 3, 5, 8, 13, 21, 34, 55, 55; now experience points since the previous level-up, chosen) |
 | `pendingLevelUps` | Levels earned whose skill level has not been taken yet, integer, 0 or more. Greater than 0 shows the green arrow button (chosen) |
 | `skills` | Map from skill id to skill level, integer 0 to 3. A missing skill is 0. The 24 skills and their stat basis are in `docs/features/characters.md` (chosen: keys are the skill names exactly as in `src/AdventurersGuild.Core/Data/skills.json`, for example `Combat: Melee Weapons`; the 24 skills and their stat are data in that file) |
 
 Stat requirement for skill level 1, 2, 3: 10, 13, 16 in the skill's stat (owner). Levels are taken in order (owner), so a saved value of 2 implies level 1 was held.
+
+Experience data (2027-01-01, chosen, owner may change; see [character-progression.md](../features/character-progression.md)):
+
+| Item | Meaning |
+|---|---|
+| Mission XP value | Not stored. Computed from the mission definition: distinct required skills + (minLevel - 1 summed over required skills) + max(0, `teamMin` - distinct required skills). Optional skills never count. `ExperienceRules.MissionPoints` |
+| Participant share | Not stored on the mission. On success: value / participants (all characters sent, extras included), rounded up to 2 decimals (`ExperienceRules.Share`); recorded in the result (`ParticipantResult.Experience`, `LevelUps`; `MissionResult.ExperienceValue`) and added to the character's `experienceSinceLevelUp` |
+| Level-up fee | `Data/progression.json`: `{"levelUpGold": 20}`, gold per skill level taken, charged on Save (player) or at month end (rival). `ProgressionSettings` |
 
 ### Missions, active missions and character status (chosen, owner may change)
 

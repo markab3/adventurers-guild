@@ -62,7 +62,7 @@ public class LevelProgressionTests
         Assert.Equal(1, p.Level);
         Assert.Equal(0, p.MissionsAttempted);
         Assert.Equal(0, p.MissionsSucceeded);
-        Assert.Equal(0, p.SuccessesSinceLevelUp);
+        Assert.Equal(0, p.ExperienceSinceLevelUp);
         Assert.Equal(0, p.PendingLevelUps);
         Assert.Empty(p.SkillLevels);
     }
@@ -71,12 +71,12 @@ public class LevelProgressionTests
     [InlineData(1, 1)] [InlineData(2, 2)] [InlineData(3, 3)] [InlineData(4, 5)] [InlineData(5, 8)]
     [InlineData(6, 13)] [InlineData(7, 21)] [InlineData(8, 34)] [InlineData(9, 55)]
     [InlineData(10, 55)] [InlineData(11, 55)] [InlineData(50, 55)]
-    public void SuccessesNeeded_PerLevel_FollowsTheSequenceThenRepeats55(int level, int needed) =>
-        Assert.Equal(needed, LevelThresholds.SuccessesNeeded(level));
+    public void ExperienceNeeded_PerLevel_FollowsTheSequenceThenRepeats55(int level, int needed) =>
+        Assert.Equal(needed, LevelThresholds.ExperienceNeeded(level));
 
     [Fact]
-    public void SuccessesNeeded_LevelBelowOne_Throws() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => LevelThresholds.SuccessesNeeded(0));
+    public void ExperienceNeeded_LevelBelowOne_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => LevelThresholds.ExperienceNeeded(0));
 
     [Fact]
     public void EveryThreshold_AndTheRepeatAt55_LevelsUpOnExactlyTheNthSuccess()
@@ -94,12 +94,12 @@ public class LevelProgressionTests
                 if (s < needs[i])
                 {
                     Assert.Equal(i + 1, p.Level);
-                    Assert.Equal(s, p.SuccessesSinceLevelUp);
+                    Assert.Equal(s, p.ExperienceSinceLevelUp);
                     Assert.Equal(i, p.PendingLevelUps);
                 }
             }
             Assert.Equal(i + 2, p.Level);          // gained exactly on the last success
-            Assert.Equal(0, p.SuccessesSinceLevelUp); // count restarts
+            Assert.Equal(0, p.ExperienceSinceLevelUp); // count restarts
             Assert.Equal(i + 1, p.PendingLevelUps);
             Assert.Equal(total, p.MissionsSucceeded);
             Assert.Equal(total, p.MissionsAttempted);
@@ -123,8 +123,8 @@ public class LevelProgressionTests
         var p = CharacterProgression.NewHire().RecordMission(true); // level 2
         p = p.RecordMission(true).RecordMission(false);             // 1 of 2 successes
         Assert.Equal(2, p.Level);
-        Assert.Equal(1, p.SuccessesSinceLevelUp);
-        Assert.Equal(1, p.SuccessesToNextLevel);
+        Assert.Equal(1, p.ExperienceSinceLevelUp);
+        Assert.Equal(1, p.ExperienceToNextLevel);
         p = p.RecordMission(true);
         Assert.Equal(3, p.Level);
     }
@@ -169,8 +169,8 @@ public class LevelProgressionTests
         CharacterProgression Run() => results.Aggregate(CharacterProgression.NewHire(), (p, r) => p.RecordMission(r));
         var a = Run();
         var b = Run();
-        Assert.Equal((a.Level, a.MissionsAttempted, a.MissionsSucceeded, a.SuccessesSinceLevelUp, a.PendingLevelUps),
-                     (b.Level, b.MissionsAttempted, b.MissionsSucceeded, b.SuccessesSinceLevelUp, b.PendingLevelUps));
+        Assert.Equal((a.Level, a.MissionsAttempted, a.MissionsSucceeded, a.ExperienceSinceLevelUp, a.PendingLevelUps),
+                     (b.Level, b.MissionsAttempted, b.MissionsSucceeded, b.ExperienceSinceLevelUp, b.PendingLevelUps));
     }
 
     [Fact]
@@ -331,8 +331,8 @@ public class LevelUpDraftTests
     static CharacterProgression Start(int pending = 2) =>
         new(1 + pending, 10, 6, 0, pending, new Dictionary<string, int> { ["Stealth"] = 1 });
 
-    static (int, int, int, int, int, string) Snapshot(CharacterProgression p) =>
-        (p.Level, p.MissionsAttempted, p.MissionsSucceeded, p.SuccessesSinceLevelUp, p.PendingLevelUps,
+    static (int, int, int, decimal, int, string) Snapshot(CharacterProgression p) =>
+        (p.Level, p.MissionsAttempted, p.MissionsSucceeded, p.ExperienceSinceLevelUp, p.PendingLevelUps,
          string.Join(",", p.SkillLevels.OrderBy(k => k.Key).Select(k => $"{k.Key}={k.Value}")));
 
     [Fact]

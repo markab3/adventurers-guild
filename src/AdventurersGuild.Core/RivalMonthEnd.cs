@@ -4,8 +4,8 @@ using System.Linq;
 
 namespace AdventurersGuild.Core;
 
-/// <summary>What one rival's month end did: wages due, who was dropped for lack of gold, wages paid, and who it hired.</summary>
-public sealed record RivalMonthResult(string GuildId, int Due, IReadOnlyList<GuildMember> Dropped, int Paid, IReadOnlyList<GuildMember> Hired);
+/// <summary>What one rival's month end did: wages due, who was dropped for lack of gold, wages paid, who it hired, and the level-ups it paid for.</summary>
+public sealed record RivalMonthResult(string GuildId, int Due, IReadOnlyList<GuildMember> Dropped, int Paid, IReadOnlyList<GuildMember> Hired, LevelUpSpend? LevelUps = null);
 
 /// <summary>
 /// Rival month end (owner 2026-12-30: "Rivals get wages and infamy and should not know the whole map."; docs/features/guild-finances.md,
@@ -19,6 +19,8 @@ public sealed record RivalMonthResult(string GuildId, int Due, IReadOnlyList<Gui
 /// (<see cref="PlanSkills"/>), then the cheapest; it hires while the roster is below <see cref="RivalSettings.MaxRoster"/>, at most
 /// <see cref="RivalSettings.MaxHiresPerMonth"/> (MOCK) per month, paying the fee and never ending the month with less gold than next month's wages.
 /// A rival with gold always tries at least once.</item>
+/// <item>LEVEL-UPS (owner 2027-01-01, chosen): pending level-ups are spent on random legal skill levels for 20 gold each
+/// (<see cref="ProgressionSettings"/>) from the rival's own gold; what it cannot pay stays pending (<see cref="LevelUps"/>).</item>
 /// </list>
 /// Its own seeded Random drives the drops, so the player's month-end drops are unchanged by rivals. The same inputs give the same result.
 /// </summary>
@@ -81,7 +83,17 @@ public sealed class RivalMonthEnd
         int paid = state.TotalMonthlyWages;
         if (paid > 0 && paid <= state.Gold) state.Pay(paid);
         var hired = rival.IsStanding && !state.IsDissolved ? Hire(rival, month, year) : new List<GuildMember>();
-        return new RivalMonthResult(rival.Id, due, dropped, paid, hired);
+        LevelUpSpend? levelUps = null;
+        if (rival.IsStanding && !state.IsDissolved)
+        {
+            // Level-ups (owner 2027-01-01, chosen): pending ones are spent here, after wages and hiring, each on a random legal skill level
+            // for the guild's level-up fee from the rival's own gold; what it cannot pay for stays pending and is retried next month end.
+            // A Random seeded per rival and month (as CandidatesFor is), so the drops above and the player's month end are unaffected.
+            int index = _world.Guilds.ToList().IndexOf(rival);
+            var rng = new Random(unchecked(_world.Seed * 131 + index * 104729 + year * 12 + month));
+            levelUps = LevelUps.SpendForRival(state, SkillCatalogue.Default, rng, ProgressionSettings.Default.LevelUpGold);
+        }
+        return new RivalMonthResult(rival.Id, due, dropped, paid, hired, levelUps);
     }
 
     /// <summary>The candidates a rival is offered this month: 3 base, plus the Slums' extras when it holds that district. Same seed, same list.</summary>

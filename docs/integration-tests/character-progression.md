@@ -58,6 +58,29 @@ godot --path game --rendering-driver opengl3 --script "$PWD/tests/integration/na
 
 Findings: (1) the same defect existed in the mission dialog: a real render showed the banner across the middle of the row covering most of "Gunnar the Lame", and the name was also faded to 35 %; fixed (banner under the name, name in `DimText`). (2) "Blocked by order" (`Needs Stealth 1 first`) is a `CanTakeLevel` reason that the screen never reaches (it only asks for the next level), so it cannot appear on a row; "at the maximum level" stands in for it. (3) Not changed, out of scope: the small `HintLabel` stat text on a takable row has about 2.3:1 contrast (60 % parchment on the stone row); the same text style is used all over the UI. (4) The headless text server measures a 20 px font as 60 px high, so geometry that depends on line height (row encloses its labels) is asserted only on a real display. Real render (390x844, Mira's screen, read with the vision tool): every row shows `Name (Stat)`; the blocked Melee row shows the dimmed name and `Needs Str 10 (has 8)` in red below it; with no level-up left every row shows its name and `No pending level-up`; the mission dialog shows "Gunnar the Lame" in grey above the dark "Busy: Burglary in Pearl" band. Not tested on a device.
 
+## Pass 2027-01-01: experience points and the level-up fee (`experience_flow.gd`, XP-01..XP-10)
+
+Spec: [`character-progression.md`](../features/character-progression.md) "Experience points" and "Level-up fee", [`mission-resolution.md`](../features/mission-resolution.md); REQ-059 to REQ-062. Run by the implementer on branch `agxpshare` (headless Godot 4.3 mono, dummy renderer, 390 x 844; missions forced with the DEBUG roll controls; MOCK start roster). The Core rules (every mission's value, the split, rounding, carry-over, several levels, fee arithmetic, rival spending) are xUnit: `ExperienceTests.cs`.
+
+```bash
+godot --headless --path game --script "$PWD/tests/integration/experience_flow.gd"   # XP-01..XP-10
+```
+
+| ID | Purpose | Expected (source) | Status |
+|---|---|---|---|
+| XP-01 | The mission dialog shows the XP value | `XP value: 1 (shared among the team)` for Patrol, `XP value: 3 (...)` for Heist (required items only; chosen wording) | Passed |
+| XP-02 | 4 characters on a 1-point Patrol | result card lists `<name> +0.25 XP` four times (owner: 0.25 each); Guild rows `XP 0.25 of 1`, `XP 0.25 of 2`, `XP 1.25 of 2`, `XP 1.25 of 3`; counts stay whole (`1 attempted, 1 succeeded`) | Passed |
+| XP-03 | 3 characters, 3 patrols | `+0.34 XP` each time (1/3 rounded up), `XP 0.68 of 1` after two, level 2 and `XP 0.02 of 2` after three, third card `can level up`, green arrow (owner: "they all level up") | Passed |
+| XP-04 | A failed mission | no XP line on the card, XP unchanged, attempts +1, successes unchanged | Passed |
+| XP-05 | Level-up header | same `XP ...` line as the row, `Cost: 20 gold per level`, `Draft cost: 0 gold` | Passed |
+| XP-06 | Save charges once per level taken | tap: `Draft cost: 20 gold`, gold unchanged; Save: gold 1000 to 980; arrow gone | Passed |
+| XP-07 | Cancel charges nothing | gold unchanged, level-up still pending | Passed |
+| XP-08 | Too little gold (10) | rows show `Not enough gold (need 20)`, a tap stages nothing, pending stays 1, gold stays 10 | Passed |
+| XP-09 | Draft total and payment | `Draft cost: 20 gold` for one level, Save takes exactly that (totals of 2 and 3 levels: xUnit) | Passed |
+| XP-10 | DEBUG success button | labelled `+1 attempt, success (1 XP)` | Passed |
+
+Observations: the scripts that read `ProgressLabel` (`level_up_flow.gd`, `characters_flow.gd`, `monthly_cycle_flow.gd`, `new_game_ui.gd`) needed no change because the XP text is a separate label (`XpLabel`) under it. The rival level-up spending is checked in xUnit only (no headless run of a rival's month end spending).
+
 ## Not executed (blocked by environment or not defined)
 
 - Look of the arrow, the circles, the greyed rows and the gold ring, and any real-finger touch (scrolling a list of buttons, tap on the arrow): no device, emulator or renderer. **Not tested on a device.**

@@ -128,6 +128,8 @@ public partial class MissionDialog : Control
         _chanceLabel = new Label { Name = "ChanceLabel", AutowrapMode = TextServer.AutowrapMode.WordSmart };
         _chanceLabel.AddThemeColorOverride("font_color", StoneTheme.Gold);
         vbox.AddChild(_chanceLabel);
+        // Experience (owner 2027-01-01): the mission's points from its REQUIRED items only, split among everyone sent, extras included.
+        vbox.AddChild(new Label { Name = "XpValueLabel", Text = XpValueText(_mission), ThemeTypeVariation = "HintLabel" });
         _contributions = MissionCoverage.Contributions(_mission, MockData.Characters.Select(c => c.Agent));
         foreach (var c in MockData.Characters)
             list.AddChild(MakeRow(c));
@@ -365,6 +367,9 @@ public partial class MissionDialog : Control
         if (b.Raw != b.Total) text += $" -> capped at {b.Total}";
         return text;
     }
+
+    /// <summary>"XP value: 4 (shared among the team)": the mission's experience points (<see cref="ExperienceRules.MissionPoints"/>).</summary>
+    public static string XpValueText(MissionDef m) => $"XP value: {ExperienceRules.MissionPoints(m)} (shared among the team)";
 
     /// <summary>"Extra characters 1 of 3": the characters assigned beyond the team size the mission needs.</summary>
     public static string ExtrasText(int assigned, MissionDef m) =>

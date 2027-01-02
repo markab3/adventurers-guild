@@ -71,6 +71,20 @@ Reading (chosen, owner may change):
 - The rival simulation tool keeps its own `StartingRecruits` option (4) that the rival tuning tables were made with; it is not the New Game default.
 - Characters have no role (see [characters.md](characters.md), "remove the character roles", 2027-01-01).
 
+Other owner statements of 2027-01-01 (verbatim), recorded here because the same cards made them; they do not change how a game starts, except that a mission now rewards experience and a level-up costs gold once the game is running ([character-progression.md](character-progression.md), [characters.md](characters.md), [mission-resolution.md](mission-resolution.md)):
+
+> "They have roles assigned to them like Fence or Strong-Arm looks like. Remove those. They don't seem to line up with skills or stats."
+
+> "Split experience for successful missions across all characters that took part. If a mission requires 2 skills, it now rewards 2 successes. If it requires skills above level 1, each level rewards an additional point. Each "warm body" extra character required adds a point as well. This is all for just the required items not the optional ones. If a mission requires thievery level 3 and intimidation level 1, it would be 4 points. If a single character covered both skills, they could possibly earn 4 points worth on their own. If you put 4 characters on a patrol, they would each only get 0.25 though."
+
+> "Round up instead of down so that if I send 3 characters on patrol 3 times, they all level up."
+
+> "The idea was to dilute the split - otherwise it was way too easy to level people up by throwing them on missions as extra characters."
+
+> "Add a gold charge for leveling up - 20 gold"
+
+Consequence worth knowing at the start: with 160 gold a new guild can pay for 8 skill levels at 20 gold each, but nothing else (observation, not a rule).
+
 ## Requirements Satisfied
 
 REQ-020, REQ-021, REQ-022, REQ-023 (see [requirements.md](../spec/requirements.md)). REQ-020's "four characters" was the default of the recruits setting until 2027-01-01 (now 2); with another setting every guild gets that many (REQ-023). REQ-020 itself is unchanged.

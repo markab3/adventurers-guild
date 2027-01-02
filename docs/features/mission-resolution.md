@@ -38,11 +38,57 @@ Quoted exactly as written, typos included ("impoves", and the double space after
 
 The first statement changes the Establish missions (section "Establish Storehouse and Establish Safehouse" below, REQ-055). The second is an income rule ([guild-finances.md](guild-finances.md) interpretation 15, [section-types-and-yields.md](section-types-and-yields.md), REQ-056), recorded here because the same card made both.
 
-### Owner statement of 2027-01-01: experience for successful missions (verbatim; recorded, not built)
+### Owner statements of 2027-01-01 recorded with the experience card (verbatim)
+
+> "Default to 2 starting characters - one still has gather info and 160 starting gold."
+
+> "They have roles assigned to them like Fence or Strong-Arm looks like. Remove those. They don't seem to line up with skills or stats."
+
+(Both built by an earlier card: [new-game.md](new-game.md), [characters.md](characters.md).)
+
+### Owner statement of 2027-01-01: experience for successful missions (verbatim; BUILT 2027-01-01)
 
 > "Split experience for successful missions across all characters that took part. If a mission requires 2 skills, it now rewards 2 successes. If it requires skills above level 1, each level rewards an additional point. Each "warm body" extra character required adds a point as well. This is all for just the required items not the optional ones. If a mission requires thievery level 3 and intimidation level 1, it would be 4 points. If a single character covered both skills, they could possibly earn 4 points worth on their own. If you put 4 characters on a patrol, they would each only get 0.25 though."
 
-Not built by this change and not part of the formula below. Worked reading, for the next card (chosen, owner may change): points for a mission = the sum of the levels of its REQUIRED skills (two skills at level 1 = 2; thievery 3 plus intimidation 1 = 4) plus one per extra character the mission requires beyond the first; optional requirements add nothing; the points are split across the characters that took part. See [character-progression.md](character-progression.md).
+### Owner statements of 2027-01-01, later (verbatim; BUILT 2027-01-01)
+
+> "Round up instead of down so that if I send 3 characters on patrol 3 times, they all level up."
+
+> "The idea was to dilute the split - otherwise it was way too easy to level people up by throwing them on missions as extra characters."
+
+> "Add a gold charge for leveling up - 20 gold"
+
+### Experience points of each mission (built; chosen readings, owner may change)
+
+The rule is in [character-progression.md](character-progression.md) "Experience points". In short, from the REQUIRED items only: +1 per required skill, +1 per level of a required skill above 1, +1 per required warm body (`max(0, teamMin - distinct required skills)`); a mission with no skill requirements is worth `teamMin`. On **success** the points are split equally among ALL characters sent (required and extra; extras add no points, they dilute), each share rounded UP to hundredths. **A failure gives no experience** (chosen; the attempt still counts). The value is computed from `requirements` and `teamMin` (no new data field): `ExperienceRules.MissionPoints`. Extras never change the value or the success reward, only the split and the success chance.
+
+The XP value of every mission in the MOCK catalogue (printed by the test `EveryMission_XpValue_FromTheData_AndThePrintedTable`, which also asserts each number):
+
+| Mission | Required skills | Team min | XP value |
+|---|---|---|---|
+| Gather Intel | Gather Information 1+ | 1 | 1 |
+| Bribe Guards | Persuasion 1+ | 2 | 2 |
+| Pickpocket | Thievery 1+ | 1 | 1 |
+| Burglary | Stealth 1+ | 1 | 1 |
+| Heist | Lockpicking 2+, Intimidation 1+ | 2 | 3 |
+| Blackmail | Deception 1+ | 1 | 1 |
+| Make Contact with Supplier | Streetwise 1+ | 1 | 1 |
+| Purchase Contraband | none | 1 | 1 |
+| Smuggle Contraband | Stealth 1+ | 2 | 2 |
+| Fence Items | Persuasion 1+ | 1 | 1 |
+| Shakedown | Intimidation 1+ | 1 | 1 |
+| Root Out Enemy Holding | Combat: Melee Weapons 1+ | 3 | 3 |
+| Patrol | none | 1 | 1 |
+| Call in Hit | Combat: Ranged Weapons 1+ | 1 | 1 |
+| Assassinate Official | Poisons 1+, Stealth 2+ | 2 | 3 |
+| Scry | Arcane Spellcasting 1+ | 1 | 1 |
+| Tail Agent | Tracking 1+ | 1 | 1 |
+| Establish Storehouse | Persuasion 1+ | 1 | 1 |
+| Establish Safehouse | Streetwise 1+ | 1 | 1 |
+
+Worked examples: Heist (Lockpicking 2, Intimidation 1, team 2) = 2 skills + 1 level above 1 + 0 warm bodies = 3; two characters get 1.5 each, three get 1 each, four get 0.75 each. Root Out Enemy Holding (one skill, team 3) = 1 + 0 + 2 warm bodies = 3. The owner's Thievery 3 plus Intimidation 1 (team 2) = 4. Patrol with 3 characters: 0.34 each (1/3 rounded up), so three patrols give 1.02 and all three level up.
+
+The result card of a success lists each participant's share (`Mira +0.5 XP`); the mission dialog shows `XP value: 3 (shared among the team)`.
 
 ## What is owner-stated and what is chosen
 

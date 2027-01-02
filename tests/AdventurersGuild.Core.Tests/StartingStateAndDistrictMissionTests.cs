@@ -91,7 +91,7 @@ public class StartingGatherInformationTests
                 Assert.Equal(1, p.Level);
                 Assert.Equal(0, p.MissionsAttempted);
                 Assert.Equal(0, p.MissionsSucceeded);
-                Assert.Equal(0, p.SuccessesSinceLevelUp);
+                Assert.Equal(0, p.ExperienceSinceLevelUp);
                 Assert.Equal(0, p.PendingLevelUps);
                 Assert.Single(p.SkillLevels);
                 Assert.True(SkillRules.HoldsOnlyAllowedSkills(c.Scores, p, cat), $"{c.Id} seed {seed}");
