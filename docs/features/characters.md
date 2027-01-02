@@ -37,6 +37,80 @@ Facts (a summary of the quote): a character costs 20 gold a month, plus 5 gold a
 
 Readings (chosen, owner may change; full list in [intel-levels.md](intel-levels.md) interpretations 12 and 13): every character, the player's and the rivals', has a location (a district id); new characters, hires included, start in their guild's Headquarters district; a character moves to the mission's district when the mission STARTS (immediate, no travel time) and stays after it ends until its next mission; wounded and imprisoned characters keep their location; killed characters are removed. **Built as Core logic 2026-12-30** (`GuildMember.LocationDistrictId`, [intel-levels.md](intel-levels.md) "Built: Core logic") **and in the UI 2026-12-30** ([intel-levels.md](intel-levels.md) "Built: the UI"): the player's Guild screen shows "In <district>" per character (and "In <district> · <mission>" while on a mission), the mission dialog shows each character's district; a rival's characters are visible only at intel 5 in that district (the action pane's "Rivals here"). Headless tested, not tested on a device. Open: [open-questions.md](../notes/open-questions.md) item 1q.
 
+## Owner Statement: names match portrait gender (2027-01-01, verbatim)
+
+> "Make sure first names are separated out to male and female and that any generated characters match names to portrait gender."
+
+**Built 2027-01-01 (Core logic, data files; nothing on the Hires and Guild screens changed).** Everything below that is not the quote is **chosen, owner may change**, or stated as a fact about the data.
+
+- **Two first-name lists.** `game/data/mock_character_names.json` (MOCK) now has `maleFirstNames` and `femaleFirstNames` (40 each, no name in both lists or twice in one) instead of one `firstNames` list. Surnames and epithets stay one shared list (`surnames`). The loader stays strict: a missing or empty list is an error, and the old `firstNames` key is no longer read.
+- **A gender for every portrait.** `game/data/portrait_gender.json` maps portrait id 1 to 54 to `M`, `F`, `?`, `M?` or `F?`, plus a `note`. **The owner will correct this file.** Only one part is owner-stated: ids 28-36 and 46-54 (the two ChatGPT sets) are male (owner, 2026-12-28, "all male - 2 sets", see [SOURCE.md](../../game/assets/portraits/SOURCE.md)). **Every other value is an image-model reading of the portraits, UNVERIFIED.** A trailing `?` (`M?`, `F?`) means the reading leaned that way but was unsure; the marks stay in the file so the owner can see which were unsure, and for now `M?` counts as male and `F?` as female. `?` means the reading could not tell: the portrait is **unspecified**.
+- **How a character's name is chosen.** The generator ([`CharacterGenerator`](../../src/AdventurersGuild.Core/CharacterGenerator.cs)) picks the **portrait first** (the existing rule: random among the portraits no roster or hire-list character uses, repeating only once all 54 are in use), then the first name from the list that matches the portrait's gender (male portrait, male list; female portrait, female list), then the surname. The same seed and inputs give the same result. Starting characters of every guild, recruits, hire candidates (monthly and New Game) and the MOCK roster all go through it.
+- **Unspecified portraits (chosen, owner may change).** For a `?` portrait the generator picks the male or the female list at random (seeded), so the character still gets a valid name. **The owner should fill in these 6 entries** (ids 6, 9, 15, 18, 23 and 42) with `M` or `F`; until then they get a name from either list.
+- **Gender is not stored on the character (chosen).** A character keeps its name and portrait id and nothing else new. The gender is **derived from the portrait** (`PortraitGenderTable.Of(portraitId)`) and the generator's result carries the gender it used (`Male`, `Female` or `Unspecified`, `CharacterIdentity.Gender`). The portrait is the source of truth: a corrected data file re-genders **future** characters only; characters already generated keep their names.
+- **Not decided (open, [open-questions.md](../notes/open-questions.md) item 1e):** owner confirmation of the 36 image-model readings, the 6 unspecified portraits, non-binary or non-human characters, and whether names should also depend on race.
+
+### Portrait gender table
+
+Counts in the file now: `M` 28, `M?` 3, `F` 12, `F?` 5, `?` 6. Used as: 31 male, 17 female, 6 unspecified. Gemini sets (ids 1-27 and 37-45, see [SOURCE.md](../../game/assets/portraits/SOURCE.md)) hold all 36 unverified readings; ids 1-27 are sets 1 to 3, ids 37-45 are set 5. The file is the data; this table is a copy of it (update both together).
+
+| Portrait id | File | Value in the file | Used as | Provenance |
+|---|---|---|---|---|
+| 1 | portrait_01.png | M? | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 2 | portrait_02.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 3 | portrait_03.png | F? | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 4 | portrait_04.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 5 | portrait_05.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 6 | portrait_06.png | ? | Unspecified | Image-model reading, UNVERIFIED (owner to confirm) |
+| 7 | portrait_07.png | M? | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 8 | portrait_08.png | F? | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 9 | portrait_09.png | ? | Unspecified | Image-model reading, UNVERIFIED (owner to confirm) |
+| 10 | portrait_10.png | F? | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 11 | portrait_11.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 12 | portrait_12.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 13 | portrait_13.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 14 | portrait_14.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 15 | portrait_15.png | ? | Unspecified | Image-model reading, UNVERIFIED (owner to confirm) |
+| 16 | portrait_16.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 17 | portrait_17.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 18 | portrait_18.png | ? | Unspecified | Image-model reading, UNVERIFIED (owner to confirm) |
+| 19 | portrait_19.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 20 | portrait_20.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 21 | portrait_21.png | M? | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 22 | portrait_22.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 23 | portrait_23.png | ? | Unspecified | Image-model reading, UNVERIFIED (owner to confirm) |
+| 24 | portrait_24.png | F? | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 25 | portrait_25.png | F? | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 26 | portrait_26.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 27 | portrait_27.png | F | Female | Image-model reading, UNVERIFIED (owner to confirm) |
+| 28 | portrait_28.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 29 | portrait_29.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 30 | portrait_30.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 31 | portrait_31.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 32 | portrait_32.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 33 | portrait_33.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 34 | portrait_34.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 35 | portrait_35.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 36 | portrait_36.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 37 | portrait_37.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 38 | portrait_38.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 39 | portrait_39.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 40 | portrait_40.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 41 | portrait_41.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 42 | portrait_42.png | ? | Unspecified | Image-model reading, UNVERIFIED (owner to confirm) |
+| 43 | portrait_43.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 44 | portrait_44.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 45 | portrait_45.png | M | Male | Image-model reading, UNVERIFIED (owner to confirm) |
+| 46 | portrait_46.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 47 | portrait_47.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 48 | portrait_48.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 49 | portrait_49.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 50 | portrait_50.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 51 | portrait_51.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 52 | portrait_52.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 53 | portrait_53.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+| 54 | portrait_54.png | M | Male | Owner statement 2026-12-28 (ChatGPT sets, "all male - 2 sets") |
+
 ## Requirements Satisfied
 
 REQ-008, REQ-009, REQ-010, REQ-011 (see [character-progression.md](character-progression.md)) REQ-051, REQ-052 (location, [intel-levels.md](intel-levels.md)), REQ-054 (wage by level)
@@ -47,8 +121,8 @@ Implemented with MOCK data (2026-12-28); everything marked chosen may be changed
 
 - **Portraits.** The owner's six sheets of 3x3 portraits were sliced into 54 square PNGs, `game/assets/portraits/portrait_01.png` to `portrait_54.png` (mapping in `SOURCE.md` there). The owner expected 512 px portraits; the sheets were 1024 or 1254 px wide, so the portraits are 322 to 400 px. They are kept at native size, not upscaled, and the engine scales them when drawn (linear filtering with mipmaps).
 - **Display (chosen).** Wherever a character is shown (Guild rows, hire cards, mission dialog rows) the portrait fills a square 56 px frame with a thin gold border. The frame is square because the art is square (the mockups used 6:7); nothing is cropped. The greyed-out look of ineligible rows in the mission dialog is unchanged.
-- **Creation.** A new character gets a random name and a random portrait. The generator is plain logic in `src/AdventurersGuild.Core` (`CharacterGenerator`): given a seeded `Random` it returns a name and a portrait id; the same seed and inputs give the same result.
-- **Names (MOCK).** A name is a first name plus a surname or epithet ("Pip" + "the Quiet"), drawn from two MOCK lists in `game/data/mock_character_names.json`. The owner has not supplied names; replace the file freely.
+- **Creation.** A new character gets a random name and a random portrait. The generator is plain logic in `src/AdventurersGuild.Core` (`CharacterGenerator`): given a seeded `Random` it returns a portrait id, a name matching that portrait's gender and the gender used; the same seed and inputs give the same result (2027-01-01: see "Owner Statement: names match portrait gender" above).
+- **Names (MOCK).** A name is a first name plus a surname or epithet ("Pip" + "the Quiet"), drawn from three MOCK lists in `game/data/mock_character_names.json` (male first names, female first names, shared surnames and epithets). The owner has not supplied names; replace the file freely.
 - **Portrait choice (chosen).** Random from the 54, with no repeats among the characters currently in the roster or the hire list while unused portraits remain. Once all 54 are in use, repeats are allowed. Names are also kept different where possible.
 - **Where it is used.** The starting MOCK roster and the monthly hire candidates. Hiring keeps the candidate's name and portrait. The starting roster's names changed from the mockup names to random ones; roles, stats and skills are unchanged.
 - **Identity is data (chosen).** A character carries `Name` and `PortraitId` (1 to 54), so a later save can store them. Nothing is saved yet.
@@ -138,3 +212,4 @@ Not decided by the owner; do not invent answers:
 - Resolved by the owner (2026-12-28): the skill list (24 skills) and the skill level range (0 to 3). Resolved by the owner (2026-12-28): stats do not change after generation; recruits start at level 1 with one random allowed skill. Still open: level 2 district recruits with an extra skill, how many skill levels a character level gives (see [open-questions.md](../notes/open-questions.md) item 1f)
 - Final art, licence and store disclosure for the AI-generated portraits (open-questions.md item 1e)
 - Final name lists (the current ones are MOCK)
+- Portrait genders: the owner confirming the 36 image-model readings and filling in the 6 unspecified portraits; non-binary or non-human characters; whether names need race too (open-questions.md item 1e)

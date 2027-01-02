@@ -1,11 +1,17 @@
 {
   "mock": true,
-  "note": "MOCK. Placeholder first names and surnames/epithets in a medieval fantasy tone, written by a worker, not by the owner. A character name is 'First Surname'. Replace or extend freely; nothing in the code depends on these values.",
-  "firstNames": [
-    "Mira", "Doran", "Brakk", "Sela", "Pim", "Jory", "Wren", "Garrick", "Tessaly", "Pip",
-    "Odo", "Marla", "Ketch", "Ysolde", "Bram", "Nell", "Aldric", "Berta", "Cade", "Dessa",
-    "Edric", "Fenna", "Gunnar", "Hilde", "Ivo", "Jenna", "Kestrel", "Lorcan", "Maeve", "Nico",
-    "Orla", "Perrin", "Quill", "Rook", "Sabine", "Tobin", "Una", "Vesper", "Wynn", "Yarrow"
+  "note": "MOCK. Placeholder first names (separate male and female lists, picked by the portrait's gender, see game/data/portrait_gender.json) and surnames/epithets (one shared list) in a medieval fantasy tone, written by a worker, not by the owner. A character name is 'First Surname'. Replace or extend freely; nothing in the code depends on these values.",
+  "maleFirstNames": [
+    "Doran", "Brakk", "Pim", "Jory", "Garrick", "Pip", "Odo", "Ketch", "Bram", "Aldric",
+    "Cade", "Edric", "Gunnar", "Ivo", "Lorcan", "Nico", "Perrin", "Quill", "Rook", "Tobin",
+    "Alaric", "Bertram", "Corwin", "Dunstan", "Eadric", "Fulk", "Godric", "Hamund", "Ivar", "Jasper",
+    "Kellan", "Leofric", "Merrick", "Osric", "Piers", "Roderic", "Stellan", "Torben", "Ulric", "Wulf"
+  ],
+  "femaleFirstNames": [
+    "Mira", "Sela", "Wren", "Tessaly", "Marla", "Ysolde", "Nell", "Berta", "Dessa", "Fenna",
+    "Hilde", "Jenna", "Kestrel", "Maeve", "Orla", "Sabine", "Una", "Vesper", "Wynn", "Yarrow",
+    "Aveline", "Brenna", "Cecily", "Daphne", "Elswyth", "Freya", "Gwenna", "Isolde", "Joslyn", "Katrin",
+    "Liese", "Mabyn", "Nessa", "Odette", "Petra", "Rosamund", "Seren", "Thea", "Vianne", "Yrsa"
   ],
   "surnames": [
     "Quickfingers", "Vale", "Thorn", "Ashe", "Holloway", "Stone", "Venn", "the Quiet", "Fennick", "Crane",

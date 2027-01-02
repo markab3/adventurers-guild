@@ -239,6 +239,9 @@ public static class MockData
     /// <summary>MOCK: where the first name and surname lists live.</summary>
     public const string NamesFile = "res://data/mock_character_names.json";
 
+    /// <summary>Gender of each portrait (owner-correctable data; decides which first-name list a character draws from).</summary>
+    public const string PortraitGenderFile = "res://data/portrait_gender.json";
+
     /// <summary>Number of portraits in game/assets/portraits (portrait_01.png ... portrait_54.png).</summary>
     public const int PortraitCount = 54;
 
@@ -246,7 +249,8 @@ public static class MockData
     public const int RosterSeed = 2813;
 
     /// <summary>MOCK first names and surnames, read from <see cref="NamesFile"/>. Declared before the roster and hires that use it.</summary>
-    public static readonly CharacterNamePool NamePool = CharacterNamePool.FromJson(Godot.FileAccess.GetFileAsString(NamesFile));
+    public static readonly CharacterNamePool NamePool = CharacterNamePool.FromJson(
+        Godot.FileAccess.GetFileAsString(NamesFile), Godot.FileAccess.GetFileAsString(PortraitGenderFile));
 
     static GuildState MakeGuild()
     {

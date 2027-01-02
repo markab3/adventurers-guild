@@ -9,7 +9,7 @@ public class GeneratedSkillsTests
 {
     // Test-only pool shaped like the MOCK one in game/scripts/mock/MockData.cs (values are arbitrary, not rules).
     static HirePool Pool(int statMin = 7, int statMax = 17) => new(
-        Names: new CharacterNamePool(new[] { "A", "B", "C", "D", "E", "F", "G" }, new[] { "x", "y", "z" }),
+        Names: new CharacterNamePool(new[] { "A", "B", "C", "D" }, new[] { "E", "F", "G" }, new[] { "x", "y", "z" }),
         Roles: new[] { "R1" },
         Skills: SkillCatalogue.Default.Skills.Select(s => s.Name).ToArray(),
         StatMin: statMin, StatMax: statMax,

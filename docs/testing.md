@@ -41,6 +41,7 @@ godot --headless --path game --script "$PWD/tests/integration/monthly_cycle_leve
 godot --headless --path game --script "$PWD/tests/integration/touch_scroll.gd"            # TS-01..TS-19: drag, tap, momentum, bar, MouseFilter audit on every scroll area (synthetic touch events, not a real finger)
 godot --headless --path game --script "$PWD/tests/integration/time_controls_clip.gd"        # TCC-01..TCC-06: time buttons whole, 8 px margins, top-most, with a 48 px notch (layout and paint order; headless draws nothing)
 godot --headless --path game --script "$PWD/tests/integration/auto_pause.gd"                # AP-01..AP-06: the clock pauses while a result or month-end card shows, speed returns after Dismiss, Play or Pause pressed with a card up, rival toast does not pause (scripts that run the clock past cards call scene.SetAutoPause(false))
+godot --headless --path game --script "$PWD/tests/integration/character_gender.gd"           # CG-01..CG-03: name and portrait gender data valid (40 and 40 names, 54 portraits), every roster and hire first name is from the list matching its portrait (2027-01-01)
 
 # Godot C# build and headless import
 dotnet build game

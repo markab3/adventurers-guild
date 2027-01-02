@@ -8,6 +8,8 @@ Tool per set, per the owner: Gemini = set1, set2, set3, set5 (portrait ids 1-27 
 
 The actual provider terms and store rules were looked up on 2026-12-29 and are quoted, with sources, in [docs/notes/terms-and-store-rules.md](../../../docs/notes/terms-and-store-rules.md). That note is a research summary, not legal advice, and concludes nothing about what is allowed.
 
+**Gender of each portrait** (added 2027-01-01): in `game/data/portrait_gender.json`, with a table and the provenance of every value in [docs/features/characters.md](../../../docs/features/characters.md) ("Portrait gender table"). Only ids 28-36 and 46-54 (the ChatGPT sets) are owner-stated (male); all other values are an unverified image-model reading that the owner will correct. The file is used to pick a first name that matches the portrait.
+
 No licence or copyright status is asserted here. The licence and ownership terms, store disclosure rules for AI-generated content, and the fact that the repository is public are open questions for the owner (docs/notes/open-questions.md).
 
 | Portrait id | File | Source slice | Size (px) | Bytes |

@@ -1,5 +1,16 @@
 # Changelog
 
+## First names matched to portrait gender (2027-01-01)
+
+Owner statement of 2027-01-01 (verbatim in [features/characters.md](features/characters.md)): "Make sure first names are separated out to male and female and that any generated characters match names to portrait gender."
+
+- **Names data (MOCK).** `game/data/mock_character_names.json`: `firstNames` is replaced by `maleFirstNames` and `femaleFirstNames` (40 each; the 40 old names moved to the list of their usual gender, 40 new ones written; no name in both lists). Surnames stay one shared list. The loader stays strict (a missing or empty list is an error).
+- **Portrait gender data.** New `game/data/portrait_gender.json`: portrait id 1 to 54 to `M`, `F`, `?`, `M?` or `F?`. Ids 28-36 and 46-54 are male (owner, 2026-12-28, the ChatGPT sets); **every other value is an unverified image-model reading** that the owner will correct (`M?` counts as male, `F?` as female, `?` is unspecified). Table with the provenance of each value in [features/characters.md](features/characters.md).
+- **Generator.** `CharacterGenerator.Create` picks the portrait first (the no-repeat rule is unchanged), then the first name from the list matching the portrait's gender, then the surname; an unspecified portrait (6 of them, chosen) picks either list at random, seeded. The result carries the gender used (`CharacterIdentity.Gender`: `Male`, `Female`, `Unspecified`). The gender is derived from the portrait (`PortraitGenderTable`) and is not stored on the character. `HireGenerator`, `NewGameGenerator` and the MOCK roster use it with no signature change (the table rides on `CharacterNamePool.PortraitGenders`). The Hires and Guild screens are unchanged.
+- **Random stream shift.** Choosing the portrait before the name changes what a seed produces, so names and portraits for a given seed differ from before. Two seed-dependent tests needed another seed with the same checks (`DominationTests` seed 15 to 6; the year-of-play test drops seed 3, which now ends by NoHoldings, for seed 7); no assertion was loosened.
+- **Tests.** `CharacterGeneratorTests` updated for the three lists and extended (every character over 100 seeds matches its portrait's gender, table driven from the shipped data files; unspecified portraits get either list; no name in both lists; portrait ids 1 to 54 present, valid, 28-36 and 46-54 male; determinism; no portrait repeats while unused ones remain; the loader rejects a missing list); new headless `tests/integration/character_gender.gd` (CG-01..CG-03). `dotnet test` 1127 passed.
+- **Open:** the owner to confirm the 36 readings and fill in the 6 unspecified portraits, non-binary and non-human characters, names by race ([notes/open-questions.md](notes/open-questions.md) item 1e). **Not tested on a device.**
+
 ## Tapping a rival operation notice pauses and selects its district (2027-01-01)
 
 Owner statement of 2027-01-01 (verbatim in [features/game-clock.md](features/game-clock.md) and [features/main-ui.md](features/main-ui.md)): "Don't pause for rivals but when you tap a notification about a rival operation it should pause and select the district".
