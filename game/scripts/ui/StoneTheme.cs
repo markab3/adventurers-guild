@@ -22,6 +22,8 @@ public static class StoneTheme
     public static readonly Color GoldDark = new("8a6d2b");
     public static readonly Color Parchment = new("d9cdb0");
     public static readonly Color Warn = new("e29a8f");
+    /// <summary>Text on a greyed (disabled) row: quieter than Parchment, still at least 4.5:1 on StoneDark.</summary>
+    public static readonly Color DimText = new("b3a98f");
     static readonly Color Edge = new("0d0b08");
 
     public static Theme Build()

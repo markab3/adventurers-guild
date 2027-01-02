@@ -12,14 +12,15 @@ namespace AdventurersGuild.Lists;
 /// the character's Guild row information at the top, the number of level-ups still to spend, then all skills in a
 /// scrolling list (name, stat, three circles), with Cancel and Save pinned below the list so they never scroll away.
 /// Tapping a skill takes its next level in a <see cref="LevelUpDraft"/> (Core) when <c>CanTake</c> allows; rows that
-/// cannot be taken are greyed with the reason laid over them, as in the mission dialog. Save commits the draft to the
+/// cannot be taken are greyed and show the reason on a second line under the skill name (owner report 2027-01-01: the
+/// name must stay readable; the mission dialog still lays its reason over the row). Save commits the draft to the
 /// MOCK character; Cancel discards it. Layout and look are chosen, owner may change.
 /// </summary>
 public partial class LevelUpScreen : Control
 {
     public const string SkillRowGroup = "skill_row";
 
-    sealed record Row(string Skill, Button Button, Control NameColumn, Label Hint, PanelContainer Band, Label Reason, SkillCircle[] Circles, Stat Stat);
+    sealed record Row(string Skill, Button Button, Label Name, Label Hint, Label Reason, SkillCircle[] Circles, Stat Stat);
 
     MockData.Character _character = null!;
     LevelUpDraft _draft = null!;
@@ -111,7 +112,7 @@ public partial class LevelUpScreen : Control
         var button = new Button
         {
             Name = "Skill_" + def.Name.Replace(":", ""),   // Godot node names cannot hold ':'
-            CustomMinimumSize = new Vector2(0, 60),
+            CustomMinimumSize = new Vector2(0, 68),   // name line + reason line; never below the 44 px touch height
             ClipContents = true,
             SizeFlagsHorizontal = SizeFlags.ExpandFill,
         };
@@ -131,15 +132,34 @@ public partial class LevelUpScreen : Control
         content.OffsetBottom = -4;
         content.AddThemeConstantOverride("separation", 10);
 
+        // First line: skill name and governing stat ("Disguise (Cha)"), always shown, dimmed when the row cannot be
+        // taken. Second line: the reason, only on rows that cannot be taken. Nothing is laid over the name.
         var names = new VBoxContainer
         {
             Name = "NameColumn", MouseFilter = MouseFilterEnum.Ignore,
             SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
         names.AddThemeConstantOverride("separation", 0);
-        names.AddChild(new Label { Name = "NameLabel", Text = def.Name, ClipText = true, MouseFilter = MouseFilterEnum.Ignore });
-        var hint = new Label { Name = "StatLabel", ThemeTypeVariation = "HintLabel", MouseFilter = MouseFilterEnum.Ignore };
-        names.AddChild(hint);
+        var nameLine = new HBoxContainer { Name = "NameLine", MouseFilter = MouseFilterEnum.Ignore };
+        nameLine.AddThemeConstantOverride("separation", 6);
+        var nameLabel = new Label { Name = "NameLabel", Text = def.Name, MouseFilter = MouseFilterEnum.Ignore };
+        nameLine.AddChild(nameLabel);
+        var hint = new Label
+        {
+            Name = "StatLabel", ThemeTypeVariation = "HintLabel", ClipText = true,
+            SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkEnd,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        nameLine.AddChild(hint);
+        names.AddChild(nameLine);
+        var reason = new Label
+        {
+            Name = "ReasonLabel", ThemeTypeVariation = "HintLabel", Visible = false,
+            ClipText = true, MouseFilter = MouseFilterEnum.Ignore,
+        };
+        reason.AddThemeColorOverride("font_color", StoneTheme.Warn);
+        reason.AddThemeFontSizeOverride("font_size", 12);
+        names.AddChild(reason);
         content.AddChild(names);
 
         var circleBox = new HBoxContainer { Name = "Circles", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
@@ -153,31 +173,9 @@ public partial class LevelUpScreen : Control
         content.AddChild(circleBox);
         button.AddChild(content);
 
-        // Reason laid over the left part of a greyed row (same dark band as the mission dialog). The circles to the
-        // right stay readable so a greyed skill still shows the levels the character holds.
-        var band = new PanelContainer { Name = "ReasonBand", MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        band.AnchorLeft = 0;
-        band.AnchorRight = 0.64f;
-        band.AnchorTop = 0.5f;
-        band.AnchorBottom = 0.5f;
-        band.OffsetTop = -15;
-        band.OffsetBottom = 15;
-        band.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color(0.07f, 0.06f, 0.05f, 0.9f) });
-        var reason = new Label
-        {
-            Name = "ReasonLabel",
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = MouseFilterEnum.Ignore,
-            ClipText = true,
-        };
-        reason.AddThemeColorOverride("font_color", StoneTheme.Warn);
-        band.AddChild(reason);
-        button.AddChild(band);
-
         string skill = def.Name;
         button.Pressed += () => OnSkillPressed(skill);
-        _rows.Add(new Row(skill, button, names, hint, band, reason, circles, def.Stat));
+        _rows.Add(new Row(skill, button, nameLabel, hint, reason, circles, def.Stat));
         return button;
     }
 
@@ -204,11 +202,21 @@ public partial class LevelUpScreen : Control
             row.Button.Disabled = !check.Allowed;
             row.Button.SetMeta("allowed", check.Allowed);
             row.Button.SetMeta("reason", check.Reason ?? "");
-            row.Band.Visible = !check.Allowed;
+            row.Reason.Visible = !check.Allowed;
             row.Reason.Text = check.Reason ?? "";
-            row.NameColumn.Modulate = check.Allowed ? Colors.White : new Color(1, 1, 1, 0.35f);
+            // Dimmed, not faded: the name and stat stay legible (DimText is at least 4.5:1 on the greyed row).
+            if (check.Allowed)
+            {
+                row.Name.RemoveThemeColorOverride("font_color");
+                row.Hint.RemoveThemeColorOverride("font_color");
+            }
+            else
+            {
+                row.Name.AddThemeColorOverride("font_color", StoneTheme.DimText);
+                row.Hint.AddThemeColorOverride("font_color", StoneTheme.DimText);
+            }
             int unsaved = drafted - held;
-            row.Hint.Text = unsaved > 0 ? $"{row.Stat} \u00b7 unsaved" : row.Stat.ToString();
+            row.Hint.Text = unsaved > 0 ? $"({row.Stat}) \u00b7 unsaved" : $"({row.Stat})";
         }
     }
 
