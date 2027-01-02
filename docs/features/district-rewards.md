@@ -17,7 +17,7 @@ None of these is an owner statement. Each is a reading chosen by the worker to t
 9. **Stacking.** Same kind adds up (chance, failure score, flat control, recruits, intel). Scales multiply (payout, XP, costs, recovery, duration, Safehouse bonus, percent control gain). Only held districts count. The chance total is still clamped 0 to 100.
 10. **Items and contacts** are built as a design (owner: "Go ahead with all, Including items and contacts"): high level below and in [guild-assets.md](guild-assets.md); detail on a later items card.
 11. **Rivals** get the same perks and multipliers through the same code. The rival planner does not run item or contact missions in this work; they become available to rivals later.
-12. **Stealthy missions** are the first defined effect of infamy and intel (owner, 2027-01-02, below). The amounts (-2 per infamy point, +4 per intel level in the district) and which missions are stealthy are MOCK, chosen, for the build card.
+12. **Stealthy missions** are the first defined effect of infamy and intel (owner, 2027-01-02, below). BUILT 2027-01-02 (card "Infamy makes stealthy missions harder, intel makes them easier"): the amounts (-2 per infamy point, +4 per intel level in the district) are MOCK in `settings`, and which missions are stealthy is a chosen MOCK list, see [missions.md](missions.md) "The stealthy flag of each mission".
 13. **Kinds added to the card's vocabulary** because the accepted proposal needs them: mission duration scale (North Gate), monthly item drop (Smugglers' Shore), and payout that rises with control (Market). Percent control gain (Bridge) is treated as a scale.
 
 ## Built so far
@@ -29,7 +29,7 @@ None of these is an owner statement. Each is a reading chosen by the worker to t
 - **Month-end card.** Income lines are `Headquarters: +80 gold` and, when the Docks are held, `Docks: +30 gold`; the Slums and Hearth lines are as before. The scroll box of 4 lines stays as a limit.
 - **Rivals.** The same month end and payout code. The rival planner ranks control targets by `max(1, district income)` per control still needed, so every known district stays a candidate (the Slums too, which used to be skipped) and the Docks come first; nothing else in its behaviour was changed. Rival item and contact missions are not run (listed in [open-questions.md](../notes/open-questions.md) item 1r).
 - **MOCK mission rewards were not changed** (Pickpocket 40, Burglary 150, Shakedown 90, Fence Items 60, Smuggle 200, Heist 500, Blackmail 120): the simulation (10 seeds x 365 days, [rival-ai.md](rival-ai.md)) showed wages are paid without them (the Headquarters' 80 alone covers the 40 wages of 2 characters). Numbers are in the changelog.
-- **Not built on this card** (later cards of the 7): perks, the district missions, Bribe Officials, Launder the Evidence, items and contacts, stealthy missions.
+- **Not built on this card** (later cards of the 7): perks, the district missions, Bribe Officials, Launder the Evidence, items and contacts. (Stealthy missions: built 2027-01-02, a separate card.)
 
 ### Card 2 of 7: the perk engine, part A: modifiers to missions (2027-01-02; Core, mission dialog and result card; xUnit and headless; not tested on a device)
 
@@ -193,7 +193,7 @@ Rounding (chosen): gold amounts round down to whole gold; days round up to whole
 
 > "Infamy makes stealthy missions harder. Intel makes them easier."
 
-Chosen reading, for a separate build card, MOCK: a mission flag `stealthy`; the chance changes by **-2 per infamy point** (0 to 10, so at most -20) and **+4 per intel level** the guild has in the district (0 to 5, so at most +20); it applies to every guild that runs the mission (rivals too); which missions are stealthy is not stated (the build card chooses a MOCK list). It is added to the chance before the 0 to 100 clamp.
+BUILT 2027-01-02 ([mission-resolution.md](mission-resolution.md) "Infamy and intel on stealthy missions"). Chosen reading, MOCK: a mission flag `stealthy`; the chance changes by **-2 per infamy point** (0 to 10, so at most -20) and **+4 per intel level** the guild has in the district (0 to 5, so at most +20); it applies to every guild that runs the mission (rivals too); which missions are stealthy is not stated (a chosen MOCK list of 11 is built, [missions.md](missions.md)). It is added to the chance before the 0 to 100 clamp.
 
 ## Launder the Evidence
 

@@ -35,7 +35,7 @@ Raised by the owner statements in [missions.md](../features/missions.md), [city-
 - Per mission: single agent or team, team size, whether extra characters are allowed and their effect on success rate or yield
 - What Scry needs (a magic skill?)
 - How Tail Agent notifications work
-- **Partly answered 2027-01-02:** infamy is lowered by bribing officials in administrative districts with control (REQ-063), and infamy makes stealthy missions harder while intel makes them easier (REQ-064); see item 1r. Still open: what infamy does beyond stealthy missions, what the authorities do, and the rest below. Infamy: how it rises and falls (nothing changes it yet; Core has `GuildState.ChangeInfamy` for it), what it does at high values (the owner stated the start, 0: "Infamy starts at 0 for a new game.", and the cap, 10: "Infamy cap at 10."; nothing says what happens at 10 or at any value in between), how much harder missions get, what the authorities do
+- **Partly answered 2027-01-02:** infamy is lowered by bribing officials in administrative districts with control (REQ-063), and infamy makes stealthy missions harder while intel makes them easier (REQ-064, built; open points in item 1s; the rest in item 1r). Still open: what infamy does beyond stealthy missions, what the authorities do, and the rest below. Infamy: how it rises and falls (nothing changes it yet; Core has `GuildState.ChangeInfamy` for it), what it does at high values (the owner stated the start, 0: "Infamy starts at 0 for a new game.", and the cap, 10: "Infamy cap at 10."; nothing says what happens at 10 or at any value in between), how much harder missions get, what the authorities do
 
 ## 1b. Rival guilds, win and lose
 
@@ -378,7 +378,7 @@ The owner accepted the district reward proposal v2 ("These suggestions are accep
 - **Washer District without its mission.** Until Launder the Evidence is built (a later card) Washer District has no reward at all.
 - **Unknown effects.** Hide Loot in the Kilns (Potters' Rise) and Steal the Armoury Keys (Ironhold) have no stated effect. Amounts of the other district missions are MOCK.
 - **Kinds added to the card's vocabulary** (chosen): mission duration scale, monthly item drop, payout that rises with control, percent control gain as a scale.
-- **Stealthy missions.** Which missions are stealthy; the amounts (-2 per infamy point, +4 per intel level) are MOCK; whether they apply to rivals (chosen: yes). What infamy does otherwise (the authorities) is still open.
+- **Stealthy missions.** Built 2027-01-02; the open points are in item 1s.
 - **Recruits at level 2.** The owner: "Districts that provide extra recruits may provide recruits at level 2 with an additional skill." Chosen: The Stretch only (as proposed), Basin gets a Combat-skill candidate.
 
 ## Deferred
@@ -416,3 +416,15 @@ The exact Godot 4.x and .NET versions are not chosen. Support for C# in mobile e
 ## 9. Save model
 
 How game progress is saved (local only, cloud, account). Depends on items 3 and 4.
+
+## 1s. Infamy makes stealthy missions harder, intel makes them easier (owner 2027-01-02, verbatim in [infamy.md](../features/infamy.md); built 2027-01-02; the readings are chosen, MOCK)
+
+- **The amounts.** -2 chance per point of infamy (0 to -20) and +4 per level of intel in the district (0 to +20) are chosen MOCK values in `mock_missions.json` `settings`. Should they be larger, smaller, or not linear?
+- **Which missions are stealthy.** The owner did not say. Chosen: Pickpocket, Burglary, Heist, Blackmail, Make Contact with Supplier, Smuggle Contraband, Purchase Contraband, Tail Agent, Call in Hit, Assassinate Official, Gather Intel. Not stealthy: Root Out Enemy Holding, Patrol, Shakedown, Bribe Guards, Fence Items, Establish Storehouse, Establish Safehouse, Scry. Are Call in Hit and Assassinate Official stealthy (open violence)? Is Gather Intel?
+- **Control.** The owner said earlier that higher control and intel give better chances of success. Only intel is built, for stealthy missions. Does control enter the chance, for which missions, and by how much? (Not added: the owner did not say.)
+- **Non-stealthy missions.** Does infamy (or intel) affect them? Built: no, neither does anything.
+- **Intel on non-stealthy missions.** The owner's earlier "Higher control and intel gives better chances of success" might apply to every mission; built for stealthy missions only.
+- **The authorities.** The owner's first statement said infamy "directs authorities to you more often". Still undefined: what they are and what they do (the constabulary, [constabulary.md](../features/constabulary.md), may be it).
+- **Rivals.** Built: rivals get both terms from their own infamy and intel. Rivals sit at infamy 10 nearly always, because nothing lowers their infamy yet (they do not run Bribe Officials): should they?
+- **Gather Intel is stealthy.** So a guild with high infamy finds it harder to raise the intel that would offset the infamy. Intended?
+- **Display.** A term is listed in the dialog only while it is not 0. Should both always show?

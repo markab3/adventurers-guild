@@ -286,6 +286,34 @@ Built 2026-12-29 (chosen, owner may change; see [new-game.md](new-game.md)):
 
 Numbers, thresholds, durations, costs, risk and outcomes: TBD.
 
+### The stealthy flag of each mission (BUILT 2027-01-02; chosen, owner may change)
+
+Owner, 2027-01-02, verbatim: "Infamy makes stealthy missions harder. Intel makes them easier." (recorded in [infamy.md](infamy.md), [intel-levels.md](intel-levels.md) and [mission-resolution.md](mission-resolution.md); REQ-064). The owner did not say which missions are stealthy; the list below is **chosen, owner may change**: the covert missions are stealthy, the open combat and public ones are not. The flag is the field `stealthy` of each mission in `mock_missions.json`; the loader **requires** it on every mission (true or false), so a new mission cannot be added without deciding it. A stealthy mission takes the infamy and intel terms of the success chance (-2 per infamy point, +4 per intel level in the district, MOCK); any other mission takes neither.
+
+| Mission | `stealthy` | Reading |
+|---|---|---|
+| Gather Intel | true | Casing a district quietly |
+| Pickpocket | true | Theft from strangers |
+| Burglary | true | Theft from a home |
+| Heist | true | Theft from a guarded place |
+| Blackmail | true | Secret leverage |
+| Make Contact with Supplier | true | A covert contact |
+| Purchase Contraband | true | Illegal trade |
+| Smuggle Contraband | true | Illegal trade |
+| Tail Agent | true | Following someone unseen |
+| Call in Hit | true | A killing |
+| Assassinate Official | true | A killing |
+| Bribe Guards | false | Public dealing with the constabulary |
+| Fence Items | false | Selling, a public trade |
+| Shakedown | false | Open intimidation of merchants |
+| Root Out Enemy Holding | false | Open attack |
+| Patrol | false | Public, uniformed work |
+| Scry | false | Magic, not secrecy |
+| Establish Storehouse | false | Building, a public act |
+| Establish Safehouse | false | Building, a public act |
+
+Bribe Officials and Launder the Evidence (specified below, not built) are chosen not stealthy. **Every new district mission sets its own flag** in its data row (the loader refuses a row without it), and this table is extended when it is built.
+
 ### New missions from the accepted district reward proposal (2027-01-02, docs only, not built; chosen, owner may change; all numbers MOCK)
 
 The owner accepted the proposal of district missions ([district-rewards.md](district-rewards.md), verbatim statements there). Each is offered **only in its district (by district id)** unless noted, and is listed locked when requirements are not met, like every mission above. Effects are those of the proposal; gold, durations, skills and costs are MOCK data chosen by the build card.

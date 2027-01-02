@@ -20,7 +20,7 @@ Verbatim:
 
 > "All failures other than clean Getaway add 1 to infamy."
 
-Reading, all **chosen, owner may change** (docs ahead of code, not built; rules in [mission-resolution.md](mission-resolution.md)): every failed mission whose outcome is not Clean Getaway (Close Call, Fight Broke Out, Character Captured, Character Wounded, Character Killed) adds exactly 1 infamy, once per failed mission (not per affected character); a failed mission with the outcome Clean Getaway adds 0; a successful mission adds 0; infamy stays within 0 to 10 (owner cap, below), so at 10 it stays 10: ten failures reach 10 and the eleventh adds nothing. This is the first owner-stated way infamy rises, via the existing `GuildState.ChangeInfamy(+1)`. Infamy's effects (harder missions, authorities) are still undefined, so none is built, and the owner's chance formula has no infamy term. Open question: what infamy does ([open-questions.md](../notes/open-questions.md) item 1n).
+Reading, all **chosen, owner may change** (docs ahead of code, not built; rules in [mission-resolution.md](mission-resolution.md)): every failed mission whose outcome is not Clean Getaway (Close Call, Fight Broke Out, Character Captured, Character Wounded, Character Killed) adds exactly 1 infamy, once per failed mission (not per affected character); a failed mission with the outcome Clean Getaway adds 0; a successful mission adds 0; infamy stays within 0 to 10 (owner cap, below), so at 10 it stays 10: ten failures reach 10 and the eleventh adds nothing. This is the first owner-stated way infamy rises, via the existing `GuildState.ChangeInfamy(+1)`. Infamy's first defined effect is on stealthy missions (owner 2027-01-02, below, built); its other effects (the authorities) are still undefined. Open question: what infamy does ([open-questions.md](../notes/open-questions.md) item 1n).
 
 ## Owner Statement: how infamy is lowered (2027-01-02, verbatim)
 
@@ -38,7 +38,14 @@ Facts only: the Washer District's proposed reward, lowering infamy, is accepted.
 
 > "Infamy makes stealthy missions harder. Intel makes them easier."
 
-This is the first defined effect of infamy (REQ-064; it answers part of "what infamy does" in [open-questions.md](../notes/open-questions.md) item 1a). Reading, **chosen, owner may change**, for a separate build card, MOCK: a mission flag `stealthy`; the success chance changes by -2 per infamy point (0 to 10, at most -20) and +4 per intel level in the district (0 to 5, at most +20), added before the 0 to 100 clamp, for every guild (rivals too). Which missions are stealthy is not stated. Mission modifiers list: [district-rewards.md](district-rewards.md). Infamy still has no other effect; the "authorities" part of the owner's first statement is undefined.
+This is the first defined effect of infamy (REQ-064; it answers part of "what infamy does" in [open-questions.md](../notes/open-questions.md) item 1a). **BUILT 2027-01-02** (Core, xUnit; the dialog line headless tested; not tested on a device). Readings, all **chosen, owner may change** (none is an owner statement), MOCK amounts in the data (`settings.infamyPerPoint`):
+
+1. "Stealthy" is a per-mission flag `stealthy` in `mock_missions.json`: Pickpocket, Burglary, Heist, Blackmail, Make Contact with Supplier, Smuggle Contraband, Purchase Contraband, Tail Agent, Call in Hit, Assassinate Official and Gather Intel are stealthy; Root Out Enemy Holding, Patrol, Shakedown, Bribe Guards, Fence Items, Establish Storehouse, Establish Safehouse and Scry are not ([missions.md](missions.md) lists the flag per mission; the loader requires the field).
+2. The success chance of a stealthy mission falls by **2 percentage points per point of the acting guild's infamy** (0 to 10, so 0 to -20), added with the other terms before the 0 to 100 clamp ([mission-resolution.md](mission-resolution.md)). Example: infamy 3 shows `Infamy -6 (infamy 3)` in the mission dialog's chance line.
+3. Every guild gets it, rivals too, from their own infamy (a rival at infamy 10 has -20 on stealthy missions; the simulation report is in the card's pull request).
+4. A non-stealthy mission is unchanged at any infamy, and shows no infamy line. Intel is the other half of the statement ([intel-levels.md](intel-levels.md)).
+
+Infamy still has no other effect: the "authorities" part of the owner's first statement is undefined ([open-questions.md](../notes/open-questions.md) item 1r). Infamy is lowered by the missions Bribe Officials and Launder the Evidence (specified, not built).
 
 ## Owner Statement: the cap (2026-12-30, verbatim)
 
@@ -54,7 +61,7 @@ Owner statement (2026-12-30): the constabulary works like a rival guild but with
 
 > "Rivals get wages and infamy and should not know the whole map."
 
-Reading, **chosen, owner may change** (BUILT in Core 2026-12-30, card 3 of 4: `MissionRunner` adds the infamy to the guild it runs missions for, so every rival has its own `GuildState.Infamy`, `GuildRecord.Infamy`; shown in the DEBUG panel; a test plays whole games and compares each rival's infamy to its failures; supersedes the earlier chosen "rivals have no infamy" of [rival-ai.md](rival-ai.md)): rivals have infamy exactly like the player: it starts at 0, adds 1 for every failed mission outcome except Clean Getaway, once per failed mission, cap 10 (REQ-039, REQ-040). It has no other effect yet: it is stored per rival guild and shown in the DEBUG panel only; it changes no chance and is never shown to the player. The future constabulary may use it ([constabulary.md](constabulary.md)). The owner's "makes missions harder and directs authorities to you more often" stays undefined for every guild.
+Reading, **chosen, owner may change** (BUILT in Core 2026-12-30, card 3 of 4: `MissionRunner` adds the infamy to the guild it runs missions for, so every rival has its own `GuildState.Infamy`, `GuildRecord.Infamy`; shown in the DEBUG panel; a test plays whole games and compares each rival's infamy to its failures; supersedes the earlier chosen "rivals have no infamy" of [rival-ai.md](rival-ai.md)): rivals have infamy exactly like the player: it starts at 0, adds 1 for every failed mission outcome except Clean Getaway, once per failed mission, cap 10 (REQ-039, REQ-040). Its effect is the one on stealthy missions (below, built 2027-01-02: a rival's own infamy lowers its own chance on stealthy missions); it is stored per rival guild and shown in the DEBUG panel only, never shown to the player. The future constabulary may use it ([constabulary.md](constabulary.md)). The owner's "makes missions harder and directs authorities to you more often" stays undefined for every guild.
 
 ## Requirements Satisfied
 
@@ -65,10 +72,10 @@ REQ-005, REQ-039, REQ-040, REQ-045 (rival infamy; built in Core 2026-12-30, owne
 Built 2026-12-30 (the starting value is owner-stated; the scale is MOCK; nothing else is decided):
 
 - **Starting value: 0** at every New Game (owner statement above). The status bar shows it as lit pips: zero of the ten pips are lit at the start.
-- **Scale (owner-stated cap, 2026-12-30):** whole numbers from 0 to 10 (`GuildState.InfamyMax` = 10). The status bar draws ten pips, 4 px wide with no gap (the six old pips were 6 px wide with a 1 px gap), so they still fit next to the date, gold and wages on 360 and 390 px wide phones (`tests/integration/main_ui_layout.gd` MUI-17, `game_clock.gd` GC-15). The pips are display only, so the 44 px touch rule does not apply. Nothing in the game changes at any value yet.
+- **Scale (owner-stated cap, 2026-12-30):** whole numbers from 0 to 10 (`GuildState.InfamyMax` = 10). The status bar draws ten pips, 4 px wide with no gap (the six old pips were 6 px wide with a 1 px gap), so they still fit next to the date, gold and wages on 360 and 390 px wide phones (`tests/integration/main_ui_layout.gd` MUI-17, `game_clock.gd` GC-15). The pips are display only, so the 44 px touch rule does not apply. The one effect at any value is on stealthy missions (below).
 - **It is a real value** on the guild state (`GuildState.Infamy`), no longer a constant of the mock data. The status bar lights `Infamy` pips and follows the value when it changes.
 - **Nothing changes infamy yet (as built).** Since 2026-12-30 the owner has said failed missions raise it (above); that is specified, not built. The owner has not said what lowers it, so no event or month end touches it. Core has `GuildState.ChangeInfamy(delta)` (a negative delta lowers it; the result is kept within 0 and the maximum; raises `Changed` only when the value moved) so a future mechanic can use it. It is unit tested and called by nothing in the game.
-- Infamy still has no effect on missions: the success chance formula does not use it (open).
+- Infamy makes stealthy missions harder (owner 2027-01-02, BUILT 2027-01-02, below): -2 chance per point on a stealthy mission (MOCK). It has no other effect on missions; the authorities are undefined.
 
 Not decided by the owner:
 

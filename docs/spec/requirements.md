@@ -211,7 +211,7 @@ REQ-063: Infamy is lowered by bribing officials in administrative districts, and
   *Testable when:* (Launder the Evidence in the Washer District follows the same checks: listed only there, needs the hold, 20 gold, -1) with control of the Citadel or Old Guard the mission is listed and a success lowers infamy by 1 (3 becomes 2, 0 stays 0); without control (below the threshold, held by another guild, a tie) it is listed locked "Need control of this district" and nothing is charged; it is not listed in any other district; infamy does not fall any other way. Not built.
 
 REQ-064: Infamy makes stealthy missions harder and intel makes them easier (owner, 2027-01-02, verbatim: "Infamy makes stealthy missions harder. Intel makes them easier."). Readings chosen, owner may change, MOCK: a mission flag `stealthy`; -2 chance per infamy point and +4 per intel level in the district, before the 0 to 100 clamp (docs/features/infamy.md, docs/features/intel-levels.md, docs/features/district-rewards.md).
-  *Testable when:* on a stealthy mission the chance falls as infamy rises and rises as intel in the district rises (infamy 5 and intel 3 is -10 + 12 = +2 on the base chance), and is clamped 0 to 100; a non-stealthy mission is unchanged by infamy and intel. Not built.
+  *Testable when:* on a stealthy mission the chance falls as infamy rises and rises as intel in the district rises (infamy 5 and intel 3 is -10 + 12 = +2 on the base chance), and is clamped 0 to 100; a non-stealthy mission is unchanged by infamy and intel. BUILT 2027-01-02 (Core, `StealthyMissionTests`; dialog line `stealthy_ui.gd`); not tested on a device.
 
 ## Non-Functional Requirements
 

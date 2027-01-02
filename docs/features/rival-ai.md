@@ -350,3 +350,23 @@ UI only; no rival rule changed. Owner statement (2026-12-30), recorded verbatim 
 > "Actually default rival guilds to Domination - they should aggressively try to knock everyone else out"
 
 What the player sees of the rivals (all chosen, owner may change; details in [victory-and-rivals.md](victory-and-rivals.md)): a victory popover when every rival has fallen and a no-holdings popover; the player's own Root Out Enemy Holding and Call in Hit result cards describe their effect; when a rival destroys the player's holding or kills a player's character through its missions the player gets a stone loss card (the owner has not asked for notifications); what rivals do to each other is never reported and no goal is shown anywhere outside the DEBUG panel (headless test VT-14). The DEBUG panel (debug builds only, marked for removal) shows per rival: goal, gold, infamy, characters, holdings, intel count (districts with intel 1 or more), districts held, missions, and has buttons to eliminate the chosen rival, force a win, force the no-holdings loss and fast-forward N days.
+
+## Built: infamy and intel terms for rivals (card "Infamy makes stealthy missions harder, intel makes them easier", 2027-01-02; chosen, owner may change; MOCK)
+
+Owner, 2027-01-02, verbatim: "Infamy makes stealthy missions harder. Intel makes them easier." Rivals run missions through the same `MissionRunner` as the player, so a rival gets both terms on stealthy missions, from ITS OWN infamy (0 to 10) and ITS OWN intel in the mission's district ([mission-resolution.md](mission-resolution.md) "Infamy and intel on stealthy missions"). The planner is unchanged: it does not read the success chance (it picks missions, teams and extras by its own rules), and the terms apply only when a mission resolves. Rivals end the year at infamy 10 almost always (they fail often and nothing lowers rival infamy yet), so their stealthy missions (Burglary, Pickpocket, Gather Intel, Purchase Contraband) run at -20 unless they have intel there.
+
+Simulation check, `dotnet run --project tools/RivalSim -c Release -- --seed-range 1-10 --days 365 --enemies 3` (player idle, 10 seeds x 365 days, 3 rivals; same code before and after, MOCK data unchanged, nothing retuned):
+
+| Measure | Before | After |
+|---|---|---|
+| Rival missions started (10 games) | 3,668 | 3,698 |
+| Refused starts | 0 | 0 |
+| Games: PlayerLost / RivalWon / Unfinished | 1 / 1 / 8 | 2 / 0 / 8 |
+| Rivals eliminated of 30 | 9 | 5 |
+| Rivals that reached intel 5 somewhere | 18 | 17 |
+| Gather Intel missions started | 1,085 | 1,194 |
+| Rivals at infamy 10 at the end | 30 of 30 | 28 of 30 (one at 6, one at 9) |
+| Mean final rival gold | 8,565 | 8,431 |
+| Hired / dropped for wages | 135 / 0 | 133 / 0 |
+
+Rivals do not stall: every rival keeps starting missions, no start is refused, gold and hiring are about the same, and intel 5 is reached as often. The harder stealthy missions change the random stream, so which rivals fall differs between runs (9 to 5 eliminations is within that noise, and each seed is a different game); no MOCK value was tuned.
