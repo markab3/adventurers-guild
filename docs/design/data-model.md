@@ -147,9 +147,9 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 ```json
 {
   "mock": true, "note": "...",
-  "settings": { "woundedDays": 30, "imprisonedDays": 50, "controlLossAmount": 5 },
+  "settings": { "woundedDays": 30, "imprisonedDays": 50, "controlLossAmount": 5, "infamyPerPoint": 2, "intelPerLevel": 4 },
   "missions": [
-    { "id": "heist", "name": "Heist", "districtTypes": ["Museum", "Noble"], "districtIds": [], "excludeDistrictIds": [],
+    { "id": "heist", "stealthy": true, "name": "Heist", "districtTypes": ["Museum", "Noble"], "districtIds": [], "excludeDistrictIds": [],
       "requirements": [ { "skill": "Lockpicking", "minLevel": 2 }, { "skill": "Intimidation", "minLevel": 1 } ],
       "optionalSkills": ["Acrobatics", "Disguise"], "teamMin": 2, "durationDays": 30, "baseChance": 50, "rewardGold": 500, "cost": 0,
       "failureBands": [ { "outcome": "CharacterKilled", "upTo": 5 }, { "outcome": "CharacterCaptured", "upTo": 25 }, { "outcome": "CharacterWounded", "upTo": 40 },
@@ -165,10 +165,12 @@ Mission data file (every number is MOCK; the file says so in its `note`):
 | `requirements` | List of `{skill, minLevel}`; skill names must exist in `skills.json`; `minLevel` 1 to 3; may be empty |
 | `teamMin` | At least 1: the characters the mission needs. The largest team is `teamMin` + 3 by rule (`MissionDef.TeamMax` is computed; the old `teamMax` field is gone). MOCK values |
 | `durationDays` | Game days (at least 1). MOCK; 10 to 30 at present (table in [missions.md](../features/missions.md)) |
-| `baseChance`, `optionalSkills`, `cost`, `producesHolding`, `failureBands`, `districtIds`, `excludeDistrictIds` | The 2026-12-30 resolution fields, see "Mission resolution data" below. They replace `successChance`, `failureTable`, `teamMax`, `settings.extraAgentChanceBonus` and `settings.maxSuccessChance`, which no longer exist. Control, intel and infamy do NOT enter the chance (open question 1n) |
+| `baseChance`, `optionalSkills`, `cost`, `producesHolding`, `failureBands`, `districtIds`, `excludeDistrictIds` | The 2026-12-30 resolution fields, see "Mission resolution data" below. They replace `successChance`, `failureTable`, `teamMax`, `settings.extraAgentChanceBonus` and `settings.maxSuccessChance`, which no longer exist. Control does NOT enter the chance (open question 1n); infamy and intel do, on stealthy missions only (`stealthy`, `settings.infamyPerPoint`, `settings.intelPerLevel`, below) |
 | `rewardGold` | Gold added to the guild on success. MOCK; extras do not change it |
 | `settings.woundedDays`, `imprisonedDays` | Game days until a wounded or imprisoned character is Available again. MOCK; how imprisoned characters are freed is TBD (they simply recover) |
 | `settings.controlLossAmount` | Control lost in the district on a `FightBrokeOut`. MOCK |
+| `stealthy` | REQUIRED on every mission, true or false (the loader refuses a mission without it, so a new mission decides it; built 2027-01-02, chosen, owner may change). A stealthy mission takes the infamy and intel terms of the success chance; the chosen set is in [missions.md](../features/missions.md) "The stealthy flag of each mission". Owner 2027-01-02: "Infamy makes stealthy missions harder. Intel makes them easier." |
+| `settings.infamyPerPoint`, `settings.intelPerLevel` | REQUIRED, whole numbers of 0 or more (built 2027-01-02, MOCK 2 and 4): percentage points a stealthy mission LOSES per point of the acting guild's infamy (0 to 10) and GAINS per level of its own intel in the mission's district (0 to 5). 0 switches the term off from the data alone. `MissionSettings.InfamyPerPoint` and `IntelPerLevel` |
 
 The 17 owner mission names are all in the file. MOCK requirements: Heist = Lockpicking 2 and Intimidation 1 (the owner's bank-heist EXAMPLE), Pickpocket = Thievery 1, Assassinate Official = Poisons 1 and Stealth 2, Gather Intel = Gather Information 1, and so on; Purchase Contraband and Patrol have none.
 
@@ -353,7 +355,7 @@ Planned layout for the remaining kinds (specified before the build; the schema a
 | `district_income.json` (BUILT 2027-01-02) | Reduced to the Docks: `byType` `Docks` 30 (chosen: by type, so a custom city's Docks-type district pays it too). `defaultReward`, the other `byType` amounts and the `byDistrict` row `pearl` 40 are REMOVED. `holding_income.json` (Headquarters 80) is unchanged |
 | `items.json` | Item catalogue: `id`, `name`, `category` (contraband, stolen goods, significant item), `value` (gold, MOCK) |
 | `contacts.json` | Contact kinds: `id`, `name`, `itemCategories` it supplies, and which district ids can make it |
-| `mock_missions.json` | New missions (Launder the Evidence: `districtIds` washer_district, `requiresHold` true, `costGold` 20, `infamyChange` -1; Bribe Officials: `districtIds` citadel and old_guard, `requiresHold` true, `costGold` 40, `infamyChange` -1, Persuasion 1, team 1, 20 days; the district missions of [missions.md](../features/missions.md)); new fields: `stealthy` (bool), `grantsItem`, `grantsIntel`. The stealthy modifier numbers (`-2` per infamy point, `+4` per intel level) live in the mission settings data |
+| `mock_missions.json` | New missions (Launder the Evidence: `districtIds` washer_district, `requiresHold` true, `costGold` 20, `infamyChange` -1; Bribe Officials: `districtIds` citadel and old_guard, `requiresHold` true, `costGold` 40, `infamyChange` -1, Persuasion 1, team 1, 20 days; the district missions of [missions.md](../features/missions.md)); new fields: `grantsItem`, `grantsIntel` (`stealthy` is BUILT 2027-01-02 and required on every row; the stealthy modifier numbers live in `settings.infamyPerPoint` and `settings.intelPerLevel`) |
 
 State: a guild's items (each with the Storehouse holding it), a guild's contacts, and `GuildState.Infamy` (existing). Holdings of kind Storehouse carry their items. Perks are not stored: they are computed from the held districts (`WorldState.HolderOf`) each time they are asked for, so they stop when control is lost. Unit tests will cover: stacking (adds, multiplies, clamp 0 to 100), held only, each district row against the shipped map, type multipliers, Bribe Officials (needs control, floor 0), the stealthy modifier, and that rivals get the same perks.
 

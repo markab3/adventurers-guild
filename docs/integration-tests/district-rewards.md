@@ -17,7 +17,7 @@ Feature: [district-rewards.md](../features/district-rewards.md). Requirements: R
 | DR-05 | Stacking: two +10 chance perks add; two 0.5 recovery scales give 0.25 of the days; the chance total never leaves 0 to 100 |
 | DR-06 | Each of the 35 district rows of the table in district-rewards.md exists in the perk data against the shipped map (Washer District has the mission Launder the Evidence and no perk) |
 | DR-07 | Bribe Officials: listed only in Citadel and Old Guard, and Launder the Evidence (20 gold) only in the Washer District, same checks; with control, success lowers infamy by 1 (3 to 2, 0 stays 0) and 40 gold is charged at start; without control it is locked "Need control of this district" and nothing is charged |
-| DR-08 | Stealthy modifier: infamy 5, intel 3 on a stealthy mission is -10 + 12 = +2 chance; a non-stealthy mission is unchanged |
+| DR-08 | Stealthy modifier: infamy 5, intel 3 on a stealthy mission is -10 + 12 = +2 chance; a non-stealthy mission is unchanged. BUILT 2027-01-02, checked by `StealthyMissionTests` (xUnit) and `stealthy_ui.gd` ST-01..ST-06 (headless); record [infamy.md](infamy.md) IN-08, IN-13 |
 | DR-09 | Rivals get the same perks and multipliers; the planner does not start item or contact missions |
 | DR-10 | Items and contacts: Smuggle is locked until a supplier contact exists; its success puts an item in a Storehouse; Fence Items turns an item into gold |
 

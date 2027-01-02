@@ -18,7 +18,12 @@ The owner defined five intel levels per district and said that characters are al
 
 > "Infamy makes stealthy missions harder. Intel makes them easier."
 
-Intel therefore also has an effect on missions, not only on what the guild sees. Reading, **chosen, owner may change**, for a separate build card, MOCK: on a mission flagged `stealthy` the success chance rises by 4 per intel level the guild has in the mission's district (0 to 5, at most +20); infamy lowers it by 2 per point ([infamy.md](infamy.md), [district-rewards.md](district-rewards.md)). Which missions are stealthy is not stated. REQ-064. Not built.
+Intel therefore also has an effect on missions, not only on what the guild sees (it answers the owner's earlier "Higher control and intel gives better chances of success" for intel, for stealthy missions). **BUILT 2027-01-02** (Core, xUnit; dialog line headless tested; not tested on a device). Readings, **chosen, owner may change**, MOCK amount in the data (`settings.intelPerLevel`):
+
+1. On a mission flagged `stealthy` the success chance rises by **4 percentage points per level of the acting guild's own intel in the mission's district** (0 to 5, so 0 to +20), added before the 0 to 100 clamp; infamy lowers it by 2 per point ([infamy.md](infamy.md), [mission-resolution.md](mission-resolution.md)). Example: intel level 2 shows `Intel +8 (level 2)` in the mission dialog's chance line.
+2. The intel is the guild's own, in THAT district: the player's intel for the player; a rival's own intel for a rival (a rival's intel starts at 0 and rises with its own Gather Intel; the player's intel never helps a rival).
+3. Stealthy missions are Pickpocket, Burglary, Heist, Blackmail, Make Contact with Supplier, Smuggle Contraband, Purchase Contraband, Tail Agent, Call in Hit, Assassinate Official and Gather Intel (chosen; [missions.md](missions.md)). A non-stealthy mission is unchanged by intel. Gather Intel is itself stealthy, so intel in a district makes the next Gather Intel there easier.
+4. Control is not part of it (the owner did not say). REQ-064.
 
 ## Owner Statement: character location (2026-12-30, verbatim)
 

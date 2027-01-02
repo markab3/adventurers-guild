@@ -99,9 +99,9 @@ public class MissionCatalogueTests
         Assert.Equal(new[] { 5, 25, 40, 55, 75, 100 }, heist.FailureBands.Select(b => b.UpTo));
     }
 
-    const string OkMission = "{\"id\":\"a\",\"name\":\"A\",\"teamMin\":1,\"durationDays\":1,\"baseChance\":50,\"rewardGold\":0,\"failureBands\":[{\"outcome\":\"CharacterWounded\",\"upTo\":40},{\"outcome\":\"CleanGetaway\",\"upTo\":100}]}";
+    const string OkMission = "{\"id\":\"a\",\"stealthy\":false,\"name\":\"A\",\"teamMin\":1,\"durationDays\":1,\"baseChance\":50,\"rewardGold\":0,\"failureBands\":[{\"outcome\":\"CharacterWounded\",\"upTo\":40},{\"outcome\":\"CleanGetaway\",\"upTo\":100}]}";
 
-    static string Wrap(string mission) => "{\"settings\":{\"woundedDays\":1,\"imprisonedDays\":1,\"controlLossAmount\":1},\"missions\":[" + mission + "]}";
+    static string Wrap(string mission) => "{\"settings\":{\"woundedDays\":1,\"imprisonedDays\":1,\"controlLossAmount\":1,\"infamyPerPoint\":2,\"intelPerLevel\":4},\"missions\":[" + mission + "]}";
 
     [Fact]
     public void FromJson_RejectsBadData()

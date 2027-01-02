@@ -47,6 +47,7 @@ godot --headless --path game --script "$PWD/tests/integration/auto_pause.gd"    
 godot --headless --path game --script "$PWD/tests/integration/experience_flow.gd"           # XP-01..XP-10: experience shares on the result card and Guild rows, 0.25 and 0.34 examples, the 20 gold level-up fee on Save, refusals (2027-01-01)
 godot --headless --path game --script "$PWD/tests/integration/experience_spec_flow.gd"      # XPD-01..XPD-07: XP table of every mission from the document, Heist split for 2/3/4, carry-over, fee for 2 and 3 levels, 30 gold case, month end with the level-up screen open (XPD-07a is a skip naming finding F-1; about 35 s)
 godot --headless --path game --script "$PWD/tests/integration/perk_ui.gd"                   # PK-01..PK-05: the mission dialog's chance line shows "Perk: Artisans District +10" while the district is held (control 50 and 60), not at 49 (2027-01-02)
+godot --headless --path game --script "$PWD/tests/integration/stealthy_ui.gd"                # ST-01..ST-06: the mission dialog's chance line lists "Infamy -6 (infamy 3)" and "Intel +8 (level 2)" on a stealthy mission (Burglary), a term only while it is not 0, and neither on Patrol (2027-01-02)
 godot --headless --path game --script "$PWD/tests/integration/character_gender.gd"           # CG-01..CG-03: name and portrait gender data valid (40 and 40 names, 54 portraits), every roster and hire first name is from the list matching its portrait (2027-01-01)
 
 # Godot C# build and headless import

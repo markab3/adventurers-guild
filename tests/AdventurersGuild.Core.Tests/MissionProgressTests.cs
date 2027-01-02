@@ -56,7 +56,7 @@ public class MissionProgressTests
 
 public class MissionRunnerTrackTests
 {
-    static readonly MissionSettings Settings = new(6, 10, 5);
+    static readonly MissionSettings Settings = new(6, 10, 5, 2, 4);
 
     [Fact]
     public void Track_frees_an_already_wounded_character_on_their_date()

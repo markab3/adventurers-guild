@@ -116,8 +116,8 @@ The owner's sentences leave these open; each reading below is chosen so the rule
 3. **Required skills.** For each required skill, add 20 for each level the **best assigned character** holds ABOVE the required minimum of that skill. A character with Lockpicking 3 on a Lockpicking 2 requirement gives +20. Skill levels run 0 to 3, so the most one requirement can add is 20 x (3 minus its minimum). Skills are never added across characters (REQ-012 still holds): only the best single character counts per skill. (chosen, owner may change)
 4. **Optional skills.** A mission may list optional skills (data field `optionalSkills`). Each optional skill that any assigned character holds at level 1 or more adds a **flat +20**, not per level. (chosen, owner may change)
 5. **Extra characters.** A mission needs a team size, the data field `teamMin` (the characters the mission needs). Each assigned character beyond `teamMin` is an **extra**. At most 3 extras, so the largest team is `teamMin` + 3; the data field `teamMax` becomes `teamMin` + 3 by rule. The first extra adds 10, the second 5, the third 5 (so 3 extras add 20). Extras count whatever their skills. (chosen, owner may change)
-6. **Clamp.** The result is clamped to 0 to 100. **The owner stated no cap; the clamp is a choice.** The lowest possible value is the base (50 or 80), so the lower end of the clamp is never reached by these terms; it is kept so the result is always a valid percentage. The old MOCK cap of 0.95 (`maxSuccessChance`) and the old MOCK extra-agent bonus (`extraAgentChanceBonus`, 0.05 each) are **replaced** by this formula. (chosen, owner may change)
-7. **Control, intel and infamy are NOT in this formula.** The owner said earlier (2026-12-25, [missions.md](missions.md)) that higher control and intel improve the chance and that infamy makes missions harder. The 2026-12-30 formula has none of them, so none is implemented in it and no term is added. How they relate to the chance is an open question ([open-questions.md](../notes/open-questions.md) item 1n).
+6. **Clamp.** The result is clamped to 0 to 100. **The owner stated no cap; the clamp is a choice.** Before the infamy term the lowest possible value was the base (50 or 80); a stealthy mission at infamy 10 can now lose up to 20 (30 is the lowest with the shipped data), and the clamp keeps the result a valid percentage for any data. The old MOCK cap of 0.95 (`maxSuccessChance`) and the old MOCK extra-agent bonus (`extraAgentChanceBonus`, 0.05 each) are **replaced** by this formula. (chosen, owner may change)
+7. **Control is NOT in this formula; infamy and intel are, for stealthy missions only (owner 2027-01-02).** The owner said earlier (2026-12-25, [missions.md](missions.md)) that higher control and intel improve the chance and that infamy makes missions harder. Control still has no term (open question, [open-questions.md](../notes/open-questions.md) item 1n). On 2027-01-02 the owner said, verbatim: "Infamy makes stealthy missions harder. Intel makes them easier." The readings below are **chosen, owner may change, MOCK**: see "Infamy and intel on stealthy missions" at the end of the formula section.
 8. **The roll.** A mission succeeds when a uniform random number in 0 to 100 is below the chance (seeded `Random`, as the existing runner). At 100 it always succeeds; the same roll style as the existing runner. (chosen, owner may change)
 
 ### Formula
@@ -127,8 +127,43 @@ chance = base                                   # 50, Gather Intel 80
        + sum over required skills of 20 x max(0, best assigned level - required minimum)
        + sum over optional skills of 20 if any assigned character has it at level 1 or more
        + extras bonus: 10 (1st extra) + 5 (2nd) + 5 (3rd)     # extras = assigned - teamMin, at most 3
+       + perks of held districts                              # see "Perks in the chance" below
+       - infamyPerPoint x the acting guild's infamy           # STEALTHY missions only; MOCK 2 per point, 0 to -20
+       + intelPerLevel x the acting guild's intel in the district   # STEALTHY missions only; MOCK 4 per level, 0 to +20
 chance = clamp(chance, 0, 100)                  # the clamp is a choice
 ```
+
+### Infamy and intel on stealthy missions (BUILT 2027-01-02; the readings are chosen, owner may change; the amounts are MOCK)
+
+Owner statement (2027-01-02, verbatim):
+
+> "Infamy makes stealthy missions harder. Intel makes them easier."
+
+It is the first defined effect of infamy ("makes missions harder", owner 2026-12-25) and it answers the owner's earlier "Higher control and intel gives better chances of success" for intel, for stealthy missions. It ADDS two terms; the owner's earlier formula (base 50 or 80, +20 per required skill level above the minimum, +20 per optional skill, +10/+5/+5 extras, then perks) is unchanged. REQ-064. Everything below is a **chosen reading** (owner may change; none is an owner statement):
+
+1. **"Stealthy" is a per-mission flag** in `mock_missions.json` (`stealthy: true`; the loader REQUIRES the field on every mission, true or false, and refuses a mission without it, so each later mission must decide). Chosen stealthy set (11): Pickpocket, Burglary, Heist, Blackmail, Make Contact with Supplier, Smuggle Contraband, Purchase Contraband, Tail Agent, Call in Hit, Assassinate Official, Gather Intel. Not stealthy (open combat and public missions, 8): Root Out Enemy Holding, Patrol, Shakedown, Bribe Guards, Fence Items, Establish Storehouse, Establish Safehouse, Scry; the later missions Bribe Officials and Launder the Evidence are not stealthy either, and every new district mission sets the flag itself ([missions.md](missions.md)).
+2. **Infamy term: -2 percentage points per point of the acting guild's infamy** (0 to 10, so 0 to -20), stealthy missions only. `settings.infamyPerPoint` in the mission data (MOCK 2).
+3. **Intel term: +4 percentage points per level of the acting guild's own intel in the mission's district** (0 to 5, so 0 to +20), stealthy missions only. `settings.intelPerLevel` (MOCK 4). The guild is the one running the mission: the player's or a rival's (rivals get both terms, from their own infamy and their own intel; the player's intel never helps a rival).
+4. **Shown in the breakdown and the dialog line** as `Infamy -6 (infamy 3)` and `Intel +8 (level 2)`, after the extras and before the perks, for stealthy missions only and only while the term is not 0 (like the other terms); a non-stealthy mission shows neither. The total stays clamped 0 to 100.
+5. **Control is NOT added** (the owner did not say). Open question.
+6. **Read at resolution** from the guild's infamy and intel at that moment (not stored), like the perks; the dialog shows the current values before Start.
+
+Infamy and intel worked examples (MOCK numbers; the first column is the chance with the terms at infamy 0 and intel 0, which is the owner's earlier result):
+
+| Mission (MOCK data) | Owner's formula (infamy 0, intel 0) | Infamy | Intel in the district | Terms | Chance |
+|---|---|---|---|---|---|
+| Pickpocket, Thievery 3 vs 1 | 50 + 40 = 90 | 3 | 2 | -6 + 8 = +2 | **92** |
+| Heist, the first example above (raw 105) | 105 | 5 | 3 | -10 + 12 = +2 | raw 107, **100** (clamped) |
+| Gather Intel, Gather Information 1 | 80 | 0 | 5 | +20 | raw 100, **100** |
+| Gather Intel, Gather Information 1 | 80 | 10 | 0 | -20 | **60** |
+| Assassinate Official, Poisons 1, Stealth 3 | 70 | 10 | 0 | -20 | **50** |
+| Burglary, no bonus | 50 | 10 | 0 | -20 | **30** (the lowest with the shipped numbers) |
+| Burglary, no bonus | 50 | 10 | 5 | -20 + 20 = 0 | **50** |
+| Rival, Pickpocket, no bonus | 50 | 6 | 3 | -12 + 12 = 0 | **50** |
+| Patrol (not stealthy), no bonus | 50 | 10 | 5 | none | **50** |
+| Any mission with base 10 (test data) | 10 | 10 | 0 | -20 | raw -10, **0** (clamped) |
+
+The lower clamp is only reached with data that is not shipped: the lowest shipped base is 50, so infamy 10 leaves 30.
 
 ### Worked examples (MOCK mission data, chosen)
 
@@ -239,7 +274,7 @@ Fields (`baseChance`, `optionalSkills`, `failureBands`, `districtIds`, `excludeD
 
 ### As built (Core logic, 2026-12-30)
 
-- `MissionChance.SuccessChance(mission, assigned, district)` returns a `ChanceBreakdown` (base, a bonus per required skill with the best level found, a flat bonus per optional skill, the extras count and bonus, the raw sum and the clamped total). It is pure; the district argument is accepted but no term uses it. More than 3 characters beyond `teamMin` throws; `MissionCoverage` and `MissionRunner.Start` refuse the same team with "Takes at most N characters".
+- `MissionChance.SuccessChance(mission, assigned, district)` returns a `ChanceBreakdown` (base, a bonus per required skill with the best level found, a flat bonus per optional skill, the extras count and bonus, the raw sum and the clamped total). It is pure; the district argument is accepted but no term reads it (the intel term is passed in as `StealthyTerms`, built by `MissionRunner.StealthyTerms(mission, district)` from the guild's own infamy and its own intel in that district, 2027-01-02; the settings carry `infamyPerPoint` and `intelPerLevel`). More than 3 characters beyond `teamMin` throws; `MissionCoverage` and `MissionRunner.Start` refuse the same team with "Takes at most N characters".
 - `MissionRunner` rolls in this order from the seeded `Random`: `NextDouble() * 100` against the chance (success when below it); on failure `Next(101)` for the score, then `Next(teamSize)` for the victim of Captured, Wounded or Killed. The result record carries the outcome, score used, whether the Safehouse bonus was added, the chance, the infamy change and the affected character.
 - A killed character is not in the result's participant list (they left the roster); they appear as the result's affected character with the outcome Killed. Everyone else on the mission is freed first, then the character is removed through `GuildState.RemoveCharacter`; if that empties the roster the guild dissolves and the runner drops everything running (choice: the dissolving mission still reports its result).
 - The infamy change is what was actually added, so it is 0 at the cap of 10.
@@ -280,7 +315,7 @@ REQ-027 to REQ-039 ([requirements.md](../spec/requirements.md)). Each states the
 
 Not decided by the owner; do not invent answers. Full list: [open-questions.md](../notes/open-questions.md) item 1n.
 
-- The cap on the chance (the owner gave none); control, intel and infamy effects on the chance; what infamy does at all (it only rises on failures so far)
+- The cap on the chance (the owner gave none); the effect of control on the chance (infamy and intel on stealthy missions: owner 2027-01-02, amounts and the stealthy set chosen, below); what infamy does besides stealthy missions, and what the authorities do
 - What Close Call and Fight Broke Out do exactly
 - Who among several participants is hit (random one chosen)
 - The real band numbers per mission (MOCK now)
@@ -317,6 +352,6 @@ New terms, all from the perks of the districts the ACTING guild holds when the m
 
 The original specification of these terms follows (2027-01-02, written before the build).
 
-## Perks, type multipliers and the stealthy modifier (2027-01-02, specified before the build; the stealthy modifier is still not built; chosen, owner may change)
+## Perks, type multipliers and the stealthy modifier (2027-01-02, specified before the build; the stealthy modifier is BUILT 2027-01-02 in the card "Infamy makes stealthy missions harder", see "Infamy and intel on stealthy missions" above; chosen, owner may change)
 
-Owner statements: "Infamy makes stealthy missions harder. Intel makes them easier." and the accepted district reward proposal ([district-rewards.md](district-rewards.md)). This adds terms to the success chance and the failure score without changing the tables above: the chance is the owner's formula plus the held-district **mission chance bonuses**, plus the **stealthy modifier** (mission flag `stealthy`: MOCK -2 per infamy point, +4 per intel level in the district), clamped 0 to 100 last. The failure score gets the held-district **failure score bonuses** (and a Safehouse bonus scale), still capped at 100. A mission's gold is `rewardGold` x the district type multiplier x held-district payout scales, rounded down. The sentence above that the owner's formula has no infamy term is therefore out of date for stealthy missions once built. Which missions are stealthy is open. Infamy is lowered by the missions Bribe Officials and Launder the Evidence ([infamy.md](infamy.md)).
+Owner statements: "Infamy makes stealthy missions harder. Intel makes them easier." and the accepted district reward proposal ([district-rewards.md](district-rewards.md)). This adds terms to the success chance and the failure score without changing the tables above: the chance is the owner's formula plus the held-district **mission chance bonuses**, plus the **stealthy modifier** (mission flag `stealthy`: MOCK -2 per infamy point, +4 per intel level in the district), clamped 0 to 100 last. The failure score gets the held-district **failure score bonuses** (and a Safehouse bonus scale), still capped at 100. A mission's gold is `rewardGold` x the district type multiplier x held-district payout scales, rounded down. The rule that the formula has no infamy term is therefore replaced for stealthy missions (built). Which missions are stealthy is a chosen MOCK set (open). Infamy is lowered by the missions Bribe Officials and Launder the Evidence ([infamy.md](infamy.md)).

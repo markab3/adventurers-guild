@@ -1,6 +1,6 @@
 # Integration tests: infamy
 
-Feature: [infamy.md](../features/infamy.md). Requirements: REQ-005 (scale and effects: effects TBD), REQ-039 (failures raise infamy), REQ-040 (cap 10). Pass 2026-12-31 #1, on `hermes` at `3f16c5c`.
+Feature: [infamy.md](../features/infamy.md). Requirements: REQ-005 (scale; effects other than stealthy missions TBD), REQ-064 (stealthy missions: IN-08, IN-13), REQ-039 (failures raise infamy), REQ-040 (cap 10). Pass 2026-12-31 #1, on `hermes` at `3f16c5c`.
 
 Script: `tests/integration/infamy_flow.gd` (IN-01..IN-08, 23 checks), run headless against the real main scene with the real Core logic. Long-game regression for finding F-1 (closed): `tests/integration/year_stall_repro.gd` (IN-05, IN-06, IN-09) and the 5 year soak `tests/integration/long_soak.gd`.
 
@@ -28,9 +28,10 @@ Missions are Pickpocket in the Market (MOCK, 10 days, bands: Wounded to 25, Clos
 | IN-05 | Cap 10 (REQ-040): ten failures from 0 give 10, the eleventh adds nothing | IN-04 (4 lit) | Six more Close Calls, then two more | Pips 5..10; failures 11 and 12 show "Infamy stays at the maximum", 10 pips, still ten drawn | As expected | Passed |
 | IN-06 | A New Game starts at 0 again | IN-05 (infamy 10) | `MapScreen.DebugNewGame(7)` (reloads the main scene, same path as New Game) | New scene, 0 of 10 pips lit | As expected | Passed |
 | IN-07 | One failure with three characters adds 1, not 3 (REQ-039) | Fresh scene | Pickpocket with three characters, forced score 20 (Character Wounded) | Outcome "Character Wounded", "Infamy +1", 1 pip | As expected | Passed |
-| IN-08 | Infamy changes no success chance (mission-resolution.md rule 7: no infamy term; effects TBD) | Fresh scene | Read the chance line with infamy 0, fail three times, read it again | Same line at infamy 0 and 3 | "Success chance 70%: base 50, optional Stealth +20" both times | Passed |
+| IN-08 | Infamy makes a stealthy mission harder (owner 2027-01-02: "Infamy makes stealthy missions harder. Intel makes them easier."; -2 per point is chosen MOCK). CHANGED 2027-01-02: this case used to assert that infamy changes no chance (mission-resolution.md rule 7 before the owner statement); it now asserts the new rule, because the expected behaviour changed by owner statement | Fresh scene | Read the Pickpocket chance line with infamy 0, fail three times, read it again (`infamy_flow.gd`; `year_stall_repro.gd` does the same with Heist, capped at 100) | No infamy term at 0; at infamy 3 the line has "Infamy -6 (infamy 3)" and the chance is 6 lower | "Success chance 70%: base 50, optional Stealth +20" at 0 and "Success chance 64%: base 50, optional Stealth +20, Infamy -6 (infamy 3)" at 3 | Passed 2027-01-02 |
 | IN-09 | Infamy persists over a long game: twelve Heists in a row (360 days) | Legacy start, gold 5000 | `year_stall_repro.gd` | Each mission resolves with a card; infamy reaches 10 and stays | Missions 1 to 9 resolved and mission 10 never did (finding F-1); after the fix all twelve resolve and infamy reaches and stays at 10 | **Passed** after the F-1 fix (failed before) |
-| IN-10 | What infamy does at any value (harder missions, authorities) | | | REQ-005: effects TBD | Spec undefined | Not executed (spec undefined) |
+| IN-10 | What infamy does at any value (harder missions, authorities) | | | REQ-005: the authorities part is TBD (the stealthy effect is IN-08 and IN-13) | Spec undefined | Not executed (spec undefined) |
+| IN-13 | The infamy and intel lines in the mission dialog (REQ-064; amounts chosen MOCK) | Fresh scene, intel set with the DEBUG setter | `tests/integration/stealthy_ui.gd`: Burglary in The Heights at infamy 0/intel 1, infamy 3/intel 2, infamy 10/intel 5, infamy 0/intel 0 and 10/0; Patrol at infamy 10, intel 5 | Stealthy: "Intel +4 (level 1)" only at infamy 0; "Infamy -6 (infamy 3), Intel +8 (level 2)"; "Infamy -20 (infamy 10), Intel +20 (level 5)"; chance 20 lower at infamy 10 than at 0 with intel 0; a zero term is not listed. Patrol: no Infamy or Intel line, 50% | ST-01..ST-06 all as expected (for example 'Success chance 52%: base 50, Infamy -6 (infamy 3), Intel +8 (level 2)') | Passed 2027-01-02 |
 | IN-11 | Rival infamy is never shown to the player; the DEBUG panel shows it | | | infamy.md | Covered by unit tests (`RivalAggressionTests`, `MissionResolutionTests`) and `rivals_flow.gd` RV-xx; no new case | Not re-executed |
 | IN-12 | Look of the ten pips on a phone, touch | Phone | | | No device, emulator or renderer on this host. iOS impossible | Not executed, blocked by environment |
 
@@ -49,5 +50,5 @@ Debug APK (F-1 fix): `godot --headless --path game --export-debug Android` compl
 
 ## Not executed
 
-- IN-10: infamy effects are not defined (REQ-005 TBD), nothing to test.
+- IN-10: infamy effects other than the stealthy one (the authorities) are not defined (REQ-005 TBD), nothing to test.
 - IN-12: touch, pip look, any phone: blocked by environment (no device, emulator or renderer). iOS: impossible on this host.
